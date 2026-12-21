@@ -207,3 +207,4 @@ def ejecutar_bot():
                     f"{extra_ref}\n"
                     f"{envio_gratis}\n\n"
                     f"🔗 <a href='{link}'>Ver en Mercado Libre</a>"
+                )
