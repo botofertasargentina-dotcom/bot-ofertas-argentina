@@ -208,7 +208,7 @@ def ejecutar_bot():
                     f"{envio_gratis}\n\n"
                     f"🔗 <a href='{link}'>Ver en Mercado Libre</a>"
                 )
-		enviar_telegram(mensaje)
+                enviar_telegram(mensaje)
                 vistos.add(item_id)
                 time.sleep(1)
 
