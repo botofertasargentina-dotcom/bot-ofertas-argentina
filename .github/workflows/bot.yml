@@ -1,0 +1,41 @@
+name: Bot Ofertas Argentina
+
+on:
+  schedule:
+    # Corre automáticamente cada 30 minutos
+    - cron: '*/30 * * * *'
+  workflow_dispatch: # Te permite ejecutarlo manualmente desde GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  buscar-ofertas:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar el bot
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python main.py
+
+      - name: Guardar historial de vistos y precios
+        run: |
+          git config --global user.name "BotOfertas"
+          git config --global user.email "bot@ofertas.local"
+          git add vistos.json historial_precios.json || true
+          git diff --staged --quiet || (git commit -m "Actualiza vistos e historial" && git push)
