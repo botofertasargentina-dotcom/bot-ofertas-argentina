@@ -210,12 +210,15 @@ def ejecutar_bot():
                 )
                 enviar_telegram(mensaje)
                 vistos.add(item_id)
+                alertas_enviadas += 1
                 time.sleep(1)
 
-    guardar_vistos(vistos)
-    guardar_historial(historial)
+    guardar_json(ARCHIVO_VISTOS, list(vistos))
+    guardar_json(ARCHIVO_HISTORIAL, historial)
+    print(f"✅ Corrida finalizada. Alertas enviadas: {alertas_enviadas}")
+
 
 if __name__ == "__main__":
-    buscar_ofertas()
+    ejecutar_bot()
 
 
