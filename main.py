@@ -206,4 +206,4 @@ def ejecutar_bot():
                     f"💰 <b>Ahora: ${precio:,.0f}</b>"
                     f"{extra_ref}\n"
                     f"{envio_gratis}\n\n"
-                    f"🔗 <a href='{link}'>Ver en Mercado Libre</a>
+                    f"🔗 <a href='{link}'>Ver en Mercado Libre</a>"
