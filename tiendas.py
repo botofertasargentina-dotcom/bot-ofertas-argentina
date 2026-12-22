@@ -19,43 +19,43 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.14 (57 TIENDAS)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.15 (FILTRO ESTRICTO)
 # ==============================================================================
-DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
-DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
-DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
-DESCUENTO_MIN_SUPERMERCADO = 75    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
-DESCUENTO_MIN_AUTOS_ESCALA = 50    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 50% OFF
-DESCUENTO_MIN_PERFUME = 45         # Perfumes de marca: mínimo 45% OFF
-DESCUENTO_MIN_SKINCARE = 50        # Skincare / dermocosmética de marca: mínimo 50% OFF
-DESCUENTO_MIN_FARMACIA_RESTO = 60  # Maquillaje (rímel, labial), jabones, higiene común: mínimo 60% OFF
-PRECIO_MINIMO_ARS = 1000           # Piso mínimo en ARS
+DESCUENTO_MINIMO = 45              # Mínimo % sobre ListPrice (solo ofertas fuertes)
+DESCUENTO_MAXIMO = 93              # Hasta 93% para errores reales de carga
+DESCUENTO_MIN_ACCESORIOS_ROPA = 65 # Gorras, medias, remeras, accesorios: mínimo 65% OFF
+DESCUENTO_MIN_SUPERMERCADO = 75    # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
+DESCUENTO_MIN_PANALES = 55         # Pañales (solo packs grandes >=48u): mínimo 55% OFF
+DESCUENTO_MIN_AUTOS_ESCALA = 55    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
+DESCUENTO_MIN_PERFUME = 45         # Perfumes de marca top: mínimo 45% OFF
+DESCUENTO_MIN_SKINCARE = 50        # Skincare / dermocosmética facial de marca: mínimo 50% OFF
+DESCUENTO_MIN_FARMACIA_RESTO = 65  # Maquillaje, mascarillas pelo, jabones, higiene: mínimo 65% OFF
+PRECIO_MINIMO_ARS = 8000           # Piso mínimo general en ARS (evita fideos/sopas de $2.000)
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
 
 # Modo caída fuerte / error de precio / reaviso
 DETECTAR_BUGS_PRECIO = True
-CAIDA_HISTORIAL_BUG = 0.62         # Alerta si cayó >=38% vs último precio visto
-FACTOR_BUG_COMPETENCIA = 0.65      # Alerta si está >=35% abajo del MENOR precio afuera
-REAVISO_CAIDA_EXTRA = 0.93         # Reavisa un producto ya enviado si cae otro >=7%
+CAIDA_HISTORIAL_BUG = 0.58         # Alerta si cayó >=42% vs último precio visto
+FACTOR_BUG_COMPETENCIA = 0.60      # Alerta si está >=40% abajo del MENOR precio afuera
+REAVISO_CAIDA_EXTRA = 0.90         # Reavisa un producto ya enviado si cae otro >=10%
 
-# Sellers de marketplace con doble filtro (no se bloquean, pero se les exige más)
+# Sellers de marketplace con doble filtro
 SELLERS_ESCRUTINIO = ("ecomodico",)
-FACTOR_COMPETENCIA_ESCRUTINIO = 0.75  # Debe estar >=25% abajo del menor precio afuera
+FACTOR_COMPETENCIA_ESCRUTINIO = 0.65  # Debe estar >=35% abajo del menor precio afuera
 
-# Tiendas oficiales de marca (suelen tener modelos exclusivos sin comparable afuera)
+# Tiendas oficiales de marca (únicas habilitadas para pasar sin 2 comparables)
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
     "Liliana", "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
     "Samsung Store", "La Martina",
 }
-DESC_EXCLUSIVO_OFICIAL = 55        # >=55% OFF en tienda oficial pasa sin 2 comparables
-DESC_EXCLUSIVO_GENERAL = 65        # >=65% OFF en cualquier tienda verificada pasa sin 2 comparables
-DESC_EXCLUSIVO_JUGUETERIA = 55     # >=55% OFF en figuras/coleccionables originales pasa sin 2 comparables
+DESC_EXCLUSIVO_OFICIAL = 60        # >=60% OFF en tienda oficial de marca pasa sin 2 comparables
+DESC_EXCLUSIVO_JUGUETERIA = 60     # >=60% OFF en coleccionables originales pasa sin 2 comparables
 
 # Límites y alcance
-MAX_ALERTAS_POR_TIENDA = 8         # Top N mejores por tienda
+MAX_ALERTAS_POR_TIENDA = 5         # Máximo 5 verdaderas bombas por tienda (menos ruido)
 UMBRAL_SALIDA_DIRECTA = 45         # % abajo del menor precio afuera -> sale directo
 
 PAGINAS_GLOBALES = 8               # 8 x 50 = 400 productos por orden global
@@ -69,14 +69,14 @@ PRODUCTOS_POR_CATEGORIA = 50
 
 # --- VERIFICACIÓN REAL CONTRA EL MENOR PRECIO DEL MERCADO ---
 VERIFICAR_COMPETENCIA_VTEX = True
-VERIFICAR_MERCADOLIBRE_PUBLICO = False  # Apagado para evitar spam de HTTP 403 en GitHub Actions
+VERIFICAR_MERCADOLIBRE_PUBLICO = False
 EXIGIR_COMPARABLE = True
 MIN_GRUPOS_COMPARABLES = 2              # 2+ grupos económicos distintos
-FACTOR_COMPETENCIA = 0.85               # Al menos 15% MÁS BARATO que el MENOR precio afuera
-FACTOR_TARGET_COMPETENCIA = 0.95        # En Precio Target: confirma que sea <=95% del mínimo afuera
+FACTOR_COMPETENCIA = 0.70               # Al menos 30% MÁS BARATO que el MENOR precio afuera
+FACTOR_TARGET_COMPETENCIA = 0.92        # En Precio Target: confirma que sea <=92% del mínimo afuera
 
 # --- VÁLVULA DE ESCAPE POR DESCUENTO REAL ---
-ESCAPE_DESCUENTO_REAL_PCT = 40     # Si está >=40% abajo del mínimo afuera, pasa siempre
+ESCAPE_DESCUENTO_REAL_PCT = 45     # Si está >=45% abajo del mínimo afuera, pasa siempre
 
 # --- CONCURRENCIA Y TIMINGS ---
 MAX_WORKERS_TIENDAS = 4
@@ -86,8 +86,8 @@ PAUSA_ENTRE_REQUESTS = 0.10
 PAUSA_ENTRE_ALERTAS = 0.8
 
 # --- TTL DE PERSISTENCIA ---
-TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas (salvo baja extra >=7%)
-TTL_DESCARTADO = 8 * 3600          # 8 h para descartes (re-evalúa cambios del día)
+TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas (salvo baja extra >=10%)
+TTL_DESCARTADO = 12 * 3600         # 12 h para descartes
 TTL_HISTORIAL = 60 * 24 * 3600     # 60 días de memoria de precios
 MIN_DIAS_MEDIANA = 3               # Días mínimos para mostrar "Precio habitual" y validar 2x1
 
@@ -103,7 +103,6 @@ _en_vuelo = set()
 _domain_semaphores = {}
 _domain_lock = threading.Lock()
 
-# Promos 2x1 verificadas (agrupadas por tienda para 1 mensaje diario)
 _promos_2x1 = {}
 _promos_lock = threading.Lock()
 REGEX_2X1 = re.compile(r"\b2\s*[xX]\s*1\b")
@@ -127,8 +126,8 @@ HEADERS_WEB = {
 # CONFIGURACIÓN HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
 HG_PAUSA_REQ = 1.0
-HG_MAX_ALERTAS = 8
-HG_CAIDA_HISTORIAL = 0.85          # También alerta si baja >=15% vs su precio anterior
+HG_MAX_ALERTAS = 6
+HG_CAIDA_HISTORIAL = 0.85
 
 HG_BUSQUEDAS = [
     ("nvme 512gb", 130_000, "NVMe 512GB <= $130k"),
@@ -184,7 +183,7 @@ PALABRAS_EXCLUIR_COLECCIONABLES = (
 )
 
 # ==============================================================================
-# FILTROS INTELIGENTES PARA PERFUMERÍA & FARMACIA
+# FILTROS INTELIGENTES PARA PERFUMERÍA, SKINCARE, CALZADO, BEBÉ Y SUPER
 # ==============================================================================
 PALABRAS_PERFUMES = (
     "perfume", "fragancia", "eau de parfum", "eau de toilette", "edp", "edt",
@@ -202,21 +201,71 @@ MARCAS_PERFUMES_TOP = (
     "chloé", "hermes", "hermès", "creed", "acqua di parma",
 )
 
+# Solo dermocosmética / skincare de marca real (excluye Hair Food / cremas de pelo comunes)
 MARCAS_SKINCARE_TOP = (
     "la roche", "la roche-posay", "vichy", "eucerin", "cerave", "isdin",
-    "bioderma", "avene", "avène", "cetaphil", "neutrogena", "loreal",
-    "l'oreal", "l'oréal", "garnier", "nivea", "dermaglos", "dermaglós",
-    "lidherma", "idraet", "acf", "the ordinary", "kiehl", "clinique",
-    "estee lauder", "estée lauder", "shiseido", "uriage", "svr", "martiderm",
-    "sesderma", "filorga", "biotherm", "clarins",
+    "bioderma", "avene", "avène", "cetaphil", "neutrogena", "dermaglos",
+    "dermaglós", "lidherma", "idraet", "acf", "the ordinary", "kiehl",
+    "clinique", "estee lauder", "estée lauder", "shiseido", "uriage", "svr",
+    "martiderm", "sesderma", "filorga", "biotherm", "clarins",
 )
 
-PALABRAS_SKINCARE = (
+PALABRAS_SKINCARE_FACIAL = (
     "serum", "sérum", "protector solar", "fotoprotector", "crema facial",
     "crema hidratante", "crema antiage", "antiage", "anti-age",
     "contorno de ojos", "retinol", "acido hialuronico", "ácido hialurónico",
     "vitamina c", "niacinamida", "agua micelar", "limpiador facial",
-    "gel de limpieza", "emulsion", "emulsión",
+    "gel de limpieza",
+)
+
+PALABRAS_CAPILAR_COMUN = (
+    "hair food", "mascarilla capilar", "baño de crema", "bano de crema",
+    "crema para peinar", "crema de peinar", "ampolla capilar", "oleo capilar",
+    "óleo capilar", "tintura", "matizador", "fructis", "elvive", "pantene",
+    "sedal", "dove", "tresemme", "tresemmé", "head & shoulders",
+)
+
+# Marcas principales de calzado (son las caras; el resto tiene tope estricto)
+MARCAS_CALZADO_TOP = (
+    "nike", "adidas", "puma", "under armour", "asics", "new balance",
+    "saucony", "hoka", "mizuno", "salomon", "jordan", "on running",
+)
+
+PALABRAS_CALZADO = (
+    "zapatilla", "botin", "botín", "ojota", "sandalia", "calzado", "borcego", "bota",
+)
+
+PALABRAS_ROPA_ACCESORIOS = (
+    "gorra", "media", "medias", "soquete", "remera", "camiseta", "musculosa",
+    "short", "bermuda", "buzo", "campera", "pantalon", "pantalón", "calza",
+    "jogging", "mochila", "bolso", "riñonera", "guante", "pelota", "chomba",
+    "sweater", "pullover", "jean", "conjunto",
+)
+
+TIENDAS_SUPERMERCADO = {"Carrefour", "Jumbo", "Disco", "Vea", "Día", "MasOnline", "Toledo"}
+
+PALABRAS_NO_COMESTIBLE_SUPER = (
+    "tv", "smart tv", "televisor", "heladera", "freezer", "lavarropas",
+    "lavasecarropas", "secarropas", "aire acondicionado", "split", "ventilador",
+    "microondas", "horno", "freidora", "airfryer", "cafetera", "licuadora",
+    "mixer", "batidora", "pava", "aspiradora", "tostadora", "plancha",
+    "notebook", "laptop", "tablet", "celular", "smartphone", "monitor",
+    "auricular", "parlante", "smartwatch", "consola", "playstation", "xbox",
+    "nintendo", "joystick", "bicicleta", "monopatin", "monopatín", "colchon",
+    "colchón", "sommier", "taladro", "amoladora", "hidrolavadora",
+    "impresora", "router", "ssd", "disco externo", "pañal", "panal", "pañales",
+)
+
+PALABRAS_CONSUMO_SUPER = (
+    "jabon liquido", "jabón líquido", "jabon en polvo", "jabón en polvo",
+    "suavizante", "detergente", "lavandina", "limpiador", "desodorante de ambiente",
+    "papel higienico", "papel higiénico", "rollo de cocina", "shampoo", "acondicionador",
+    "dentifrico", "dentífrico", "pasta dental", "desodorante", "antitranspirante",
+    "yerba", "cafe", "café", "azucar", "azúcar", "arroz", "fideo", "fideos",
+    "aceite", "harina", "galletita", "galletitas", "alfajor", "chocolate",
+    "cerveza", "vino", "gaseosa", "agua mineral", "leche", "queso", "yogur",
+    "atun", "atún", "salsa", "pure de tomate", "puré de tomate", "snack", "papas fritas",
+    "mani", "maní", "cereal", "cereales", "granola", "noodles", "sopa", "repelente",
 )
 
 # ==============================================================================
@@ -246,28 +295,6 @@ REGLAS_NOTEBOOK_MAX = {
 BUENOS_PROCESADORES_CELU = (
     "snapdragon", "dimensity", "exynos", "tensor", "bionic",
     "a15", "a16", "a17", "a18", "helio g99",
-)
-
-PALABRAS_CALZADO = (
-    "zapatilla", "botin", "botín", "ojota", "sandalia", "calzado", "borcego", "bota",
-)
-
-PALABRAS_ROPA_ACCESORIOS = (
-    "gorra", "media", "medias", "soquete", "remera", "camiseta", "musculosa",
-    "short", "bermuda", "buzo", "campera", "pantalon", "pantalón", "calza",
-    "jogging", "mochila", "bolso", "riñonera", "guante", "pelota", "chomba",
-    "sweater", "pullover", "jean", "conjunto",
-)
-
-PALABRAS_CONSUMO_SUPER = (
-    "jabon liquido", "jabón líquido", "jabon en polvo", "jabón en polvo",
-    "suavizante", "detergente", "lavandina", "limpiador", "desodorante de ambiente",
-    "papel higienico", "papel higiénico", "rollo de cocina", "shampoo", "acondicionador",
-    "dentifrico", "dentífrico", "pasta dental", "desodorante", "antitranspirante",
-    "yerba", "cafe", "café", "azucar", "azúcar", "arroz", "fideo", "fideos",
-    "aceite", "harina", "galletita", "galletitas", "alfajor", "chocolate",
-    "cerveza", "vino", "gaseosa", "agua mineral", "leche", "queso", "yogur",
-    "atun", "atún", "salsa", "pure de tomate", "puré de tomate", "snack", "papas fritas",
 )
 
 # ==============================================================================
@@ -361,7 +388,7 @@ RUBROS_FILTRO = {
         "acolchado", "edredon", "edredón", "frazada", "sabana", "sábana",
     ),
     "deportes": PALABRAS_CALZADO + PALABRAS_ROPA_ACCESORIOS,
-    "perfumeria": PALABRAS_PERFUMES + PALABRAS_SKINCARE + MARCAS_SKINCARE_TOP,
+    "perfumeria": PALABRAS_PERFUMES + PALABRAS_SKINCARE_FACIAL + MARCAS_SKINCARE_TOP,
     "jugueteria": MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA,
 }
 
@@ -371,6 +398,8 @@ PALABRAS_EXCLUIDAS_GLOBAL = (
     "repuesto", "accesorio para", "cable usb", "adaptador", "soporte para",
     "control remoto", "bolsa para", "filtro para", "cuchilla de repuesto",
     "cartucho", "toner", "tóner", "resma", "muestra", "sample", "vial",
+    "toallita humeda", "toallitas humedas", "toallitas húmedas", "oleo calcareo",
+    "óleo calcáreo", "chupete", "mamadera", "babero",
 )
 
 STOPWORDS = {
@@ -498,7 +527,6 @@ def marcar_visto(vistos, uid, ttl, precio=None):
 
 
 def actualizar_historial(historial, uid, precio):
-    """Guarda el mínimo del día y devuelve (previo_min, previo_ult, mediana_dias, cant_dias)."""
     if precio <= 0:
         return None, None, None, 0
     ahora = time.time()
@@ -548,7 +576,6 @@ def rotar_lista(lista, turno, cuantas):
 
 
 def reservar_claves(vistos, claves, precio_actual=None):
-    """Permite reavisar si la clave principal ya fue enviada pero el precio bajó >=7%."""
     uid = claves[0] if claves else None
     with _state_lock:
         for idx, c in enumerate(claves):
@@ -648,12 +675,10 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
         if ma_low != mb_low and ma_low not in mb_low and mb_low not in ma_low:
             return False
 
-    # Evita cruzar RAM DIMM (escritorio) con SO-DIMM (notebook)
     ta_low, tb_low = titulo_a.lower(), titulo_b.lower()
     if any(w in ta_low for w in PALABRAS_SODIMM) != any(w in tb_low for w in PALABRAS_SODIMM):
         return False
 
-    # Bloquea cruces entre variantes de gama (A15 vs A55, iPhone 15 vs 15 Pro, etc.)
     pal_a = set(limpiar_palabras(titulo_a))
     pal_b = set(limpiar_palabras(titulo_b))
     if (pal_a & VARIANTES_GAMA) != (pal_b & VARIANTES_GAMA):
@@ -684,7 +709,6 @@ def es_seller_escrutinio(seller_name):
 
 
 def detectar_2x1(producto):
-    """Detecta solo promos 2x1 en los teasers/highlights de VTEX."""
     for sku in (producto.get("items") or []):
         for s in (sku.get("sellers") or []):
             of = s.get("commertialOffer") or {}
@@ -700,7 +724,6 @@ def detectar_2x1(producto):
 
 
 def extraer_cupon_teaser(oferta):
-    """Extrae un posible código de cupón publicado en los teasers de VTEX."""
     teasers = oferta.get("Teasers") or oferta.get("PromotionTeasers") or []
     texto = json.dumps(teasers, ensure_ascii=False)
     m = re.search(r"(?:cup[oó]n|c[oó]digo)\s*[:\-]?\s*([A-Z0-9]{4,18})", texto, re.I)
@@ -770,7 +793,15 @@ def detectar_precio_target(titulo, precio):
         if any(w in t for w in ("6lt", "6.5lt", "7lt", "7.5lt", "8lt", "9lt", "doble")):
             return "Airfryer >=6L <= $90k"
 
-    # 8. Hardware y periféricos gamer
+    # 8. Pañales pack grande (solo >=48u y precio por pañal <= $220)
+    if any(w in t for w in ("pañal", "panal", "pañales")):
+        m_u = re.search(r"\b(\d{2,3})\s*(?:u|ud|un|unid|unidades)\b", t)
+        if m_u:
+            cant = int(m_u.group(1))
+            if cant >= 48 and (precio / cant) <= 220:
+                return f"Pañales {cant}u <= $220 c/u"
+
+    # 9. Hardware y periféricos gamer
     if "teclado" in t:
         es_magnetico = any(w in t for w in ("magnetico", "magnético", "hall effect", "rapid trigger"))
         if es_magnetico and precio <= 75_000:
@@ -888,13 +919,12 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
         elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
             bonus += 35
 
-    marcas_zapas = ("nike", "adidas", "puma", "under armour", "asics")
     if any(w in t for w in PALABRAS_CALZADO):
         if descuento >= 55:
             bonus += 30
-        if any(m in t for m in marcas_zapas):
-            if precio < 50_000:
-                bonus += 30
+        if any(m in t for m in MARCAS_CALZADO_TOP):
+            if precio < 60_000:
+                bonus += 35
             elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
                 bonus += 35
 
@@ -920,11 +950,36 @@ def es_ropa_o_accesorio_no_calzado(titulo, categoria):
     return any(w in tc for w in PALABRAS_ROPA_ACCESORIOS)
 
 
+def es_calzado_marca_secundaria(titulo, marca=""):
+    tm = f"{titulo} {marca}".lower()
+    if not any(w in tm for w in PALABRAS_CALZADO):
+        return False
+    return not any(m in tm for m in MARCAS_CALZADO_TOP)
+
+
+def es_panal(titulo, categoria=""):
+    tc = f"{titulo} {categoria}".lower()
+    return any(w in tc for w in ("pañal", "panal", "pañales"))
+
+
+def es_panal_pack_chico(titulo):
+    t = titulo.lower()
+    if not es_panal(t):
+        return False
+    m = re.search(r"\b(\d{1,3})\s*(?:u|ud|un|unid|unidades)\b", t)
+    if m and int(m.group(1)) < 48:
+        return True
+    return False
+
+
 def es_consumo_supermercado(titulo, categoria, nombre_tienda=""):
     tc = f"{titulo} {categoria}".lower()
+    if es_panal(tc):
+        return False
     if any(w in tc for w in PALABRAS_CONSUMO_SUPER):
         return True
-    # Si viene de un supermercado y NO es electro/tecno/hogar grande, lo tratamos como consumo masivo
+    if any(w in tc for w in PALABRAS_CAPILAR_COMUN):
+        return True
     if nombre_tienda in TIENDAS_SUPERMERCADO:
         if not any(w in tc for w in PALABRAS_NO_COMESTIBLE_SUPER):
             return True
@@ -937,12 +992,14 @@ def es_auto_escala(titulo, marca=""):
 
 
 def clasificar_producto_perfumeria(titulo, categoria, marca=""):
-    """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, jabón, higiene diaria)."""
+    """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, mascarillas capilares, jabón, higiene)."""
     tcm = f"{titulo} {categoria} {marca}".lower()
+    if any(w in tcm for w in PALABRAS_CAPILAR_COMUN):
+        return "resto"
     if any(w in tcm for w in PALABRAS_PERFUMES) or any(m in tcm for m in MARCAS_PERFUMES_TOP):
         if "desodorante" not in tcm and "antitranspirante" not in tcm:
             return "perfume"
-    if any(m in tcm for m in MARCAS_SKINCARE_TOP) or any(w in tcm for w in PALABRAS_SKINCARE):
+    if any(m in tcm for m in MARCAS_SKINCARE_TOP) or any(w in tcm for w in PALABRAS_SKINCARE_FACIAL):
         return "skincare"
     return "resto"
 
@@ -952,6 +1009,8 @@ def es_producto_interesante(titulo, categoria, rubro, marca=""):
     c = categoria.lower()
     tm = f"{t} {marca.lower()}"
     if any(p in t or p in c for p in PALABRAS_EXCLUIDAS_GLOBAL):
+        return False
+    if es_panal_pack_chico(t):
         return False
     if rubro == "jugueteria":
         if any(p in tm for p in PALABRAS_EXCLUIR_COLECCIONABLES):
@@ -1091,46 +1150,6 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
     return []
 
 
-def consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta):
-    if not VERIFICAR_MERCADOLIBRE_PUBLICO:
-        return None
-    session = get_thread_session()
-    palabras = limpiar_palabras(titulo)[:6]
-    if len(palabras) < 2:
-        return None
-    query = " ".join(palabras)
-    url = "https://api.mercadolibre.com/sites/MLA/search"
-    sem = get_domain_semaphore(url)
-    precios_validos = []
-    try:
-        with sem:
-            r = session.get(
-                url,
-                headers=HEADERS,
-                params={"q": query, "condition": "new", "limit": 8},
-                timeout=6,
-            )
-        if r.status_code != 200:
-            print(f"   ⚠️ ML API respondió HTTP {r.status_code}")
-            return None
-        resultados = r.json().get("results") or []
-        for item in resultados:
-            titulo_ml = str(item.get("title") or "")
-            p = item.get("price") or 0
-            if p <= 0 or not coincide_producto(titulo, titulo_ml, marca, ""):
-                continue
-            if (precio_oferta * 0.45) <= p <= (precio_oferta * 4.0):
-                precios_validos.append(p)
-        if len(precios_validos) >= 2:
-            precios_validos.sort()
-            return precios_validos[1]
-        if len(precios_validos) == 1:
-            return precios_validos[0]
-    except Exception:
-        return None
-    return None
-
-
 def _consultar_una_tienda(
     tienda_info, params, precio_oferta, titulo_orig, marca_orig, validar_texto=False, factor_techo=8.0
 ):
@@ -1174,7 +1193,7 @@ def _consultar_una_tienda(
 
 def comparar_en_competencia_vtex(
     executor, tienda_actual_info, uid, titulo, marca, ean, ref_id, precio_oferta, precio_lista,
-    seller_name="", es_modo_bug=False, es_precio_target=False, es_ropa_acc=False
+    seller_name="", es_modo_bug=False, es_precio_target=False, es_ropa_acc=False, es_calz_sec=False
 ):
     grupo_actual = tienda_actual_info["grupo"]
     rubro_actual = tienda_actual_info["rubro"]
@@ -1233,10 +1252,6 @@ def comparar_en_competencia_vtex(
         for fut in as_completed(futuros):
             registrar(fut.result())
 
-    precio_ml = consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta)
-    if precio_ml and precio_ml > 0:
-        por_grupo["mercadolibre"] = ("Mercado Libre", precio_ml, precio_ml)
-
     cant_grupos = len(por_grupo)
     if cant_grupos < MIN_GRUPOS_COMPARABLES:
         if es_precio_target and not es_escrutinio and cant_grupos == 1:
@@ -1247,18 +1262,15 @@ def comparar_en_competencia_vtex(
                 texto = f"\n📊 Ref. afuera desde {pesos(p_u)} en {nom_u}"
                 return True, texto, diff, 1, max(0, round(p_u - precio_oferta))
 
-        # Escape para modelos exclusivos / sin comparable (oficiales o juguetería)
+        # SOLO tiendas oficiales de marca o coleccionables pasan sin 2 comparables
         descuento_tienda = round(((precio_lista - precio_oferta) / precio_lista) * 100) if precio_lista > precio_oferta else 0
         es_oficial = tienda_actual_info["nombre"] in TIENDAS_OFICIALES_MARCA
         es_jugueteria = rubro_actual == "jugueteria"
-        if not es_escrutinio and (
+        if not es_escrutinio and not es_calz_sec and (
             (es_oficial and descuento_tienda >= DESC_EXCLUSIVO_OFICIAL)
             or (es_jugueteria and descuento_tienda >= DESC_EXCLUSIVO_JUGUETERIA)
-            or descuento_tienda >= DESC_EXCLUSIVO_GENERAL
         ):
-            etiqueta_excl = (
-                "tienda oficial" if es_oficial else ("coleccionable/juguetería" if es_jugueteria else "tienda verificada")
-            )
+            etiqueta_excl = "tienda oficial" if es_oficial else "coleccionable/juguetería"
             log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, f"EXCLUSIVO_{descuento_tienda}pct")
             texto = f"\n🏷️ <b>{descuento_tienda}% OFF directo</b> en {etiqueta_excl} (modelo exclusivo / sin stock en otras cadenas)"
             return True, texto, descuento_tienda, cant_grupos, max(0, round(precio_lista - precio_oferta))
@@ -1277,8 +1289,8 @@ def comparar_en_competencia_vtex(
         factor_req = min(FACTOR_COMPETENCIA_ESCRUTINIO, FACTOR_BUG_COMPETENCIA if es_modo_bug else 1.0)
     elif es_modo_bug:
         factor_req = FACTOR_BUG_COMPETENCIA
-    elif es_ropa_acc:
-        factor_req = 0.75
+    elif es_ropa_acc or es_calz_sec:
+        factor_req = 0.65
     elif es_precio_target:
         factor_req = FACTOR_TARGET_COMPETENCIA
     else:
@@ -1543,7 +1555,6 @@ def enviar_alerta_telegram(alerta):
 
 
 def enviar_resumen_2x1(vistos):
-    """Manda un solo mensaje por tienda y por día con sus 2x1 verificados."""
     with _promos_lock:
         pendientes = dict(_promos_2x1)
         _promos_2x1.clear()
@@ -1620,7 +1631,6 @@ def evaluar_lote_productos(
 
         previo_min, previo_ult, mediana, cant_dias = actualizar_historial(historial, uid, info["precio"])
 
-        # Detector de 2x1 NO inflado (solo si tenemos mediana histórica de 3+ días y no subió >5%)
         if detectar_2x1(prod) and mediana and info["precio"] <= (mediana * 1.05):
             with _promos_lock:
                 _promos_2x1.setdefault(nombre_tienda, {})[info["titulo"]] = (info["precio"], info["link"])
@@ -1638,6 +1648,8 @@ def evaluar_lote_productos(
         try:
             tag_target = detectar_precio_target(info["titulo"], info["precio"])
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
+            es_calz_sec = es_calzado_marca_secundaria(info["titulo"], info["marca"])
+            es_panales = es_panal(info["titulo"], info["categoria"])
             es_super = es_consumo_supermercado(info["titulo"], info["categoria"], nombre_tienda)
             es_auto = rubro == "jugueteria" and es_auto_escala(info["titulo"], info["marca"])
             tipo_perf = clasificar_producto_perfumeria(info["titulo"], info["categoria"], info["marca"]) if rubro == "perfumeria" else None
@@ -1645,6 +1657,8 @@ def evaluar_lote_productos(
 
             if es_super:
                 desc_min_req = DESCUENTO_MIN_SUPERMERCADO
+            elif es_panales:
+                desc_min_req = DESCUENTO_MIN_PANALES
             elif es_ropa_acc:
                 desc_min_req = DESCUENTO_MIN_ACCESORIOS_ROPA
             elif es_auto:
@@ -1663,7 +1677,7 @@ def evaluar_lote_productos(
                 DETECTAR_BUGS_PRECIO and previo_ult and info["precio"] <= (previo_ult * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -1677,7 +1691,7 @@ def evaluar_lote_productos(
 
             es_modo_bug = not (es_desc_normal or tag_target)
             if es_modo_bug and not es_caida_hist:
-                if stats["bugs_chequeados"] >= 25:
+                if stats["bugs_chequeados"] >= 20:
                     continue
                 stats["bugs_chequeados"] += 1
 
@@ -1705,7 +1719,9 @@ def evaluar_lote_productos(
                 comp_executor, tienda_info, uid, info["titulo"], info["marca"],
                 info["ean"], info["ref_id"], precio_real, info["precio_lista"],
                 seller_name=info["seller_name"], es_modo_bug=es_modo_bug,
-                es_precio_target=bool(tag_target), es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto)
+                es_precio_target=bool(tag_target),
+                es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto),
+                es_calz_sec=es_calz_sec,
             )
             if not es_real:
                 stats["falso_desc"] += 1
@@ -1850,7 +1866,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
 
 
 # ==============================================================================
-# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes + Filtro estricto DIMM/capacidad)
+# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
 def _hg_coincide_categoria(query, t_low):
     t_norm = normalizar_texto(t_low)
@@ -2019,8 +2035,8 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.14 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
-        f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.15 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
     vistos_raw = cargar_json(ARCHIVO_VISTOS, {})
@@ -2064,7 +2080,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.14")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.15")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
