@@ -12061,3 +12061,555 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-22 07:07:07,FARMAONLINE_8124478,Farmaonline,perfumeria,Fragancia inspire your mind edt for men 100 ml,19017,0,0,sin_comparable
 2026-12-22 07:07:08,FARMAONLINE_8133270,Farmaonline,perfumeria,Fragancia classic blue edt 100 ml,37486,0,2,sin_comparable
 2026-12-22 07:07:08,FARMAONLINE_8133271,Farmaonline,perfumeria,Fragancia classic homme edt 100 ml,37486,0,1,sin_comparable
+2026-12-22 08:06:58,CETROGAR_4884,Cetrogar,electro,"Celular Xiaomi Redmi A5 6.8"" 4GB 128GB Midnight Black Celular Xiaomi Redmi A5 6,8"" 4G",299999,0,1,sin_comparable
+2026-12-22 08:06:59,CETROGAR_4677,Cetrogar,electro,Horno eléctrico BGH BHE64M25N 65 lt,240999,254999,6,caro_vs_min
+2026-12-22 08:07:00,CETROGAR_4653,Cetrogar,electro,Impresora Epson Ecotank L3350 Multifunción Wifi,629999,578999,3,caro_vs_min
+2026-12-22 08:07:00,PARDO_120421,Pardo,electro,Polk Audio RC80i 2-Way Ceiling Speakers 8 Pulgadas Par,822268,0,0,sin_comparable
+2026-12-22 08:07:00,CETROGAR_4057,Cetrogar,electro,Heladera Whirlpool WRM42MK 386 L No Frost Inverter inoxidable,1099999,1189999,5,caro_vs_min
+2026-12-22 08:07:01,PARDO_120420,Pardo,electro,Polk Audio Atrium 4 Par Altavoces Exteriores Potente Bajo,766770,0,0,sin_comparable
+2026-12-22 08:07:01,CETROGAR_3488,Cetrogar,electro,Lavarropas Automático Codini AIAFE6010G 6 kg 1000 RPM Inverter Gris,659999,0,0,sin_comparable
+2026-12-22 08:07:01,PARDO_120419,Pardo,electro,Parlante Inalambrico Denon Home 150 NV 2024 Negro,711273,0,0,sin_comparable
+2026-12-22 08:07:02,CETROGAR_2880,Cetrogar,electro,Cocina Drean CD5603AN0 55cm multigas con encendido eléctrico negra,859999,749999,3,caro_vs_min
+2026-12-22 08:07:02,PARDO_120418,Pardo,electro,Reproductor CD Denon DCD-900NE para Cine en Casa Negro,1966194,0,0,sin_comparable
+2026-12-22 08:07:03,ONCITY_153212,On City,electro,"Smart Tv Led Samsung 65"" Uhd 4K 3840 X 2160 Un65u8000hgxzb",1399999,1299000,4,caro_vs_min
+2026-12-22 08:07:03,PARDO_120417,Pardo,electro,Tocadiscos Denon DP-29F con Ecualizador RIAA Integrado,724786,0,0,sin_comparable
+2026-12-22 08:07:03,NALDO_45137,Naldo,electro,Lavarropas Bgh 6kg Bwfe06w24ar 1000rpm Blanco Inverter A+++,665999,689999,5,caro_vs_min
+2026-12-22 08:07:03,CETROGAR_2819,Cetrogar,electro,Joystick Sony DualSense PS5 Gray Camo,149999,0,0,sin_comparable
+2026-12-22 08:07:04,PARDO_120416,Pardo,electro,Ganiza Smoothie Blender GB08 1300W 6-Leaf Blade Black,225387,0,0,sin_comparable
+2026-12-22 08:07:04,ONCITY_153052,On City,electro,Freezer Horizontal Gafa Fghi102b-S,510599,0,1,sin_comparable
+2026-12-22 08:07:04,NALDO_45117,Naldo,electro,"Aire Ventana Midea 3400w Frio ""D"" Mvf12cfn81f",799999,0,2,sin_comparable
+2026-12-22 08:07:04,ONCITY_152379,On City,electro,Celular Tcl K70 5G 5G 4 + 8 Gb 128 Gb Midnight Black,419999,299999,4,caro_vs_min
+2026-12-22 08:07:04,CETROGAR_2811,Cetrogar,electro,"Ventilador de Pie Liliana VPI32 Industrial 32"" 280 W",265999,263999,5,caro_vs_min
+2026-12-22 08:07:04,PARDO_120415,Pardo,electro,Película Polaroid Color I-Type - Pack de 40 Fotos (6010),274089,0,0,sin_comparable
+2026-12-22 08:07:05,PARDO_120414,Pardo,electro,Ventilador Portatil Heelkl 2026 Y2 4 Velocidades 25H,104586,0,0,sin_comparable
+2026-12-22 08:07:05,NALDO_44832,Naldo,electro,Set Ratan Outdoors 2 Sillones De 1 Cuerpo Y 1 Large+M.Ratona Negro Set Ratan Outdoors,399999,0,0,sin_comparable
+2026-12-22 08:07:05,CETROGAR_2805,Cetrogar,electro,Pileta Pelopincho 1043 2800 lt 270x160x65 cm,236999,0,2,sin_comparable
+2026-12-22 08:07:05,ONCITY_149788,On City,electro,"Smart Tv Qled Google Tcl 75"" Uhd 4K 3840 X 2160 75T6c",1999999,0,1,sin_comparable
+2026-12-22 08:07:06,PARDO_120413,Pardo,electro,Radio PRUNUS J-525 AM FM Batería 2500mAh Emergencias Micro,130249,0,0,sin_comparable
+2026-12-22 08:07:06,CETROGAR_2590,Cetrogar,electro,Celular ZTE Blade A56 PRO 4G 4GB 128GB Gray,259999,0,2,sin_comparable
+2026-12-22 08:07:06,NALDO_44447,Naldo,electro,Vajillero Henn Quartzo 4 Puertas Blanco Y Natural,176999,0,0,sin_comparable
+2026-12-22 08:07:06,ONCITY_148417,On City,electro,Heladera No Frost Inverter Drean 244L Rzn262pxarx0 Inox,949999,0,1,sin_comparable
+2026-12-22 08:07:07,CETROGAR_2465,Cetrogar,electro,Pava eléctrica digital HD9396/90 Philips doble capa 1.7 lt,94999,0,0,sin_comparable
+2026-12-22 08:07:07,ONCITY_148416,On City,electro,Heladera Side By Side Inverter Drean 436L Dsp472lkrss0 Inox,1649999,1399991,3,caro_vs_min
+2026-12-22 08:07:07,PARDO_120412,Pardo,electro,PersonalBlender Compact 600ml 50-Blade Jayrooot N98,102312,0,0,sin_comparable
+2026-12-22 08:07:07,NALDO_44444,Naldo,electro,"Juego De Comedor Henn Yara 1,6 M + 6 Sillas Malu",788999,0,0,sin_comparable
+2026-12-22 08:07:07,CETROGAR_2462,Cetrogar,electro,Streaming Stick HD Roku,79999,0,0,sin_comparable
+2026-12-22 08:07:08,ONCITY_143010,On City,electro,"Smart Tv Led Google Rca 65"" Uhd 4K 3840 X 2160 G65p7uhd",1199999,1199988,3,caro_vs_min
+2026-12-22 08:07:08,PARDO_120411,Pardo,electro,Baraja Española CDBXRA Briscas Puerto Rico 2 Decks Plata,98902,0,0,sin_comparable
+2026-12-22 08:07:08,ONCITY_142486,On City,electro,Celular Motorola Moto G47 5G 4 Gb 128 Gb Nfc Dual Sim Impenetrable,549999,529999,5,caro_vs_min
+2026-12-22 08:07:09,CETROGAR_2358,Cetrogar,electro,"Soporte de TV Fijo GUGGA GU-M30 32"" a 60""",29999,0,0,sin_comparable
+2026-12-22 08:07:09,NALDO_44085,Naldo,electro,TV Smart Hisense 32 A42k Smart Vidaa Led Hd Hdmi,359999,0,2,sin_comparable
+2026-12-22 08:07:09,PARDO_120410,Pardo,electro,Mezclador Pie Kraftsman KM50 DC 5.3 QT 4 Anexos Acero,886609,0,0,sin_comparable
+2026-12-22 08:07:09,CETROGAR_2280,Cetrogar,electro,Microondas Digital Atma 20lt MATDB20UBN Negro 700W,199999,195499,4,caro_vs_min
+2026-12-22 08:07:09,ONCITY_142485,On City,electro,Celular Motorola Moto G Max 5G 8 Gb 256 Gb Nfc Dual Sim Pantone Blue Atoll,899999,0,1,sin_comparable
+2026-12-22 08:07:10,PARDO_120409,Pardo,electro,Mezclador Masa FEPPO Pantalla Táctil Mezclador 5.6 QT,397543,0,0,sin_comparable
+2026-12-22 08:07:10,NALDO_43918,Naldo,electro,Lavarropas Midea 8kg Mf200w80wb/T-A1 1400rpm Titanio A+,809999,0,1,sin_comparable
+2026-12-22 08:07:10,PARDO_120408,Pardo,electro,Prisma Triangular De Cristal Óptico Young4us BL-SLJ-X2 150mm Paquete De 2,83812,0,0,sin_comparable
+2026-12-22 08:07:11,CETROGAR_2260,Cetrogar,electro,Lavarropas Philco PHLS67GN 5kg 700RPM CS gris Lavarropas Philco  PHLS67GN 5kg 700RPM ,469999,0,1,sin_comparable
+2026-12-22 08:07:11,NALDO_43855,Naldo,electro,Yogurtera Yelmo Yg-1708 1.4lts  8 Jarros,56999,0,0,sin_comparable
+2026-12-22 08:07:11,ONCITY_142022,On City,electro,Parlante Portatil Jbl Partybox On The Go 2,739999,0,2,sin_comparable
+2026-12-22 08:07:11,ONCITY_139887,On City,electro,Joystick Sony Dualsense Midnight Black,149999,149000,3,caro_vs_min
+2026-12-22 08:07:12,ONCITY_139432,On City,electro,Celular Samsung Galaxy A57 5G 8 Gb 256 Gb Nfc Dual Sim Navy,1499999,1439999,3,caro_vs_min
+2026-12-22 08:07:12,PARDO_120407,Pardo,electro,Fabricante Arepas Holstein Housewares 6 Ranuras,181888,0,0,sin_comparable
+2026-12-22 08:07:12,NALDO_43823,Naldo,electro,Aire acondicionado Split Rca 8500w Frío/Calor Inverter Tp8500inv SPLIT 8500W F/C INVE,2099999,0,1,sin_comparable
+2026-12-22 08:07:13,NALDO_42863,Naldo,electro,Lavasecarropas Lg 20 Kg Wd20egntspg,2099999,2449999,3,caro_vs_min
+2026-12-22 08:07:13,PARDO_120406,Pardo,electro,Licuadora Turelar Smoothies 2 Tazas 473ml Preparación,147238,0,0,sin_comparable
+2026-12-22 08:07:13,ONCITY_139429,On City,electro,Celular Samsung Galaxy A57 5G 8 Gb 256 Gb Nfc Dual Sim  Lilac,1499999,1439999,3,caro_vs_min
+2026-12-22 08:07:13,NALDO_42531,Naldo,electro,Freezer Horizontal Inelro 470 Lts Fih-550  Blanco,1133999,0,0,sin_comparable
+2026-12-22 08:07:13,PARDO_120405,Pardo,electro,Procesador de Alimentos Cuisinart FP-5 5 Tazas Plateado,232183,0,0,sin_comparable
+2026-12-22 08:07:14,ONCITY_130238,On City,electro,Heladera con Freezer Ciclica Gafa 252L Hgf252p Plata,619999,0,2,sin_comparable
+2026-12-22 08:07:14,CETROGAR_2236,Cetrogar,electro,Heladera SmartLife RFH260WH 252 L Con Freezer blanca,599999,0,0,sin_comparable
+2026-12-22 08:07:14,PARDO_120404,Pardo,electro,Dosmix Retro Bluetooth Speaker Vintage Decor Green,99669,0,0,sin_comparable
+2026-12-22 08:07:14,ONCITY_129043,On City,electro,Celular Motorola Moto G17 4G 4 Gb 256 Gb Nfc Bordeaux,449999,449999,6,caro_vs_min
+2026-12-22 08:07:14,NALDO_42433,Naldo,electro,"Ventilador industrial Liliana pared VVWI32 32"" 280W 3 VEL 32"" VVWI32 PARED IND. 280W ",255999,0,1,sin_comparable
+2026-12-22 08:07:15,ONCITY_129041,On City,electro,Celular Motorola Moto G17 4G 4 Gb 256 Gb Nfc Alaskan Blue,449999,449999,6,caro_vs_min
+2026-12-22 08:07:15,PARDO_120403,Pardo,electro,Radio PRUNUS J-618 AM FM Batería 2500mAh Salida Bluetooth,130249,0,0,sin_comparable
+2026-12-22 08:07:15,CETROGAR_2184,Cetrogar,electro,"Celular Motorola g77 PANTONE Black Olive 6.78"" 5G 256GB 8GB",799999,799999,5,caro_vs_min
+2026-12-22 08:07:15,ONCITY_128273,On City,electro,Joystick Ps5 Sony Dualsense White,149999,149000,3,caro_vs_min
+2026-12-22 08:07:15,NALDO_42263,Naldo,electro,Exhibidora Vertical Inelro MT17NG 470L R290 Blanca Exhibidora Blanca Vertical Inelro ,1424999,0,1,sin_comparable
+2026-12-22 08:07:15,CETROGAR_2180,Cetrogar,electro,"Celular Motorola G17 6.72"" 4GB 256GB PANTONE Alaskan Blue Celular Motorola G17 6.72"" ",449999,449999,6,caro_vs_min
+2026-12-22 08:07:16,ONCITY_127883,On City,electro,Celular Motorola Moto G77 5G 8 Gb 256 Gb Nfc Dual Sim Shaded Spruce,799999,799999,5,caro_vs_min
+2026-12-22 08:07:16,PARDO_120402,Pardo,electro,Licuadora Portátil Personal gardreg 0580 BPA-Libre 380ml,97404,0,0,sin_comparable
+2026-12-22 08:07:16,CETROGAR_2047,Cetrogar,electro,"Smart TV RCA R40GL100-F 40"" LED Google TV",505999,449999,4,caro_vs_min
+2026-12-22 08:07:16,NALDO_3908,Naldo,electro,"Soporte Tv Nakan SPL697i  40"" a 90"" C/Inclin. SOPORTE TV SPL697i  40"" A 90"" C/INCLINA",56999,0,0,sin_comparable
+2026-12-22 08:07:16,CETROGAR_1986,Cetrogar,electro,Heladera Gafa HGBF270P 254 L Con Freezer plateada,769999,739151,3,caro_vs_min
+2026-12-22 08:07:17,PARDO_120401,Pardo,electro,Película Polaroid I-Type Pack Doble (16 Fotos) 006009,158564,0,0,sin_comparable
+2026-12-22 08:07:17,NALDO_3508,Naldo,electro,Freezer Horizontal Inelro 455l 2p Bco FreezerInelroFIH-550,1480999,0,0,sin_comparable
+2026-12-22 08:07:17,CETROGAR_1945,Cetrogar,electro,Aire Acondicionado portátil Hauser A016 frio calor 2600W Aire Acondicionado portátil ,539999,0,0,sin_comparable
+2026-12-22 08:07:17,PARDO_120400,Pardo,electro,Modulo Conductor Govee H706A/B Blanco Extiende Luces,132514,0,0,sin_comparable
+2026-12-22 08:07:17,NALDO_2744,Naldo,electro,Ventilador Turbo Liliana 20” 90W Turbo Reclinable VentiladorTurboLilianaVTF20P,83199,86999,3,caro_vs_min
+2026-12-22 08:07:18,ONCITY_121072,On City,electro,Celular Nubia Air Z2468n 5G 8 Gb 256 Gb Nfc Titanium Black,499999,0,2,sin_comparable
+2026-12-22 08:07:18,CETROGAR_1935,Cetrogar,electro,Ventilador Turbo 16'' moddo MOTF16,43999,49596,3,caro_vs_min
+2026-12-22 08:07:18,NALDO_2736,Naldo,electro,Ventilador Pie Liliana 32” 280W Industrial VPI32 VentiladorPieLilianaVPI32,263999,265999,5,caro_vs_min
+2026-12-22 08:07:18,PARDO_120399,Pardo,electro,Binoculares Niños Scotamalone 4x30 Verde,73619,0,0,sin_comparable
+2026-12-22 08:07:18,ONCITY_100565,On City,electro,Multifuncion Epson Ecotank L4360,751999,0,1,sin_comparable
+2026-12-22 08:07:18,NALDO_2723,Naldo,electro,Ventilador Pie Liliana 20” 90W 3 Aspas Metal VentiladorPieLilianaVPM2016,139999,139999,4,caro_vs_min
+2026-12-22 08:07:19,CETROGAR_1905,Cetrogar,electro,"Smart TV RCA R32GL100 32"" LED Google",339999,319999,4,caro_vs_min
+2026-12-22 08:07:19,PARDO_120398,Pardo,electro,Película Polaroid I-Type 48 Fotos (6596),318261,0,0,sin_comparable
+2026-12-22 08:07:19,NALDO_1801,Naldo,electro,Cubre pileta y base protectora  Pelopincho 1043 Cubrepiletaybasepelopincho1043,31999,0,0,sin_comparable
+2026-12-22 08:07:20,ONCITY_97607,On City,electro,Azucar Ledesma 1kg Azucar Ledesma 1 Kg,2188,0,0,sin_comparable
+2026-12-22 08:07:20,PARDO_120397,Pardo,electro,Kit Luces LED Lego Battle Bus 77073 flashebrick 5F0006,135996,0,0,sin_comparable
+2026-12-22 08:07:20,NALDO_1799,Naldo,electro,Cubre pileta y base protectora Pelopincho 1102 Cubrepiletaybasepelopincho1102,63999,0,0,sin_comparable
+2026-12-22 08:07:20,CETROGAR_1859,Cetrogar,electro,"Smart TV TCL 32S5K 32"" QLED Google TV",399999,399000,4,caro_vs_min
+2026-12-22 08:07:20,ONCITY_97126,On City,electro,Fideos Fettuccini Don Vicente 500gr Fideos Don Vicente Fettuccini 500 Gr,3736,3949,3,caro_vs_min
+2026-12-22 08:07:20,NALDO_1781,Naldo,electro,Bordeadora Tramontina Ap1000T 1000W 220V 280Mm Diam. Corte Bordeadoratramontina79634/,109999,0,1,sin_comparable
+2026-12-22 08:07:21,CETROGAR_1795,Cetrogar,electro,Freezer Hauser BD300 blanco 293 lt Inverter,779999,0,0,sin_comparable
+2026-12-22 08:07:22,NALDO_1433,Naldo,electro,Freezers Inelro 280 Lts Fih-350 Inverter Horizontal Blanco,755999,899999,5,caro_vs_min
+2026-12-22 08:07:22,ONCITY_96605,On City,electro,Fideos Spaghetti Matarazzo N3 500gr Fideos Matarazzo Spaghetti N?3 500 Gr,2309,1732,3,caro_vs_min
+2026-12-22 08:07:22,ONCITY_96385,On City,electro,Yerba Mate Union Bajo Contenido de Polvo 4 flex 500gr Yerba Mate Union Bajo Contenido,3650,0,1,sin_comparable
+2026-12-22 08:07:23,NALDO_51232,Naldo,electro,Smart TV Noblex 50 Dv50x8580 4k Bt Google Tv,649999,699999,4,caro_vs_min
+2026-12-22 08:07:23,ONCITY_96134,On City,electro,Papas Fritas Krachitos Corte Tradicional 275gr Papas Fritas Krachitos Corte Tradicion,6900,0,1,sin_comparable
+2026-12-22 08:07:24,NALDO_51172,Naldo,electro,Heladera Smartlife Minibar Blanca 67l Sl-Rmb070wh,276999,0,1,sin_comparable
+2026-12-22 08:07:25,NALDO_51155,Naldo,electro,Kit Grooming Philco Cb8875se 15 Piezas Usb,24999,0,1,sin_comparable
+2026-12-22 08:07:42,CASTILLO_7541,Castillo,electro,Base de Sommier Kappesberg Suede Marrom 138x188x30 cm,183931,0,0,sin_comparable
+2026-12-22 08:07:43,CASTILLO_7518,Castillo,electro,Estantería Esquinera Industrial Kappesberg LI022-CNPRF,135288,0,0,sin_comparable
+2026-12-22 08:07:43,CASTILLO_7507,Castillo,electro,Impresora Multifunción Epson  EcoTank L3350,753099,0,0,sin_comparable
+2026-12-22 08:07:44,ONCITY_149162,On City,electro,Contenedor Térmico Asobu Bestie Vianda Acero Inox 600ml Vaca,91875,0,0,sin_comparable
+2026-12-22 08:07:44,CASTILLO_7503,Castillo,electro,Horno Eléctrico BGH BHE55M25N 55Ltrs,225574,0,0,sin_comparable
+2026-12-22 08:07:44,CASTILLO_7499,Castillo,electro,Lavarropas TCL P6065FLW Inverter 6.5KG Blanco,657271,0,0,sin_comparable
+2026-12-22 08:07:45,CASTILLO_7486,Castillo,electro,Licuadora Moulinex Optimix Plus Blanca 2L,72047,0,0,sin_comparable
+2026-12-22 08:07:45,CASTILLO_7485,Castillo,electro,Licuadora Moulinex LM871D10 Perfect Mix  2L,267632,0,0,sin_comparable
+2026-12-22 08:07:46,CASTILLO_7482,Castillo,electro,Licuadora Moulinex LN2808A0  Powermix 2L Licuadora Moulinex LN2808A0 Powermix 2L,82341,0,0,sin_comparable
+2026-12-22 08:07:46,COPPEL_42044,Coppel,electro,Remera Adidas Essentials Logo Pequeño Tejido Jersey,39999,0,0,sin_comparable
+2026-12-22 08:07:46,CASTILLO_7481,Castillo,electro,Licuadora Moulinex LN2801A0 Powermix Blanca,82341,0,0,sin_comparable
+2026-12-22 08:07:47,COPPEL_41646,Coppel,electro,Botines Puma Ultra 6 Play TT Negro Hombre,89999,0,0,sin_comparable
+2026-12-22 08:07:47,CASTILLO_7465,Castillo,electro,Auriculares JBL Tune Flex 2 Blanco,269299,0,0,sin_comparable
+2026-12-22 08:07:47,COPPEL_40386,Coppel,electro,Cortina Blackout Roller 160x130 Atma Home Blanco 94CBRAH160PI,46999,0,0,sin_comparable
+2026-12-22 08:07:48,CASTILLO_7455,Castillo,electro,Horno Electrico Alpaca ALPHE-65L - 65Lts,350666,0,0,sin_comparable
+2026-12-22 08:07:48,COPPEL_40385,Coppel,electro,Cortina Blackout Roller 120x120 Atma Home Blanco 94CBRAH120PI,35999,0,0,sin_comparable
+2026-12-22 08:07:48,CASTILLO_7453,Castillo,electro,Armario Industrial Kappesberg LI047 OWDR,297474,0,0,sin_comparable
+2026-12-22 08:07:48,COPPEL_40046,Coppel,electro,Celular Motorola Moto G06  4GB 64GB NFC Naranja,259999,0,0,sin_comparable
+2026-12-22 08:07:49,CASTILLO_7448,Castillo,electro,Armario Industrial Kappesberg LI048 Off White,377206,0,0,sin_comparable
+2026-12-22 08:07:49,COPPEL_39595,Coppel,electro,"Smart TV 43"" BGH B4326FG5G Full HD Google TV",529999,0,0,sin_comparable
+2026-12-22 08:07:49,COPPEL_38997,Coppel,electro,"Smart TV Samsung 55"" QLED 4K QN55Q6FAAGCZB",1049999,0,0,sin_comparable
+2026-12-22 08:07:49,CASTILLO_7447,Castillo,electro,Respaldo de Cama Sommier Kappesberg CAB010/AO35 140cm,189629,0,0,sin_comparable
+2026-12-22 08:07:50,COPPEL_38636,Coppel,electro,Zapatillas Puma Carina Mia Negro Mujer,89999,0,0,sin_comparable
+2026-12-22 08:07:50,CASTILLO_7442,Castillo,electro,Colchón de Espuma Kappesberg Carmine 158×198×32 cm,532102,0,0,sin_comparable
+2026-12-22 08:07:50,COPPEL_38449,Coppel,electro,Botines Deportivo Adidas III Tf Niños,79999,0,0,sin_comparable
+2026-12-22 08:07:50,CASTILLO_7439,Castillo,electro,Base de Sommier Kappesberg Baul 138x188x30 A033,415081,0,0,sin_comparable
+2026-12-22 08:07:51,COPPEL_38331,Coppel,electro,Celular Motorola G17 4GB 128GB  Arándano,379999,0,0,sin_comparable
+2026-12-22 08:07:51,CASTILLO_7431,Castillo,electro,Joystick Sony Ps5 Dualsense Mindnight Black,219999,149000,3,caro_vs_min
+2026-12-22 08:07:51,COPPEL_37776,Coppel,electro,Zapatillas Adidas Park St 2.0 Hombre,79999,0,0,sin_comparable
+2026-12-22 08:07:51,CASTILLO_7424,Castillo,electro,"Celular Samsung Galaxy A17 6.7"" 4GB 128GB Negro",586099,469999,3,caro_vs_min
+2026-12-22 08:07:52,CASTILLO_7420,Castillo,electro,Respaldo de Cama Sommier Kappesberg CAB010/AO27 140cm,189629,0,0,sin_comparable
+2026-12-22 08:07:52,COPPEL_37755,Coppel,electro,Smartwatch Aiwa AW-SMW101N Negro,39999,0,0,sin_comparable
+2026-12-22 08:07:53,CASTILLO_7417,Castillo,electro,Joystick Sony Ps5 Dualsense Hyperpop Green,249699,0,2,sin_comparable
+2026-12-22 08:07:53,COPPEL_37000,Coppel,electro,Aire acondicionado split TCL TACA 5400 ELITE  4644 frig,1039999,0,0,sin_comparable
+2026-12-22 08:07:53,COPPEL_35022,Coppel,electro,SILLA ALTA MOR 2058 BLANCO,34999,0,0,sin_comparable
+2026-12-22 08:07:54,CASTILLO_7413,Castillo,electro,Joystick Sony Ps5 Dualsense Techno Red,249699,0,2,sin_comparable
+2026-12-22 08:07:54,EASY_1277378,Easy,electro,Placa PVC 20 Cm x 3 Mts x 10 Mm Blanco 5 Un Fracas,34765,0,0,sin_comparable
+2026-12-22 08:07:54,COPPEL_34531,Coppel,electro,"Smart Led TV 58"" 4K Philips 58PUD7310/77",969999,0,0,sin_comparable
+2026-12-22 08:07:55,CARREFOUR_704568,Carrefour,electro,Supremas de pollo x kg,4495,0,0,sin_comparable
+2026-12-22 08:07:55,EASY_1218011,Easy,electro,Seña de Bolsón Para Aridos,9800,0,0,sin_comparable
+2026-12-22 08:07:55,CASTILLO_7412,Castillo,electro,Joystick Sony Ps5 Dualsense Grey Camo,219999,0,2,sin_comparable
+2026-12-22 08:07:56,CASTILLO_7407,Castillo,electro,Minicomponente RCA JOY28X 8000W PMPO,373699,0,0,sin_comparable
+2026-12-22 08:07:56,CARREFOUR_704564,Carrefour,electro,Cuarto trasero de pollo x kg,2145,0,0,sin_comparable
+2026-12-22 08:07:56,EASY_1216156,Easy,electro,Caño Termofusión PN20 25 Mm X 4 Mts Polipropileno Tubofusion,8800,0,0,sin_comparable
+2026-12-22 08:07:56,CASTILLO_7406,Castillo,electro,Base de Sommier Kappesberg Baul 138x188x30 AO50,415081,0,0,sin_comparable
+2026-12-22 08:07:56,COPPEL_34265,Coppel,electro,Ojotas Adidas Adilette Aqua Mujer,54999,0,0,sin_comparable
+2026-12-22 08:07:57,CARREFOUR_704562,Carrefour,electro,Pechuga de pollo congelada x kg,5992,0,0,sin_comparable
+2026-12-22 08:07:57,EASY_1210378,Easy,electro,Ladrillo Telgopor 12.5x42x100 Cm Estisol,5500,0,0,sin_comparable
+2026-12-22 08:07:57,COPPEL_32585,Coppel,electro,Zapatillas Head Detroit Azul Hombre,39999,0,0,sin_comparable
+2026-12-22 08:07:57,CASTILLO_7403,Castillo,electro,Placard Kappesberg CB03T59 Canela/Off-white,956946,0,0,sin_comparable
+2026-12-22 08:07:58,CARREFOUR_704559,Carrefour,electro,Cuarto trasero congelado x kg,2145,0,0,sin_comparable
+2026-12-22 08:07:58,EASY_1210377,Easy,electro,Ladrillo Telgopor 10x42x100 Cm Estisol,4275,0,0,sin_comparable
+2026-12-22 08:07:58,COPPEL_28699,Coppel,electro,"Smart TV Philips 43"" Full HD 43PFD6910",519999,0,0,sin_comparable
+2026-12-22 08:07:59,EASY_1204171,Easy,electro,Reposera Rattan Polipropileno 187x58 Cm Gris Keter,139990,0,0,sin_comparable
+2026-12-22 08:07:59,COPPEL_28698,Coppel,electro,"Smart TV Philips 32"" HD 32PHD6910",359999,0,0,sin_comparable
+2026-12-22 08:08:00,CARREFOUR_703700,Carrefour,electro,Insecticida Raid Mata Moscas y Mosquitos Nueva Fórmula x2 más rápido en Aerosol 370 m,5186,0,2,sin_comparable
+2026-12-22 08:08:00,EASY_1201777,Easy,electro,Hierro Redondo Adn 8 Mm X 12 Mts Acindar,11650,0,0,sin_comparable
+2026-12-22 08:08:00,COPPEL_26787,Coppel,electro,Joystick Sony PS5 Dualsense Chroma Pearl Amer,159999,0,0,sin_comparable
+2026-12-22 08:08:00,EASY_1193414,Easy,electro,Tierra Fértil 40 Lts Roots,9192,0,0,sin_comparable
+2026-12-22 08:08:01,COPPEL_26545,Coppel,electro,Casa de Muñecas Armable Belula 3 Niveles 129 Piezas,47999,0,0,sin_comparable
+2026-12-22 08:08:01,EASY_1136929,Easy,electro,Cerámico para Piso 50X50 Cm Beige Simil Madera Bologna Cerámica Cañuelas,34488,0,0,sin_comparable
+2026-12-22 08:08:01,COPPEL_24804,Coppel,electro,Aire Acondicionado Split LG Artcool Inverter Frío/Calor S4-W24K2RPE,2599999,0,0,sin_comparable
+2026-12-22 08:08:01,CARREFOUR_694755,Carrefour,electro,Mayonesa Clásica Hellmanns sin tacc doypack 475 g.,3089,0,2,sin_comparable
+2026-12-22 08:08:02,CARREFOUR_686930,Carrefour,electro,Cerveza blanca Stella Artois 473 ml,4289,3833,3,caro_vs_min
+2026-12-22 08:08:02,COPPEL_23576,Coppel,electro,Plancha Remington S9600 Alisador Silk Cerámica Profesional,89999,0,0,sin_comparable
+2026-12-22 08:08:02,EASY_1121973,Easy,electro,Bolsa de Arena Fina 20 Dm3 Distribuidora Don Tino,4400,0,0,sin_comparable
+2026-12-22 08:08:02,COPPEL_22753,Coppel,electro,"Valija Grande Startravel Hong Kong 28"" Negra",99999,0,0,sin_comparable
+2026-12-22 08:08:02,CARREFOUR_679521,Carrefour,electro,Leche La Serenísima ultra entera multivit 3% sachet 1 lt,2200,0,2,sin_comparable
+2026-12-22 08:08:03,EASY_1021188,Easy,electro,Pileta de Lona 8000 Lts 80X225X445 Cm 1076 Pelopincho Pileta Pelopincho 1076 8000L 80,495990,0,1,sin_comparable
+2026-12-22 08:08:03,CARREFOUR_678863,Carrefour,electro,Dulce de leche clásico La Serenísima 400 g.,4175,4179,3,caro_vs_min
+2026-12-22 08:08:03,COPPEL_18986,Coppel,electro,Ventilador Turbo Protalia VB 16T,49999,0,0,sin_comparable
+2026-12-22 08:08:03,EASY_2274013,Easy,electro,Escalera Multiproposito 16 Pasos Robust,169915,0,0,sin_comparable
+2026-12-22 08:08:04,CARREFOUR_669429,Carrefour,electro,Yerba mate Playadito suave con palo 1 kg.,5209,0,1,sin_comparable
+2026-12-22 08:08:04,CARREFOUR_668363,Carrefour,electro,Yerba mate Mañanita bajo polvo 4flex 1 kg.,5749,5890,3,caro_vs_min
+2026-12-22 08:08:04,EASY_1621338,Easy,electro,Pileta de Lona 4500 Lts 75X200X300 Cm 1055 Pelopincho,312990,0,2,sin_comparable
+2026-12-22 08:08:05,CARREFOUR_665462,Carrefour,electro,Cerveza blanca Quilmes sin alcohol 473 ml,2215,0,2,sin_comparable
+2026-12-22 08:08:05,EASY_1539044,Easy,electro,porcelanato manhattan white h4 80x80,61820,0,0,sin_comparable
+2026-12-22 08:08:06,CARREFOUR_652327,Carrefour,electro,Cerveza rubia Corona 330 ml,4889,0,2,sin_comparable
+2026-12-22 08:08:06,EASY_1533063,Easy,electro,Línea Armada 2 Módulos Negro 25 A Monaco Macroled,4990,0,1,sin_comparable
+2026-12-22 08:08:06,EASY_1532500,Easy,electro,Aire Acondicionado Frio/Calor 5000 Fg Inverter 5500 W Phin55Ha2An Philco Aire Acondic,1325996,1249999,4,caro_vs_min
+2026-12-22 08:08:06,CARREFOUR_647989,Carrefour,electro,Queso cremoso La Paulina x kg.,5260,0,0,sin_comparable
+2026-12-22 08:08:07,EASY_1527287,Easy,electro,ceramico trivento 61x61 1ra Ceramico Trivento 61x61 Cm Beige Alberdi,35400,0,0,sin_comparable
+2026-12-22 08:08:07,CARREFOUR_646568,Carrefour,electro,Queso cremoso Cremac x kg.,2998,0,0,sin_comparable
+2026-12-22 08:08:08,EASY_1527285,Easy,electro,ceramico calia gris 61x61 1ra,35400,0,0,sin_comparable
+2026-12-22 08:08:08,CARREFOUR_638402,Carrefour,electro,Sidra Real etiqueta blanca 750 cc.,5950,0,1,sin_comparable
+2026-12-22 08:08:08,CARREFOUR_636689,Carrefour,electro,"Gaseosa cola Coca Cola Zero 1,75 lts",5650,5363,3,caro_vs_min
+2026-12-22 08:08:08,EASY_1524994,Easy,electro,ceramica apiano marrón 51x51 1ra,24190,0,0,sin_comparable
+2026-12-22 08:08:09,CARREFOUR_632672,Carrefour,electro,Cerveza rubia Andes Origen 473 ml,3520,3490,3,caro_vs_min
+2026-12-22 08:08:09,EASY_1520474,Easy,electro,Cerámico para Piso/Pared 51x51 Cm Beige Cuzco Alberdi,21771,0,0,sin_comparable
+2026-12-22 08:08:09,CARREFOUR_630100,Carrefour,electro,Bebida energizante Speed 473 ml,3045,0,1,sin_comparable
+2026-12-22 08:08:10,EASY_1517934,Easy,electro,Cerámico para Piso 61x122 Cm Gris Viterbo Allpa,38150,0,0,sin_comparable
+2026-12-22 08:08:10,CARREFOUR_629865,Carrefour,electro,Papel higiénico hoja simple Carrefour Essential 4 x 30 mts,2190,0,0,sin_comparable
+2026-12-22 08:08:10,CARREFOUR_615379,Carrefour,electro,Jabón de Tocador Dove Original Multipack x3 90 grs,7655,7590,3,caro_vs_min
+2026-12-22 08:08:10,EASY_1517933,Easy,electro,Jericó Onix 61x122 Cm 1Ra,38150,0,0,sin_comparable
+2026-12-22 08:08:11,CARREFOUR_614506,Carrefour,electro,Cerveza negra Quilmes Stout 473 ml,2800,0,2,sin_comparable
+2026-12-22 08:08:11,EASY_1514122,Easy,electro,ceramica 51x51 arcadia plata 2.08m2,24190,0,0,sin_comparable
+2026-12-22 08:08:12,CARREFOUR_524617,Carrefour,electro,Crema de leche Carrefour Classic 200 ml,2270,0,0,sin_comparable
+2026-12-22 08:08:12,EASY_1513577,Easy,electro,Cerámico para Piso/Pared 36x36 Cm Marfil Cantara Allpa,26820,0,0,sin_comparable
+2026-12-22 08:08:12,CARREFOUR_518187,Carrefour,electro,"Agua saborizada limoneto H2OH con gas 2,25 lts",2819,0,2,sin_comparable
+2026-12-22 08:08:13,EASY_1513431,Easy,electro,Revestimiento Cerámico 60x60 Cm Acero Basalto Cerámica Cortines Revestimiento Cerámic,29760,0,0,sin_comparable
+2026-12-22 08:08:13,CARREFOUR_495133,Carrefour,electro,Manteca Classic calidad extra 200 g.,3551,0,0,sin_comparable
+2026-12-22 08:08:13,MASONLINE_216313,MasOnline,electro,Carrito De Playa Negro Aluminio,60000,0,1,sin_comparable
+2026-12-22 08:08:16,MASONLINE_162111,MasOnline,electro,Leche Descremada Tregar Larga Vida 1 L,2839,0,1,sin_comparable
+2026-12-22 08:08:17,MASONLINE_161302,MasOnline,electro,Mantecol 253 G,8239,0,0,sin_comparable
+2026-12-22 08:08:18,MASONLINE_160510,MasOnline,electro,Leche Entera La Serenísima Multivitaminas 3% 1 L,2229,0,2,sin_comparable
+2026-12-22 08:08:18,MASONLINE_146415,MasOnline,electro,Leche Descremada La Serenísima Multivitaminas 1% 1 L,2229,0,2,sin_comparable
+2026-12-22 08:08:19,MASONLINE_111747,MasOnline,electro,Cuadrada Feteada De Novillito Envasado Al Vacío 800g,16319,0,0,sin_comparable
+2026-12-22 08:08:19,MASONLINE_39652,MasOnline,electro,Sidra Del Valle Ananá 710ml,4199,0,2,sin_comparable
+2026-12-22 08:08:20,MASONLINE_14811,MasOnline,electro,Aceite De Girasol Cañuelas 1.5 L,6989,6985,3,caro_vs_min
+2026-12-22 08:08:20,MASONLINE_13745,MasOnline,electro,Aceite De Girasol Natura 1.5 L,5975,7390,3,caro_vs_min
+2026-12-22 08:08:22,MASONLINE_13108,MasOnline,electro,Galletitas Oblea Rellena Opera 220 Gr,3209,0,2,sin_comparable
+2026-12-22 08:08:22,MASONLINE_11907,MasOnline,electro,Queso Crema La Paulina Tradicional 290 G,3829,0,2,sin_comparable
+2026-12-22 08:08:23,MASONLINE_8462,MasOnline,electro,Leche Descremada Ilolay 1 Lt,2799,0,1,sin_comparable
+2026-12-22 08:08:23,MASONLINE_2233,MasOnline,electro,Queso Rallado La Paulina 150g,7399,0,2,sin_comparable
+2026-12-22 08:08:24,MASONLINE_1284,MasOnline,electro,Cerveza En Lata Heineken 473cc,4299,3866,3,caro_vs_min
+2026-12-22 08:08:25,MASONLINE_596,MasOnline,electro,Gaseosa Coca Cola Original 354ml,2809,0,2,sin_comparable
+2026-12-22 08:08:25,MASONLINE_546,MasOnline,electro,Cerveza Clasica Quilmes Retornable 1 L,4769,0,2,sin_comparable
+2026-12-22 08:08:27,MASONLINE_201,MasOnline,electro,Cerveza Rubia Brahma 473ml,2949,0,1,sin_comparable
+2026-12-22 08:08:28,MASONLINE_82,MasOnline,electro,Vino Tinto Bivarietal Viñas De Balbo 1.25lt,2799,0,1,sin_comparable
+2026-12-22 08:08:28,MASONLINE_247760,MasOnline,electro,Leche Fresca La Serenisima Protein 1l,2479,0,2,sin_comparable
+2026-12-22 08:08:29,MASONLINE_247759,MasOnline,electro,Leche Fresca La Serenisima Zero Lactosa 1l,2479,0,2,sin_comparable
+2026-12-22 08:08:29,MASONLINE_237200,MasOnline,electro,Leche En Polvo Santa Clara Instantánea 800 G,9999,0,0,sin_comparable
+2026-12-22 08:08:30,MASONLINE_235862,MasOnline,electro,Yogur Griego Yogurísimo Vainilla 140g,2539,0,2,sin_comparable
+2026-12-22 08:08:30,MASONLINE_232298,MasOnline,electro,Rollo De Cocina Sol Mayor 200 Paños 1 U,2559,0,0,sin_comparable
+2026-12-22 08:08:40,CARREFOUR_1765377,Carrefour,electro,Silla Eames Ideal Comedor Living  Color Gris  (SIL-107),75785,0,0,sin_comparable
+2026-12-22 08:09:11,ARREDO_18120,Arredo,electro,Funda de Almohadón Flor x Nico de Caro Color Gris - 60X60,22990,0,0,sin_comparable
+2026-12-22 08:09:16,SPORTING_62634,Sporting,deportes,Remera Fila Letter Outline De Hombre Color: Blanco - Talle: L,24999,0,2,sin_comparable
+2026-12-22 08:09:18,SPORTING_62378,Sporting,deportes,Zapatillas Urbanas Nike Air Force 1 '07 de Hombre Color: Blanco - Talle: 44,259999,0,2,sin_comparable
+2026-12-22 08:09:19,SPORTING_62273,Sporting,deportes,Camiseta adidas River Plate Alternativa 2 25/26 De Hombre Color: Purpura - Talle: XL,134999,89999,4,caro_vs_min
+2026-12-22 08:09:20,SPORTING_62238,Sporting,deportes,Zapatillas Running Puma Flyer Lite 3 de Hombre Color: Gris - Talle: 41.5,64999,0,1,sin_comparable
+2026-12-22 08:09:21,SPORTING_62096,Sporting,deportes,Camiseta adidas River Plate Titular Slim Fit 25/26 De Hombre Color: Blanco - Talle: S,134999,0,1,sin_comparable
+2026-12-22 08:09:22,SPORTING_59540,Sporting,deportes,Zapatillas Urbanas adidas Streettalk Unisex Color: Negro - Talle: 41,139999,109999,3,caro_vs_min
+2026-12-22 08:09:22,SPORTING_59325,Sporting,deportes,Zapatillas Urbanas Puma Suffle Downtown Unisex Color: Blanco - Talle: 43.5,78999,37999,4,caro_vs_min
+2026-12-22 08:09:23,SPORTING_58915,Sporting,deportes,Medias Puma Invisible Sneaker X3 Unisex Color: Multicolor - Talle: 1,14999,0,2,sin_comparable
+2026-12-22 08:09:24,SPORTING_58779,Sporting,deportes,Medias Puma Lifestyle Quarter X2 De Hombre Color: Negro - Talle: Único,10999,9999,3,caro_vs_min
+2026-12-22 08:09:24,ARREDO_16492,Arredo,electro,Funda de Almohadón con Pestaña Algodón Blend Flor Esmeralda Color Blanco - 60X70,24990,0,0,sin_comparable
+2026-12-22 08:09:25,ARREDO_15175,Arredo,electro,Funda de Almohadón con Pestañas Algodón Peinado Soul Color Verde oscuro - 60X70,37990,0,0,sin_comparable
+2026-12-22 08:09:25,SPORTING_57318,Sporting,deportes,Zapatillas Urbanas Puma Court Classic Clean Unisex Color: Blanco - Talle: 45,94999,0,2,sin_comparable
+2026-12-22 08:09:26,SPORTING_56453,Sporting,deportes,Zapatillas Running Puma Flyer Lite 3 Unisex Color: Negro - Talle: 43.5,67999,37999,3,caro_vs_min
+2026-12-22 08:09:26,GRID_57648,Grid,deportes,MUSCULOSA MITCHELL & NESS EVERGREEN C. M.GRIZZLIES HOMBRE 023-0687/S  *,179999,0,1,sin_comparable
+2026-12-22 08:09:26,SPORTING_56004,Sporting,deportes,Zapatillas Running adidas Duramo SL 2 de Mujer Color: Negro - Talle: 36.5,139999,109999,4,caro_vs_min
+2026-12-22 08:09:27,SPORTING_55368,Sporting,deportes,Zapatillas Running adidas Runblaze 5 de Mujer 39.5 (UK 7.5),99999,0,1,sin_comparable
+2026-12-22 08:09:28,GRID_57620,Grid,deportes,SHORT JORDAN FLIGHT HOMBRE 302-3518/M  *,149999,0,1,sin_comparable
+2026-12-22 08:09:28,SPORTING_52587,Sporting,deportes,Zapatillas Running Puma Pounce Lite de Hombre Color: Negro - Talle: 41.5,79199,37999,4,caro_vs_min
+2026-12-22 08:09:28,ARREDO_14697,Arredo,electro,Set de Regalo para Bebé Estrellitas Color Blanco - UNICO,22990,0,0,sin_comparable
+2026-12-22 08:09:28,SPORTING_52015,Sporting,deportes,Zapatillas Running adidas Duramo SL 2 de Hombre Color: Negro - Talle: 45,139999,109999,4,caro_vs_min
+2026-12-22 08:09:28,GRID_57606,Grid,deportes,ZAPATILLAS JORDAN AIR 1 LOW SE HOMBRE 328-1381/07 *,289999,0,1,sin_comparable
+2026-12-22 08:09:29,NEWSPORT_77370,Newsport,deportes,"Zapatillas Nike Tenis Court Lite Mujer 39,5",169999,0,1,sin_comparable
+2026-12-22 08:09:29,ARREDO_14915,Arredo,electro,Cesto para Baño con Tapa Liso Color Negro - UNICO,62990,0,0,sin_comparable
+2026-12-22 08:09:29,NEWSPORT_77365,Newsport,deportes,Chinelas Puma Popcat 20 Go Unisex 45,54999,37999,4,caro_vs_min
+2026-12-22 08:09:29,SPORTING_41251,Sporting,deportes,Medias Tifox Antideslizante Kick Off Unisex Color: Blanco - Talle: Único,7999,0,0,sin_comparable
+2026-12-22 08:09:29,GRID_57543,Grid,deportes,ZAPATILLAS JORDAN AIR 1 LOW G HOMBRE 328-1380/07.5,299999,0,1,sin_comparable
+2026-12-22 08:09:30,ARREDO_16332,Arredo,electro,Alfombra de baño Waffle Doble Color Natural - 50X80,57990,0,0,sin_comparable
+2026-12-22 08:09:30,SPORTING_23378,Sporting,deportes,Chinelas adidas Adilette Aqua de Niños Color: Negro - Talle: 31.5,44999,0,2,sin_comparable
+2026-12-22 08:09:30,SPORTING_18092,Sporting,deportes,Chinelas adidas Adilette Aqua Unisex Color: Azul - Talle: 35.5,54999,37999,4,caro_vs_min
+2026-12-22 08:09:31,NEWSPORT_77313,Newsport,deportes,"Zapatillas Adidas Cloudfoam Cuxxion Lounge Hombre 38,5",119999,0,1,sin_comparable
+2026-12-22 08:09:31,GRID_57504,Grid,deportes,GORRA MITCHELL & NESS  HOMBRE 028-0340/0  *,44999,0,1,sin_comparable
+2026-12-22 08:09:31,NEWSPORT_77296,Newsport,deportes,Zapatillas Puma Running Flyer Lite 4 Unisex 43,89999,49999,4,caro_vs_min
+2026-12-22 08:09:32,SPORTING_72957,Sporting,deportes,Zapatillas Training adidas Dropset 4 de Mujer Color: Rosa - Talle: 36.5,249999,0,1,sin_comparable
+2026-12-22 08:09:32,GRID_57391,Grid,deportes,OJOTAS NIKE KOBE HYPER ROYAL HOMBRE 328-1367/07 *,99999,0,1,sin_comparable
+2026-12-22 08:09:32,NEWSPORT_77209,Newsport,deportes,"Chinelas Puma Cool Cat 3.0 Unisex 34,5",54999,0,1,sin_comparable
+2026-12-22 08:09:33,ARREDO_15350,Arredo,electro,Bolsa de Compras Tote Bag Disney New Toy Story Color Verde claro - UNICO,15990,0,0,sin_comparable
+2026-12-22 08:09:33,SPORTING_72946,Sporting,deportes,Botines adidas Predator Club TF De Niños Color: Negro - Talle: 34,99999,0,1,sin_comparable
+2026-12-22 08:09:33,NEWSPORT_77189,Newsport,deportes,Zapatillas Nike Nike Air Zoom Upturn Hombre 40,219999,0,1,sin_comparable
+2026-12-22 08:09:33,GRID_57386,Grid,deportes,ZAPATILLAS JORDAN AIR 1 LOW HOMBRE 328-1362/07 *,269999,0,1,sin_comparable
+2026-12-22 08:09:33,SPORTING_72899,Sporting,deportes,Zapatillas Running Puma Skyrocket Lite 2 Alt ADP De Mujer Color: Beige - Talle: 37,99999,0,1,sin_comparable
+2026-12-22 08:09:34,ARREDO_14808,Arredo,electro,Set de 2 Individuales de Mesa Tusor Liso Color Terracota - 35X48,14990,0,0,sin_comparable
+2026-12-22 08:09:34,NEWSPORT_77188,Newsport,deportes,Calza Nike Training Pro 365 Mujer L,64999,0,2,sin_comparable
+2026-12-22 08:09:34,ARREDO_14632,Arredo,electro,Set de 2 Individuales de Mesa Tusor Fresh Color Gris - 35X45,14990,0,0,sin_comparable
+2026-12-22 08:09:34,SPORTING_72852,Sporting,deportes,"Short adidas Pacer High de Mujer Color: Azul - Talle: XS - 5""",59999,0,2,sin_comparable
+2026-12-22 08:09:35,GRID_57317,Grid,deportes,REMERA ADIDAS PERFORMANCE BASKETBALL PUNTO UNISEX 266-6900/XS *,89999,0,1,sin_comparable
+2026-12-22 08:09:35,NEWSPORT_77131,Newsport,deportes,Botines Nike Tiempo Maestro Club Tf Hombre 43,129999,0,1,sin_comparable
+2026-12-22 08:09:35,ARREDO_14549,Arredo,electro,Portaplato Individual de Mesa Rectangular Color Crudo - 38 DIAM,16990,0,0,sin_comparable
+2026-12-22 08:09:36,SPORTING_72725,Sporting,deportes,Zapatillas Urbanas Nike Initiator de Hombre Color: Blanco - Talle: 39,209999,0,1,sin_comparable
+2026-12-22 08:09:36,GRID_57301,Grid,deportes,MEDIAS JORDAN FLIGHT CLUB UNISEX 307-0199/M  *,29999,0,1,sin_comparable
+2026-12-22 08:09:36,ARREDO_16421,Arredo,electro,Portaplato Tejido Liso Color Marron - 38 DIAM,16990,0,0,sin_comparable
+2026-12-22 08:09:36,NEWSPORT_77092,Newsport,deportes,Remera Jordan Aj5 Hombre S,69999,0,1,sin_comparable
+2026-12-22 08:09:36,SPORTING_72708,Sporting,deportes,Zapatillas Running Puma Softride Enzo 5 Adp de Hombre Color: Blanco - Talle: 41.5,80299,0,2,sin_comparable
+2026-12-22 08:09:37,ARREDO_14591,Arredo,electro,Portaplato Individual de Mesa Jaspeado Color Marron - 38 DIAM,16990,0,0,sin_comparable
+2026-12-22 08:09:37,NEWSPORT_77088,Newsport,deportes,Remera Nike Sportswear Hombre S,69999,0,1,sin_comparable
+2026-12-22 08:09:38,ARREDO_14513,Arredo,electro,Portaplato Individual de Mesa Circular Bicolor Color Rosa - 38 DIAM,16990,0,0,sin_comparable
+2026-12-22 08:09:38,NEWSPORT_77083,Newsport,deportes,"Zapatillas Adidas Training Dropset 4 Hombre 41,5",249999,0,1,sin_comparable
+2026-12-22 08:09:38,SPORTING_72689,Sporting,deportes,Chinelas Topper Wave Unisex Color: Blanco - Talle: 1U,34999,0,2,sin_comparable
+2026-12-22 08:09:38,NEWSPORT_77079,Newsport,deportes,Malla Adidas Iridescent Seersucker Hombre L,79999,0,2,sin_comparable
+2026-12-22 08:09:39,NEWSPORT_77063,Newsport,deportes,Short Adidas Training Pacer Workout Mujer L5,59999,0,2,sin_comparable
+2026-12-22 08:09:40,NEWSPORT_77035,Newsport,deportes,Zapatillas Nike Running Cosmic Runner Se 3 NiÑo/a 37,119999,0,1,sin_comparable
+2026-12-22 08:09:41,NEWSPORT_76986,Newsport,deportes,Remera Chicago Bulls Nba Basquet Archetype Hombre S,47999,0,1,sin_comparable
+2026-12-22 08:09:42,NEWSPORT_76951,Newsport,deportes,Remera New York Yankees Mlb Baseball Sterling Hombre S,41999,0,1,sin_comparable
+2026-12-22 08:09:42,NEWSPORT_76866,Newsport,deportes,Botines Nike Tiempo Maestro Academy Tf Hombre 41,199999,0,2,sin_comparable
+2026-12-22 08:09:43,NEWSPORT_76864,Newsport,deportes,Botines Nike Tiempo Ligera Pro Tf Unisex 39,319999,0,1,sin_comparable
+2026-12-22 08:09:44,NEWSPORT_76840,Newsport,deportes,Zapatillas Adidas Terrex Outdoor Hikster Hombre 38,109999,0,2,sin_comparable
+2026-12-22 08:09:45,NEWSPORT_76821,Newsport,deportes,"Botines Adidas Predator Club Lengueta Plegable Fg/mg NiÑo/a 28,5",99999,0,2,sin_comparable
+2026-12-22 08:09:45,NEWSPORT_76657,Newsport,deportes,Zapatillas Puma Running Flyer Lite 4 Hombre 43,89999,49999,4,caro_vs_min
+2026-12-22 08:09:46,NEWSPORT_76583,Newsport,deportes,Remera Jordan Jumpman Hbr Hombre L,59999,0,2,sin_comparable
+2026-12-22 08:09:46,NEWSPORT_76581,Newsport,deportes,Short Jordan Jumpman Fleece Hombre S,79999,0,1,sin_comparable
+2026-12-22 08:09:47,NEWSPORT_76531,Newsport,deportes,Zapatillas Nike Training Air Max Alpha Trainer 6 Hombre 41,209999,0,2,sin_comparable
+2026-12-22 08:09:47,NEWSPORT_75810,Newsport,deportes,"Zapatillas Nike V5 Rnr Hombre 43,5",209999,0,1,sin_comparable
+2026-12-22 08:09:48,VALLEJOCALZADOS_11498,Vallejo Calzados,deportes,Zapatillas Adidas Hombre Duramo Rc2 Running Color: CORE BLACK-CLOUD WHITE-HALO SILVER,109999,0,0,sin_comparable
+2026-12-22 08:09:48,VALLEJOCALZADOS_11446,Vallejo Calzados,deportes,Zapatillas 47 Street Rock Color: GRIS-Talle: 35,89999,0,0,sin_comparable
+2026-12-22 08:09:49,VALLEJOCALZADOS_10963,Vallejo Calzados,deportes,Zapatillas 47 Street Rock Color: NEGRO-Talle: 35,89999,0,0,sin_comparable
+2026-12-22 08:09:50,VALLEJOCALZADOS_10882,Vallejo Calzados,deportes,Chinela Adidas Adilette Hombre Color: AZUL-Talle: 45.5,54999,0,0,sin_comparable
+2026-12-22 08:09:50,VALLEJOCALZADOS_10292,Vallejo Calzados,deportes,Zapatillas Footy Nena Odaiba Color: BLANCO-ROSA-Talle: 39,30000,0,0,sin_comparable
+2026-12-22 08:09:50,VALLEJOCALZADOS_10265,Vallejo Calzados,deportes,Zapatillas Footy Margarita Color: BLANCO-Talle: 38,44000,0,0,sin_comparable
+2026-12-22 08:09:51,VALLEJOCALZADOS_9608,Vallejo Calzados,deportes,Sandalias Savage Mujer Color: TOTAL NEGRO-Talle: 36,69999,0,0,sin_comparable
+2026-12-22 08:09:51,VALLEJOCALZADOS_9313,Vallejo Calzados,deportes,Chinela Adidas Adilette Aqua Unisex Color: NEGRO-Talle: 43,54999,0,0,sin_comparable
+2026-12-22 08:09:52,VALLEJOCALZADOS_9177,Vallejo Calzados,deportes,Zueco Nazarena Mujer Color: NEGRO-Talle: 36,19999,0,0,sin_comparable
+2026-12-22 08:09:53,VALLEJOCALZADOS_8692,Vallejo Calzados,deportes,Sandalias Siris Mujer Corcho Color: NATURAL-ORO-Talle: 36,49999,0,0,sin_comparable
+2026-12-22 08:09:53,VALLEJOCALZADOS_7704,Vallejo Calzados,deportes,Zapatillas Hush Puppies Mujer Murray 2.0 Blancas Color: BLANCO-NEGRO-ROJO-Talle: 38,84999,0,0,sin_comparable
+2026-12-22 08:09:54,VALLEJOCALZADOS_7150,Vallejo Calzados,deportes,Zapatillas Botitas Reebok Freestyle Negras Color: INT-BLACK-Talle: 33,89999,0,0,sin_comparable
+2026-12-22 08:09:54,VALLEJOCALZADOS_7095,Vallejo Calzados,deportes,Zuecos Crocs Unisex Crocband Beige Color: STUCCO-Talle: 36-37,74999,0,0,sin_comparable
+2026-12-22 08:09:54,VALLEJOCALZADOS_7094,Vallejo Calzados,deportes,Mocasines Crocs Hombre Santa Cruz Azul Color: NAVY-TUMBLEWEED-Talle: 38-39,89999,0,0,sin_comparable
+2026-12-22 08:09:55,VALLEJOCALZADOS_1970,Vallejo Calzados,deportes,Zueco Crocs Hombre Crocband Azul Color: AZUL-Talle: 42/43,74999,0,0,sin_comparable
+2026-12-22 08:09:55,VALLEJOCALZADOS_1571,Vallejo Calzados,deportes,Chinelas Fila Mujer Drifter Basic Rosa Color: ROSA-Talle: 35,49999,0,0,sin_comparable
+2026-12-22 08:09:56,VALLEJOCALZADOS_1340,Vallejo Calzados,deportes,Sandalias Franciscana Hombre Traccia Marrones De Cuero Color: MARRON-Talle: 39,77999,0,0,sin_comparable
+2026-12-22 08:09:56,VALLEJOCALZADOS_15314,Vallejo Calzados,deportes,Sandalias Cocoa Nena Color: NUDE-Talle: 35,51999,0,0,sin_comparable
+2026-12-22 08:09:57,VALLEJOCALZADOS_15283,Vallejo Calzados,deportes,Zapatillas Footy Spiderman Niño Color: BLANCO-NEGRO-GRIS-Talle: 32,69998,0,0,sin_comparable
+2026-12-22 08:09:57,VALLEJOCALZADOS_15257,Vallejo Calzados,deportes,Sandalias Morrison Nena Color: BLANCO-Talle: 26,34999,0,0,sin_comparable
+2026-12-22 08:09:57,VALLEJOCALZADOS_15254,Vallejo Calzados,deportes,Ojotas Savage Mujer Vico Color: AZUL-Talle: 40,8999,0,0,sin_comparable
+2026-12-22 08:09:58,VALLEJOCALZADOS_15240,Vallejo Calzados,deportes,Morral Amayra Color: NEGRO-Talle: U,25999,0,0,sin_comparable
+2026-12-22 08:09:58,VALLEJOCALZADOS_15234,Vallejo Calzados,deportes,Zuecos Crocs Unisex Crocband Color: PINK LEMONADE-Talle: 39-40,74999,0,0,sin_comparable
+2026-12-22 08:09:58,VALLEJOCALZADOS_15233,Vallejo Calzados,deportes,Cinturon Unicross Color: MARRON-NEGRO-Talle: U,9999,0,0,sin_comparable
+2026-12-22 08:09:59,VALLEJOCALZADOS_15224,Vallejo Calzados,deportes,Zapatillas Adidas Bebé Grand Court 3.0 Girls Color: DISPIN-DISPIN-BLIPNK-Talle: 26,79999,0,0,sin_comparable
+2026-12-22 08:10:06,SEVENSPORT_19797,Seven Sport,deportes,Medias Tifox Cushioned Low X3 CH7052020UNI,9999,0,0,sin_comparable
+2026-12-22 08:10:08,SEVENSPORT_15069,Seven Sport,deportes,Zapatillas Mujer adidas Streettalk JP828210035,139999,0,0,sin_comparable
+2026-12-22 08:10:09,SEVENSPORT_12838,Seven Sport,deportes,Zapatillas Hombre Nike Court Vision Low DH2987-00220080,149999,0,0,sin_comparable
+2026-12-22 08:10:09,SEVENSPORT_12119,Seven Sport,deportes,Medias Nike Everyday SX7676-96409L,24999,0,0,sin_comparable
+2026-12-22 08:10:09,SEVENSPORT_11953,Seven Sport,deportes,Zapatillas Hombre Nike Court Vision Low DH2987-10010085,149999,0,0,sin_comparable
+2026-12-22 08:10:10,SEVENSPORT_19933,Seven Sport,deportes,Botines Hombre Umbro Neo Strike II U01FB0047312920400,69999,0,0,sin_comparable
+2026-12-22 08:10:10,SEVENSPORT_19915,Seven Sport,deportes,Sandalias Bebe Addnice Nube AFBV53520A9128230,39999,0,0,sin_comparable
+2026-12-22 08:10:10,SPORTLINE_2093788,Sportline,deportes,Zapatillas Topper Campaz Unisex 40,59900,0,1,sin_comparable
+2026-12-22 08:10:11,SEVENSPORT_19914,Seven Sport,deportes,Ojotas Niño Addnice Capri AFBV53436A3930290,29999,0,0,sin_comparable
+2026-12-22 08:10:11,SEVENSPORT_19912,Seven Sport,deportes,Ojotas Niño Addnice Capri AFBV53420A3920290,29999,0,0,sin_comparable
+2026-12-22 08:10:12,SEVENSPORT_19884,Seven Sport,deportes,Short Hombre Puma Essentials 6825940120L,49999,0,0,sin_comparable
+2026-12-22 08:10:12,SEVENSPORT_19880,Seven Sport,deportes,Remera Hombre Puma Essentials 6825320120L,44999,0,0,sin_comparable
+2026-12-22 08:10:12,SEVENSPORT_19873,Seven Sport,deportes,Ojotas Hombre Pony Oasis PFHV53663H2522410,34999,0,0,sin_comparable
+2026-12-22 08:10:13,SEVENSPORT_19832,Seven Sport,deportes,Zapatillas Hombre adidas Adizero Evo Sl 2 KK318810070,299999,0,1,sin_comparable
+2026-12-22 08:10:14,SEVENSPORT_19770,Seven Sport,deportes,Zapatillas Mujer Puma Carina Street Lux 3998900110030,139999,0,0,sin_comparable
+2026-12-22 08:10:14,SEVENSPORT_19768,Seven Sport,deportes,Zapatillas Mujer adidas Duramo Rc2 KJ663588035,109999,0,1,sin_comparable
+2026-12-22 08:10:15,SEVENSPORT_19754,Seven Sport,deportes,Zapatillas Mujer 47 Street Eclipse 262147030411022390,79999,0,0,sin_comparable
+2026-12-22 08:10:15,SEVENSPORT_19743,Seven Sport,deportes,Short Hombre adidas Essentials KH320920M,49999,0,0,sin_comparable
+2026-12-22 08:10:15,SEVENSPORT_19738,Seven Sport,deportes,Sandalias Niño adidas Adilette JS251530010,64999,0,0,sin_comparable
+2026-12-22 08:10:16,SEVENSPORT_19737,Seven Sport,deportes,Zapatillas Mujer adidas Supernova Ease 2 JQ182820035,199999,0,0,sin_comparable
+2026-12-22 08:10:17,SEVENSPORT_19735,Seven Sport,deportes,Botines Hombre adidas Predator Club Tf IH211620080,129999,0,0,sin_comparable
+2026-12-22 08:10:17,SEVENSPORT_19730,Seven Sport,deportes,Zapatillas Hombre Nike V5 Rnr HJ5228-01416070,209999,0,0,sin_comparable
+2026-12-22 08:10:18,SEVENSPORT_19725,Seven Sport,deportes,Zapatillas Unisex Puma Court Classic Clean 4022230110080,94999,0,0,sin_comparable
+2026-12-22 08:10:18,SEVENSPORT_19719,Seven Sport,deportes,Zapatillas Niño Puma Skyrocket 2 3124141330010,84999,0,0,sin_comparable
+2026-12-22 08:10:18,SPORTLINE_2096496,Sportline,deportes,Zapatillas adidas Adizero Pacer Hombre 38.5,199999,0,1,sin_comparable
+2026-12-22 08:10:19,SEVENSPORT_19710,Seven Sport,deportes,Zapatillas Hombre adidas Response 2 KJ174820075,149999,0,0,sin_comparable
+2026-12-22 08:10:19,SPORTLINE_2096460,Sportline,deportes,Zapatillas Puma Flyer Lite 4 Adp Hombre 39.5,89999,49999,4,caro_vs_min
+2026-12-22 08:10:19,SEVENSPORT_19697,Seven Sport,deportes,Short Hombre adidas KG167430L,64999,0,0,sin_comparable
+2026-12-22 08:10:19,SPORTLINE_2096409,Sportline,deportes,Zapatillas Puma Flyer Lite 4 Adp Hombre 41,89999,49999,3,caro_vs_min
+2026-12-22 08:10:20,SPORTLINE_2096402,Sportline,deportes,Ojotas Nike  Victori One Slide Hombre 39,69999,37999,3,caro_vs_min
+2026-12-22 08:10:20,SPORTLINE_2096246,Sportline,deportes,Ojotas Atomik Sand Unisex 35,39900,0,2,sin_comparable
+2026-12-22 08:10:21,SPORTLINE_2096170,Sportline,deportes,Zapatillas Atomik Shade Low Mujer 35,59900,0,1,sin_comparable
+2026-12-22 08:10:21,SPORTLINE_2096087,Sportline,deportes,Zapatillas Topper Quarter Cs Kids Niño 27,64999,37999,3,caro_vs_min
+2026-12-22 08:10:21,SPORTLINE_2096067,Sportline,deportes,Zapatillas Puma Skyrocket 2 Ac+ Ps Niño 32,84999,0,2,sin_comparable
+2026-12-22 08:10:22,SPORTLINE_2095966,Sportline,deportes,Zapatillas Topper Umpire Unisex 35,69999,0,1,sin_comparable
+2026-12-22 08:10:22,SPORTLINE_2095458,Sportline,deportes,Zapatillas Topper Yuzu Kids Niño 27,59999,0,2,sin_comparable
+2026-12-22 08:10:23,SPORTLINE_2095389,Sportline,deportes,Remera adidas River Plate 26 Dna Hombre S,69999,0,2,sin_comparable
+2026-12-22 08:10:23,SPORTLINE_2095357,Sportline,deportes,Zapatillas adidas Runfalcon 6 W Mujer 35.5,129999,59999,4,caro_vs_min
+2026-12-22 08:10:24,SPORTLINE_2095310,Sportline,deportes,Medias adidas Sportswear  Unisex L,19999,19999,3,caro_vs_min
+2026-12-22 08:10:24,SPORTLINE_2095274,Sportline,deportes,Camiseta De Fútbol adidas Titular Boca Juniors 26 Hombre L,239999,109999,3,caro_vs_min
+2026-12-22 08:10:24,SPORTLINE_2094996,Sportline,deportes,Zapatillas adidas Galaxy 8 Hombre 39,129999,59999,4,caro_vs_min
+2026-12-22 08:10:25,SPORTLINE_2094769,Sportline,deportes,Medias adidas Essentials Unisex L,21999,19999,4,caro_vs_min
+2026-12-22 08:10:25,SPORTLINE_2094764,Sportline,deportes,Zapatillas adidas Jump Hook Low Unisex 41,89999,0,2,sin_comparable
+2026-12-22 08:10:27,SPORTLINE_2094656,Sportline,deportes,Zapatillas adidas Jump Hook Low Unisex 39,89999,0,2,sin_comparable
+2026-12-22 08:10:27,SPORTLINE_2094616,Sportline,deportes,Short adidas Boca Juniors Dt 26 Hombre S,99999,49999,3,caro_vs_min
+2026-12-22 08:10:28,SPORTLINE_2094566,Sportline,deportes,Zapatillas Atomik Japan J Niño 33,49900,0,1,sin_comparable
+2026-12-22 08:10:28,SPORTLINE_2094135,Sportline,deportes,Medias adidas Sportswear  Unisex L,24999,19999,3,caro_vs_min
+2026-12-22 08:10:29,SPORTLINE_2093784,Sportline,deportes,Zapatillas Puma  Caven Iii Wns Adp Mujer 34.5,119999,0,2,sin_comparable
+2026-12-22 08:10:29,SPORTLINE_2093754,Sportline,deportes,Zapatillas Head Aura  Mujer 40,59999,0,0,sin_comparable
+2026-12-22 08:10:30,SPORTLINE_2093739,Sportline,deportes,Short Head Burgos Hombre L,19999,0,0,sin_comparable
+2026-12-22 08:10:30,SPORTLINE_2093731,Sportline,deportes,Remera Head Monza Hombre L,23999,0,0,sin_comparable
+2026-12-22 08:10:34,SHOWSPORT_53700,ShowSport,deportes,Camiseta Titular adidas River Plate 2024 Blanca Mujer XS,169000,109999,4,caro_vs_min
+2026-12-22 08:10:35,SHOWSPORT_53695,ShowSport,deportes,Remera adidas 365 Tee Running Mujer Morado M,79000,37999,3,caro_vs_min
+2026-12-22 08:10:35,SHOWSPORT_53392,ShowSport,deportes,Top Deportivo adidas Essentials Negro XS,79000,0,2,sin_comparable
+2026-12-22 08:10:36,SHOWSPORT_53389,ShowSport,deportes,Short adidas 365M20 Rosa Claro Mujer S3,79000,37999,3,caro_vs_min
+2026-12-22 08:10:36,SHOWSPORT_53338,ShowSport,deportes,Calza Larga Pro One Wrap Verde S,37500,0,0,sin_comparable
+2026-12-22 08:10:37,SHOWSPORT_53270,ShowSport,deportes,Calza Larga Pro One Sculpt Mujer Negro S,37500,0,0,sin_comparable
+2026-12-22 08:10:37,SHOWSPORT_53203,ShowSport,deportes,Pollera de Jean adidas Originals con 3 Tiras Azul 4,202500,0,1,sin_comparable
+2026-12-22 08:10:38,SHOWSPORT_52998,ShowSport,deportes,Calzas Capri Mujer Pro One Aurared S,35000,0,0,sin_comparable
+2026-12-22 08:10:38,SHOWSPORT_52922,ShowSport,deportes,Pantalón de Jean adidas Originals Wide Leg Mujer Índigo 2432,247500,0,2,sin_comparable
+2026-12-22 08:10:39,SHOWSPORT_54251,ShowSport,deportes,Bolso Deportivo Kossok Nantes 198 Gris 0,65500,0,1,sin_comparable
+2026-12-22 08:10:40,SHOWSPORT_49150,ShowSport,deportes,Rollers Extensibles Kossok Onyx 734 Ng Rs XS,110500,0,0,sin_comparable
+2026-12-22 08:10:40,SHOWSPORT_45647,ShowSport,deportes,Toalla Training Pro One Micro Fibra Tq 0,20000,0,0,sin_comparable
+2026-12-22 08:10:41,SHOWSPORT_36947,ShowSport,deportes,Gorra Moda Nike Df Club Rj ML,62000,0,1,sin_comparable
+2026-12-22 08:10:41,SHOWSPORT_54331,ShowSport,deportes,Pack x3 Medias Invisibles Topper Elite Mujer Multicolor U,13500,0,1,sin_comparable
+2026-12-22 08:10:42,SHOWSPORT_54101,ShowSport,deportes,Bolso Deportivo Puma Essentials Small Rosa OSFA,82000,0,2,sin_comparable
+2026-12-22 08:10:42,SHOWSPORT_53882,ShowSport,deportes,Mochila Urbana Kossok Diva580 Verde 0,47500,0,1,sin_comparable
+2026-12-22 08:10:43,SHOWSPORT_53881,ShowSport,deportes,Mochila Kossok Bipper 582 Rosa 0,57500,0,1,sin_comparable
+2026-12-22 08:10:43,SHOWSPORT_53808,ShowSport,deportes,Bandolera Atomik Everyday Shoulder Negra 0,67500,0,0,sin_comparable
+2026-12-22 08:10:44,SHOWSPORT_53807,ShowSport,deportes,Bandolera Atomik Everyday Shoulder Beige 0,67500,0,0,sin_comparable
+2026-12-22 08:10:44,SHOWSPORT_53634,ShowSport,deportes,Gorra Trucker Puma Cat Low Curve Violeta OSFA,45000,0,2,sin_comparable
+2026-12-22 08:10:45,SHOWSPORT_53631,ShowSport,deportes,Gorra Puma Essentials No.1 Logo Patch Rosa Mujer L,34000,0,1,sin_comparable
+2026-12-22 08:10:45,SHOWSPORT_53582,ShowSport,deportes,Toalla de Entrenamiento adidas Pequeña Negra NS,67500,0,0,sin_comparable
+2026-12-22 08:10:46,SHOWSPORT_53495,ShowSport,deportes,Rollers Kossok Glide Quad Negro S,129000,0,1,sin_comparable
+2026-12-22 08:10:46,SHOWSPORT_53491,ShowSport,deportes,Bolso KOSSOK Creta582 Rosa 0,54500,0,1,sin_comparable
+2026-12-22 08:10:47,SHOWSPORT_53490,ShowSport,deportes,Bolso KOSSOCK Nantes 114 Negro Dama 0,65500,0,1,sin_comparable
+2026-12-22 08:10:58,LEVI'S_7028,Levi's,deportes,478 Baggy Short 32,185000,0,1,sin_comparable
+2026-12-22 08:10:59,LEVI'S_7011,Levi's,deportes,Essential Racer Tank S,75000,0,1,sin_comparable
+2026-12-22 08:11:00,LEVI'S_6997,Levi's,deportes,Boxer Brief- 2 Pack S,85000,0,1,sin_comparable
+2026-12-22 08:11:00,LEVI'S_6908,Levi's,deportes,Barstow Western Black Black S,219000,0,1,sin_comparable
+2026-12-22 08:11:01,LEVI'S_6893,Levi's,deportes,501 Original Short 32,209000,0,1,sin_comparable
+2026-12-22 08:11:01,LEVI'S_6884,Levi's,deportes,Graphic Crew Tee Vinyl Yard Sale Back S,95000,0,1,sin_comparable
+2026-12-22 08:11:01,LEVI'S_6882,Levi's,deportes,Graphic Set In Crewneck Levi´s Aquatic Back S,95000,0,1,sin_comparable
+2026-12-22 08:11:02,LEVI'S_6865,Levi's,deportes,SS Relaxed Fit Beat Cafe Back S,95000,0,1,sin_comparable
+2026-12-22 08:11:03,LEVI'S_6863,Levi's,deportes,SS Relaxed Fit Levi's Music City S,85000,0,1,sin_comparable
+2026-12-22 08:11:03,LEVI'S_6784,Levi's,deportes,Levi´S Icon Polo S,119000,0,1,sin_comparable
+2026-12-22 08:11:04,LEVI'S_6747,Levi's,deportes,Carrier Cargo Short 28,185000,0,1,sin_comparable
+2026-12-22 08:11:05,LEVI'S_6745,Levi's,deportes,Baggy Dad Jort 28,185000,0,1,sin_comparable
+2026-12-22 08:11:05,LEVI'S_6735,Levi's,deportes,Baggy Dad Jort 26,185000,0,1,sin_comparable
+2026-12-22 08:11:06,LEVI'S_6508,Levi's,deportes,Levi´S Icon Polo S,119000,0,1,sin_comparable
+2026-12-22 08:11:06,LEVI'S_6503,Levi's,deportes,Icon Tee HM Small Batwing S,69000,0,1,sin_comparable
+2026-12-22 08:11:07,LEVI'S_6491,Levi's,deportes,511 Slim Fit 32 32,185000,0,1,sin_comparable
+2026-12-22 08:11:07,LEVI'S_6490,Levi's,deportes,511 Slim Fit 32 32,185000,0,1,sin_comparable
+2026-12-22 08:11:08,LEVI'S_6455,Levi's,deportes,Half SLV PKT Tee M,95000,0,1,sin_comparable
+2026-12-22 08:11:08,LEVI'S_6379,Levi's,deportes,Favorite Cotton Tee S,69000,0,1,sin_comparable
+2026-12-22 08:11:09,LEVI'S_6375,Levi's,deportes,Favorite Cotton Tee XS,69000,0,1,sin_comparable
+2026-12-22 08:11:10,LEVI'S_5815,Levi's,deportes,511 Slim Fit 30 30,229000,0,1,sin_comparable
+2026-12-22 08:11:10,TOPPER_10646,Topper,deportes,ZAPATILLAS GONDOR II Talle: 450 - Color: Negro/Gris Pe/Rojo Grana,89999,0,0,sin_comparable
+2026-12-22 08:11:10,LEVI'S_5734,Levi's,deportes,728 Hi Rise Wide Leg 24 32,229000,0,1,sin_comparable
+2026-12-22 08:11:11,LEVI'S_5687,Levi's,deportes,Carrier Cargo Short 28,185000,0,1,sin_comparable
+2026-12-22 08:11:11,TOPPER_10645,Topper,deportes,ZAPATILLAS FLUX Talle: 370 - Color: Rosa Brown/Beige Antique,76999,0,0,sin_comparable
+2026-12-22 08:11:11,LEVI'S_5680,Levi's,deportes,478 Baggy Short 32,185000,0,1,sin_comparable
+2026-12-22 08:11:11,TOPPER_10627,Topper,deportes,ZAPATILLAS COURTKING Talle: 350 - Color: Blanco/Negro/Azul Lapis,94999,0,0,sin_comparable
+2026-12-22 08:11:12,LEVI'S_5600,Levi's,deportes,412 Slim Short 30,185000,0,1,sin_comparable
+2026-12-22 08:11:12,TOPPER_10614,Topper,deportes,ZAPATILLAS BACK 180 Talle: 380 - Color: Crudo Tofu/Natural Cap/Verde Army,79999,0,0,sin_comparable
+2026-12-22 08:11:12,TOPPER_10613,Topper,deportes,ZAPATILLAS BACK 180 Talle: 380 - Color: Blanco/Gris Claro/Gris Piedra,79999,0,0,sin_comparable
+2026-12-22 08:11:14,TOPPER_10579,Topper,deportes,ZAPATILLAS SEGOVIA Talle: 420 - Color: NEGRO,74999,0,0,sin_comparable
+2026-12-22 08:11:14,TOPPER_10578,Topper,deportes,ZAPATILLAS SEGOVIA Talle: 410 - Color: BLANCO,74999,0,0,sin_comparable
+2026-12-22 08:11:15,TOPPER_10430,Topper,deportes,REMERA HOMBRE TRAINING BÁSICA Talle: M - Color: Negro,29999,0,0,sin_comparable
+2026-12-22 08:11:16,TOPPER_10223,Topper,deportes,ZAPATILLAS TR90 Talle: 380 - Color: GRIS PE/GRIS CITY/MARRON PECAN,109999,0,0,sin_comparable
+2026-12-22 08:11:16,TOPPER_10140,Topper,deportes,ZAPATILLAS ARAKA KOTK Talle: 430 - Color: BLANCO/GRIS DAWN,124999,0,0,sin_comparable
+2026-12-22 08:11:17,TOPPER_9495,Topper,deportes,SHORT HOMBRE MIX Talle: M - Color: Negro,32999,0,0,sin_comparable
+2026-12-22 08:11:17,TOPPER_9421,Topper,deportes,SHORT MUJER TRAINING 2 EN 1 Talle: L - Color: negro,49999,0,0,sin_comparable
+2026-12-22 08:11:17,TOPPER_8957,Topper,deportes,ZAPATILLAS FAST 2.0 Talle: 430 - Color: NEGRO/GRIS MAGNET/BLANCO,93999,0,0,sin_comparable
+2026-12-22 08:11:18,TOPPER_4288,Topper,deportes,PACK X 3 CAÑA BAJA MNS TALLE: UNI - COLOR: Negro,11999,0,0,sin_comparable
+2026-12-22 08:11:18,TOPPER_4282,Topper,deportes,PACK X 3 CAÑA BAJA KIDS TALLE:UNICO-COLOR:Blanco/negro/gris,11999,0,0,sin_comparable
+2026-12-22 08:11:19,TOPPER_2370,Topper,deportes,SHORT TRAINING BASICA TALLE: S - COLOR: negro,33999,0,0,sin_comparable
+2026-12-22 08:11:20,TOPPER_1288,Topper,deportes,ZAPATILLAS GAME OVER III TALLE: 35 - COLOR: NEGRO,99999,0,0,sin_comparable
+2026-12-22 08:11:20,TOPPER_11158,Topper,deportes,SHORT DE BAÑO HOMBRE SLIM Talle: S - Color: Negro,39999,0,0,sin_comparable
+2026-12-22 08:11:21,TOPPER_11156,Topper,deportes,SHORT MUJER RUNNING 2 EN 1 Talle: S - Color: Gris Lunar,54999,0,0,sin_comparable
+2026-12-22 08:11:21,TOPPER_11121,Topper,deportes,ZAPATILLAS SEGOVIA KIDS Talle: 270 - Color: BLANCO/ MARINO,59999,0,0,sin_comparable
+2026-12-22 08:11:21,TOPPER_11118,Topper,deportes,ZAPATILLAS STRONG PACE 4 CS Talle: 350 - Color: NEGRO/GRIS CITY/BLANCO,74999,0,0,sin_comparable
+2026-12-22 08:11:22,TOPPER_11114,Topper,deportes,ZAPATILLAS STRONG PACE 4 Talle: 350 - Color: NEGRO/BLANCO,77999,0,0,sin_comparable
+2026-12-22 08:11:22,TOPPER_11087,Topper,deportes,REMERA HOMBRE SIN MANGAS RUNNING III Talle: S Color: celeste  168616-S,35999,0,0,sin_comparable
+2026-12-22 08:11:23,TOPPER_11077,Topper,deportes,CALZA SHORT MUJER SENSE Talle: L Color: gris  168561-L,42999,0,0,sin_comparable
+2026-12-22 08:11:23,TOPPER_11070,Topper,deportes,REMERA MUJER ESTAMPADA - LOOSE - BRAND TEE Talle: S Color: lila 168828-S,29999,0,0,sin_comparable
+2026-12-22 08:11:31,JULERIAQUE_1326,Juleriaque,perfumeria,Le Male Le Parfum EDP Intense 125 ml,344800,0,2,sin_comparable
+2026-12-22 08:11:32,JULERIAQUE_856,Juleriaque,perfumeria,Gentleman Originale EDT 100 ml,242400,0,0,sin_comparable
+2026-12-22 08:11:32,JULERIAQUE_676,Juleriaque,perfumeria,Dylan Blue Pour Homme EDT 50 ml,233000,0,0,sin_comparable
+2026-12-22 08:11:33,JULERIAQUE_375,Juleriaque,perfumeria,Chance Eau Tendre EDT 50 ml,210035,0,0,sin_comparable
+2026-12-22 08:11:33,JULERIAQUE_198,Juleriaque,perfumeria,ABSOLUT REPAIR OLEO CABELLOS DAÑADOS SERIE EXPERT Absolut Repair Oil 90 ml,77088,0,1,sin_comparable
+2026-12-22 08:11:34,JULERIAQUE_113,Juleriaque,perfumeria,ABSOLUT REPAIR MASCARILLA CABELLOS DAÑADOS SERIE EXPERT Absolut Repair Lipidium Gold ,80860,0,0,sin_comparable
+2026-12-22 08:11:34,JULERIAQUE_112,Juleriaque,perfumeria,ABSOLUT REPAIR ACONDICIONADOR CABELLOS DAÑADOS SERIE EXPERT Absolut Repair Lipidium G,63393,0,1,sin_comparable
+2026-12-22 08:11:35,JULERIAQUE_20399,Juleriaque,perfumeria,LE BEAU LE PARFUM INTENSO 125 ML + WEEKEND BAG,371000,0,0,sin_comparable
+2026-12-22 08:11:35,JULERIAQUE_20383,Juleriaque,perfumeria,GOOD GIRL EDP 80 ML + MINITALLA GG JASMINE ABSOLUTE 7 ML,386000,0,0,sin_comparable
+2026-12-22 08:11:36,JULERIAQUE_20283,Juleriaque,perfumeria,Calendario de Adviento 2026,251944,0,0,sin_comparable
+2026-12-22 08:11:36,JULERIAQUE_20114,Juleriaque,perfumeria,Donna Born In Roma EDP 100 ml + Body Lotion 50 ml + EDP 10 ml,429000,0,1,sin_comparable
+2026-12-22 08:11:37,JULERIAQUE_20112,Juleriaque,perfumeria,MYSLF EDP 100 ml + EDP 10 ml + Pouch,459000,0,1,sin_comparable
+2026-12-22 08:11:37,JULERIAQUE_20111,Juleriaque,perfumeria,Libre EDP Intense 90 ml + EDP Intense 10 ml,489000,0,1,sin_comparable
+2026-12-22 08:11:38,JULERIAQUE_20110,Juleriaque,perfumeria,My Way EDP 90 ml + EDP 10 ml + Body Lotion 50 ml,449000,0,1,sin_comparable
+2026-12-22 08:11:38,JULERIAQUE_20107,Juleriaque,perfumeria,Y Men EDP 100 ml + EDP 10 ml + Shower Gel,479000,0,1,sin_comparable
+2026-12-22 08:11:39,JULERIAQUE_20105,Juleriaque,perfumeria,Idole EDP 100 ml + EDP 10 ml + Mini Lash,379000,0,1,sin_comparable
+2026-12-22 08:11:39,JULERIAQUE_20104,Juleriaque,perfumeria,Acqua Di Gioia EDP 100 ml + EDP 10 ml + Body Lotion 50 ml,429000,0,1,sin_comparable
+2026-12-22 08:11:39,PERFUMERÍASROUGE_7561,Perfumerías Rouge,perfumeria,Scandal Pour Homme Le Parfum 100 ml,270920,0,2,sin_comparable
+2026-12-22 08:11:40,JULERIAQUE_20092,Juleriaque,perfumeria,Glossy Lip Kit Dolce K,75000,0,1,sin_comparable
+2026-12-22 08:11:40,JULERIAQUE_20090,Juleriaque,perfumeria,Precision Pout Liner 627 Cocoa,46500,0,1,sin_comparable
+2026-12-22 08:11:40,PERFUMERÍASROUGE_7196,Perfumerías Rouge,perfumeria,Forever Skin Correct 1.5N,91970,0,1,sin_comparable
+2026-12-22 08:11:40,JULERIAQUE_20088,Juleriaque,perfumeria,Matte Lip Kit 402 Mary Jo K,79000,0,1,sin_comparable
+2026-12-22 08:11:41,JULERIAQUE_20008,Juleriaque,perfumeria,Ambar Negro Elixir 120 ml,94500,0,0,sin_comparable
+2026-12-22 08:11:41,PERFUMERÍASROUGE_5433,Perfumerías Rouge,perfumeria,Homme Sport EDT 75 ml,209440,0,0,sin_comparable
+2026-12-22 08:11:41,JULERIAQUE_19933,Juleriaque,perfumeria,Set Miss Dior Eau de Parfum - Edición limitada Miss Dior EDP 100 ml + EDP 10 ml,323267,0,1,sin_comparable
+2026-12-22 08:11:42,PERFUMERÍASROUGE_5122,Perfumerías Rouge,perfumeria,Le Beau Le Parfum 125 ml,296800,0,1,sin_comparable
+2026-12-22 08:11:42,JULERIAQUE_19928,Juleriaque,perfumeria,GLOSS ABSOLU CREME DUO SET GLOSS ABSOLU CREME BAIN HYDRA-GLAZE SHAMPOO + GLOSS ABSOLU,236153,0,0,sin_comparable
+2026-12-22 08:11:42,JULERIAQUE_19924,Juleriaque,perfumeria,ABSOLUT REPAIR LIPIDIUM GOLD QUINOA SET ABSOLUT REPAIR LIPIDIUM GOLD QUINOA SHAMPOO +,233400,0,0,sin_comparable
+2026-12-22 08:11:42,PERFUMERÍASROUGE_3862,Perfumerías Rouge,perfumeria,L'Eau d'Issey Pour Homme EDT 75 ml,228000,0,0,sin_comparable
+2026-12-22 08:11:43,PERFUMERÍASROUGE_2856,Perfumerías Rouge,perfumeria,One Million EDT 100 ml,256600,0,2,sin_comparable
+2026-12-22 08:11:43,PERFUMERÍASROUGE_556,Perfumerías Rouge,perfumeria,Sauvage EDP Recargable 60 ml,231680,0,1,sin_comparable
+2026-12-22 08:11:44,JULERIAQUE_19604,Juleriaque,perfumeria,Kajal Excess Longwear Smoky Eye Liner Kajal Excess Longwear Smoky Liner Bark,44000,0,1,sin_comparable
+2026-12-22 08:11:44,PERFUMERÍASROUGE_552,Perfumerías Rouge,perfumeria,Sauvage EDT 100 ml,245360,0,1,sin_comparable
+2026-12-22 08:11:44,PERFUMERÍASROUGE_538,Perfumerías Rouge,perfumeria,J'adore Eau de Parfum Infinissime 50 ml,171360,0,0,sin_comparable
+2026-12-22 08:11:45,PERFUMERÍASROUGE_462,Perfumerías Rouge,perfumeria,Dieciocho EDP 50 ml,37990,0,2,sin_comparable
+2026-12-22 08:11:45,PERFUMERÍASROUGE_349,Perfumerías Rouge,perfumeria,Sauvage Elixir 60 ml,353920,0,1,sin_comparable
+2026-12-22 08:11:46,PERFUMERÍASROUGE_25358,Perfumerías Rouge,perfumeria,Homme EDT Intense 110 ml Set Set,292000,0,0,sin_comparable
+2026-12-22 08:11:46,PERFUMERÍASROUGE_25352,Perfumerías Rouge,perfumeria,Idôle EDP 100 ml Set Set,379000,0,1,sin_comparable
+2026-12-22 08:11:47,PERFUMERÍASROUGE_25329,Perfumerías Rouge,perfumeria,Black Opium EDP 90 ml Set Set,479000,0,0,sin_comparable
+2026-12-22 08:11:47,PERFUMERÍASROUGE_25323,Perfumerías Rouge,perfumeria,Born In Roma Uomo EDT 100 ml Set Set,369000,0,1,sin_comparable
+2026-12-22 08:11:48,PERFUMERÍASROUGE_25283,Perfumerías Rouge,perfumeria,The Most Wanted Parfum 100 ml Set 100 ml,308000,0,0,sin_comparable
+2026-12-22 08:11:49,PERFUMERÍASROUGE_25188,Perfumerías Rouge,perfumeria,Glossy Lip Kit Coconut 2.0,75000,0,1,sin_comparable
+2026-12-22 08:11:49,PERFUMERÍASROUGE_25183,Perfumerías Rouge,perfumeria,Matte Lip Kit Bare,79000,0,1,sin_comparable
+2026-12-22 08:11:50,PERFUMERÍASROUGE_25179,Perfumerías Rouge,perfumeria,Precision Pout Lip Liner Smitten,46500,0,1,sin_comparable
+2026-12-22 08:11:50,PERFUMERÍASROUGE_25091,Perfumerías Rouge,perfumeria,Chappell Roan Lip Set Set,87200,0,1,sin_comparable
+2026-12-22 08:11:50,PERFUMERÍASROUGE_25084,Perfumerías Rouge,perfumeria,Smoke And Ice Eye Shadow Duo Smoke And Sequins,58000,0,1,sin_comparable
+2026-12-22 08:11:51,PERFUMERÍASROUGE_25078,Perfumerías Rouge,perfumeria,Multisculpt Matte Liquid Colour Velvet Teddy,47600,0,1,sin_comparable
+2026-12-22 08:11:51,PERFUMERÍASROUGE_25071,Perfumerías Rouge,perfumeria,Lipglass Air Non-Sticky Gloss Snowkissed,50400,0,1,sin_comparable
+2026-12-22 08:11:52,PERFUMERÍASROUGE_25001,Perfumerías Rouge,perfumeria,Ombré Leather EDP 100 ml Set Set,391167,0,1,sin_comparable
+2026-12-22 08:11:52,PERFUMERÍASROUGE_24852,Perfumerías Rouge,perfumeria,Paradigme Le Parfum 100 ml,459000,0,1,sin_comparable
+2026-12-22 08:11:55,SIMPLICITY_236308,Simplicity,perfumeria,Agua Micelar Garnier Vitamina C x 400 ml,26990,0,0,sin_comparable
+2026-12-22 08:11:56,SIMPLICITY_233768,Simplicity,perfumeria,Pasta Dental Colgate Sensitive Pro-Alivio Inmediato Xtreme Temperatures x 110 g,8820,0,1,sin_comparable
+2026-12-22 08:11:56,SIMPLICITY_233006,Simplicity,perfumeria,Enjuague Bucal Colgate Plax Odor Control x 500 ml,8075,0,1,sin_comparable
+2026-12-22 08:11:57,SIMPLICITY_232860,Simplicity,perfumeria,Crema Corporal Hidratante Nivea Milk Nutritiva para Piel Extra Seca x 400 ml,12762,0,0,sin_comparable
+2026-12-22 08:11:57,SIMPLICITY_231891,Simplicity,perfumeria,Crema Facial Adermicina Humectante x 100 g,9990,0,1,sin_comparable
+2026-12-22 08:11:57,SIMPLICITY_230628,Simplicity,perfumeria,Acondicionador Tresemmé Liso Efecto Botox x 500 ml,12116,0,1,sin_comparable
+2026-12-22 08:11:58,SIMPLICITY_230626,Simplicity,perfumeria,Acondicionador Tresemmé Keratina AntiFrizz x 500 ml,12116,0,1,sin_comparable
+2026-12-22 08:11:58,SIMPLICITY_230611,Simplicity,perfumeria,Shampoo Dosificador Tresemmé Keratina AntiFrizz x 500 ml,12116,0,1,sin_comparable
+2026-12-22 08:11:59,SIMPLICITY_227710,Simplicity,perfumeria,"Brillo Labial Hidratante Maybelline Lifter Gloss x 5,4 ml",38990,0,0,sin_comparable
+2026-12-22 08:11:59,SIMPLICITY_224825,Simplicity,perfumeria,Crema Corporal Nivea Hidratación Express Humectación Profunda Piel Normal a Seca x 25,9384,0,1,sin_comparable
+2026-12-22 08:11:59,FARMAONLINE_8116373,Farmaonline,perfumeria,Acondicionador hidra hialurónico 400ml,7194,0,0,sin_comparable
+2026-12-22 08:12:00,SIMPLICITY_224516,Simplicity,perfumeria,Jabón Cremoso Farmacity Rosas y Fresas x 3 un x 90 g,3490,0,0,sin_comparable
+2026-12-22 08:12:00,FARMAONLINE_8133240,Farmaonline,perfumeria,Serum corporal niacinamida 200 ml,11568,0,1,sin_comparable
+2026-12-22 08:12:01,SIMPLICITY_224514,Simplicity,perfumeria,Jabón Cremoso Farmacity Flores Blanca x 3 un x 90 g,3490,0,0,sin_comparable
+2026-12-22 08:12:01,FARMAONLINE_8119175,Farmaonline,perfumeria,Recarga serum humectante vol 1,20790,0,1,sin_comparable
+2026-12-22 08:12:01,SIMPLICITY_222225,Simplicity,perfumeria,Algodón Farmacity Súper Precortado x 75 g,2240,0,0,sin_comparable
+2026-12-22 08:12:01,FARMAONLINE_8118945,Farmaonline,perfumeria,Desodorante antitranspirante en aerosol active emotion 250 ml,5567,0,1,sin_comparable
+2026-12-22 08:12:01,SIMPLICITY_221289,Simplicity,perfumeria,Tampones Biodegradables Enjoy Medio x 8 un,3490,0,0,sin_comparable
+2026-12-22 08:12:02,SIMPLICITY_219640,Simplicity,perfumeria,Pasta Dental Colgate Sensitive Pro Alivio Inmediato Original x 140 g,10540,0,1,sin_comparable
+2026-12-22 08:12:02,FARMAONLINE_8118944,Farmaonline,perfumeria,Antitranspirante mujer original 250 ml,8619,0,1,sin_comparable
+2026-12-22 08:12:02,SIMPLICITY_165090,Simplicity,perfumeria,Algodón Farmacity Súper x 200 g,3990,0,0,sin_comparable
+2026-12-22 08:12:02,FARMAONLINE_8118442,Farmaonline,perfumeria,Máscara de pestañas resist wtp,15393,0,0,sin_comparable
+2026-12-22 08:12:03,SIMPLICITY_164175,Simplicity,perfumeria,Protectores Diarios Enjoy Anatómico x 60 un Protectores Diario Enjoy Anatómico x 60 u,7400,0,0,sin_comparable
+2026-12-22 08:12:03,FARMAONLINE_8117607,Farmaonline,perfumeria,Repelente de mosquitos family aerosol 170 ml,8939,0,1,sin_comparable
+2026-12-22 08:12:03,SIMPLICITY_164145,Simplicity,perfumeria,Hilo Dental Farmacity sabor Menta x 2 un x 50 m,4590,0,0,sin_comparable
+2026-12-22 08:12:03,FARMAONLINE_8041751,Farmaonline,perfumeria,Labial líquido mate resist PODEROSA,14693,0,0,sin_comparable
+2026-12-22 08:12:03,SIMPLICITY_162611,Simplicity,perfumeria,Jabón de Tocador Dove Leche de Coco x 90 g,2793,0,1,sin_comparable
+2026-12-22 08:12:04,FARMAONLINE_8040149,Farmaonline,perfumeria,Corrector de ojos liquido resist Vainilla,10493,0,0,sin_comparable
+2026-12-22 08:12:04,SIMPLICITY_156203,Simplicity,perfumeria,Discos Desmaquillates Farmacity x 80 un,3540,0,0,sin_comparable
+2026-12-22 08:12:04,SIMPLICITY_151969,Simplicity,perfumeria,Protectores Diario Enjoy Anatómico x 20 un,2510,0,0,sin_comparable
+2026-12-22 08:12:04,SIMPLICITY_151966,Simplicity,perfumeria,Toallas Femeninas Enjoy Normal con Alas x 8 un,2510,0,0,sin_comparable
+2026-12-22 08:12:05,SIMPLICITY_139976,Simplicity,perfumeria,Pañuelos Descartables Farmacity Caja x 75 un,2490,0,0,sin_comparable
+2026-12-22 08:12:05,FARMAONLINE_8031214,Farmaonline,perfumeria,Jabòn leche de coco 90 gr,2793,0,1,sin_comparable
+2026-12-22 08:12:05,SIMPLICITY_139429,Simplicity,perfumeria,Desodorante Antitranspirante Rexona Sensitive en Aerosol x 150 ml,3654,0,0,sin_comparable
+2026-12-22 08:12:05,FARMAONLINE_8026983,Farmaonline,perfumeria,Jabón de tocador karité y vainilla 90 gr,2793,0,1,sin_comparable
+2026-12-22 08:12:05,SIMPLICITY_135868,Simplicity,perfumeria,Protector Solar Dermaglós Fps 50 x 250 ml,24960,0,1,sin_comparable
+2026-12-22 08:12:06,FARMAONLINE_8021045,Farmaonline,perfumeria,Desodorante antitranspirante antibacterial protection aero 150 ml,4176,0,0,sin_comparable
+2026-12-22 08:12:06,SIMPLICITY_3467,Simplicity,perfumeria,Bronceador y Protector Solar en Loción Nivea Sun Protect & Bronze FPS 30 x 200 ml,15808,0,1,sin_comparable
+2026-12-22 08:12:06,FARMAONLINE_8020464,Farmaonline,perfumeria,Desodorante antitranspirante fútbol fanatics en aerosol 150 ml,4176,0,1,sin_comparable
+2026-12-22 08:12:07,FARMAONLINE_8016599,Farmaonline,perfumeria,Loción bronceadora zanahoria fps 30 240 ml,26800,0,0,sin_comparable
+2026-12-22 08:12:08,FARMAONLINE_8009904,Farmaonline,perfumeria,Crema Corporal Hidratante Milk Nutritiva para Piel Extra Seca 400 ml,13029,0,0,sin_comparable
+2026-12-22 08:12:08,FARMAONLINE_8009740,Farmaonline,perfumeria,Gel de limpieza purificante 150 gr,17371,0,0,sin_comparable
+2026-12-22 08:12:08,FARMAONLINE_8009533,Farmaonline,perfumeria,Emulsión nutritiva humectante 350 gr,28737,0,1,sin_comparable
+2026-12-22 08:12:09,FARMAONLINE_8003305,Farmaonline,perfumeria,Algodon precortado 100 gr,2017,0,0,sin_comparable
+2026-12-22 08:12:09,FARMAONLINE_8000318,Farmaonline,perfumeria,Antitranspirante en aerosol Original 150 ml,6206,0,1,sin_comparable
+2026-12-22 08:12:09,FARMAONLINE_6533142,Farmaonline,perfumeria,Desodorante roll on original 50 ml,3765,0,1,sin_comparable
+2026-12-22 08:12:10,FARMAONLINE_6300702,Farmaonline,perfumeria,Discos de algodón (80 unidades),3298,0,1,sin_comparable
+2026-12-22 08:12:10,FARMAONLINE_9999248,Farmaonline,perfumeria,Protector solar fps 30 emulsión 250ml,23120,0,1,sin_comparable
+2026-12-22 08:12:10,FARMAONLINE_9998711,Farmaonline,perfumeria,Locion bronceadora zanahoria fps 10 240 ml,22941,0,0,sin_comparable
+2026-12-22 08:12:11,FARMAONLINE_8144957,Farmaonline,perfumeria,Máscara de tratamiento gold repair 230g,42000,0,1,sin_comparable
+2026-12-22 08:12:11,FARMAONLINE_8144080,Farmaonline,perfumeria,Toallitas humedas con campanilla silvestre (48 unidades),3548,0,0,sin_comparable
+2026-12-22 08:12:12,FARMAONLINE_8142710,Farmaonline,perfumeria,Serum gel de ducha radiant glow 300ml,12915,0,1,sin_comparable
+2026-12-22 08:12:13,FARMAONLINE_8142312,Farmaonline,perfumeria,Serum Retinol 25 ml,42016,0,0,sin_comparable
+2026-12-22 08:12:13,FARMAONLINE_8133244,Farmaonline,perfumeria,Serum corporal pro-retinol reafirmante 400 ml,19280,0,1,sin_comparable
