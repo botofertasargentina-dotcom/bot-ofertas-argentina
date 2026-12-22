@@ -4,7 +4,6 @@ import html
 import json
 import os
 import re
-import statistics
 import threading
 import time
 import urllib.parse
@@ -17,7 +16,7 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.3 (ANTI-CLICKBAIT / MERCADO REAL)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.4 (ANTI-CLICKBAIT / REGLAS DE VALOR)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
@@ -49,7 +48,10 @@ VERIFICAR_COMPETENCIA_VTEX = True
 VERIFICAR_MERCADOLIBRE_PUBLICO = True
 EXIGIR_COMPARABLE = True
 MIN_GRUPOS_COMPARABLES = 3         # Exige 3+ grupos económicos distintos del mismo rubro
-FACTOR_COMPETENCIA = 0.80          # Al menos 20% MÁS BARATO que el MENOR precio afuera (no mediana)
+FACTOR_COMPETENCIA = 0.80          # Al menos 20% MÁS BARATO que el MENOR precio afuera
+
+# --- VÁLVULA DE ESCAPE POR DESCUENTO REAL ---
+ESCAPE_DESCUENTO_REAL_PCT = 40     # Si está >=40% abajo del mínimo afuera, nunca se bloquea por tope
 
 # --- CONCURRENCIA Y TIMINGS ---
 MAX_WORKERS_TIENDAS = 4
@@ -88,6 +90,39 @@ HEADERS_WEB = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "es-AR,es;q=0.9",
 }
+
+# ==============================================================================
+# REGLAS DE VALOR POR TIER (NOTEBOOKS) Y SEÑALES DE BUENA COMPRA
+# ==============================================================================
+REGLAS_NOTEBOOK_MAX = {
+    # Gama muy básica
+    "celeron": 420_000,
+    "pentium": 420_000,
+    "athlon": 420_000,
+    "n4020": 420_000,
+    "n4500": 420_000,
+    "n100": 420_000,
+    # Entrada
+    "core i3": 650_000,
+    "i3-": 650_000,
+    "ryzen 3": 650_000,
+    "r3-": 650_000,
+    # Media
+    "ryzen 5": 900_000,
+    "r5-": 900_000,
+    "core i5": 1_000_000,
+    "i5-": 1_000_000,
+    # Alta
+    "core i7": 1_200_000,
+    "i7-": 1_200_000,
+    "ryzen 7": 1_200_000,
+    "r7-": 1_200_000,
+}
+
+BUENOS_PROCESADORES_CELU = (
+    "snapdragon", "dimensity", "exynos", "tensor", "bionic",
+    "a15", "a16", "a17", "a18", "helio g99",
+)
 
 # ==============================================================================
 # CATÁLOGO DE 36 TIENDAS VTEX ARGENTINA VERIFICADAS
@@ -407,26 +442,78 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
     return len(ta & tb) / len(ta | tb) >= 0.40
 
 
-def es_relacion_calidad_precio_absurda(titulo, precio):
-    """Filtra hardware de entrada inflado (ej: notebook i3 / Celeron / 4GB RAM a >$650k)."""
+def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
+    """
+    Bloquea notebooks sobrepreciadas por tier (Ryzen 3/5/7, i3/i5/i7, Celeron/4GB),
+    pero deja pasar equipos con RTX <= $1.5M o descuentos reales >= 40% vs mínimo afuera.
+    """
+    if diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+        return False
+
     t = normalizar_texto(titulo)
     es_notebook = any(w in t for w in ("notebook", "laptop", "netbook", "chromebook"))
-    if es_notebook:
-        es_muy_basica = any(w in t for w in ("celeron", "pentium", "athlon", "n4020", "n4500", "n100", "4gb"))
-        es_gama_baja = any(w in t for w in ("core i3", "i3-", "i3 ", "ryzen 3", "r3-"))
-        if es_muy_basica and precio > 420_000:
+    if not es_notebook:
+        return False
+
+    if "rtx" in t and precio <= 1_500_000:
+        return False
+
+    for patron, tope in REGLAS_NOTEBOOK_MAX.items():
+        if re.search(rf"\b{re.escape(patron)}", t) and precio > tope:
             return True
-        if es_gama_baja and precio > 650_000:
-            return True
+
+    if "4gb" in t and precio > 420_000:
+        return True
+
     return False
 
 
-def es_producto_interesante(titulo, categoria, rubro, precio=0):
+def bonus_ejemplo_real(titulo, precio, diff_comp=0):
+    """
+    Suma prioridad en el ranking SIN descartar gamas altas con buen % real afuera
+    (ej: Asics $200k -> $80k o celulares gama alta con buena baja).
+    """
+    t = normalizar_texto(titulo)
+    bonus = 0
+
+    # Notebooks con RTX < $1.5M
+    if any(w in t for w in ("notebook", "laptop")) and "rtx" in t and precio < 1_500_000:
+        bonus += 35
+
+    # Celulares < $400k con 120Hz, 8GB RAM o buen procesador
+    if any(w in t for w in ("celu", "celular", "smartphone", "iphone", "motorola", "samsung", "xiaomi")):
+        if precio < 400_000:
+            if "120hz" in t:
+                bonus += 20
+            if "8gb" in t:
+                bonus += 15
+            if any(p in t for p in BUENOS_PROCESADORES_CELU):
+                bonus += 15
+        elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+            bonus += 35
+
+    # Zapatillas de primera marca (< $50k o gamas altas con >=40% real afuera)
+    marcas_zapas = ("nike", "adidas", "puma", "under armour", "asics")
+    if any(m in t for m in marcas_zapas) and any(w in t for w in ("zapatilla", "calzado", "botin", "botín")):
+        if precio < 50_000:
+            bonus += 30
+        elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+            bonus += 35
+
+    # Perfumes importados / fragancias baratas
+    if any(w in t for w in ("perfume", "eau de parfum", "eau de toilette", "edp", "edt")):
+        if precio < 30_000:
+            bonus += 25
+        elif precio < 50_000:
+            bonus += 15
+
+    return bonus
+
+
+def es_producto_interesante(titulo, categoria, rubro):
     t = titulo.lower()
     c = categoria.lower()
     if any(p in t or p in c for p in PALABRAS_EXCLUIDAS_GLOBAL):
-        return False
-    if precio > 0 and es_relacion_calidad_precio_absurda(titulo, precio):
         return False
     if FILTRAR_POR_RUBRO:
         palabras_rubro = RUBROS_FILTRO.get(rubro, ())
@@ -563,7 +650,6 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
 
 
 def consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta):
-    """Consulta la API pública de búsqueda de Mercado Libre (sin OAuth) para evitar precios más caros."""
     if not VERIFICAR_MERCADOLIBRE_PUBLICO:
         return None
     session = get_thread_session()
@@ -594,7 +680,6 @@ def consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta):
                 precios_validos.append(p)
         if len(precios_validos) >= 2:
             precios_validos.sort()
-            # Toma el 2do más bajo para evitar algún usado mal categorizado o accesorio
             return precios_validos[1]
         if len(precios_validos) == 1:
             return precios_validos[0]
@@ -630,9 +715,7 @@ def _consultar_una_tienda(
                 nombre_comp = str(item.get("nameComplete") or prod.get("productName") or "")
                 if validar_texto and not coincide_producto(titulo_orig, nombre_comp, marca_orig, marca_comp):
                     continue
-                sellers = item.get("sellers") or []
-                # Toma el menor precio entre todos los sellers con stock de esa tienda
-                for s in sellers:
+                for s in (item.get("sellers") or []):
                     of = s.get("commertialOffer") or {}
                     p = of.get("Price") or 0
                     lp = of.get("ListPrice") or p
@@ -705,7 +788,6 @@ def comparar_en_competencia_vtex(
         for fut in as_completed(futuros):
             registrar(fut.result())
 
-    # Chequeo extra contra Mercado Libre público si el producto es caro o hay pocos comparables
     precio_ml = consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta)
     if precio_ml and precio_ml > 0:
         por_grupo["mercadolibre"] = ("Mercado Libre", precio_ml, precio_ml)
@@ -720,7 +802,6 @@ def comparar_en_competencia_vtex(
     ordenados = sorted(por_grupo.values(), key=lambda x: x[1])
     precios = [v[1] for v in ordenados]
     tiendas_nombres = [v[0] for v in ordenados]
-    # USA EL MENOR PRECIO AFUERA (NO la mediana inflada)
     menor_afuera = precios[0]
 
     factor_req = FACTOR_BUG_COMPETENCIA if es_modo_bug else FACTOR_COMPETENCIA
@@ -867,7 +948,6 @@ def enviar_alerta_telegram(alerta):
     es_bug = alerta["es_bug"]
     previo_min = alerta["previo_min"]
 
-    # Tono directo, sobrio y sin exageraciones clickbait
     if es_bug or diff_comp >= 45:
         encabezado = f"🔥 <b>Baja fuerte de precio en {html.escape(nombre_tienda)}</b>"
     elif previo_min is not None and precio_real < previo_min:
@@ -946,7 +1026,7 @@ def evaluar_lote_productos(
         if info["descuento"] > stats["max_desc"]:
             stats["max_desc"] = info["descuento"]
 
-        if not es_producto_interesante(info["titulo"], info["categoria"], rubro, info["precio"]):
+        if not es_producto_interesante(info["titulo"], info["categoria"], rubro):
             stats["fuera_rubro"] += 1
             continue
 
@@ -1026,6 +1106,13 @@ def evaluar_lote_productos(
                 marcar_visto(vistos, uid, TTL_DESCARTADO)
                 continue
 
+            # Filtro de valor por tier en notebooks (CON válvula de escape si diff_comp >= 40%)
+            if es_relacion_calidad_precio_absurda(info["titulo"], precio_real, diff_comp=diff_comp):
+                stats["falso_desc"] += 1
+                marcar_visto(vistos, uid, TTL_DESCARTADO)
+                log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "notebook_inflada")
+                continue
+
             estado_link = link_valido(session, base_url, info["link"])
             if estado_link is None:
                 stats["err_temp"] += 1
@@ -1036,7 +1123,8 @@ def evaluar_lote_productos(
                 log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "link_roto")
                 continue
 
-            score = (diff_comp * 100) + min(ahorro_ars / 5000, 50) + (cant_grupos * 10)
+            bonus = bonus_ejemplo_real(info["titulo"], precio_real, diff_comp=diff_comp)
+            score = (diff_comp * 100) + min(ahorro_ars / 5000, 50) + (cant_grupos * 10) + bonus
             alerta = {
                 "uid": uid,
                 "tienda": nombre_tienda,
@@ -1170,7 +1258,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO v4.3 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO v4.4 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | min {pesos(PRECIO_MINIMO_ARS)} | Nacional | {MIN_GRUPOS_COMPARABLES}+ grupos vs MIN)"
     )
 
@@ -1202,7 +1290,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.3")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.4")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
