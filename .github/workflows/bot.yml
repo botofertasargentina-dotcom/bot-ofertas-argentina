@@ -8,9 +8,14 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: bot-ofertas
+  cancel-in-progress: false
+
 jobs:
   buscar-ofertas:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     steps:
       - name: Descargar código
@@ -40,6 +45,7 @@ jobs:
         run: python tiendas.py
 
       - name: Guardar historial de vistos y precios
+        if: always()
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
