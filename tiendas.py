@@ -18,7 +18,7 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.6 (COMPLETO)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.7 (COMPLETO)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
@@ -29,10 +29,11 @@ PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
 
-# Modo caída fuerte / error de precio
+# Modo caída fuerte / error de precio / reaviso
 DETECTAR_BUGS_PRECIO = True
 CAIDA_HISTORIAL_BUG = 0.62         # Alerta si cayó >=38% vs último precio visto
 FACTOR_BUG_COMPETENCIA = 0.65      # Alerta si está >=35% abajo del MENOR precio afuera
+REAVISO_CAIDA_EXTRA = 0.93         # Reavisa un producto ya enviado si cae otro >=7%
 
 # Límites y alcance
 MAX_ALERTAS_POR_TIENDA = 8         # Top N mejores por tienda
@@ -66,7 +67,7 @@ PAUSA_ENTRE_REQUESTS = 0.10
 PAUSA_ENTRE_ALERTAS = 0.8
 
 # --- TTL DE PERSISTENCIA ---
-TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas
+TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas (salvo baja extra >=7%)
 TTL_DESCARTADO = 8 * 3600          # 8 h para descartes (re-evalúa cambios del día)
 TTL_HISTORIAL = 45 * 24 * 3600     # 45 días de memoria de precios
 
@@ -101,6 +102,7 @@ HEADERS_WEB = {
 # ==============================================================================
 HG_PAUSA_REQ = 1.0
 HG_MAX_ALERTAS = 8
+HG_CAIDA_HISTORIAL = 0.85          # También alerta si baja >=15% vs su precio anterior
 
 HG_BUSQUEDAS = [
     ("nvme 512gb", 130_000, "NVMe 512GB <= $130k"),
@@ -279,6 +281,8 @@ TOKENS_GENERICOS_MODELO = {
     "100ml", "50ml", "30ml", "200ml", "150ml",
 }
 
+VARIANTES_GAMA = {"pro", "max", "ultra", "plus", "fe", "mini", "lite", "ti", "super", "xt", "edge"}
+
 
 def pesos(x):
     return f"${round(x):,.0f}".replace(",", ".")
@@ -376,15 +380,47 @@ def limpiar_historial_viejo(historial):
     return limpio
 
 
-def marcar_visto(vistos, uid, ttl):
+def marcar_visto(vistos, uid, ttl, precio=None):
     with _state_lock:
-        vistos[uid] = {"exp": time.time() + ttl}
+        entry = {"exp": time.time() + ttl}
+        if precio is not None:
+            entry["precio"] = precio
+        vistos[uid] = entry
 
 
-def reservar_claves(vistos, claves):
+def actualizar_historial(historial, uid, precio):
+    if precio <= 0:
+        return None, None
+    ahora = time.time()
     with _state_lock:
-        for c in claves:
-            if c and (c in vistos or c in _en_vuelo):
+        reg = historial.get(uid)
+        if isinstance(reg, dict):
+            previo_min = reg.get("min", precio)
+            previo_ult = reg.get("ultimo", precio)
+            historial[uid] = {"min": min(previo_min, precio), "ultimo": precio, "ts": ahora}
+            return previo_min, previo_ult
+        elif isinstance(reg, (int, float)):
+            historial[uid] = {"min": min(reg, precio), "ultimo": precio, "ts": ahora}
+            return reg, reg
+        else:
+            historial[uid] = {"min": precio, "ultimo": precio, "ts": ahora}
+            return None, None
+
+
+def reservar_claves(vistos, claves, precio_actual=None):
+    """Permite reavisar si la clave principal ya fue enviada pero el precio bajó >=7%."""
+    uid = claves[0] if claves else None
+    with _state_lock:
+        for idx, c in enumerate(claves):
+            if not c:
+                continue
+            if c in _en_vuelo:
+                return False
+            if c in vistos:
+                if idx == 0 and uid == c and precio_actual is not None:
+                    p_prev = vistos[c].get("precio") if isinstance(vistos[c], dict) else None
+                    if p_prev and precio_actual <= (p_prev * REAVISO_CAIDA_EXTRA):
+                        continue
                 return False
         for c in claves:
             if c:
@@ -472,6 +508,12 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
         if ma_low != mb_low and ma_low not in mb_low and mb_low not in ma_low:
             return False
 
+    # Bloquea cruces entre variantes de gama (A15 vs A55, iPhone 15 vs 15 Pro, etc.)
+    pal_a = set(limpiar_palabras(titulo_a))
+    pal_b = set(limpiar_palabras(titulo_b))
+    if (pal_a & VARIANTES_GAMA) != (pal_b & VARIANTES_GAMA):
+        return False
+
     caps_a, vols_a, pulg_a = extraer_atributos_criticos(titulo_a)
     caps_b, vols_b, pulg_b = extraer_atributos_criticos(titulo_b)
     if caps_a and caps_b and caps_a != caps_b:
@@ -483,26 +525,18 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
 
     ma, mb = tokens_modelo(titulo_a), tokens_modelo(titulo_b)
     if ma and mb:
-        match_modelo = bool(ma & mb) or any(
-            (a in b or b in a) for a in ma for b in mb if len(a) >= 4 and len(b) >= 4
-        )
-        if not match_modelo:
+        if ma != mb and not bool(ma & mb):
             return False
 
-    ta, tb = set(limpiar_palabras(titulo_a)), set(limpiar_palabras(titulo_b))
-    if not ta or not tb:
+    if not pal_a or not pal_b:
         return False
-    return len(ta & tb) / len(ta | tb) >= 0.40
+    return len(pal_a & pal_b) / len(pal_a | pal_b) >= 0.40
 
 
 # ==============================================================================
 # DETECTOR DE "PRECIO TARGET / GANGA REAL" POR CATEGORÍA
 # ==============================================================================
 def detectar_precio_target(titulo, precio):
-    """
-    Detecta oportunidades que valen la pena por precio absoluto + specs,
-    aunque el ListPrice no tenga un descuento porcentual inflado.
-    """
     t = normalizar_texto(titulo)
 
     # 1. Heladera >300L No Frost Inverter <= $1.000.000
@@ -674,11 +708,9 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
     t = normalizar_texto(titulo)
     bonus = 30 if tag_target else 0
 
-    # Notebooks con RTX < $1.5M
     if any(w in t for w in ("notebook", "laptop")) and "rtx" in t and precio < 1_500_000:
         bonus += 35
 
-    # Celulares < $400k con 120Hz, 8GB RAM o buen procesador
     if any(w in t for w in ("celu", "celular", "smartphone", "iphone", "motorola", "samsung", "xiaomi")):
         if precio < 400_000:
             if "120hz" in t:
@@ -690,7 +722,6 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
         elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
             bonus += 35
 
-    # Zapatillas de primera marca (< $50k, >=55% OFF o gamas altas con >=40% real afuera)
     marcas_zapas = ("nike", "adidas", "puma", "under armour", "asics")
     if any(w in t for w in PALABRAS_CALZADO):
         if descuento >= 55:
@@ -701,7 +732,6 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
             elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
                 bonus += 35
 
-    # Perfumes importados / fragancias baratas
     if any(w in t for w in ("perfume", "eau de parfum", "eau de toilette", "edp", "edt")):
         if precio < 30_000:
             bonus += 25
@@ -882,6 +912,7 @@ def consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta):
                 timeout=6,
             )
         if r.status_code != 200:
+            print(f"   ⚠️ ML API respondió HTTP {r.status_code}")
             return None
         resultados = r.json().get("results") or []
         for item in resultados:
@@ -909,6 +940,8 @@ def _consultar_una_tienda(
     url = f"{base_url}/api/catalog_system/pub/products/search"
     sem = get_domain_semaphore(base_url)
     mejor = None
+    # En búsquedas por EAN exacto permitimos competidores mucho más baratos (piso 0.15)
+    piso_precio = precio_oferta * (0.45 if validar_texto else 0.15)
     try:
         with sem:
             r = session.get(url, headers=HEADERS, params=params, timeout=6)
@@ -933,7 +966,7 @@ def _consultar_una_tienda(
                     p = of.get("Price") or 0
                     lp = of.get("ListPrice") or p
                     stock = of.get("AvailableQuantity") or 0
-                    if stock > 0 and (precio_oferta * 0.45) <= p <= (precio_oferta * factor_techo):
+                    if stock > 0 and piso_precio <= p <= (precio_oferta * factor_techo):
                         if mejor is None or p < mejor[0]:
                             mejor = (p, lp)
     except Exception:
@@ -1096,7 +1129,6 @@ def extraer_precio_un_pago(oferta, precio_base):
 
 
 def extraer_talle_item(item, titulo_base):
-    """Extrae el talle de un SKU VTEX (variations o sufijo del nombre)."""
     for var_key in ("Talle", "talle", "Tamaño", "Size", "size"):
         vals = item.get(var_key)
         if isinstance(vals, list) and vals:
@@ -1121,7 +1153,6 @@ def extraer_talle_item(item, titulo_base):
 
 
 def limpiar_talle_de_titulo(titulo):
-    """Quita el talle suelto al final del título para mostrar el modelo limpio y agrupar talles."""
     t = re.sub(r"\s*(?:-|\|)?\s*(?:talle\s*)?([0-9]{2}(?:[.,]5)?|xs|s|m|l|xl|xxl)$", "", titulo, flags=re.I).strip()
     return t or titulo
 
@@ -1285,11 +1316,11 @@ def persistir_alerta_enviada(alerta, vistos, historial):
     with _state_lock:
         nuevo_min = min(precio_real, previo_min) if previo_min is not None else precio_real
         historial[uid] = {"min": nuevo_min, "ultimo": precio_real, "ts": time.time()}
-        vistos[uid] = {"exp": time.time() + TTL_ENVIADO}
+        vistos[uid] = {"exp": time.time() + TTL_ENVIADO, "precio": precio_real}
         if alerta["clave_ean"]:
-            vistos[alerta["clave_ean"]] = {"exp": time.time() + TTL_ENVIADO}
+            vistos[alerta["clave_ean"]] = {"exp": time.time() + TTL_ENVIADO, "precio": precio_real}
         if alerta["clave_mod"]:
-            vistos[alerta["clave_mod"]] = {"exp": time.time() + TTL_ENVIADO}
+            vistos[alerta["clave_mod"]] = {"exp": time.time() + TTL_ENVIADO, "precio": precio_real}
 
     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
@@ -1321,27 +1352,20 @@ def evaluar_lote_productos(
         clave_mod = clave_modelo_global(info["marca"], info["titulo"])
         claves = (uid, clave_ean, clave_mod)
 
+        # Actualiza el historial con cada precio visto en todas las corridas
+        previo_min, previo_ult = actualizar_historial(historial, uid, info["precio"])
+
         if uid in stats["procesados_vuelta"]:
             stats["ya_vistos"] += 1
             continue
         stats["procesados_vuelta"].add(uid)
 
-        if not reservar_claves(vistos, claves):
+        if not reservar_claves(vistos, claves, precio_actual=info["precio"]):
             stats["ya_vistos"] += 1
             continue
 
         enviado_o_encolado = False
         try:
-            with _state_lock:
-                reg_hist = historial.get(uid)
-
-            previo_min = reg_hist.get("min") if isinstance(reg_hist, dict) else reg_hist
-            previo_ult = reg_hist.get("ultimo") if isinstance(reg_hist, dict) else reg_hist
-
-            if reg_hist is None and info["precio"] > 0:
-                with _state_lock:
-                    historial[uid] = {"min": info["precio"], "ultimo": info["precio"], "ts": time.time()}
-
             tag_target = detectar_precio_target(info["titulo"], info["precio"])
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
             es_super = es_consumo_supermercado(info["titulo"], info["categoria"])
@@ -1537,7 +1561,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial):
 
 
 # ==============================================================================
-# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes)
+# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes + Historial propio)
 # ==============================================================================
 def buscar_hardgamers(session, query, precio_tope):
     url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
@@ -1603,7 +1627,7 @@ def buscar_hardgamers(session, query, precio_tope):
     return encontrados
 
 
-def ejecutar_hardgamers(vistos):
+def ejecutar_hardgamers(vistos, historial):
     print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...")
     enviadas = 0
     with crear_sesion() as session:
@@ -1615,21 +1639,30 @@ def ejecutar_hardgamers(vistos):
             for item in resultados[:3]:
                 if enviadas >= HG_MAX_ALERTAS:
                     break
-                with _state_lock:
-                    if item["uid"] in vistos:
-                        continue
 
+                previo_min, previo_ult = actualizar_historial(historial, item["uid"], item["precio"])
+                es_baja_hist = bool(previo_ult and item["precio"] <= (previo_ult * HG_CAIDA_HISTORIAL))
+
+                with _state_lock:
+                    reg_visto = vistos.get(item["uid"])
+                    if isinstance(reg_visto, dict):
+                        p_prev = reg_visto.get("precio")
+                        if not (p_prev and item["precio"] <= p_prev * REAVISO_CAIDA_EXTRA):
+                            continue
+
+                extra_hist = f"\n📉 Bajó desde {pesos(previo_ult)}" if es_baja_hist else ""
                 mensaje = (
                     f"🎯 <b>Precio objetivo en {html.escape(item['tienda'])}</b> ({html.escape(etiqueta)})\n"
                     f"📂 HARDWARE · HardGamers\n\n"
                     f"📦 <b>{html.escape(item['titulo'])}</b>\n"
-                    f"💰 <b>Precio: {pesos(item['precio'])}</b>\n\n"
+                    f"💰 <b>Precio: {pesos(item['precio'])}</b>{extra_hist}\n\n"
                     f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en HardGamers</a>"
                 )
                 try:
                     enviar_telegram(mensaje)
-                    marcar_visto(vistos, item["uid"], TTL_ENVIADO)
+                    marcar_visto(vistos, item["uid"], TTL_ENVIADO, precio=item["precio"])
                     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
+                    guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
                     enviadas += 1
                     print(f"   📤 HG ENVIADA: {item['titulo'][:45]} | {pesos(item['precio'])} ({item['tienda']})")
                     time.sleep(PAUSA_ENTRE_ALERTAS)
@@ -1664,7 +1697,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.6 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.7 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -1689,7 +1722,7 @@ def ejecutar_tiendas():
                 print(f"   ⚠️ Error en hilo de tienda: {e}")
 
     try:
-        alertas_totales += ejecutar_hardgamers(vistos)
+        alertas_totales += ejecutar_hardgamers(vistos, historial)
     except Exception as e:
         print(f"   ⚠️ Error en HardGamers: {e}")
 
@@ -1701,7 +1734,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.6")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.7")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
