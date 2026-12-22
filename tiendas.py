@@ -1,5 +1,6 @@
 import argparse
 import csv
+import hashlib
 import html
 import json
 import os
@@ -10,18 +11,20 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import requests
+from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.5 (FINAL - PRECIOS TARGET / HARDWARE)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.6 (COMPLETO)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
-PRECIO_MINIMO_ARS = 2000           # Piso mínimo en ARS
+DESCUENTO_MIN_SUPERMERCADO = 60    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
+PRECIO_MINIMO_ARS = 1000           # Piso mínimo en ARS
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
@@ -94,6 +97,40 @@ HEADERS_WEB = {
 }
 
 # ==============================================================================
+# CONFIGURACIÓN HARDGAMERS (Hardware / Periféricos / Redes)
+# ==============================================================================
+HG_PAUSA_REQ = 1.0
+HG_MAX_ALERTAS = 8
+
+HG_BUSQUEDAS = [
+    ("nvme 512gb", 130_000, "NVMe 512GB <= $130k"),
+    ("nvme 1tb", 250_000, "NVMe 1TB <= $250k"),
+    ("nvme 2tb", 420_000, "NVMe 2TB <= $420k"),
+    ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
+    ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
+    ("ddr4 16gb", 200_000, "RAM DDR4 16GB <= $200k"),
+    ("ddr5 16gb", 400_000, "RAM DDR5 16GB <= $400k"),
+    ("sodimm ddr4 8gb", 80_000, "RAM SO-DIMM DDR4 8GB <= $80k"),
+    ("sodimm ddr4 16gb", 150_000, "RAM SO-DIMM DDR4 16GB <= $150k"),
+    ("monitor qhd", 300_000, "Monitor QHD <= $300k"),
+    ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
+    ("monitor 240hz", 300_000, "Monitor 240Hz-300Hz+ <= $300k"),
+    ("fuente 80 plus", 70_000, "Fuente 80 Plus <= $70k"),
+    ("gabinete mesh", 65_000, "Gabinete Mesh + Fans <= $65k"),
+    ("teclado mecanico", 35_000, "Teclado mecánico <= $35k"),
+    ("teclado magnetico", 75_000, "Teclado magnético <= $75k"),
+    ("mouse 3395", 90_000, "Mouse sensor top <= $90k"),
+    ("mouse 3950", 90_000, "Mouse sensor top <= $90k"),
+    ("router wifi 6", 90_000, "Router Wi-Fi 6 <= $90k"),
+]
+
+HG_EXCLUIR = (
+    "cable", "adaptador", "soporte", "cooler para", "repuesto", "funda",
+    "pad", "mousepad", "keycap", "switch", "pasta termica", "pasta térmica",
+    "caddy", "enclosure", "carry disk",
+)
+
+# ==============================================================================
 # REGLAS DE VALOR POR TIER (NOTEBOOKS) Y SEÑALES DE BUENA COMPRA
 # ==============================================================================
 REGLAS_NOTEBOOK_MAX = {
@@ -131,6 +168,17 @@ PALABRAS_ROPA_ACCESORIOS = (
     "short", "bermuda", "buzo", "campera", "pantalon", "pantalón", "calza",
     "jogging", "mochila", "bolso", "riñonera", "guante", "pelota", "chomba",
     "sweater", "pullover", "jean", "conjunto",
+)
+
+PALABRAS_CONSUMO_SUPER = (
+    "jabon liquido", "jabón líquido", "jabon en polvo", "jabón en polvo",
+    "suavizante", "detergente", "lavandina", "limpiador", "desodorante de ambiente",
+    "papel higienico", "papel higiénico", "rollo de cocina", "shampoo", "acondicionador",
+    "dentifrico", "dentífrico", "pasta dental", "desodorante", "antitranspirante",
+    "yerba", "cafe", "café", "azucar", "azúcar", "arroz", "fideo", "fideos",
+    "aceite", "harina", "galletita", "galletitas", "alfajor", "chocolate",
+    "cerveza", "vino", "gaseosa", "agua mineral", "leche", "queso", "yogur",
+    "atun", "atún", "salsa", "pure de tomate", "puré de tomate", "snack", "papas fritas",
 )
 
 # ==============================================================================
@@ -467,13 +515,18 @@ def detectar_precio_target(titulo, precio):
     if "lavasecarropas" in t and precio <= 1_000_000:
         return "Lavasecarropas <= $1M"
 
-    # 3. Lavarropas automático <= $500.000 (o marca top <= $620.000)
+    # 3. Lavarropas automático (carga superior <= $400k | resto <= $500k | marca top <= $620k)
     if "lavarropas" in t and "lavasecarropas" not in t and "semiautomatico" not in t and "semiautomático" not in t:
+        es_carga_superior = any(w in t for w in ("carga superior", "c/superior", "sup.", "superior"))
         es_marca_top = any(m in t for m in ("samsung", "lg", "whirlpool", "bosch"))
-        if precio <= 500_000:
-            return "Lavarropas automático <= $500k"
-        if es_marca_top and precio <= 620_000:
-            return "Lavarropas marca top <= $620k"
+        if es_carga_superior:
+            if precio <= 400_000:
+                return "Lavarropas automático carga superior <= $400k"
+        else:
+            if precio <= 500_000:
+                return "Lavarropas automático <= $500k"
+            if es_marca_top and precio <= 620_000:
+                return "Lavarropas marca top <= $620k"
 
     # 4. Smart TV 4K / QLED por pulgadas
     if any(w in t for w in ("tv", "televisor", "smart tv")):
@@ -611,7 +664,7 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
         if re.search(rf"\b{re.escape(patron)}", t) and precio > tope:
             return True
 
-    if "4gb" in t and precio > 420_000:
+    if "4gb" in t and precio > 300_000:
         return True
 
     return False
@@ -663,6 +716,11 @@ def es_ropa_o_accesorio_no_calzado(titulo, categoria):
     if any(w in tc for w in PALABRAS_CALZADO):
         return False
     return any(w in tc for w in PALABRAS_ROPA_ACCESORIOS)
+
+
+def es_consumo_supermercado(titulo, categoria):
+    tc = f"{titulo} {categoria}".lower()
+    return any(w in tc for w in PALABRAS_CONSUMO_SUPER)
 
 
 def es_producto_interesante(titulo, categoria, rubro):
@@ -1286,14 +1344,18 @@ def evaluar_lote_productos(
 
             tag_target = detectar_precio_target(info["titulo"], info["precio"])
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
-            desc_min_req = DESCUENTO_MIN_ACCESORIOS_ROPA if es_ropa_acc else DESCUENTO_MINIMO
+            es_super = es_consumo_supermercado(info["titulo"], info["categoria"])
+            desc_min_req = DESCUENTO_MIN_SUPERMERCADO if es_super else (
+                DESCUENTO_MIN_ACCESORIOS_ROPA if es_ropa_acc else DESCUENTO_MINIMO
+            )
 
             es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO
             es_caida_hist = bool(
                 DETECTAR_BUGS_PRECIO and previo_ult and info["precio"] <= (previo_ult * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and info["descuento"] < desc_min_req
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super
+                and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
 
@@ -1334,7 +1396,7 @@ def evaluar_lote_productos(
                 comp_executor, tienda_info, uid, info["titulo"], info["marca"],
                 info["ean"], info["ref_id"], precio_real, info["precio_lista"],
                 seller_name=info["seller_name"], es_modo_bug=es_modo_bug,
-                es_precio_target=bool(tag_target), es_ropa_acc=es_ropa_acc
+                es_precio_target=bool(tag_target), es_ropa_acc=(es_ropa_acc or es_super)
             )
             if not es_real:
                 stats["falso_desc"] += 1
@@ -1474,6 +1536,112 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial):
     return total_tienda
 
 
+# ==============================================================================
+# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes)
+# ==============================================================================
+def buscar_hardgamers(session, query, precio_tope):
+    url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
+    try:
+        r = session.get(url, headers=HEADERS_WEB, timeout=12)
+        if r.status_code != 200:
+            return []
+    except requests.RequestException:
+        return []
+
+    soup = BeautifulSoup(r.text, "html.parser")
+    encontrados = []
+
+    for art in soup.select("article.One-Bit-Product"):
+        disp_el = art.select_one('link[itemprop="availability"]')
+        if disp_el and "OutOfStock" in disp_el.get("href", ""):
+            continue
+
+        nombre_el = art.select_one("p.product-name")
+        tienda_el = art.select_one("p.store")
+        precio_el = art.select_one('span[itemprop="price"]')
+        link_el = art.select_one("a.img-container[href]")
+
+        if not (nombre_el and precio_el and link_el):
+            continue
+
+        titulo = nombre_el.get_text(strip=True)
+        t_low = titulo.lower()
+        if any(p in t_low for p in HG_EXCLUIR):
+            continue
+
+        tienda = tienda_el.get_text(strip=True) if tienda_el else "HardGamers"
+        try:
+            precio = int(float(precio_el.get("content", "0")))
+        except ValueError:
+            continue
+
+        if precio < PRECIO_MINIMO_ARS or precio > precio_tope:
+            continue
+
+        if "sodimm" in query and not any(w in t_low for w in ("sodimm", "so-dimm", "notebook", "laptop")):
+            continue
+        if "ssd 480gb" in query and any(w in t_low for w in ("nvme", "m.2", "m2")):
+            continue
+
+        href = link_el.get("href", "")
+        link = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
+        if "/product/" in href:
+            uid = f"HG_{href.split('/product/')[-1]}"
+        else:
+            digest = hashlib.md5(f"{titulo}|{tienda}".encode("utf-8")).hexdigest()[:12]
+            uid = f"HG_{digest}"
+
+        encontrados.append({
+            "uid": uid,
+            "titulo": titulo,
+            "tienda": tienda,
+            "precio": precio,
+            "link": link,
+        })
+
+    encontrados.sort(key=lambda x: x["precio"])
+    return encontrados
+
+
+def ejecutar_hardgamers(vistos):
+    print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...")
+    enviadas = 0
+    with crear_sesion() as session:
+        for query, tope, etiqueta in HG_BUSQUEDAS:
+            if enviadas >= HG_MAX_ALERTAS:
+                break
+
+            resultados = buscar_hardgamers(session, query, tope)
+            for item in resultados[:3]:
+                if enviadas >= HG_MAX_ALERTAS:
+                    break
+                with _state_lock:
+                    if item["uid"] in vistos:
+                        continue
+
+                mensaje = (
+                    f"🎯 <b>Precio objetivo en {html.escape(item['tienda'])}</b> ({html.escape(etiqueta)})\n"
+                    f"📂 HARDWARE · HardGamers\n\n"
+                    f"📦 <b>{html.escape(item['titulo'])}</b>\n"
+                    f"💰 <b>Precio: {pesos(item['precio'])}</b>\n\n"
+                    f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en HardGamers</a>"
+                )
+                try:
+                    enviar_telegram(mensaje)
+                    marcar_visto(vistos, item["uid"], TTL_ENVIADO)
+                    guardar_json_atomico(ARCHIVO_VISTOS, vistos)
+                    enviadas += 1
+                    print(f"   📤 HG ENVIADA: {item['titulo'][:45]} | {pesos(item['precio'])} ({item['tienda']})")
+                    time.sleep(PAUSA_ENTRE_ALERTAS)
+                except Exception as e:
+                    print(f"   ⚠️ Error Telegram HG: {e}")
+
+            time.sleep(HG_PAUSA_REQ)
+
+    print(f"✅ HardGamers finalizado. Alertas enviadas: {enviadas}")
+    return enviadas
+
+
 def probar_tiendas():
     print("🧪 Probando conectividad de las 36 tiendas VTEX...\n")
     with crear_sesion() as session:
@@ -1496,8 +1664,8 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO v4.5 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
-        f"min {DESCUENTO_MINIMO}% OFF | min {pesos(PRECIO_MINIMO_ARS)} | Nacional | {MIN_GRUPOS_COMPARABLES}+ grupos vs MIN)"
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.6 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
     vistos_raw = cargar_json(ARCHIVO_VISTOS, {})
@@ -1520,15 +1688,20 @@ def ejecutar_tiendas():
             except Exception as e:
                 print(f"   ⚠️ Error en hilo de tienda: {e}")
 
+    try:
+        alertas_totales += ejecutar_hardgamers(vistos)
+    except Exception as e:
+        print(f"   ⚠️ Error en HardGamers: {e}")
+
     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
 
     duracion = round(time.time() - inicio, 1)
-    print(f"\n✅ Barrido finalizado en {duracion}s. Alertas totales enviadas: {alertas_totales}")
+    print(f"\n✅ Barrido total finalizado en {duracion}s. Alertas enviadas: {alertas_totales}")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.5")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.6")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
