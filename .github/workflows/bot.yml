@@ -25,7 +25,7 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
-      - name: Ejecutar el bot
+      - name: Ejecutar el bot (Mercado Libre)
         env:
           ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
@@ -33,9 +33,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python main.py
 
+      - name: Ejecutar scanner de tiendas VTEX
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tiendas.py
+
       - name: Guardar historial de vistos y precios
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
-          git add vistos.json historial_precios.json || true
+          git add vistos.json historial_precios.json decisiones.csv || true
           git diff --staged --quiet || (git commit -m "Actualiza vistos e historial" && git push)
