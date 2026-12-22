@@ -16,10 +16,11 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.4 (ANTI-CLICKBAIT / REGLAS DE VALOR)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.5 (FINAL - PRECIOS TARGET / HARDWARE)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
+DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
 PRECIO_MINIMO_ARS = 2000           # Piso mínimo en ARS
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
@@ -27,11 +28,11 @@ FILTRAR_POR_RUBRO = False
 
 # Modo caída fuerte / error de precio
 DETECTAR_BUGS_PRECIO = True
-CAIDA_HISTORIAL_BUG = 0.62         # Alerta si cayó >=38% vs último precio visto en esta tienda
+CAIDA_HISTORIAL_BUG = 0.62         # Alerta si cayó >=38% vs último precio visto
 FACTOR_BUG_COMPETENCIA = 0.65      # Alerta si está >=35% abajo del MENOR precio afuera
 
 # Límites y alcance
-MAX_ALERTAS_POR_TIENDA = 6         # Top N mejores por tienda
+MAX_ALERTAS_POR_TIENDA = 8         # Top N mejores por tienda
 UMBRAL_SALIDA_DIRECTA = 45         # % abajo del menor precio afuera -> sale directo
 
 PAGINAS_GLOBALES = 8               # 8 x 50 = 400 productos por orden global
@@ -47,11 +48,12 @@ PRODUCTOS_POR_CATEGORIA = 50
 VERIFICAR_COMPETENCIA_VTEX = True
 VERIFICAR_MERCADOLIBRE_PUBLICO = True
 EXIGIR_COMPARABLE = True
-MIN_GRUPOS_COMPARABLES = 3         # Exige 3+ grupos económicos distintos del mismo rubro
-FACTOR_COMPETENCIA = 0.80          # Al menos 20% MÁS BARATO que el MENOR precio afuera
+MIN_GRUPOS_COMPARABLES = 2         # 2+ grupos económicos distintos (incluye ML público)
+FACTOR_COMPETENCIA = 0.85          # Al menos 15% MÁS BARATO que el MENOR precio afuera
+FACTOR_TARGET_COMPETENCIA = 0.95   # En Precio Target: confirma que sea <=95% del mínimo afuera
 
 # --- VÁLVULA DE ESCAPE POR DESCUENTO REAL ---
-ESCAPE_DESCUENTO_REAL_PCT = 40     # Si está >=40% abajo del mínimo afuera, nunca se bloquea por tope
+ESCAPE_DESCUENTO_REAL_PCT = 40     # Si está >=40% abajo del mínimo afuera, pasa siempre
 
 # --- CONCURRENCIA Y TIMINGS ---
 MAX_WORKERS_TIENDAS = 4
@@ -62,7 +64,7 @@ PAUSA_ENTRE_ALERTAS = 0.8
 
 # --- TTL DE PERSISTENCIA ---
 TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas
-TTL_DESCARTADO = 24 * 3600         # 24 h para descartes
+TTL_DESCARTADO = 8 * 3600          # 8 h para descartes (re-evalúa cambios del día)
 TTL_HISTORIAL = 45 * 24 * 3600     # 45 días de memoria de precios
 
 ARCHIVO_VISTOS = "vistos.json"
@@ -95,24 +97,20 @@ HEADERS_WEB = {
 # REGLAS DE VALOR POR TIER (NOTEBOOKS) Y SEÑALES DE BUENA COMPRA
 # ==============================================================================
 REGLAS_NOTEBOOK_MAX = {
-    # Gama muy básica
-    "celeron": 420_000,
-    "pentium": 420_000,
-    "athlon": 420_000,
-    "n4020": 420_000,
-    "n4500": 420_000,
-    "n100": 420_000,
-    # Entrada
+    "celeron": 300_000,
+    "pentium": 300_000,
+    "athlon": 300_000,
+    "n4020": 300_000,
+    "n4500": 300_000,
+    "n100": 300_000,
     "core i3": 650_000,
     "i3-": 650_000,
     "ryzen 3": 650_000,
     "r3-": 650_000,
-    # Media
     "ryzen 5": 900_000,
     "r5-": 900_000,
     "core i5": 1_000_000,
     "i5-": 1_000_000,
-    # Alta
     "core i7": 1_200_000,
     "i7-": 1_200_000,
     "ryzen 7": 1_200_000,
@@ -122,6 +120,17 @@ REGLAS_NOTEBOOK_MAX = {
 BUENOS_PROCESADORES_CELU = (
     "snapdragon", "dimensity", "exynos", "tensor", "bionic",
     "a15", "a16", "a17", "a18", "helio g99",
+)
+
+PALABRAS_CALZADO = (
+    "zapatilla", "botin", "botín", "ojota", "sandalia", "calzado", "borcego", "bota",
+)
+
+PALABRAS_ROPA_ACCESORIOS = (
+    "gorra", "media", "medias", "soquete", "remera", "camiseta", "musculosa",
+    "short", "bermuda", "buzo", "campera", "pantalon", "pantalón", "calza",
+    "jogging", "mochila", "bolso", "riñonera", "guante", "pelota", "chomba",
+    "sweater", "pullover", "jean", "conjunto",
 )
 
 # ==============================================================================
@@ -176,12 +185,13 @@ RUBROS_FILTRO = {
         "celular", "smartphone", "iphone", "motorola", "samsung", "xiaomi", "redmi", "poco",
         "tablet", "ipad", "notebook", "laptop", "macbook", "pc ", "monitor", "teclado", "mouse",
         "auricular", "parlante", "smartwatch", "reloj inteligente", "impresora", "router", "ssd",
+        "nvme", "ram", "memoria", "fuente", "gabinete",
         "tv", "smart tv", "televisor", "soundbar", "barra de sonido", "proyector",
         "consola", "playstation", "ps5", "ps4", "xbox", "nintendo", "switch", "joystick",
-        "heladera", "freezer", "lavarropas", "secarropas", "lavavajillas", "cocina", "anafe",
+        "heladera", "freezer", "lavarropas", "lavasecarropas", "secarropas", "lavavajillas", "cocina", "anafe",
         "aire acondicionado", "split", "ventilador", "estufa", "calefactor", "termotanque",
         "microondas", "horno", "freidora", "airfryer", "cafetera", "nespresso", "licuadora",
-        "mixer", "batidora", "pava electrica", "pava eléctrica", "aspiradora", "robot aspiradora",
+        "mixer", "batidora", "pava electrica", "pava eléctrica", "aspiradora",
         "tostadora", "plancha", "procesadora", "multiprocesadora", "afeitadora", "oneblade",
         "depiladora", "secador de pelo", "planchita",
         "taladro", "amoladora", "sierra", "hidrolavadora", "lijadora",
@@ -189,12 +199,7 @@ RUBROS_FILTRO = {
         "bicicleta", "monopatin", "monopatín", "colchon", "colchón", "sommier",
         "acolchado", "edredon", "edredón", "frazada", "sabana", "sábana",
     ),
-    "deportes": (
-        "zapatilla", "botin", "botín", "ojota", "sandalia", "calzado", "borcego", "bota",
-        "camiseta", "remera", "buzo", "campera", "pantalon", "pantalón", "short", "jean",
-        "calza", "conjunto", "jogging", "mochila", "gorra", "pelota", "guante", "musculosa",
-        "chomba", "sweater", "pullover",
-    ),
+    "deportes": PALABRAS_CALZADO + PALABRAS_ROPA_ACCESORIOS,
     "perfumeria": (
         "perfume", "fragancia", "eau de parfum", "eau de toilette", "edp", "edt",
         "colonia", "serum", "sérum", "crema", "maquillaje", "base de maquillaje",
@@ -442,11 +447,155 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
     return len(ta & tb) / len(ta | tb) >= 0.40
 
 
+# ==============================================================================
+# DETECTOR DE "PRECIO TARGET / GANGA REAL" POR CATEGORÍA
+# ==============================================================================
+def detectar_precio_target(titulo, precio):
+    """
+    Detecta oportunidades que valen la pena por precio absoluto + specs,
+    aunque el ListPrice no tenga un descuento porcentual inflado.
+    """
+    t = normalizar_texto(titulo)
+
+    # 1. Heladera >300L No Frost Inverter <= $1.000.000
+    if "heladera" in t and "no frost" in t and "inverter" in t and precio <= 1_000_000:
+        m_litros = re.search(r"\b(\d{3})(?:lt|l|litros)?\b", t)
+        if m_litros and int(m_litros.group(1)) >= 300:
+            return "Heladera >300L No Frost Inverter <= $1M"
+
+    # 2. Lavasecarropas <= $1.000.000
+    if "lavasecarropas" in t and precio <= 1_000_000:
+        return "Lavasecarropas <= $1M"
+
+    # 3. Lavarropas automático <= $500.000 (o marca top <= $620.000)
+    if "lavarropas" in t and "lavasecarropas" not in t and "semiautomatico" not in t and "semiautomático" not in t:
+        es_marca_top = any(m in t for m in ("samsung", "lg", "whirlpool", "bosch"))
+        if precio <= 500_000:
+            return "Lavarropas automático <= $500k"
+        if es_marca_top and precio <= 620_000:
+            return "Lavarropas marca top <= $620k"
+
+    # 4. Smart TV 4K / QLED por pulgadas
+    if any(w in t for w in ("tv", "televisor", "smart tv")):
+        es_4k = any(w in t for w in ("4k", "uhd", "qled", "oled", "miniled", "mini led"))
+        es_qled = any(w in t for w in ("qled", "oled", "miniled", "mini led"))
+        m_pulg = re.search(r"\b(50|55|58|60|65|70|75|85)pulg\b", t)
+        if not m_pulg:
+            m_pulg = re.search(r"\b(50|55|58|60|65|70|75|85)\b", t)
+        if m_pulg and es_4k:
+            pulg = int(m_pulg.group(1))
+            if pulg >= 65 and es_qled and precio <= 1_200_000:
+                return f"TV {pulg}\" QLED <= $1.2M"
+            if pulg >= 65 and precio <= 950_000:
+                return f"TV {pulg}\" 4K <= $950k"
+            if 55 <= pulg < 65 and es_qled and precio <= 650_000:
+                return f"TV {pulg}\" QLED <= $650k"
+            if 55 <= pulg < 65 and precio <= 580_000:
+                return f"TV {pulg}\" 4K <= $580k"
+            if 50 <= pulg < 55 and es_qled and precio <= 550_000:
+                return f"TV {pulg}\" QLED <= $550k"
+            if pulg >= 50 and precio <= 500_000:
+                return f"TV {pulg}\" 4K <= $500k"
+
+    # 5. Sommier / Conjunto 2 plazas o más (140cm+) <= $300.000
+    if "sommier" in t and precio <= 300_000:
+        if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")):
+            return "Sommier 2+ plazas <= $300k"
+
+    # 6. Aire Split Inverter <= $680.000
+    if "aire acondicionado" in t and "inverter" in t and precio <= 680_000:
+        return "Aire Split Inverter <= $680k"
+
+    # 7. Freidora de aire 6L / 7L+ <= $90.000
+    if any(w in t for w in ("freidora de aire", "airfryer", "air fryer")) and precio <= 90_000:
+        if any(w in t for w in ("6lt", "6.5lt", "7lt", "7.5lt", "8lt", "9lt", "doble")):
+            return "Airfryer >=6L <= $90k"
+
+    # 8. Hardware y periféricos gamer (Desktop + Notebook + Redes)
+    if "teclado" in t:
+        es_magnetico = any(w in t for w in ("magnetico", "magnético", "hall effect", "rapid trigger"))
+        if es_magnetico and precio <= 75_000:
+            return "Teclado magnético <= $75k"
+        if any(w in t for w in ("mecanico", "mecánico")) and not es_magnetico and precio <= 35_000:
+            return "Teclado mecánico <= $35k"
+
+    if "mouse" in t and any(w in t for w in ("3395", "3950", "3955", "paw3395", "paw3950", "paw3955", "focus pro", "hero 2")):
+        if precio <= 90_000:
+            return "Mouse sensor top <= $90k"
+
+    # Monitores
+    if "monitor" in t:
+        es_qhd = any(w in t for w in ("qhd", "1440p", "2k"))
+        if es_qhd and precio <= 300_000:
+            return "Monitor QHD <= $300k"
+        if any(w in t for w in ("240hz", "260hz", "280hz", "300hz", "360hz")) and precio <= 300_000:
+            return "Monitor 240Hz-300Hz+ <= $300k"
+        if any(w in t for w in ("180hz", "200hz")) and precio <= 200_000:
+            return "Monitor 180Hz-200Hz <= $200k"
+
+    # Almacenamiento: NVMe M.2 + SSD SATA + Externos USB 3.2
+    if any(w in t for w in ("nvme", "m.2", "m2")) and any(w in t for w in ("ssd", "disco")):
+        if any(w in t for w in ("500gb", "512gb")) and precio <= 130_000:
+            return "NVMe 512GB <= $130k"
+        if "1tb" in t and precio <= 250_000:
+            return "NVMe 1TB <= $250k"
+        if "2tb" in t and precio <= 420_000:
+            return "NVMe 2TB <= $420k"
+
+    if "ssd" in t and not any(w in t for w in ("nvme", "m.2", "m2")):
+        if any(w in t for w in ("480gb", "500gb", "512gb")) and precio <= 70_000:
+            return "SSD SATA 480-512GB <= $70k"
+        if any(w in t for w in ("960gb", "1tb")) and precio <= 120_000:
+            return "SSD SATA 1TB <= $120k"
+
+    if "disco" in t and any(w in t for w in ("externo", "portatil", "portátil")):
+        if "1tb" in t and precio <= 95_000:
+            return "Disco Externo 1TB <= $95k"
+        if "2tb" in t and precio <= 150_000:
+            return "Disco Externo 2TB <= $150k"
+
+    # Memoria RAM (diferenciando SO-DIMM notebook vs UDIMM desktop)
+    if any(w in t for w in ("ram", "memoria", "ddr4", "ddr5")):
+        es_sodimm = any(w in t for w in ("sodimm", "so-dimm", "notebook", "laptop"))
+        if es_sodimm:
+            if "ddr4" in t:
+                if "8gb" in t and "2x8" not in t and precio <= 80_000:
+                    return "RAM SO-DIMM DDR4 8GB <= $80k"
+                if any(w in t for w in ("16gb", "2x8", "2x8gb")) and precio <= 150_000:
+                    return "RAM SO-DIMM DDR4 16GB <= $150k"
+            elif "ddr5" in t and "16gb" in t and precio <= 280_000:
+                return "RAM SO-DIMM DDR5 16GB <= $280k"
+        else:
+            if any(w in t for w in ("16gb", "2x8", "2x8gb")):
+                if "ddr5" in t and precio <= 400_000:
+                    return "RAM DDR5 16GB <= $400k"
+                if "ddr4" in t and precio <= 200_000:
+                    return "RAM DDR4 16GB <= $200k"
+
+    # Fuentes certificadas 80 Plus
+    if "fuente" in t and any(w in t for w in ("80 plus", "80plus", "80+")) and precio <= 70_000:
+        return "Fuente 80 Plus <= $70k"
+
+    # Gabinetes Mesh con fans
+    if "gabinete" in t and any(w in t for w in ("mesh", "mallado")) and any(w in t for w in ("fan", "fans", "cooler", "coolers", "argb")):
+        if precio <= 65_000:
+            return "Gabinete Mesh + Fans <= $65k"
+
+    # Auriculares / Headsets gamer o studio
+    if any(w in t for w in ("auricular", "auriculares", "headset")) and any(
+        m in t for m in ("hyperx cloud", "logitech g pro", "g733", "blackshark", "barracuda", "audio-technica", "beyerdynamic")
+    ):
+        if precio <= 95_000:
+            return "Headset gama media/alta <= $95k"
+
+    # Routers Wi-Fi 6
+    if "router" in t and any(w in t for w in ("wifi 6", "wi-fi 6", "ax1800", "ax3000", "ax5400")) and precio <= 90_000:
+        return "Router Wi-Fi 6 <= $90k"
+
+    return None
+
+
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
-    """
-    Bloquea notebooks sobrepreciadas por tier (Ryzen 3/5/7, i3/i5/i7, Celeron/4GB),
-    pero deja pasar equipos con RTX <= $1.5M o descuentos reales >= 40% vs mínimo afuera.
-    """
     if diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
         return False
 
@@ -468,13 +617,9 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
     return False
 
 
-def bonus_ejemplo_real(titulo, precio, diff_comp=0):
-    """
-    Suma prioridad en el ranking SIN descartar gamas altas con buen % real afuera
-    (ej: Asics $200k -> $80k o celulares gama alta con buena baja).
-    """
+def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None):
     t = normalizar_texto(titulo)
-    bonus = 0
+    bonus = 30 if tag_target else 0
 
     # Notebooks con RTX < $1.5M
     if any(w in t for w in ("notebook", "laptop")) and "rtx" in t and precio < 1_500_000:
@@ -492,13 +637,16 @@ def bonus_ejemplo_real(titulo, precio, diff_comp=0):
         elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
             bonus += 35
 
-    # Zapatillas de primera marca (< $50k o gamas altas con >=40% real afuera)
+    # Zapatillas de primera marca (< $50k, >=55% OFF o gamas altas con >=40% real afuera)
     marcas_zapas = ("nike", "adidas", "puma", "under armour", "asics")
-    if any(m in t for m in marcas_zapas) and any(w in t for w in ("zapatilla", "calzado", "botin", "botín")):
-        if precio < 50_000:
+    if any(w in t for w in PALABRAS_CALZADO):
+        if descuento >= 55:
             bonus += 30
-        elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
-            bonus += 35
+        if any(m in t for m in marcas_zapas):
+            if precio < 50_000:
+                bonus += 30
+            elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+                bonus += 35
 
     # Perfumes importados / fragancias baratas
     if any(w in t for w in ("perfume", "eau de parfum", "eau de toilette", "edp", "edt")):
@@ -508,6 +656,13 @@ def bonus_ejemplo_real(titulo, precio, diff_comp=0):
             bonus += 15
 
     return bonus
+
+
+def es_ropa_o_accesorio_no_calzado(titulo, categoria):
+    tc = f"{titulo} {categoria}".lower()
+    if any(w in tc for w in PALABRAS_CALZADO):
+        return False
+    return any(w in tc for w in PALABRAS_ROPA_ACCESORIOS)
 
 
 def es_producto_interesante(titulo, categoria, rubro):
@@ -730,7 +885,7 @@ def _consultar_una_tienda(
 
 def comparar_en_competencia_vtex(
     executor, tienda_actual_info, uid, titulo, marca, ean, ref_id, precio_oferta, precio_lista,
-    seller_name="", es_modo_bug=False
+    seller_name="", es_modo_bug=False, es_precio_target=False, es_ropa_acc=False
 ):
     grupo_actual = tienda_actual_info["grupo"]
     rubro_actual = tienda_actual_info["rubro"]
@@ -794,6 +949,13 @@ def comparar_en_competencia_vtex(
 
     cant_grupos = len(por_grupo)
     if cant_grupos < MIN_GRUPOS_COMPARABLES:
+        if es_precio_target and cant_grupos == 1:
+            nom_u, p_u, _ = next(iter(por_grupo.values()))
+            if precio_oferta <= p_u * FACTOR_TARGET_COMPETENCIA:
+                diff = max(0, round(((p_u - precio_oferta) / p_u) * 100))
+                log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, p_u, 1, f"TARGET_OK_{diff}pct")
+                texto = f"\n📊 Ref. afuera desde {pesos(p_u)} en {nom_u}"
+                return True, texto, diff, 1, max(0, round(p_u - precio_oferta))
         log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, cant_grupos, "sin_comparable")
         if EXIGIR_COMPARABLE:
             return False, "", 0, 0, 0
@@ -804,20 +966,31 @@ def comparar_en_competencia_vtex(
     tiendas_nombres = [v[0] for v in ordenados]
     menor_afuera = precios[0]
 
-    factor_req = FACTOR_BUG_COMPETENCIA if es_modo_bug else FACTOR_COMPETENCIA
+    if es_modo_bug:
+        factor_req = FACTOR_BUG_COMPETENCIA
+    elif es_ropa_acc:
+        factor_req = 0.75
+    elif es_precio_target:
+        factor_req = FACTOR_TARGET_COMPETENCIA
+    else:
+        factor_req = FACTOR_COMPETENCIA
+
     if precio_oferta > (menor_afuera * factor_req):
         log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, menor_afuera, cant_grupos, "caro_vs_min")
         return False, "", 0, cant_grupos, 0
 
     diferencia_pesos = round(menor_afuera - precio_oferta)
-    diff = round((diferencia_pesos / menor_afuera) * 100)
+    diff = max(0, round((diferencia_pesos / menor_afuera) * 100))
     etiqueta = "mismo modelo" if metodo in ("EAN", "RefId") else "similar"
 
     log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, menor_afuera, cant_grupos, f"OK_{diff}pct")
-    texto = (
-        f"\n📊 <b>{diff}% abajo</b> del menor precio relevado ({etiqueta}, desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
-    )
-    return True, texto, diff, cant_grupos, diferencia_pesos
+    if diff >= 5:
+        texto = (
+            f"\n📊 <b>{diff}% abajo</b> del menor precio relevado ({etiqueta}, desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
+        )
+    else:
+        texto = f"\n📊 Igual o debajo del menor precio relevado (desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
+    return True, texto, diff, cant_grupos, max(0, diferencia_pesos)
 
 
 def extraer_cuotas_sin_interes(oferta):
@@ -864,6 +1037,37 @@ def extraer_precio_un_pago(oferta, precio_base):
     return None, 0
 
 
+def extraer_talle_item(item, titulo_base):
+    """Extrae el talle de un SKU VTEX (variations o sufijo del nombre)."""
+    for var_key in ("Talle", "talle", "Tamaño", "Size", "size"):
+        vals = item.get(var_key)
+        if isinstance(vals, list) and vals:
+            v = str(vals[0]).strip()
+            if v and len(v) <= 8:
+                return v
+
+    nombre_item = str(item.get("name") or item.get("nameComplete") or "").strip()
+    if titulo_base and nombre_item.lower().startswith(titulo_base.lower()):
+        resto = nombre_item[len(titulo_base):].strip(" -_/")
+        if resto and len(resto) <= 8:
+            return resto
+
+    m = re.search(r"(?:talle|t\.?)\s*([0-9]{2}(?:[.,]5)?|xs|s|m|l|xl|xxl)\b", nombre_item, re.I)
+    if m:
+        return m.group(1).upper()
+
+    m_end = re.search(r"[\s\-]([0-9]{2}(?:[.,]5)?|xs|s|m|l|xl|xxl)$", nombre_item, re.I)
+    if m_end:
+        return m_end.group(1).upper()
+    return None
+
+
+def limpiar_talle_de_titulo(titulo):
+    """Quita el talle suelto al final del título para mostrar el modelo limpio y agrupar talles."""
+    t = re.sub(r"\s*(?:-|\|)?\s*(?:talle\s*)?([0-9]{2}(?:[.,]5)?|xs|s|m|l|xl|xxl)$", "", titulo, flags=re.I).strip()
+    return t or titulo
+
+
 def extraer_candidatos_oferta(producto, base_url):
     if not isinstance(producto, dict):
         return None
@@ -879,12 +1083,14 @@ def extraer_candidatos_oferta(producto, base_url):
         return None
 
     mejor = None
+    talles_disponibles = []
+
     for item in (producto.get("items") or []):
         if not isinstance(item, dict):
             continue
         sku_id = str(item.get("itemId") or "").strip()
         ean = str(item.get("ean") or "").strip()
-        titulo = str(item.get("nameComplete") or titulo_base).strip()
+        titulo_raw = str(item.get("nameComplete") or titulo_base).strip()
         imagenes = item.get("images") or []
         imagen = str(imagenes[0].get("imageUrl") or "") if imagenes and isinstance(imagenes[0], dict) else ""
 
@@ -910,6 +1116,10 @@ def extraer_candidatos_oferta(producto, base_url):
         if stock <= 0 or precio < PRECIO_MINIMO_ARS or precio_lista > PRECIO_LISTA_MAXIMO:
             continue
 
+        talle = extraer_talle_item(item, titulo_base)
+        if talle and talle not in talles_disponibles:
+            talles_disponibles.append(talle)
+
         descuento = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
         cuotas_csi = extraer_cuotas_sin_interes(oferta)
         precio_1pago, pct_1pago = extraer_precio_un_pago(oferta, precio)
@@ -922,7 +1132,7 @@ def extraer_candidatos_oferta(producto, base_url):
             "ean": ean,
             "ref_id": ref_id,
             "marca": marca,
-            "titulo": titulo,
+            "titulo": titulo_base if talles_disponibles else titulo_raw,
             "link": link,
             "imagen": imagen,
             "categoria": categoria,
@@ -933,9 +1143,20 @@ def extraer_candidatos_oferta(producto, base_url):
             "precio_1pago": precio_1pago,
             "pct_1pago": pct_1pago,
             "stock": stock,
+            "talles": [],
         }
         if mejor is None or descuento > mejor["descuento"] or (descuento == mejor["descuento"] and precio < mejor["precio"]):
             mejor = candidato
+
+    if mejor and talles_disponibles:
+        def clave_talle(x):
+            try:
+                return (0, float(x.replace(",", ".")))
+            except ValueError:
+                return (1, x)
+        mejor["talles"] = sorted(talles_disponibles, key=clave_talle)
+        mejor["titulo"] = limpiar_talle_de_titulo(mejor["titulo"])
+
     return mejor
 
 
@@ -947,9 +1168,12 @@ def enviar_alerta_telegram(alerta):
     diff_comp = alerta["diff_comp"]
     es_bug = alerta["es_bug"]
     previo_min = alerta["previo_min"]
+    tag_target = alerta.get("tag_target")
 
     if es_bug or diff_comp >= 45:
         encabezado = f"🔥 <b>Baja fuerte de precio en {html.escape(nombre_tienda)}</b>"
+    elif tag_target:
+        encabezado = f"🎯 <b>Precio objetivo en {html.escape(nombre_tienda)}</b> ({html.escape(tag_target)})"
     elif previo_min is not None and precio_real < previo_min:
         encabezado = f"📉 <b>Nuevo mínimo registrado en {html.escape(nombre_tienda)}</b>"
     else:
@@ -964,6 +1188,9 @@ def enviar_alerta_telegram(alerta):
     linea_1pago = ""
     if info.get("precio_1pago") and info.get("pct_1pago", 0) >= 3:
         linea_1pago = f"💵 En 1 pago: <b>{pesos(info['precio_1pago'])}</b> (-{info['pct_1pago']}% extra)\n"
+    linea_talles = ""
+    if info.get("talles"):
+        linea_talles = f"👟 Talles en stock: <b>{html.escape(', '.join(info['talles']))}</b>\n"
     linea_cuotas = (
         f"💳 Financiación: hasta {info['cuotas_csi']} cuotas s/interés (según banco/tarjeta)\n"
         if info["cuotas_csi"] >= 3
@@ -979,6 +1206,7 @@ def enviar_alerta_telegram(alerta):
         f"{encabezado}\n"
         f"📂 {rubro} · {categoria_segura}\n\n"
         f"📦 <b>{titulo_seguro}</b>\n"
+        f"{linea_talles}"
         f"{linea_antes}"
         f"💰 <b>Precio: {pesos(precio_real)}</b>\n"
         f"{linea_1pago}"
@@ -1056,22 +1284,27 @@ def evaluar_lote_productos(
                 with _state_lock:
                     historial[uid] = {"min": info["precio"], "ultimo": info["precio"], "ts": time.time()}
 
-            es_desc_normal = DESCUENTO_MINIMO <= info["descuento"] <= DESCUENTO_MAXIMO
+            tag_target = detectar_precio_target(info["titulo"], info["precio"])
+            es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
+            desc_min_req = DESCUENTO_MIN_ACCESORIOS_ROPA if es_ropa_acc else DESCUENTO_MINIMO
+
+            es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO
             es_caida_hist = bool(
                 DETECTAR_BUGS_PRECIO and previo_ult and info["precio"] <= (previo_ult * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and info["descuento"] < DESCUENTO_MINIMO and orden in ("OrderByTopSaleDESC", "CATEGORIA")
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and info["descuento"] < desc_min_req
+                and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
 
-            if not (es_desc_normal or es_caida_hist or es_candidato_bug):
+            if not (es_desc_normal or tag_target or es_caida_hist or es_candidato_bug):
                 stats["desc_bajo"] += 1
                 continue
 
             if info["descuento"] > DESCUENTO_MAXIMO:
                 continue
 
-            es_modo_bug = not es_desc_normal
+            es_modo_bug = not (es_desc_normal or tag_target)
             if es_modo_bug and not es_caida_hist:
                 if stats["bugs_chequeados"] >= 25:
                     continue
@@ -1092,21 +1325,22 @@ def evaluar_lote_productos(
             info["precio"] = precio_real
             if info["precio_lista"] > precio_real:
                 info["descuento"] = round(((info["precio_lista"] - precio_real) / info["precio_lista"]) * 100)
-            if not es_modo_bug and info["descuento"] < DESCUENTO_MINIMO:
+            tag_target = detectar_precio_target(info["titulo"], precio_real)
+            if not es_modo_bug and not tag_target and info["descuento"] < desc_min_req:
                 stats["desc_bajo"] += 1
                 continue
 
             es_real, texto_comp, diff_comp, cant_grupos, ahorro_ars = comparar_en_competencia_vtex(
                 comp_executor, tienda_info, uid, info["titulo"], info["marca"],
                 info["ean"], info["ref_id"], precio_real, info["precio_lista"],
-                seller_name=info["seller_name"], es_modo_bug=es_modo_bug
+                seller_name=info["seller_name"], es_modo_bug=es_modo_bug,
+                es_precio_target=bool(tag_target), es_ropa_acc=es_ropa_acc
             )
             if not es_real:
                 stats["falso_desc"] += 1
                 marcar_visto(vistos, uid, TTL_DESCARTADO)
                 continue
 
-            # Filtro de valor por tier en notebooks (CON válvula de escape si diff_comp >= 40%)
             if es_relacion_calidad_precio_absurda(info["titulo"], precio_real, diff_comp=diff_comp):
                 stats["falso_desc"] += 1
                 marcar_visto(vistos, uid, TTL_DESCARTADO)
@@ -1123,7 +1357,10 @@ def evaluar_lote_productos(
                 log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "link_roto")
                 continue
 
-            bonus = bonus_ejemplo_real(info["titulo"], precio_real, diff_comp=diff_comp)
+            bonus = bonus_ejemplo_real(
+                info["titulo"], precio_real, descuento=info["descuento"],
+                diff_comp=diff_comp, tag_target=tag_target
+            )
             score = (diff_comp * 100) + min(ahorro_ars / 5000, 50) + (cant_grupos * 10) + bonus
             alerta = {
                 "uid": uid,
@@ -1136,13 +1373,14 @@ def evaluar_lote_productos(
                 "cant_grupos": cant_grupos,
                 "ahorro_ars": ahorro_ars,
                 "es_bug": es_modo_bug,
+                "tag_target": tag_target,
                 "previo_min": previo_min,
                 "clave_ean": clave_ean,
                 "clave_mod": clave_mod,
                 "score": score,
             }
 
-            if (es_modo_bug or diff_comp >= UMBRAL_SALIDA_DIRECTA) and enviadas_instantaneas[0] < MAX_ALERTAS_POR_TIENDA:
+            if (es_modo_bug or tag_target or diff_comp >= UMBRAL_SALIDA_DIRECTA) and enviadas_instantaneas[0] < MAX_ALERTAS_POR_TIENDA:
                 try:
                     enviar_alerta_telegram(alerta)
                     persistir_alerta_enviada(alerta, vistos, historial)
@@ -1258,7 +1496,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO v4.4 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO v4.5 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | min {pesos(PRECIO_MINIMO_ARS)} | Nacional | {MIN_GRUPOS_COMPARABLES}+ grupos vs MIN)"
     )
 
@@ -1290,7 +1528,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.4")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.5")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
