@@ -45,9 +45,10 @@ jobs:
         run: python tiendas.py
 
       - name: Guardar historial de vistos y precios
-        if: always()
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
-          git add vistos.json historial_precios.json decisiones.csv || true
-          git diff --staged --quiet || (git commit -m "Actualiza vistos e historial" && git push)
+          git add vistos.json historial_precios.json decisiones.csv
+          git diff --cached --quiet || git commit -m "Actualiza vistos e historial"
+          git pull --rebase origin main -X ours || true
+          git push origin main
