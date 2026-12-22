@@ -19,13 +19,15 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.11 (54 TIENDAS)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.12 (54 TIENDAS)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
 DESCUENTO_MIN_SUPERMERCADO = 60    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 50    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 50% OFF
+DESCUENTO_MIN_SKINCARE = 45        # Skincare / dermocosmética de marca: mínimo 45% OFF
+DESCUENTO_MIN_FARMACIA_RESTO = 60  # Maquillaje (rímel, labial), jabones, higiene común: mínimo 60% OFF
 PRECIO_MINIMO_ARS = 1000           # Piso mínimo en ARS
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
@@ -133,6 +135,7 @@ HG_BUSQUEDAS = [
     ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
     ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
     ("ddr4 16gb", 200_000, "RAM DIMM DDR4 16GB <= $200k"),
+    ("ddr5 8gb", 220_000, "RAM DIMM DDR5 8GB <= $220k"),
     ("ddr5 16gb", 400_000, "RAM DIMM DDR5 16GB <= $400k"),
     ("sodimm ddr4 8gb", 80_000, "RAM SO-DIMM DDR4 8GB <= $80k"),
     ("sodimm ddr4 16gb", 150_000, "RAM SO-DIMM DDR4 16GB <= $150k"),
@@ -176,6 +179,42 @@ MARCAS_AUTOS_ESCALA = (
 PALABRAS_EXCLUIR_COLECCIONABLES = (
     "bootleg", "replica", "réplica", "alternativo", "impreso 3d", "impresion 3d",
     "impresión 3d", "generico", "genérico", "sin caja", "imitacion", "imitación",
+)
+
+# ==============================================================================
+# FILTROS INTELIGENTES PARA PERFUMERÍA & FARMACIA
+# ==============================================================================
+PALABRAS_PERFUMES = (
+    "perfume", "fragancia", "eau de parfum", "eau de toilette", "edp", "edt",
+    "elixir", "parfum", "eau de cologne",
+)
+
+MARCAS_PERFUMES_TOP = (
+    "dior", "chanel", "carolina herrera", "paco rabanne", "rabanne",
+    "jean paul gaultier", "lancome", "lancôme", "yves saint laurent", "ysl",
+    "giorgio armani", "armani", "givenchy", "versace", "hugo boss",
+    "calvin klein", "kenzo", "moschino", "guerlain", "tom ford", "mugler",
+    "dolce & gabbana", "dolce gabbana", "burberry", "bvlgari", "bulgari",
+    "loewe", "valentino", "prada", "narciso rodriguez", "azzaro",
+    "issey miyake", "montblanc", "antonio banderas", "nina ricci", "chloe",
+    "chloé", "hermes", "hermès", "creed", "acqua di parma",
+)
+
+MARCAS_SKINCARE_TOP = (
+    "la roche", "la roche-posay", "vichy", "eucerin", "cerave", "isdin",
+    "bioderma", "avene", "avène", "cetaphil", "neutrogena", "loreal",
+    "l'oreal", "l'oréal", "garnier", "nivea", "dermaglos", "dermaglós",
+    "lidherma", "idraet", "acf", "the ordinary", "kiehl", "clinique",
+    "estee lauder", "estée lauder", "shiseido", "uriage", "svr", "martiderm",
+    "sesderma", "filorga", "biotherm", "clarins",
+)
+
+PALABRAS_SKINCARE = (
+    "serum", "sérum", "protector solar", "fotoprotector", "crema facial",
+    "crema hidratante", "crema antiage", "antiage", "anti-age",
+    "contorno de ojos", "retinol", "acido hialuronico", "ácido hialurónico",
+    "vitamina c", "niacinamida", "agua micelar", "limpiador facial",
+    "gel de limpieza", "emulsion", "emulsión",
 )
 
 # ==============================================================================
@@ -316,12 +355,7 @@ RUBROS_FILTRO = {
         "acolchado", "edredon", "edredón", "frazada", "sabana", "sábana",
     ),
     "deportes": PALABRAS_CALZADO + PALABRAS_ROPA_ACCESORIOS,
-    "perfumeria": (
-        "perfume", "fragancia", "eau de parfum", "eau de toilette", "edp", "edt",
-        "colonia", "serum", "sérum", "crema", "maquillaje", "base de maquillaje",
-        "labial", "mascara de pestañas", "máscara", "corrector", "rubor", "protector solar",
-        "agua micelar", "desmaquillante", "shampoo", "acondicionador",
-    ),
+    "perfumeria": PALABRAS_PERFUMES + PALABRAS_SKINCARE + MARCAS_SKINCARE_TOP,
     "jugueteria": MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA,
 }
 
@@ -781,14 +815,16 @@ def detectar_precio_target(titulo, precio):
                     return "RAM SO-DIMM DDR4 8GB <= $80k"
                 if any(w in t for w in ("16gb", "2x8", "2x8gb")) and precio <= 150_000:
                     return "RAM SO-DIMM DDR4 16GB <= $150k"
-            elif "ddr5" in t and "16gb" in t and precio <= 280_000:
+            elif "ddr5" in t and "16gb" in t and "2x16" not in t and precio <= 280_000:
                 return "RAM SO-DIMM DDR5 16GB <= $280k"
         else:
-            if any(w in t for w in ("16gb", "2x8", "2x8gb")):
-                if "ddr5" in t and precio <= 400_000:
+            if "ddr5" in t:
+                if "8gb" in t and "2x8" not in t and precio <= 220_000:
+                    return "RAM DIMM DDR5 8GB <= $220k"
+                if any(w in t for w in ("16gb", "2x8", "2x8gb")) and "2x16" not in t and precio <= 400_000:
                     return "RAM DIMM DDR5 16GB <= $400k"
-                if "ddr4" in t and precio <= 200_000:
-                    return "RAM DIMM DDR4 16GB <= $200k"
+            elif "ddr4" in t and any(w in t for w in ("16gb", "2x8", "2x8gb")) and "2x16" not in t and precio <= 200_000:
+                return "RAM DIMM DDR4 16GB <= $200k"
 
     if "fuente" in t and any(w in t for w in ("80 plus", "80plus", "80+")) and precio <= 70_000:
         return "Fuente 80 Plus <= $70k"
@@ -858,11 +894,14 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
             elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
                 bonus += 35
 
-    if any(w in t for w in ("perfume", "eau de parfum", "eau de toilette", "edp", "edt")):
-        if precio < 30_000:
+    if any(w in t for w in PALABRAS_PERFUMES):
+        if any(m in t for m in MARCAS_PERFUMES_TOP):
             bonus += 25
-        elif precio < 50_000:
-            bonus += 15
+        if precio < 50_000:
+            bonus += 20
+
+    if any(m in t for m in MARCAS_SKINCARE_TOP):
+        bonus += 20
 
     if any(m in t for m in MARCAS_COLECCIONABLES):
         bonus += 25
@@ -885,6 +924,18 @@ def es_consumo_supermercado(titulo, categoria):
 def es_auto_escala(titulo, marca=""):
     tm = f"{titulo} {marca}".lower()
     return any(m in tm for m in MARCAS_AUTOS_ESCALA)
+
+
+def clasificar_producto_perfumeria(titulo, categoria, marca=""):
+    """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, jabón, higiene diaria)."""
+    tcm = f"{titulo} {categoria} {marca}".lower()
+    if any(w in tcm for w in PALABRAS_PERFUMES) or any(m in tcm for m in MARCAS_PERFUMES_TOP):
+        # Evita confundir desodorantes/body splash baratos con perfumes de marca
+        if "desodorante" not in tcm and "antitranspirante" not in tcm:
+            return "perfume"
+    if any(m in tcm for m in MARCAS_SKINCARE_TOP) or any(w in tcm for w in PALABRAS_SKINCARE):
+        return "skincare"
+    return "resto"
 
 
 def es_producto_interesante(titulo, categoria, rubro, marca=""):
@@ -1580,6 +1631,8 @@ def evaluar_lote_productos(
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
             es_super = es_consumo_supermercado(info["titulo"], info["categoria"])
             es_auto = rubro == "jugueteria" and es_auto_escala(info["titulo"], info["marca"])
+            tipo_perf = clasificar_producto_perfumeria(info["titulo"], info["categoria"], info["marca"]) if rubro == "perfumeria" else None
+            es_perf_resto = tipo_perf == "resto"
 
             if es_super:
                 desc_min_req = DESCUENTO_MIN_SUPERMERCADO
@@ -1587,6 +1640,10 @@ def evaluar_lote_productos(
                 desc_min_req = DESCUENTO_MIN_ACCESORIOS_ROPA
             elif es_auto:
                 desc_min_req = DESCUENTO_MIN_AUTOS_ESCALA
+            elif tipo_perf == "skincare":
+                desc_min_req = DESCUENTO_MIN_SKINCARE
+            elif es_perf_resto:
+                desc_min_req = DESCUENTO_MIN_FARMACIA_RESTO
             else:
                 desc_min_req = DESCUENTO_MINIMO
 
@@ -1595,7 +1652,7 @@ def evaluar_lote_productos(
                 DETECTAR_BUGS_PRECIO and previo_ult and info["precio"] <= (previo_ult * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -1637,7 +1694,7 @@ def evaluar_lote_productos(
                 comp_executor, tienda_info, uid, info["titulo"], info["marca"],
                 info["ean"], info["ref_id"], precio_real, info["precio_lista"],
                 seller_name=info["seller_name"], es_modo_bug=es_modo_bug,
-                es_precio_target=bool(tag_target), es_ropa_acc=(es_ropa_acc or es_super)
+                es_precio_target=bool(tag_target), es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto)
             )
             if not es_real:
                 stats["falso_desc"] += 1
@@ -1782,34 +1839,38 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
 
 
 # ==============================================================================
-# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes + Filtro estricto DIMM vs SO-DIMM)
+# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes + Filtro estricto DIMM/capacidad)
 # ==============================================================================
 def _hg_coincide_categoria(query, t_low):
+    t_norm = normalizar_texto(t_low)
     if "nvme" in query:
-        return any(w in t_low for w in ("nvme", "m.2", "m2")) and any(w in t_low for w in ("ssd", "disco", "nvme", "500gb", "512gb", "1tb", "2tb"))
+        return any(w in t_norm for w in ("nvme", "m.2", "m2")) and any(w in t_norm for w in ("ssd", "disco", "nvme", "500gb", "512gb", "1tb", "2tb"))
     if "ssd" in query:
-        return "ssd" in t_low and not any(w in t_low for w in ("nvme", "m.2", "m2"))
+        return "ssd" in t_norm and not any(w in t_norm for w in ("nvme", "m.2", "m2"))
     if "ddr4" in query or "ddr5" in query:
-        gen_ok = ("ddr4" in t_low) if "ddr4" in query else ("ddr5" in t_low)
+        gen_ok = ("ddr4" in t_norm) if "ddr4" in query else ("ddr5" in t_norm)
         if not gen_ok:
             return False
-        es_sodimm_prod = any(w in t_low for w in PALABRAS_SODIMM)
-        if "sodimm" in query:
-            return es_sodimm_prod
-        # Si la búsqueda es DIMM de escritorio ("ddr4 16gb" / "ddr5 16gb"), rechaza SO-DIMM
-        return not es_sodimm_prod
+        es_sodimm_prod = any(w in t_norm for w in PALABRAS_SODIMM)
+        if "sodimm" in query != es_sodimm_prod:
+            return False
+        if "8gb" in query:
+            return "8gb" in t_norm and not any(x in t_norm for x in ("16gb", "2x8", "32gb", "2x16"))
+        if "16gb" in query:
+            return any(x in t_norm for x in ("16gb", "2x8", "2x8gb")) and not any(x in t_norm for x in ("32gb", "2x16", "64gb"))
+        return True
     if "monitor" in query:
-        return "monitor" in t_low
+        return "monitor" in t_norm
     if "fuente" in query:
-        return "fuente" in t_low
+        return "fuente" in t_norm
     if "gabinete" in query:
-        return "gabinete" in t_low
+        return "gabinete" in t_norm
     if "teclado" in query:
-        return "teclado" in t_low
+        return "teclado" in t_norm
     if "mouse" in query:
-        return "mouse" in t_low
+        return "mouse" in t_norm
     if "router" in query:
-        return "router" in t_low
+        return "router" in t_norm
     return True
 
 
@@ -1947,7 +2008,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.11 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.12 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -1992,7 +2053,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.11")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.12")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
