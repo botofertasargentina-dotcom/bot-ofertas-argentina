@@ -19,7 +19,7 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.9 (46 TIENDAS)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.10 (45 TIENDAS)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
@@ -130,10 +130,11 @@ HG_BUSQUEDAS = [
     ("nvme 2tb", 420_000, "NVMe 2TB <= $420k"),
     ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
     ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
-    ("ddr4 16gb", 200_000, "RAM DDR4 16GB <= $200k"),
-    ("ddr5 16gb", 400_000, "RAM DDR5 16GB <= $400k"),
+    ("ddr4 16gb", 200_000, "RAM DIMM DDR4 16GB <= $200k"),
+    ("ddr5 16gb", 400_000, "RAM DIMM DDR5 16GB <= $400k"),
     ("sodimm ddr4 8gb", 80_000, "RAM SO-DIMM DDR4 8GB <= $80k"),
     ("sodimm ddr4 16gb", 150_000, "RAM SO-DIMM DDR4 16GB <= $150k"),
+    ("sodimm ddr5 16gb", 280_000, "RAM SO-DIMM DDR5 16GB <= $280k"),
     ("monitor qhd", 300_000, "Monitor QHD <= $300k"),
     ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
     ("monitor 240hz", 300_000, "Monitor 240Hz-300Hz+ <= $300k"),
@@ -152,6 +153,8 @@ HG_EXCLUIR = (
     "pad", "mousepad", "keycap", "switch", "pasta termica", "pasta térmica",
     "caddy", "enclosure", "carry disk",
 )
+
+PALABRAS_SODIMM = ("sodimm", "so-dimm", "so dimm", "notebook", "laptop")
 
 # ==============================================================================
 # REGLAS DE VALOR POR TIER (NOTEBOOKS) Y SEÑALES DE BUENA COMPRA
@@ -205,10 +208,10 @@ PALABRAS_CONSUMO_SUPER = (
 )
 
 # ==============================================================================
-# CATÁLOGO DE 46 TIENDAS VTEX ARGENTINA VERIFICADAS
+# CATÁLOGO DE 45 TIENDAS VTEX ARGENTINA VERIFICADAS (sin Prestigio)
 # ==============================================================================
 TIENDAS_VTEX = [
-    # ---------- RUBRO: ELECTRO / HOGAR / SUPER / MULTIRUBRO (25) ----------
+    # ---------- RUBRO: ELECTRO / HOGAR / SUPER / MULTIRUBRO (24) ----------
     {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
     {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
     {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
@@ -232,7 +235,6 @@ TIENDAS_VTEX = [
     {"nombre": "Arredo", "url": "https://www.arredo.com.ar", "grupo": "arredo", "rubro": "electro", "escanear": True},
     {"nombre": "BGH", "url": "https://www.bgh.com.ar", "grupo": "bgh", "rubro": "electro", "escanear": True},
     {"nombre": "Electrolux", "url": "https://www.tienda.electrolux.com.ar", "grupo": "electrolux", "rubro": "electro", "escanear": True},
-    {"nombre": "Prestigio", "url": "https://www.prestigio.com.ar", "grupo": "prestigio", "rubro": "electro", "escanear": True},
 
     # ---------- RUBRO: DEPORTES / INDUMENTARIA / CALZADO (12) ----------
     {"nombre": "Sporting", "url": "https://www.sporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
@@ -571,6 +573,11 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
         if ma_low != mb_low and ma_low not in mb_low and mb_low not in ma_low:
             return False
 
+    # Evita cruzar RAM DIMM (escritorio) con SO-DIMM (notebook)
+    ta_low, tb_low = titulo_a.lower(), titulo_b.lower()
+    if any(w in ta_low for w in PALABRAS_SODIMM) != any(w in tb_low for w in PALABRAS_SODIMM):
+        return False
+
     # Bloquea cruces entre variantes de gama (A15 vs A55, iPhone 15 vs 15 Pro, etc.)
     pal_a = set(limpiar_palabras(titulo_a))
     pal_b = set(limpiar_palabras(titulo_b))
@@ -732,7 +739,7 @@ def detectar_precio_target(titulo, precio):
             return "Disco Externo 2TB <= $150k"
 
     if any(w in t for w in ("ram", "memoria", "ddr4", "ddr5")):
-        es_sodimm = any(w in t for w in ("sodimm", "so-dimm", "notebook", "laptop"))
+        es_sodimm = any(w in t for w in PALABRAS_SODIMM)
         if es_sodimm:
             if "ddr4" in t:
                 if "8gb" in t and "2x8" not in t and precio <= 80_000:
@@ -744,9 +751,9 @@ def detectar_precio_target(titulo, precio):
         else:
             if any(w in t for w in ("16gb", "2x8", "2x8gb")):
                 if "ddr5" in t and precio <= 400_000:
-                    return "RAM DDR5 16GB <= $400k"
+                    return "RAM DIMM DDR5 16GB <= $400k"
                 if "ddr4" in t and precio <= 200_000:
-                    return "RAM DDR4 16GB <= $200k"
+                    return "RAM DIMM DDR4 16GB <= $200k"
 
     if "fuente" in t and any(w in t for w in ("80 plus", "80plus", "80+")) and precio <= 70_000:
         return "Fuente 80 Plus <= $70k"
@@ -1713,17 +1720,22 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
 
 
 # ==============================================================================
-# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes + Filtro estricto por rubro)
+# MÓDULO HARDGAMERS (Hardware / Periféricos / Redes + Filtro estricto DIMM vs SO-DIMM)
 # ==============================================================================
 def _hg_coincide_categoria(query, t_low):
     if "nvme" in query:
         return any(w in t_low for w in ("nvme", "m.2", "m2")) and any(w in t_low for w in ("ssd", "disco", "nvme", "500gb", "512gb", "1tb", "2tb"))
     if "ssd" in query:
         return "ssd" in t_low and not any(w in t_low for w in ("nvme", "m.2", "m2"))
-    if "ddr4" in query:
-        return "ddr4" in t_low
-    if "ddr5" in query:
-        return "ddr5" in t_low
+    if "ddr4" in query or "ddr5" in query:
+        gen_ok = ("ddr4" in t_low) if "ddr4" in query else ("ddr5" in t_low)
+        if not gen_ok:
+            return False
+        es_sodimm_prod = any(w in t_low for w in PALABRAS_SODIMM)
+        if "sodimm" in query:
+            return es_sodimm_prod
+        # Si la búsqueda es DIMM de escritorio ("ddr4 16gb" / "ddr5 16gb"), rechaza SO-DIMM
+        return not es_sodimm_prod
     if "monitor" in query:
         return "monitor" in t_low
     if "fuente" in query:
@@ -1778,9 +1790,6 @@ def buscar_hardgamers(session, query, precio_tope):
             continue
 
         if precio < PRECIO_MINIMO_ARS or precio > precio_tope:
-            continue
-
-        if "sodimm" in query and not any(w in t_low for w in ("sodimm", "so-dimm", "notebook", "laptop")):
             continue
 
         href = link_el.get("href", "")
@@ -1876,7 +1885,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.9 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.10 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -1921,7 +1930,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.9")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.10")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
