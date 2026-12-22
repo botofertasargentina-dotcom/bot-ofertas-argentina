@@ -19,14 +19,15 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.12 (54 TIENDAS)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.14 (57 TIENDAS)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
 DESCUENTO_MIN_SUPERMERCADO = 60    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 50    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 50% OFF
-DESCUENTO_MIN_SKINCARE = 45        # Skincare / dermocosmética de marca: mínimo 45% OFF
+DESCUENTO_MIN_PERFUME = 45         # Perfumes de marca: mínimo 45% OFF
+DESCUENTO_MIN_SKINCARE = 50        # Skincare / dermocosmética de marca: mínimo 50% OFF
 DESCUENTO_MIN_FARMACIA_RESTO = 60  # Maquillaje (rímel, labial), jabones, higiene común: mínimo 60% OFF
 PRECIO_MINIMO_ARS = 1000           # Piso mínimo en ARS
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
@@ -47,6 +48,7 @@ FACTOR_COMPETENCIA_ESCRUTINIO = 0.75  # Debe estar >=25% abajo del menor precio 
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
     "Liliana", "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
+    "Samsung Store", "La Martina",
 }
 DESC_EXCLUSIVO_OFICIAL = 55        # >=55% OFF en tienda oficial pasa sin 2 comparables
 DESC_EXCLUSIVO_GENERAL = 65        # >=65% OFF en cualquier tienda verificada pasa sin 2 comparables
@@ -269,11 +271,11 @@ PALABRAS_CONSUMO_SUPER = (
 )
 
 # ==============================================================================
-# CATÁLOGO DE 54 TIENDAS VTEX ARGENTINA VERIFICADAS
-# (sin Prestigio ni Provincia Compras)
+# CATÁLOGO DE 57 TIENDAS VTEX ARGENTINA VERIFICADAS
+# (54 activas + 3 solo comparan: Disco, Vea, Get The Look)
 # ==============================================================================
 TIENDAS_VTEX = [
-    # ---------- RUBRO: ELECTRO / HOGAR / SUPER / MULTIRUBRO (25) ----------
+    # ---------- RUBRO: ELECTRO / HOGAR / SUPER / MULTIRUBRO (26) ----------
     {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
     {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
     {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
@@ -290,6 +292,7 @@ TIENDAS_VTEX = [
     {"nombre": "Vea", "url": "https://www.vea.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": False},
     {"nombre": "Día", "url": "https://diaonline.supermercadosdia.com.ar", "grupo": "dia", "rubro": "electro", "escanear": True},
     {"nombre": "Toledo", "url": "https://www.toledodigital.com.ar", "grupo": "toledo", "rubro": "electro", "escanear": True},
+    {"nombre": "Samsung Store", "url": "https://shop.samsung.com/ar", "grupo": "samsung", "rubro": "electro", "escanear": True},
     {"nombre": "Sony Store", "url": "https://store.sony.com.ar", "grupo": "sony", "rubro": "electro", "escanear": True},
     {"nombre": "Tienda LG", "url": "https://shop.lg.com.ar", "grupo": "lg", "rubro": "electro", "escanear": True},
     {"nombre": "Motorola", "url": "https://www.motorola.com.ar", "grupo": "motorola", "rubro": "electro", "escanear": True},
@@ -300,7 +303,7 @@ TIENDAS_VTEX = [
     {"nombre": "BGH", "url": "https://www.bgh.com.ar", "grupo": "bgh", "rubro": "electro", "escanear": True},
     {"nombre": "Electrolux", "url": "https://www.tienda.electrolux.com.ar", "grupo": "electrolux", "rubro": "electro", "escanear": True},
 
-    # ---------- RUBRO: DEPORTES / INDUMENTARIA / CALZADO (15) ----------
+    # ---------- RUBRO: DEPORTES / INDUMENTARIA / CALZADO (17) ----------
     {"nombre": "Sporting", "url": "https://www.sporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
     {"nombre": "Woker", "url": "https://www.wokerbysporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
     {"nombre": "Paco García", "url": "https://www.pacogarcia.com.ar", "grupo": "pacogarcia", "rubro": "deportes", "escanear": True},
@@ -316,8 +319,10 @@ TIENDAS_VTEX = [
     {"nombre": "Fila", "url": "https://www.fila.com.ar", "grupo": "fila", "rubro": "deportes", "escanear": True},
     {"nombre": "Topper", "url": "https://www.topper.com.ar", "grupo": "topper", "rubro": "deportes", "escanear": True},
     {"nombre": "Levi's", "url": "https://www.levi.com.ar", "grupo": "levis", "rubro": "deportes", "escanear": True},
+    {"nombre": "La Martina", "url": "https://www.lamartina.com.ar", "grupo": "lamartina", "rubro": "deportes", "escanear": True},
+    {"nombre": "Batistella", "url": "https://www.batistella.com.ar", "grupo": "batistella", "rubro": "deportes", "escanear": True},
 
-    # ---------- RUBRO: PERFUMERÍA / FARMACIA / BELLEZA (11) ----------
+    # ---------- RUBRO: PERFUMERÍA / FARMACIA / BELLEZA (12) ----------
     {"nombre": "Juleriaque", "url": "https://www.juleriaque.com.ar", "grupo": "juleriaque", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Perfumerías Rouge", "url": "https://www.perfumeriasrouge.com", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
@@ -329,6 +334,7 @@ TIENDAS_VTEX = [
     {"nombre": "Farmalife", "url": "https://www.farmalife.com.ar", "grupo": "farmalife", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmacias del Pueblo", "url": "https://www.farmaciasdelpueblo.com.ar", "grupo": "farmaciasdelpueblo", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Pigmento", "url": "https://www.perfumeriaspigmento.com.ar", "grupo": "pigmento", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Las Margaritas", "url": "https://www.lasmargaritas.com.ar", "grupo": "lasmargaritas", "rubro": "perfumeria", "escanear": True},
 
     # ---------- RUBRO: JUGUETERÍA / COLECCIONABLES (2) ----------
     {"nombre": "El Mundo del Juguete", "url": "https://www.elmundodeljuguete.com.ar", "grupo": "elmundodeljuguete", "rubro": "jugueteria", "escanear": True},
@@ -699,8 +705,6 @@ def extraer_cupon_teaser(oferta):
     texto = json.dumps(teasers, ensure_ascii=False)
     m = re.search(r"(?:cup[oó]n|c[oó]digo)\s*[:\-]?\s*([A-Z0-9]{4,18})", texto, re.I)
     return m.group(1).upper() if m else None
-
-
 # ==============================================================================
 # DETECTOR DE "PRECIO TARGET / GANGA REAL" POR CATEGORÍA
 # ==============================================================================
@@ -930,7 +934,6 @@ def clasificar_producto_perfumeria(titulo, categoria, marca=""):
     """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, jabón, higiene diaria)."""
     tcm = f"{titulo} {categoria} {marca}".lower()
     if any(w in tcm for w in PALABRAS_PERFUMES) or any(m in tcm for m in MARCAS_PERFUMES_TOP):
-        # Evita confundir desodorantes/body splash baratos con perfumes de marca
         if "desodorante" not in tcm and "antitranspirante" not in tcm:
             return "perfume"
     if any(m in tcm for m in MARCAS_SKINCARE_TOP) or any(w in tcm for w in PALABRAS_SKINCARE):
@@ -1640,6 +1643,8 @@ def evaluar_lote_productos(
                 desc_min_req = DESCUENTO_MIN_ACCESORIOS_ROPA
             elif es_auto:
                 desc_min_req = DESCUENTO_MIN_AUTOS_ESCALA
+            elif tipo_perf == "perfume":
+                desc_min_req = DESCUENTO_MIN_PERFUME
             elif tipo_perf == "skincare":
                 desc_min_req = DESCUENTO_MIN_SKINCARE
             elif es_perf_resto:
@@ -1852,7 +1857,7 @@ def _hg_coincide_categoria(query, t_low):
         if not gen_ok:
             return False
         es_sodimm_prod = any(w in t_norm for w in PALABRAS_SODIMM)
-        if "sodimm" in query != es_sodimm_prod:
+        if ("sodimm" in query) != es_sodimm_prod:
             return False
         if "8gb" in query:
             return "8gb" in t_norm and not any(x in t_norm for x in ("16gb", "2x8", "32gb", "2x16"))
@@ -2008,7 +2013,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.12 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.14 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -2053,7 +2058,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.12")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.14")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
