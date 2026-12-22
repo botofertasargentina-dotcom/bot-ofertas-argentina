@@ -24,7 +24,7 @@ from bot import enviar_telegram
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
-DESCUENTO_MIN_SUPERMERCADO = 60    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
+DESCUENTO_MIN_SUPERMERCADO = 75    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 50    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 50% OFF
 DESCUENTO_MIN_PERFUME = 45         # Perfumes de marca: mínimo 45% OFF
 DESCUENTO_MIN_SKINCARE = 50        # Skincare / dermocosmética de marca: mínimo 50% OFF
@@ -920,9 +920,15 @@ def es_ropa_o_accesorio_no_calzado(titulo, categoria):
     return any(w in tc for w in PALABRAS_ROPA_ACCESORIOS)
 
 
-def es_consumo_supermercado(titulo, categoria):
+def es_consumo_supermercado(titulo, categoria, nombre_tienda=""):
     tc = f"{titulo} {categoria}".lower()
-    return any(w in tc for w in PALABRAS_CONSUMO_SUPER)
+    if any(w in tc for w in PALABRAS_CONSUMO_SUPER):
+        return True
+    # Si viene de un supermercado y NO es electro/tecno/hogar grande, lo tratamos como consumo masivo
+    if nombre_tienda in TIENDAS_SUPERMERCADO:
+        if not any(w in tc for w in PALABRAS_NO_COMESTIBLE_SUPER):
+            return True
+    return False
 
 
 def es_auto_escala(titulo, marca=""):
@@ -1632,7 +1638,7 @@ def evaluar_lote_productos(
         try:
             tag_target = detectar_precio_target(info["titulo"], info["precio"])
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
-            es_super = es_consumo_supermercado(info["titulo"], info["categoria"])
+            es_super = es_consumo_supermercado(info["titulo"], info["categoria"], nombre_tienda)
             es_auto = rubro == "jugueteria" and es_auto_escala(info["titulo"], info["marca"])
             tipo_perf = clasificar_producto_perfumeria(info["titulo"], info["categoria"], info["marca"]) if rubro == "perfumeria" else None
             es_perf_resto = tipo_perf == "resto"
