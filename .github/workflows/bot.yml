@@ -2,9 +2,8 @@ name: Bot Ofertas Argentina
 
 on:
   schedule:
-    # Corre automáticamente cada 30 minutos
     - cron: '*/30 * * * *'
-  workflow_dispatch: # Te permite ejecutarlo manualmente desde GitHub
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -26,6 +25,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Ejecutar el bot (Mercado Libre)
+        continue-on-error: true
         env:
           ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
