@@ -17,23 +17,23 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.2 (NACIONAL / SIN CP / ANTI-DUPLICADOS)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO v4.3 (ANTI-CLICKBAIT / MERCADO REAL)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
-DESCUENTO_MAXIMO = 92              # Hasta 92% para no perder bugs extremos
+DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
 PRECIO_MINIMO_ARS = 2000           # Piso mínimo en ARS
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
 
-# Modo Bug / Error de Precio (cuando ListPrice NO está inflado: ListPrice == Price)
+# Modo caída fuerte / error de precio
 DETECTAR_BUGS_PRECIO = True
-CAIDA_HISTORIAL_BUG = 0.62         # Alerta si cayó >=38% vs último precio visto
-FACTOR_BUG_COMPETENCIA = 0.58      # Alerta si está >=42% más barato que afuera
+CAIDA_HISTORIAL_BUG = 0.62         # Alerta si cayó >=38% vs último precio visto en esta tienda
+FACTOR_BUG_COMPETENCIA = 0.65      # Alerta si está >=35% abajo del MENOR precio afuera
 
 # Límites y alcance
-MAX_ALERTAS_POR_TIENDA = 8         # Top N mejores por tienda (bombas >=50% salen al instante)
-UMBRAL_BOMBA_INSTANTANEA = 50      # % real más barato que afuera -> sale sin esperar ranking
+MAX_ALERTAS_POR_TIENDA = 6         # Top N mejores por tienda
+UMBRAL_SALIDA_DIRECTA = 45         # % abajo del menor precio afuera -> sale directo
 
 PAGINAS_GLOBALES = 8               # 8 x 50 = 400 productos por orden global
 ORDENES_GLOBALES = (
@@ -44,22 +44,23 @@ ORDENES_GLOBALES = (
 MAX_SUBCATEGORIAS_POR_TIENDA = 24
 PRODUCTOS_POR_CATEGORIA = 50
 
-# --- VERIFICACIÓN REAL CON COMPETENCIA VTEX (MISMO RUBRO) ---
+# --- VERIFICACIÓN REAL CONTRA EL MENOR PRECIO DEL MERCADO ---
 VERIFICAR_COMPETENCIA_VTEX = True
+VERIFICAR_MERCADOLIBRE_PUBLICO = True
 EXIGIR_COMPARABLE = True
-MIN_GRUPOS_COMPARABLES = 2         # 2+ grupos económicos distintos del mismo rubro
-FACTOR_COMPETENCIA = 0.72          # Al menos 28% MÁS BARATO que la mediana afuera
+MIN_GRUPOS_COMPARABLES = 3         # Exige 3+ grupos económicos distintos del mismo rubro
+FACTOR_COMPETENCIA = 0.80          # Al menos 20% MÁS BARATO que el MENOR precio afuera (no mediana)
 
 # --- CONCURRENCIA Y TIMINGS ---
-MAX_WORKERS_TIENDAS = 4            # Tiendas escaneadas en paralelo
-MAX_WORKERS_COMPETENCIA = 12       # Hilos para comparar precios
-MAX_REQ_POR_DOMINIO = 3            # Evita 429 Too Many Requests
+MAX_WORKERS_TIENDAS = 4
+MAX_WORKERS_COMPETENCIA = 12
+MAX_REQ_POR_DOMINIO = 3
 PAUSA_ENTRE_REQUESTS = 0.10
 PAUSA_ENTRE_ALERTAS = 0.8
 
 # --- TTL DE PERSISTENCIA ---
 TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas
-TTL_DESCARTADO = 18 * 3600         # 18 h para descartes
+TTL_DESCARTADO = 24 * 3600         # 24 h para descartes
 TTL_HISTORIAL = 45 * 24 * 3600     # 45 días de memoria de precios
 
 ARCHIVO_VISTOS = "vistos.json"
@@ -69,7 +70,7 @@ ARCHIVO_LOG_CSV = "decisiones.csv"
 ERROR_TEMPORAL = object()
 _thread_local = threading.local()
 _state_lock = threading.RLock()
-_en_vuelo = set()                  # Bloqueo global atómico anti-duplicados entre hilos
+_en_vuelo = set()
 _domain_semaphores = {}
 _domain_lock = threading.Lock()
 
@@ -242,7 +243,7 @@ def guardar_json_atomico(ruta, data):
         os.replace(tmp, ruta)
 
 
-def log_csv(uid, tienda, rubro, titulo, precio, mediana, cant_grupos, motivo):
+def log_csv(uid, tienda, rubro, titulo, precio, min_comp, cant_grupos, motivo):
     with _state_lock:
         existe = os.path.exists(ARCHIVO_LOG_CSV)
         try:
@@ -251,7 +252,7 @@ def log_csv(uid, tienda, rubro, titulo, precio, mediana, cant_grupos, motivo):
                 if not existe:
                     writer.writerow([
                         "fecha", "uid", "tienda", "rubro", "titulo", "precio",
-                        "mediana_comp", "grupos_comp", "motivo"
+                        "min_comp", "grupos_comp", "motivo"
                     ])
                 writer.writerow([
                     time.strftime("%Y-%m-%d %H:%M:%S"),
@@ -260,7 +261,7 @@ def log_csv(uid, tienda, rubro, titulo, precio, mediana, cant_grupos, motivo):
                     rubro,
                     titulo[:85],
                     round(precio),
-                    round(mediana),
+                    round(min_comp),
                     cant_grupos,
                     motivo,
                 ])
@@ -293,7 +294,6 @@ def marcar_visto(vistos, uid, ttl):
 
 
 def reservar_claves(vistos, claves):
-    """Reserva atómicamente uid/EAN/modelo entre hilos para evitar alertas duplicadas."""
     with _state_lock:
         for c in claves:
             if c and (c in vistos or c in _en_vuelo):
@@ -407,10 +407,26 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
     return len(ta & tb) / len(ta | tb) >= 0.40
 
 
-def es_producto_interesante(titulo, categoria, rubro):
+def es_relacion_calidad_precio_absurda(titulo, precio):
+    """Filtra hardware de entrada inflado (ej: notebook i3 / Celeron / 4GB RAM a >$650k)."""
+    t = normalizar_texto(titulo)
+    es_notebook = any(w in t for w in ("notebook", "laptop", "netbook", "chromebook"))
+    if es_notebook:
+        es_muy_basica = any(w in t for w in ("celeron", "pentium", "athlon", "n4020", "n4500", "n100", "4gb"))
+        es_gama_baja = any(w in t for w in ("core i3", "i3-", "i3 ", "ryzen 3", "r3-"))
+        if es_muy_basica and precio > 420_000:
+            return True
+        if es_gama_baja and precio > 650_000:
+            return True
+    return False
+
+
+def es_producto_interesante(titulo, categoria, rubro, precio=0):
     t = titulo.lower()
     c = categoria.lower()
     if any(p in t or p in c for p in PALABRAS_EXCLUIDAS_GLOBAL):
+        return False
+    if precio > 0 and es_relacion_calidad_precio_absurda(titulo, precio):
         return False
     if FILTRAR_POR_RUBRO:
         palabras_rubro = RUBROS_FILTRO.get(rubro, ())
@@ -546,6 +562,47 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
     return []
 
 
+def consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta):
+    """Consulta la API pública de búsqueda de Mercado Libre (sin OAuth) para evitar precios más caros."""
+    if not VERIFICAR_MERCADOLIBRE_PUBLICO:
+        return None
+    session = get_thread_session()
+    palabras = limpiar_palabras(titulo)[:6]
+    if len(palabras) < 2:
+        return None
+    query = " ".join(palabras)
+    url = "https://api.mercadolibre.com/sites/MLA/search"
+    sem = get_domain_semaphore(url)
+    precios_validos = []
+    try:
+        with sem:
+            r = session.get(
+                url,
+                headers=HEADERS,
+                params={"q": query, "condition": "new", "limit": 8},
+                timeout=6,
+            )
+        if r.status_code != 200:
+            return None
+        resultados = r.json().get("results") or []
+        for item in resultados:
+            titulo_ml = str(item.get("title") or "")
+            p = item.get("price") or 0
+            if p <= 0 or not coincide_producto(titulo, titulo_ml, marca, ""):
+                continue
+            if (precio_oferta * 0.45) <= p <= (precio_oferta * 4.0):
+                precios_validos.append(p)
+        if len(precios_validos) >= 2:
+            precios_validos.sort()
+            # Toma el 2do más bajo para evitar algún usado mal categorizado o accesorio
+            return precios_validos[1]
+        if len(precios_validos) == 1:
+            return precios_validos[0]
+    except Exception:
+        return None
+    return None
+
+
 def _consultar_una_tienda(
     tienda_info, params, precio_oferta, titulo_orig, marca_orig, validar_texto=False, factor_techo=8.0
 ):
@@ -574,20 +631,15 @@ def _consultar_una_tienda(
                 if validar_texto and not coincide_producto(titulo_orig, nombre_comp, marca_orig, marca_comp):
                     continue
                 sellers = item.get("sellers") or []
-                seller = next(
-                    (s for s in sellers if s.get("sellerDefault") or str(s.get("sellerId")) == "1"),
-                    sellers[0] if sellers else None,
-                )
-                if not seller:
-                    continue
-                of = seller.get("commertialOffer") or {}
-                p = of.get("Price") or 0
-                lp = of.get("ListPrice") or p
-                stock = of.get("AvailableQuantity") or 0
-                if stock > 0 and (precio_oferta * 0.45) <= p <= (precio_oferta * factor_techo):
-                    if mejor is None or p < mejor[0]:
-                        mejor = (p, lp)
-                    break
+                # Toma el menor precio entre todos los sellers con stock de esa tienda
+                for s in sellers:
+                    of = s.get("commertialOffer") or {}
+                    p = of.get("Price") or 0
+                    lp = of.get("ListPrice") or p
+                    stock = of.get("AvailableQuantity") or 0
+                    if stock > 0 and (precio_oferta * 0.45) <= p <= (precio_oferta * factor_techo):
+                        if mejor is None or p < mejor[0]:
+                            mejor = (p, lp)
     except Exception:
         return None
     return (tienda_info["nombre"], tienda_info["grupo"], mejor[0], mejor[1]) if mejor is not None else None
@@ -601,7 +653,6 @@ def comparar_en_competencia_vtex(
     rubro_actual = tienda_actual_info["rubro"]
     seller_low = str(seller_name or "").lower().strip()
 
-    # Excluye la misma tienda, el mismo grupo económico Y al mismo vendedor de marketplace
     otras_tiendas = [
         t for t in TIENDAS_VTEX
         if t["nombre"] != tienda_actual_info["nombre"]
@@ -654,6 +705,11 @@ def comparar_en_competencia_vtex(
         for fut in as_completed(futuros):
             registrar(fut.result())
 
+    # Chequeo extra contra Mercado Libre público si el producto es caro o hay pocos comparables
+    precio_ml = consultar_precio_mercadolibre_publico(titulo, marca, precio_oferta)
+    if precio_ml and precio_ml > 0:
+        por_grupo["mercadolibre"] = ("Mercado Libre", precio_ml, precio_ml)
+
     cant_grupos = len(por_grupo)
     if cant_grupos < MIN_GRUPOS_COMPARABLES:
         log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, cant_grupos, "sin_comparable")
@@ -661,33 +717,26 @@ def comparar_en_competencia_vtex(
             return False, "", 0, 0, 0
         return True, "\n🔎 Sin comparables en stock", 0, 0, 0
 
-    precios = [v[1] for v in por_grupo.values()]
-    listas_comp = [v[2] for v in por_grupo.values() if v[2] > 0]
-    tiendas_nombres = [v[0] for v in sorted(por_grupo.values(), key=lambda x: x[1])]
-    mediana = statistics.median(precios)
+    ordenados = sorted(por_grupo.values(), key=lambda x: x[1])
+    precios = [v[1] for v in ordenados]
+    tiendas_nombres = [v[0] for v in ordenados]
+    # USA EL MENOR PRECIO AFUERA (NO la mediana inflada)
+    menor_afuera = precios[0]
 
     factor_req = FACTOR_BUG_COMPETENCIA if es_modo_bug else FACTOR_COMPETENCIA
-    if precio_oferta > (mediana * factor_req):
-        log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, mediana, cant_grupos, "falso_caro")
+    if precio_oferta > (menor_afuera * factor_req):
+        log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, menor_afuera, cant_grupos, "caro_vs_min")
         return False, "", 0, cant_grupos, 0
 
-    ahorro_pesos = round(mediana - precio_oferta)
-    diff = round((ahorro_pesos / mediana) * 100)
-    etiqueta = "exacto" if metodo in ("EAN", "RefId") else "similar"
-    confianza = "🔥 Confianza muy alta" if cant_grupos >= 3 else "🟢 Confianza alta"
+    diferencia_pesos = round(menor_afuera - precio_oferta)
+    diff = round((diferencia_pesos / menor_afuera) * 100)
+    etiqueta = "mismo modelo" if metodo in ("EAN", "RefId") else "similar"
 
-    nota_lp = ""
-    if listas_comp and precio_lista > precio_oferta:
-        mediana_lp = statistics.median(listas_comp)
-        if precio_lista > (mediana_lp * 1.25):
-            nota_lp = "\n⚠️ <i>Precio tachado inflado; ahorro medido contra competencia real.</i>"
-
-    log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, mediana, cant_grupos, f"OK_{diff}pct")
+    log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, menor_afuera, cant_grupos, f"OK_{diff}pct")
     texto = (
-        f"\n📊 <b>{diff}% más barato</b> afuera ({etiqueta}, ref. {pesos(mediana)} en {', '.join(tiendas_nombres[:3])})"
-        f"\n💵 Ahorro real: <b>{pesos(ahorro_pesos)}</b> | {confianza}{nota_lp}"
+        f"\n📊 <b>{diff}% abajo</b> del menor precio relevado ({etiqueta}, desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
     )
-    return True, texto, diff, cant_grupos, ahorro_pesos
+    return True, texto, diff, cant_grupos, diferencia_pesos
 
 
 def extraer_cuotas_sin_interes(oferta):
@@ -704,7 +753,6 @@ def extraer_cuotas_sin_interes(oferta):
 
 
 def extraer_precio_un_pago(oferta, precio_base):
-    """Detecta descuentos reales en 1 pago desde Installments o Teasers."""
     if not precio_base or precio_base <= 0:
         return None, 0
 
@@ -819,26 +867,25 @@ def enviar_alerta_telegram(alerta):
     es_bug = alerta["es_bug"]
     previo_min = alerta["previo_min"]
 
-    if es_bug or diff_comp >= 50:
-        encabezado = f"🚨🔥 <b>¡POSIBLE BUG / BOMBA EXTREMA en {html.escape(nombre_tienda)}!</b>"
-    elif diff_comp >= 40:
-        encabezado = f"🔥 <b>¡OFERTA EXCEPCIONAL {info['descuento']}% OFF en {html.escape(nombre_tienda)}!</b>"
+    # Tono directo, sobrio y sin exageraciones clickbait
+    if es_bug or diff_comp >= 45:
+        encabezado = f"🔥 <b>Baja fuerte de precio en {html.escape(nombre_tienda)}</b>"
     elif previo_min is not None and precio_real < previo_min:
-        encabezado = f"⭐ <b>¡NUEVO MÍNIMO HISTÓRICO en {html.escape(nombre_tienda)}!</b>"
+        encabezado = f"📉 <b>Nuevo mínimo registrado en {html.escape(nombre_tienda)}</b>"
     else:
-        encabezado = f"🟢 <b>¡OPORTUNIDAD COMPROBADA en {html.escape(nombre_tienda)}!</b>"
+        encabezado = f"🏷️ <b>Oferta verificada en {html.escape(nombre_tienda)}</b>"
 
     titulo_seguro = html.escape(info["titulo"])
     categoria_segura = html.escape(info["categoria"])
     link_seguro = html.escape(info["link"], quote=True)
     link_ml, link_google = generar_links_comparacion(info["titulo"])
 
-    linea_antes = f"💸 Antes: <s>{pesos(info['precio_lista'])}</s>\n" if info["precio_lista"] > precio_real else ""
+    linea_antes = f"💸 Lista tienda: <s>{pesos(info['precio_lista'])}</s>\n" if info["precio_lista"] > precio_real else ""
     linea_1pago = ""
     if info.get("precio_1pago") and info.get("pct_1pago", 0) >= 3:
-        linea_1pago = f"💵 1 pago: <b>{pesos(info['precio_1pago'])}</b> ({info['pct_1pago']}% OFF extra)\n"
+        linea_1pago = f"💵 En 1 pago: <b>{pesos(info['precio_1pago'])}</b> (-{info['pct_1pago']}% extra)\n"
     linea_cuotas = (
-        f"💳 <b>Hasta {info['cuotas_csi']} cuotas sin interés</b> (según tarjeta/banco)\n"
+        f"💳 Financiación: hasta {info['cuotas_csi']} cuotas s/interés (según banco/tarjeta)\n"
         if info["cuotas_csi"] >= 3
         else ""
     )
@@ -850,17 +897,16 @@ def enviar_alerta_telegram(alerta):
 
     mensaje = (
         f"{encabezado}\n"
-        f"🏷️ Rubro: <b>{rubro}</b> | Cat: <b>{categoria_segura}</b>\n\n"
-        f"📦 {titulo_seguro}\n"
+        f"📂 {rubro} · {categoria_segura}\n\n"
+        f"📦 <b>{titulo_seguro}</b>\n"
         f"{linea_antes}"
-        f"💰 <b>Ahora: {pesos(precio_real)}</b>\n"
+        f"💰 <b>Precio: {pesos(precio_real)}</b>\n"
         f"{linea_1pago}"
         f"{alerta['texto_comp'].lstrip()}\n"
         f"{linea_cuotas}"
         f"{linea_seller}\n"
         f"🔗 <a href='{link_seguro}'>Ver en {html.escape(nombre_tienda)}</a>\n"
-        f"🔎 Comparar: <a href='{link_ml}'>Mercado Libre</a> | <a href='{link_google}'>Google Shopping</a>\n"
-        f"<i>Oferta nacional; verificar stock y envío según tu localidad.</i>"
+        f"🔎 Chequear afuera: <a href='{link_ml}'>Mercado Libre</a> · <a href='{link_google}'>Google Shopping</a>"
     )
     enviar_telegram(mensaje)
 
@@ -900,7 +946,7 @@ def evaluar_lote_productos(
         if info["descuento"] > stats["max_desc"]:
             stats["max_desc"] = info["descuento"]
 
-        if not es_producto_interesante(info["titulo"], info["categoria"], rubro):
+        if not es_producto_interesante(info["titulo"], info["categoria"], rubro, info["precio"]):
             stats["fuera_rubro"] += 1
             continue
 
@@ -990,7 +1036,7 @@ def evaluar_lote_productos(
                 log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "link_roto")
                 continue
 
-            score = (diff_comp * 100) + min(ahorro_ars / 5000, 50) + (cant_grupos * 10) + (5 if info["cuotas_csi"] >= 6 else 0)
+            score = (diff_comp * 100) + min(ahorro_ars / 5000, 50) + (cant_grupos * 10)
             alerta = {
                 "uid": uid,
                 "tienda": nombre_tienda,
@@ -1008,13 +1054,13 @@ def evaluar_lote_productos(
                 "score": score,
             }
 
-            if (es_modo_bug or diff_comp >= UMBRAL_BOMBA_INSTANTANEA) and enviadas_instantaneas[0] < MAX_ALERTAS_POR_TIENDA:
+            if (es_modo_bug or diff_comp >= UMBRAL_SALIDA_DIRECTA) and enviadas_instantaneas[0] < MAX_ALERTAS_POR_TIENDA:
                 try:
                     enviar_alerta_telegram(alerta)
                     persistir_alerta_enviada(alerta, vistos, historial)
                     enviadas_instantaneas[0] += 1
                     enviado_o_encolado = True
-                    print(f"   🚨 ENVIADA AL INSTANTE ({nombre_tienda}): {info['titulo'][:40]} | {diff_comp}% OFF real")
+                    print(f"   📤 ENVIADA ({nombre_tienda}): {info['titulo'][:40]} | -{diff_comp}% vs min afuera")
                     time.sleep(PAUSA_ENTRE_ALERTAS)
                 except Exception as e:
                     print(f"   ⚠️ Error Telegram ({uid}): {e}")
@@ -1095,9 +1141,9 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial):
 
     total_tienda = enviadas_instantaneas[0] + enviadas_top
     print(
-        f"   -> {nombre}: {total_tienda} enviadas ({enviadas_instantaneas[0]} instant, {enviadas_top} top) | "
+        f"   -> {nombre}: {total_tienda} enviadas ({enviadas_instantaneas[0]} directas, {enviadas_top} top) | "
         f"rev: {stats['revisados']} | desc: {stats['fuera_rubro']} excl, "
-        f"{stats['sin_stock']} s/stock, {stats['falso_desc']} falsos/s.comp, {stats['link_roto']} rotos"
+        f"{stats['sin_stock']} s/stock, {stats['falso_desc']} falsos/caros, {stats['link_roto']} rotos"
     )
     return total_tienda
 
@@ -1124,8 +1170,8 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO v4.2 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
-        f"min {DESCUENTO_MINIMO}% OFF | min {pesos(PRECIO_MINIMO_ARS)} | Nacional | {MIN_GRUPOS_COMPARABLES}+ grupos/rubro)"
+        f"\n🚀 Bot VTEX PRO v4.3 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"min {DESCUENTO_MINIMO}% OFF | min {pesos(PRECIO_MINIMO_ARS)} | Nacional | {MIN_GRUPOS_COMPARABLES}+ grupos vs MIN)"
     )
 
     vistos_raw = cargar_json(ARCHIVO_VISTOS, {})
@@ -1156,7 +1202,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.2")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO v4.3")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
