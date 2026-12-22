@@ -19,12 +19,13 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.10 (45 TIENDAS)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.11 (54 TIENDAS)
 # ==============================================================================
 DESCUENTO_MINIMO = 35              # Mínimo % sobre ListPrice (modo oferta normal)
 DESCUENTO_MAXIMO = 92              # Hasta 92% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 60 # Gorras, medias, remeras, accesorios: mínimo 60% OFF
 DESCUENTO_MIN_SUPERMERCADO = 60    # Jabón líquido, limpieza, alimentos, bebidas: mínimo 60% OFF
+DESCUENTO_MIN_AUTOS_ESCALA = 50    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 50% OFF
 PRECIO_MINIMO_ARS = 1000           # Piso mínimo en ARS
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
@@ -43,10 +44,11 @@ FACTOR_COMPETENCIA_ESCRUTINIO = 0.75  # Debe estar >=25% abajo del menor precio 
 # Tiendas oficiales de marca (suelen tener modelos exclusivos sin comparable afuera)
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
-    "Liliana", "BGH", "Electrolux", "Fila", "Topper", "Levi's",
+    "Liliana", "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
 }
 DESC_EXCLUSIVO_OFICIAL = 55        # >=55% OFF en tienda oficial pasa sin 2 comparables
 DESC_EXCLUSIVO_GENERAL = 65        # >=65% OFF en cualquier tienda verificada pasa sin 2 comparables
+DESC_EXCLUSIVO_JUGUETERIA = 55     # >=55% OFF en figuras/coleccionables originales pasa sin 2 comparables
 
 # Límites y alcance
 MAX_ALERTAS_POR_TIENDA = 8         # Top N mejores por tienda
@@ -157,6 +159,26 @@ HG_EXCLUIR = (
 PALABRAS_SODIMM = ("sodimm", "so-dimm", "so dimm", "notebook", "laptop")
 
 # ==============================================================================
+# MARCAS Y FILTROS DE COLECCIONABLES / JUGUETERÍA ORIGINAL
+# ==============================================================================
+MARCAS_COLECCIONABLES = (
+    "funko", "bandai", "banpresto", "tamashii", "sh figuarts", "s.h.figuarts",
+    "mcfarlane", "iron studios", "blokees", "good smile", "nendoroid", "figma",
+    "sega", "hasbro", "marvel legends", "black series", "mezco", "hot toys",
+    "medicom", "mafex", "zd toys", "neca", "mattel", "lego",
+)
+
+MARCAS_AUTOS_ESCALA = (
+    "hot wheels", "majorette", "bburago", "maisto", "greenlight", "jada toys",
+    "matchbox", "minigt", "mini gt", "tarmac", "kaido house",
+)
+
+PALABRAS_EXCLUIR_COLECCIONABLES = (
+    "bootleg", "replica", "réplica", "alternativo", "impreso 3d", "impresion 3d",
+    "impresión 3d", "generico", "genérico", "sin caja", "imitacion", "imitación",
+)
+
+# ==============================================================================
 # REGLAS DE VALOR POR TIER (NOTEBOOKS) Y SEÑALES DE BUENA COMPRA
 # ==============================================================================
 REGLAS_NOTEBOOK_MAX = {
@@ -208,16 +230,18 @@ PALABRAS_CONSUMO_SUPER = (
 )
 
 # ==============================================================================
-# CATÁLOGO DE 45 TIENDAS VTEX ARGENTINA VERIFICADAS (sin Prestigio)
+# CATÁLOGO DE 54 TIENDAS VTEX ARGENTINA VERIFICADAS
+# (sin Prestigio ni Provincia Compras)
 # ==============================================================================
 TIENDAS_VTEX = [
-    # ---------- RUBRO: ELECTRO / HOGAR / SUPER / MULTIRUBRO (24) ----------
+    # ---------- RUBRO: ELECTRO / HOGAR / SUPER / MULTIRUBRO (25) ----------
     {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
     {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
     {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
     {"nombre": "On City", "url": "https://www.oncity.com", "grupo": "oncity", "rubro": "electro", "escanear": True},
     {"nombre": "Pardo", "url": "https://www.pardo.com.ar", "grupo": "pardo", "rubro": "electro", "escanear": True},
     {"nombre": "Castillo", "url": "https://www.castillo.com.ar", "grupo": "castillo", "rubro": "electro", "escanear": True},
+    {"nombre": "Maxihogar", "url": "https://www.maxihogar.com.ar", "grupo": "maxihogar", "rubro": "electro", "escanear": True},
     {"nombre": "Coppel", "url": "https://www.coppel.com.ar", "grupo": "coppel", "rubro": "electro", "escanear": True},
     {"nombre": "Carrefour", "url": "https://www.carrefour.com.ar", "grupo": "carrefour", "rubro": "electro", "escanear": True},
     {"nombre": "Easy", "url": "https://www.easy.com.ar", "grupo": "cencosud_easy", "rubro": "electro", "escanear": True},
@@ -228,6 +252,7 @@ TIENDAS_VTEX = [
     {"nombre": "Día", "url": "https://diaonline.supermercadosdia.com.ar", "grupo": "dia", "rubro": "electro", "escanear": True},
     {"nombre": "Toledo", "url": "https://www.toledodigital.com.ar", "grupo": "toledo", "rubro": "electro", "escanear": True},
     {"nombre": "Sony Store", "url": "https://store.sony.com.ar", "grupo": "sony", "rubro": "electro", "escanear": True},
+    {"nombre": "Tienda LG", "url": "https://shop.lg.com.ar", "grupo": "lg", "rubro": "electro", "escanear": True},
     {"nombre": "Motorola", "url": "https://www.motorola.com.ar", "grupo": "motorola", "rubro": "electro", "escanear": True},
     {"nombre": "Liliana", "url": "https://www.liliana.com.ar", "grupo": "liliana", "rubro": "electro", "escanear": True},
     {"nombre": "Oster", "url": "https://www.osterargentina.com", "grupo": "oster", "rubro": "electro", "escanear": True},
@@ -236,8 +261,11 @@ TIENDAS_VTEX = [
     {"nombre": "BGH", "url": "https://www.bgh.com.ar", "grupo": "bgh", "rubro": "electro", "escanear": True},
     {"nombre": "Electrolux", "url": "https://www.tienda.electrolux.com.ar", "grupo": "electrolux", "rubro": "electro", "escanear": True},
 
-    # ---------- RUBRO: DEPORTES / INDUMENTARIA / CALZADO (12) ----------
+    # ---------- RUBRO: DEPORTES / INDUMENTARIA / CALZADO (15) ----------
     {"nombre": "Sporting", "url": "https://www.sporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
+    {"nombre": "Woker", "url": "https://www.wokerbysporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
+    {"nombre": "Paco García", "url": "https://www.pacogarcia.com.ar", "grupo": "pacogarcia", "rubro": "deportes", "escanear": True},
+    {"nombre": "Sportotal", "url": "https://www.sportotal.com.ar", "grupo": "sportotal", "rubro": "deportes", "escanear": True},
     {"nombre": "Dash", "url": "https://www.tiendadash.com.ar", "grupo": "dash", "rubro": "deportes", "escanear": True},
     {"nombre": "Grid", "url": "https://www.grid.com.ar", "grupo": "grid", "rubro": "deportes", "escanear": True},
     {"nombre": "Newsport", "url": "https://www.newsport.com.ar", "grupo": "newsport", "rubro": "deportes", "escanear": True},
@@ -250,16 +278,22 @@ TIENDAS_VTEX = [
     {"nombre": "Topper", "url": "https://www.topper.com.ar", "grupo": "topper", "rubro": "deportes", "escanear": True},
     {"nombre": "Levi's", "url": "https://www.levi.com.ar", "grupo": "levis", "rubro": "deportes", "escanear": True},
 
-    # ---------- RUBRO: PERFUMERÍA / FARMACIA / BELLEZA (9) ----------
+    # ---------- RUBRO: PERFUMERÍA / FARMACIA / BELLEZA (11) ----------
     {"nombre": "Juleriaque", "url": "https://www.juleriaque.com.ar", "grupo": "juleriaque", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Perfumerías Rouge", "url": "https://www.perfumeriasrouge.com", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Simplicity", "url": "https://www.simplicity.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Get The Look", "url": "https://www.getthelook.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": False},
     {"nombre": "Farmacity", "url": "https://www.farmacity.com", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmaonline", "url": "https://www.farmaonline.com", "grupo": "farmaonline", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmaplus", "url": "https://www.farmaplus.com.ar", "grupo": "farmaplus", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmalife", "url": "https://www.farmalife.com.ar", "grupo": "farmalife", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Farmacias del Pueblo", "url": "https://www.farmaciasdelpueblo.com.ar", "grupo": "farmaciasdelpueblo", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Pigmento", "url": "https://www.perfumeriaspigmento.com.ar", "grupo": "pigmento", "rubro": "perfumeria", "escanear": True},
+
+    # ---------- RUBRO: JUGUETERÍA / COLECCIONABLES (2) ----------
+    {"nombre": "El Mundo del Juguete", "url": "https://www.elmundodeljuguete.com.ar", "grupo": "elmundodeljuguete", "rubro": "jugueteria", "escanear": True},
+    {"nombre": "Cebra", "url": "https://www.cebra.com.ar", "grupo": "cebra", "rubro": "jugueteria", "escanear": True},
 ]
 
 RUBROS_FILTRO = {
@@ -288,6 +322,7 @@ RUBROS_FILTRO = {
         "labial", "mascara de pestañas", "máscara", "corrector", "rubor", "protector solar",
         "agua micelar", "desmaquillante", "shampoo", "acondicionador",
     ),
+    "jugueteria": MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA,
 }
 
 PALABRAS_EXCLUIDAS_GLOBAL = (
@@ -829,6 +864,9 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
         elif precio < 50_000:
             bonus += 15
 
+    if any(m in t for m in MARCAS_COLECCIONABLES):
+        bonus += 25
+
     return bonus
 
 
@@ -844,11 +882,21 @@ def es_consumo_supermercado(titulo, categoria):
     return any(w in tc for w in PALABRAS_CONSUMO_SUPER)
 
 
-def es_producto_interesante(titulo, categoria, rubro):
+def es_auto_escala(titulo, marca=""):
+    tm = f"{titulo} {marca}".lower()
+    return any(m in tm for m in MARCAS_AUTOS_ESCALA)
+
+
+def es_producto_interesante(titulo, categoria, rubro, marca=""):
     t = titulo.lower()
     c = categoria.lower()
+    tm = f"{t} {marca.lower()}"
     if any(p in t or p in c for p in PALABRAS_EXCLUIDAS_GLOBAL):
         return False
+    if rubro == "jugueteria":
+        if any(p in tm for p in PALABRAS_EXCLUIR_COLECCIONABLES):
+            return False
+        return any(m in tm or m in c for m in (MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA))
     if FILTRAR_POR_RUBRO:
         palabras_rubro = RUBROS_FILTRO.get(rubro, ())
         if palabras_rubro and not any(r in t or r in c for r in palabras_rubro):
@@ -1139,11 +1187,18 @@ def comparar_en_competencia_vtex(
                 texto = f"\n📊 Ref. afuera desde {pesos(p_u)} en {nom_u}"
                 return True, texto, diff, 1, max(0, round(p_u - precio_oferta))
 
-        # Escape para modelos exclusivos / sin comparable (ej. Under Armour Curry Splash 25)
+        # Escape para modelos exclusivos / sin comparable (oficiales o juguetería)
         descuento_tienda = round(((precio_lista - precio_oferta) / precio_lista) * 100) if precio_lista > precio_oferta else 0
         es_oficial = tienda_actual_info["nombre"] in TIENDAS_OFICIALES_MARCA
-        if not es_escrutinio and ((es_oficial and descuento_tienda >= DESC_EXCLUSIVO_OFICIAL) or descuento_tienda >= DESC_EXCLUSIVO_GENERAL):
-            etiqueta_excl = "tienda oficial" if es_oficial else "tienda verificada"
+        es_jugueteria = rubro_actual == "jugueteria"
+        if not es_escrutinio and (
+            (es_oficial and descuento_tienda >= DESC_EXCLUSIVO_OFICIAL)
+            or (es_jugueteria and descuento_tienda >= DESC_EXCLUSIVO_JUGUETERIA)
+            or descuento_tienda >= DESC_EXCLUSIVO_GENERAL
+        ):
+            etiqueta_excl = (
+                "tienda oficial" if es_oficial else ("coleccionable/juguetería" if es_jugueteria else "tienda verificada")
+            )
             log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, f"EXCLUSIVO_{descuento_tienda}pct")
             texto = f"\n🏷️ <b>{descuento_tienda}% OFF directo</b> en {etiqueta_excl} (modelo exclusivo / sin stock en otras cadenas)"
             return True, texto, descuento_tienda, cant_grupos, max(0, round(precio_lista - precio_oferta))
@@ -1494,7 +1549,7 @@ def evaluar_lote_productos(
         if info["descuento"] > stats["max_desc"]:
             stats["max_desc"] = info["descuento"]
 
-        if not es_producto_interesante(info["titulo"], info["categoria"], rubro):
+        if not es_producto_interesante(info["titulo"], info["categoria"], rubro, info["marca"]):
             stats["fuera_rubro"] += 1
             continue
 
@@ -1524,16 +1579,23 @@ def evaluar_lote_productos(
             tag_target = detectar_precio_target(info["titulo"], info["precio"])
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
             es_super = es_consumo_supermercado(info["titulo"], info["categoria"])
-            desc_min_req = DESCUENTO_MIN_SUPERMERCADO if es_super else (
-                DESCUENTO_MIN_ACCESORIOS_ROPA if es_ropa_acc else DESCUENTO_MINIMO
-            )
+            es_auto = rubro == "jugueteria" and es_auto_escala(info["titulo"], info["marca"])
+
+            if es_super:
+                desc_min_req = DESCUENTO_MIN_SUPERMERCADO
+            elif es_ropa_acc:
+                desc_min_req = DESCUENTO_MIN_ACCESORIOS_ROPA
+            elif es_auto:
+                desc_min_req = DESCUENTO_MIN_AUTOS_ESCALA
+            else:
+                desc_min_req = DESCUENTO_MINIMO
 
             es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO
             es_caida_hist = bool(
                 DETECTAR_BUGS_PRECIO and previo_ult and info["precio"] <= (previo_ult * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -1877,15 +1939,15 @@ def probar_tiendas():
                 )
                 ok_cat = r.status_code in (200, 206) and isinstance(r.json(), list) and len(r.json()) > 0
                 extra = f"({len(r.json())} prods)" if ok_cat else f"(HTTP {r.status_code})"
-                print(f"{'✅' if ok_cat else '❌'} {t['nombre']:18} | {t['rubro']:10} | {t['grupo']:14} | {extra}")
+                print(f"{'✅' if ok_cat else '❌'} {t['nombre']:22} | {t['rubro']:10} | {t['grupo']:16} | {extra}")
             except Exception as e:
-                print(f"❌ {t['nombre']:18} | {t['rubro']:10} | {e}")
+                print(f"❌ {t['nombre']:22} | {t['rubro']:10} | {e}")
 
 
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.10 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.11 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | super/ropa {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -1930,7 +1992,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.10")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.11")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
