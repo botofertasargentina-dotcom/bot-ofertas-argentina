@@ -6,6 +6,7 @@ import json
 import os
 import re
 import statistics
+import sys
 import threading
 import time
 import urllib.parse
@@ -17,6 +18,13 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from bot import enviar_telegram
+
+# Forzar impresión en vivo (sin búfer) en GitHub Actions y CMD
+try:
+    sys.stdout.reconfigure(line_buffering=True)
+    sys.stderr.reconfigure(line_buffering=True)
+except Exception:
+    pass
 
 # ==============================================================================
 # CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.18 (ANTI-HUMO + BUGFIXES)
@@ -81,12 +89,12 @@ FACTOR_TARGET_COMPETENCIA = 0.92        # En Precio Target: confirma que sea <=9
 # --- VÁLVULA DE ESCAPE POR DESCUENTO REAL ---
 ESCAPE_DESCUENTO_REAL_PCT = 55     # Exige >=55% abajo del mínimo afuera para saltar reglas calidad/precio
 
-# --- CONCURRENCIA Y TIMINGS ---
-MAX_WORKERS_TIENDAS = 4
-MAX_WORKERS_COMPETENCIA = 12
+# --- CONCURRENCIA Y TIMINGS (OPTIMIZADO PARA ARRANCAR DE 0 SIN COLGARSE) ---
+MAX_WORKERS_TIENDAS = 8
+MAX_WORKERS_COMPETENCIA = 16
 MAX_REQ_POR_DOMINIO = 3
-PAUSA_ENTRE_REQUESTS = 0.10
-PAUSA_ENTRE_ALERTAS = 0.8
+PAUSA_ENTRE_REQUESTS = 0.08
+PAUSA_ENTRE_ALERTAS = 0.6
 
 # --- TTL DE PERSISTENCIA ---
 TTL_ENVIADO = 14 * 24 * 3600       # 14 días de memoria en vistos (reavisa a las 24h si sigue igual o mejor)
@@ -128,7 +136,7 @@ HEADERS_WEB = {
 # ==============================================================================
 # CONFIGURACIÓN HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
-HG_PAUSA_REQ = 1.0
+HG_PAUSA_REQ = 0.8
 HG_MAX_ALERTAS = 12
 HG_CAIDA_HISTORIAL = 0.82          # Red de seguridad: alerta si bajó >=18% vs su propio historial
 
@@ -519,8 +527,8 @@ def get_domain_semaphore(base_url):
 def crear_sesion():
     s = requests.Session()
     retry = Retry(
-        total=2,
-        backoff_factor=0.35,
+        total=1,
+        backoff_factor=0.25,
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=("GET", "POST"),
         raise_on_status=False,
@@ -1209,7 +1217,7 @@ def link_valido(session, base_url, url):
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
-            r = session.get(url, headers=HEADERS_WEB, allow_redirects=True, timeout=8, stream=True)
+            r = session.get(url, headers=HEADERS_WEB, allow_redirects=True, timeout=6, stream=True)
             final_url = r.url
             status = r.status_code
             r.close()
@@ -1239,7 +1247,7 @@ def verificar_precio_y_stock_real(session, base_url, sku_id, seller_id):
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
-            r = session.post(url, headers=HEADERS, json=payload, timeout=7)
+            r = session.post(url, headers=HEADERS, json=payload, timeout=5)
         if r.status_code != 200:
             return ERROR_TEMPORAL
         data = r.json()
@@ -1271,7 +1279,7 @@ def obtener_subcategorias(session, base_url):
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
-            r = session.get(url, headers=HEADERS, timeout=10)
+            r = session.get(url, headers=HEADERS, timeout=8)
         if r.status_code not in (200, 206):
             return []
         data = r.json()
@@ -1301,7 +1309,7 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
-            r = session.get(url, headers=HEADERS, params=params, timeout=12)
+            r = session.get(url, headers=HEADERS, params=params, timeout=10)
         if r.status_code in (200, 206):
             data = r.json()
             if isinstance(data, list):
@@ -1320,7 +1328,7 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
             sort_is = sort_map.get(orden, "discount:desc")
             is_url = f"{base}/_v/api/intelligent-search/product_search/trade-policy/1"
             with sem:
-                r = session.get(is_url, headers=HEADERS, params={"count": 50, "page": page, "sort": sort_is}, timeout=10)
+                r = session.get(is_url, headers=HEADERS, params={"count": 50, "page": page, "sort": sort_is}, timeout=8)
             if r.status_code == 200:
                 prods = r.json().get("products") or []
                 if isinstance(prods, list):
@@ -1341,7 +1349,7 @@ def _consultar_una_tienda(
     piso_precio = precio_oferta * (0.45 if validar_texto else 0.15)
     try:
         with sem:
-            r = session.get(url, headers=HEADERS, params=params, timeout=6)
+            r = session.get(url, headers=HEADERS, params=params, timeout=4.5)
         if r.status_code not in (200, 206):
             return None
         productos = r.json()
@@ -1775,7 +1783,7 @@ def enviar_resumen_2x1(vistos):
             enviadas += 1
             time.sleep(PAUSA_ENTRE_ALERTAS)
         except Exception as e:
-            print(f"   ⚠️ Error Telegram 2x1 ({tienda}): {e}")
+            print(f"   ⚠️ Error Telegram 2x1 ({tienda}): {e}", flush=True)
     return enviadas
 
 
@@ -1976,10 +1984,10 @@ def evaluar_lote_productos(
                     persistir_alerta_enviada(alerta, vistos, historial)
                     enviadas_instantaneas[0] += 1
                     enviado_o_encolado = True
-                    print(f"   📤 ENVIADA ({nombre_tienda}): {info['titulo'][:40]} | -{diff_comp}% vs ref")
+                    print(f"   📤 ENVIADA ({nombre_tienda}): {info['titulo'][:40]} | -{diff_comp}% vs ref", flush=True)
                     time.sleep(PAUSA_ENTRE_ALERTAS)
                 except Exception as e:
-                    print(f"   ⚠️ Error Telegram ({uid}): {e}")
+                    print(f"   ⚠️ Error Telegram ({uid}): {e}", flush=True)
             else:
                 candidatos_tienda.append(alerta)
                 enviado_o_encolado = True
@@ -2001,7 +2009,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
         "falso_desc": 0, "err_temp": 0, "bugs_chequeados": 0, "procesados_vuelta": set(),
     }
 
-    print(f"🏬 Escaneando {nombre} [{rubro}]...")
+    print(f"🏬 Escaneando {nombre} [{rubro}]...", flush=True)
 
     for orden in ORDENES_GLOBALES:
         for pagina in range(PAGINAS_GLOBALES):
@@ -2043,7 +2051,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             enviadas_top += 1
             time.sleep(PAUSA_ENTRE_ALERTAS)
         except Exception as e:
-            print(f"   ⚠️ Error Telegram ({alerta['uid']}): {e}")
+            print(f"   ⚠️ Error Telegram ({alerta['uid']}): {e}", flush=True)
         finally:
             liberar_claves((alerta["uid"], alerta["clave_ean"], alerta["clave_mod"]))
 
@@ -2054,7 +2062,8 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     print(
         f"   -> {nombre}: {total_tienda} enviadas ({enviadas_instantaneas[0]} directas, {enviadas_top} top) | "
         f"rev: {stats['revisados']} | desc: {stats['fuera_rubro']} excl, "
-        f"{stats['sin_stock']} s/stock, {stats['falso_desc']} falsos/caros, {stats['link_roto']} rotos"
+        f"{stats['sin_stock']} s/stock, {stats['falso_desc']} falsos/caros, {stats['link_roto']} rotos",
+        flush=True,
     )
     return total_tienda
 
@@ -2128,7 +2137,7 @@ def _hg_coincide_categoria(query, t_low):
 def buscar_hardgamers(session, query, precio_tope):
     url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
     try:
-        r = session.get(url, headers=HEADERS_WEB, timeout=12)
+        r = session.get(url, headers=HEADERS_WEB, timeout=10)
         if r.status_code != 200:
             return []
     except requests.RequestException:
@@ -2189,7 +2198,7 @@ def buscar_hardgamers(session, query, precio_tope):
 
 
 def ejecutar_hardgamers(vistos, historial):
-    print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...")
+    print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...", flush=True)
     enviadas = 0
     with crear_sesion() as session:
         for query, tope, etiqueta in HG_BUSQUEDAS:
@@ -2245,19 +2254,19 @@ def ejecutar_hardgamers(vistos, historial):
                     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
                     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
                     enviadas += 1
-                    print(f"   📤 HG ENVIADA: {item['titulo'][:45]} | {pesos(item['precio'])} ({item['tienda']})")
+                    print(f"   📤 HG ENVIADA: {item['titulo'][:45]} | {pesos(item['precio'])} ({item['tienda']})", flush=True)
                     time.sleep(PAUSA_ENTRE_ALERTAS)
                 except Exception as e:
-                    print(f"   ⚠️ Error Telegram HG: {e}")
+                    print(f"   ⚠️ Error Telegram HG: {e}", flush=True)
 
             time.sleep(HG_PAUSA_REQ)
 
-    print(f"✅ HardGamers finalizado. Alertas enviadas: {enviadas}")
+    print(f"✅ HardGamers finalizado. Alertas enviadas: {enviadas}", flush=True)
     return enviadas
 
 
 def probar_tiendas():
-    print(f"🧪 Probando conectividad de las {len(TIENDAS_VTEX)} tiendas VTEX...\n")
+    print(f"🧪 Probando conectividad de las {len(TIENDAS_VTEX)} tiendas VTEX...\n", flush=True)
     with crear_sesion() as session:
         for t in TIENDAS_VTEX:
             base = t["url"].rstrip("/")
@@ -2270,16 +2279,17 @@ def probar_tiendas():
                 )
                 ok_cat = r.status_code in (200, 206) and isinstance(r.json(), list) and len(r.json()) > 0
                 extra = f"({len(r.json())} prods)" if ok_cat else f"(HTTP {r.status_code})"
-                print(f"{'✅' if ok_cat else '❌'} {t['nombre']:22} | {t['rubro']:10} | {t['grupo']:16} | {extra}")
+                print(f"{'✅' if ok_cat else '❌'} {t['nombre']:22} | {t['rubro']:10} | {t['grupo']:16} | {extra}", flush=True)
             except Exception as e:
-                print(f"❌ {t['nombre']:22} | {t['rubro']:10} | {e}")
+                print(f"❌ {t['nombre']:22} | {t['rubro']:10} | {e}", flush=True)
 
 
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
         f"\n🚀 Bot VTEX PRO + HardGamers v4.18 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
-        f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
+        f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
+        flush=True,
     )
 
     vistos_raw = cargar_json(ARCHIVO_VISTOS, {})
@@ -2302,30 +2312,30 @@ def ejecutar_tiendas():
             try:
                 alertas_totales += fut.result()
             except Exception as e:
-                print(f"   ⚠️ Error en hilo de tienda: {e}")
+                print(f"   ⚠️ Error en hilo de tienda: {e}", flush=True)
 
     try:
         alertas_totales += enviar_resumen_2x1(vistos)
     except Exception as e:
-        print(f"   ⚠️ Error enviando 2x1: {e}")
+        print(f"   ⚠️ Error enviando 2x1: {e}", flush=True)
 
     try:
         alertas_totales += ejecutar_hardgamers(vistos, historial)
     except Exception as e:
-        print(f"   ⚠️ Error en HardGamers: {e}")
+        print(f"   ⚠️ Error en HardGamers: {e}", flush=True)
 
     try:
         from tiendanube import ejecutar_tiendanube
         alertas_totales += ejecutar_tiendanube(vistos, historial)
     except Exception as e:
-        print(f"   ⚠️ Error en Tiendanube: {e}")
+        print(f"   ⚠️ Error en Tiendanube: {e}", flush=True)
 
     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
     guardar_json_atomico(ARCHIVO_TURNOS, turnos)
 
     duracion = round(time.time() - inicio, 1)
-    print(f"\n✅ Barrido total finalizado en {duracion}s. Alertas enviadas: {alertas_totales}")
+    print(f"\n✅ Barrido total finalizado en {duracion}s. Alertas enviadas: {alertas_totales}", flush=True)
 
 
 if __name__ == "__main__":
@@ -2342,8 +2352,8 @@ if __name__ == "__main__":
             try:
                 ejecutar_tiendas()
             except Exception as e:
-                print(f"⚠️ Error crítico en vuelta: {e}")
-            print(f"⏳ Esperando {args.intervalo}s para la próxima vuelta...")
+                print(f"⚠️ Error crítico en vuelta: {e}", flush=True)
+            print(f"⏳ Esperando {args.intervalo}s para la próxima vuelta...", flush=True)
             time.sleep(args.intervalo)
     else:
         ejecutar_tiendas()
