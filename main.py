@@ -1,5 +1,4 @@
 import os
-import json
 import html
 import requests
 
@@ -34,8 +33,15 @@ def formatear_ars(valor_str: str) -> int | None:
     return int(limpio) if limpio.isdigit() else None
 
 
-def armar_mensaje(linea: str) -> str | None:
-    partes = [p.strip() for p in linea.split("|")]
+def armar_publicacion(linea: str) -> tuple[str, str] | None:
+    # Acepta tanto '|' como ' / ' (con espacios) para que no reniegues con el teclado
+    if "|" in linea:
+        partes = [p.strip() for p in linea.split("|")]
+    elif " / " in linea:
+        partes = [p.strip() for p in linea.split(" / ")]
+    else:
+        return None
+
     if len(partes) < 3:
         return None
 
@@ -58,22 +64,31 @@ def armar_mensaje(linea: str) -> str | None:
         antes_txt = f"${precio_antes:,.0f}".replace(",", ".")
         ahorro_txt = f"${(precio_antes - precio_ahora):,.0f}".replace(",", ".")
         bloque_precio = (
+            f"<blockquote>"
             f"🔥 <b>{off}% OFF REAL</b>\n"
             f"💰 <b>Ahora: {precio_txt}</b>\n"
-            f"🏷 Antes: <s>{antes_txt}</s> (Ahorrás {ahorro_txt})"
+            f"🏷 Antes: <s>{antes_txt}</s>\n"
+            f"✨ Ahorrás: <b>{ahorro_txt}</b>"
+            f"</blockquote>"
         )
     else:
-        bloque_precio = f"💰 <b>Precio: {precio_txt}</b>"
+        bloque_precio = (
+            f"<blockquote>"
+            f"💰 <b>Precio: {precio_txt}</b>"
+            f"</blockquote>"
+        )
 
-    return (
-        f"🛒 <b>OFERTA MERCADO LIBRE</b>\n\n"
-        f"<b>{titulo_esc}</b>\n\n"
-        f"{bloque_precio}\n\n"
-        f"🔗 <a href=\"{html.escape(link, quote=True)}\">Ver oferta en Mercado Libre</a>"
+    texto = (
+        f"🟡 <b>OFERTA EN MERCADO LIBRE</b>\n"
+        f"━━━━━━━━━━━━━━━━━━\n"
+        f"📦 <b>{titulo_esc}</b>\n\n"
+        f"{bloque_precio}\n"
+        f"⚡ <i>Stock y precio verificados al momento de publicar</i>"
     )
+    return texto, link
 
 
-def publicar_en_canal(texto: str) -> bool:
+def publicar_en_canal(texto: str, link: str) -> bool:
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
     r = requests.post(
         url,
@@ -82,6 +97,11 @@ def publicar_en_canal(texto: str) -> bool:
             "text": texto,
             "parse_mode": "HTML",
             "disable_web_page_preview": False,
+            "reply_markup": {
+                "inline_keyboard": [
+                    [{"text": "🔥 VER OFERTA EN MERCADO LIBRE", "url": link}]
+                ]
+            },
         },
         timeout=15,
     )
@@ -122,17 +142,16 @@ def main():
 
         msg = upd.get("message") or {}
         chat = msg.get("chat") or {}
-        # Solo procesa mensajes de tu chat privado con el bot (no lo que ya está en el canal)
         if chat.get("type") != "private":
             continue
 
         texto = (msg.get("text") or "").strip()
-        if "|" not in texto:
+        if "|" not in texto and " / " not in texto:
             continue
 
         for linea in texto.splitlines():
-            aviso = armar_mensaje(linea.strip())
-            if aviso and publicar_en_canal(aviso):
+            res = armar_publicacion(linea.strip())
+            if res and publicar_en_canal(res[0], res[1]):
                 publicadas += 1
 
     if nuevo_offset > offset:
