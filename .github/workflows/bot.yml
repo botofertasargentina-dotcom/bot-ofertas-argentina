@@ -48,7 +48,7 @@ jobs:
       - name: Resumen de decisiones (diagnóstico)
         if: always()
         run: |
-          python -c "import csv,collections,os; print(collections.Counter(r['motivo'].split('_')[0] for r in csv.DictReader(open('decisiones.csv',encoding='utf-8')))) if os.path.exists('decisiones.csv') else print('Sin decisiones.csv')"
+          python -c "import csv,collections,os; rows=list(csv.DictReader(open('decisiones.csv',encoding='utf-8'))) if os.path.exists('decisiones.csv') else []; print(collections.Counter(r.get('motivo','sin_motivo').split('_')[0] for r in rows))"
 
       - name: Guardar historial de vistos y precios
         if: always()
