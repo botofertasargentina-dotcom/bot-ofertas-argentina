@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.24 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.25 (ANTI-HUMO + COMP OK)
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -124,7 +124,7 @@ ARCHIVO_LOG_CSV = "decisiones.csv"
 
 ERROR_TEMPORAL = object()
 
-MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "14"))
+MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "20"))
 SEGUNDOS_POR_TIENDA = 100
 TTL_DESCARTE_CON_ERRORES = 20 * 60
 MAX_FALLOS_DOMINIO = 8
@@ -445,8 +445,8 @@ TIENDAS_VTEX = [
     {"nombre": "Easy", "url": "https://www.easy.com.ar", "grupo": "cencosud_easy", "rubro": "electro", "escanear": True},
     {"nombre": "MasOnline", "url": "https://www.masonline.com.ar", "grupo": "masonline", "rubro": "electro", "escanear": True},
     {"nombre": "Jumbo", "url": "https://www.jumbo.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
-    {"nombre": "Disco", "url": "https://www.disco.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": False},
-    {"nombre": "Vea", "url": "https://www.vea.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": False},
+    {"nombre": "Disco", "url": "https://www.disco.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
+    {"nombre": "Vea", "url": "https://www.vea.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
     {"nombre": "Día", "url": "https://diaonline.supermercadosdia.com.ar", "grupo": "dia", "rubro": "electro", "escanear": True},
     {"nombre": "Toledo", "url": "https://www.toledodigital.com.ar", "grupo": "toledo", "rubro": "electro", "escanear": True},
     {"nombre": "Samsung Store", "url": "https://shop.samsung.com/ar", "grupo": "samsung", "rubro": "electro", "escanear": True},
@@ -480,7 +480,7 @@ TIENDAS_VTEX = [
     {"nombre": "Perfumerías Rouge", "url": "https://www.perfumeriasrouge.com", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "beauty24", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Simplicity", "url": "https://www.simplicity.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Get The Look", "url": "https://www.getthelook.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": False},
+    {"nombre": "Get The Look", "url": "https://www.getthelook.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmacity", "url": "https://www.farmacity.com", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmaonline", "url": "https://www.farmaonline.com", "grupo": "farmaonline", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Farmaplus", "url": "https://www.farmaplus.com.ar", "grupo": "farmaplus", "rubro": "perfumeria", "escanear": True},
@@ -1333,7 +1333,6 @@ def _ordenar_tiendas_mismo_tipo(tiendas, grupo_actual, rubro_actual):
 
 
 def _queries_busqueda_competencia(titulo, marca):
-    """Genera queries inteligentes: primero Marca + Modelo exacto, luego palabras clave."""
     queries = []
     marca_clean = re.sub(r"[^a-záéíóúñü0-9\s]", " ", str(marca or "").lower()).strip()
     modelos = sorted(
@@ -2080,7 +2079,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
 
     if time.time() > _deadline:
         print(f"⏭️ {nombre}: sin tiempo en esta vuelta", flush=True)
-        return 0
+        return 0, nombre, 0
     print(f"🏬 Escaneando {nombre} [{rubro}]...", flush=True)
     fin_tienda = min(_deadline, time.time() + SEGUNDOS_POR_TIENDA)
     stats["fin"] = fin_tienda
@@ -2130,7 +2129,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
         f"{stats['err_temp']} errores, {stats['desc_bajo']} desc bajo",
         flush=True,
     )
-    return total_tienda
+    return total_tienda, nombre, stats["revisados"]
 
 
 # ==============================================================================
@@ -2348,7 +2347,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.24 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.25 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2362,6 +2361,7 @@ def ejecutar_tiendas():
 
     global _deadline
     alertas_totales = 0
+    resultados_tienda = []
     inicio = time.time()
     _deadline = inicio + MINUTOS_MAXIMOS * 60
     _fallos_dominio.clear()
@@ -2372,15 +2372,19 @@ def ejecutar_tiendas():
          ThreadPoolExecutor(max_workers=MAX_WORKERS_COMPETENCIA) as comp_exec, \
          ThreadPoolExecutor(max_workers=1) as hg_exec:
         futuro_hg = hg_exec.submit(ejecutar_hardgamers, vistos, historial)
-        futuros = [
-            tienda_exec.submit(escanear_una_tienda, t, comp_exec, vistos, historial, turnos)
+        futuros = {
+            tienda_exec.submit(escanear_una_tienda, t, comp_exec, vistos, historial, turnos): t["nombre"]
             for t in tiendas_activas
-        ]
+        }
         for fut in as_completed(futuros):
+            nombre_t = futuros[fut]
             try:
-                alertas_totales += fut.result()
+                cnt, nom, rev = fut.result()
+                alertas_totales += cnt
+                resultados_tienda.append((nom, cnt, rev))
             except Exception as e:
-                print(f"   ⚠️ Error en hilo de tienda: {e}", flush=True)
+                print(f"   ⚠️ Error en hilo de tienda ({nombre_t}): {e}", flush=True)
+                resultados_tienda.append((nombre_t, 0, 0))
             checkpoint(vistos, historial)
         try:
             alertas_totales += futuro_hg.result()
@@ -2392,22 +2396,23 @@ def ejecutar_tiendas():
     except Exception as e:
         print(f"   ⚠️ Error enviando 2x1: {e}", flush=True)
 
-    try:
-        from tiendanube import ejecutar_tiendanube
-        alertas_totales += ejecutar_tiendanube(vistos, historial)
-    except Exception as e:
-        print(f"   ⚠️ Error en Tiendanube: {e}", flush=True)
-
     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
     guardar_json_atomico(ARCHIVO_TURNOS, turnos)
+
+    sin_alertas = sorted(n for n, cnt, rev in resultados_tienda if cnt == 0 and rev > 0)
+    bloqueadas_o_vacias = sorted(n for n, cnt, rev in resultados_tienda if rev == 0)
+    if sin_alertas:
+        print(f"\n📋 Sin alertas en esta pasada (revisar a mano): {', '.join(sin_alertas)}", flush=True)
+    if bloqueadas_o_vacias:
+        print(f"🚫 403 / sin lectura en runner: {', '.join(bloqueadas_o_vacias)}", flush=True)
 
     duracion = round(time.time() - inicio, 1)
     print(f"\n✅ Barrido total finalizado en {duracion}s. Alertas enviadas: {alertas_totales}", flush=True)
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.24")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.25")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
