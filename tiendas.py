@@ -27,23 +27,25 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.21 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.22 (ANTI-HUMO + COMP OK)
 # ==============================================================================
-DESCUENTO_MINIMO = 45               # Mínimo % sobre ListPrice (con comparación)
-DESCUENTO_MIN_SIN_COMP_GENERAL = 50 # Sin comparable: exige >=50% OFF real
-DESCUENTO_MIN_SIN_COMP_ELECTRO = 45 # Sin comparable en retail electro: exige >=45% OFF real
+DESCUENTO_MINIMO = 50               # Mínimo % sobre ListPrice (con comparación)
+DESCUENTO_MIN_SIN_COMP_GENERAL = 60 # Sin comparable: exige >=60% OFF real
+DESCUENTO_MIN_SIN_COMP_ELECTRO = 55 # Sin comparable en retail electro: exige >=55% OFF real
 DESCUENTO_MIN_LISTA_INFLADA = 65    # Marcas/tiendas con lista inflada (Liliana, etc.): >=65% OFF sin comp
 DESCUENTO_MAXIMO = 93               # Hasta 93% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 65  # Gorras, medias, remeras, accesorios: mínimo 65% OFF
+DESCUENTO_MIN_CALZADO_BOTINES = 60  # Botines: mínimo 60% OFF
+DESCUENTO_MIN_JUGUETES_NO_TOP = 65  # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
 DESCUENTO_MIN_TIENDA_LUJO = 75      # La Martina / indumentaria cara: solo bugs o liquidación >=75% OFF
 DESCUENTO_MIN_SUPERMERCADO = 75     # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
 DESCUENTO_MIN_PANALES = 55          # Pañales (solo packs grandes >=48u): mínimo 55% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 55     # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
-DESCUENTO_MIN_PERFUME = 45          # Perfumes de marca top: mínimo 45% OFF
-DESCUENTO_MIN_SKINCARE = 50         # Skincare / dermocosmética facial de marca TOP: mínimo 50% OFF
+DESCUENTO_MIN_PERFUME = 50          # Perfumes de marca top: mínimo 50% OFF
+DESCUENTO_MIN_SKINCARE = 55         # Skincare / dermocosmética facial de marca TOP: mínimo 55% OFF
 DESCUENTO_MIN_FARMACIA_RESTO = 65   # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
 PRECIO_MINIMO_ARS = 3500            # Permite gangas reales de ticket bajo
-PRECIO_TICKET_ALTO_MIN = 15000      # Debajo de $15.000 exige ganga extrema
+PRECIO_TICKET_ALTO_MIN = 20000      # Debajo de $20.000 exige ganga extrema
 PRECIO_LISTA_MAXIMO = 40_000_000    # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
@@ -365,8 +367,8 @@ PALABRAS_ROPA_ACCESORIOS = (
 
 PALABRAS_NINOS = (
     "niño", "nino", "niños", "ninos", "niña", "nina", "niñas", "ninas",
-    "junior", "jr", "kids", "kid", "infantil", "infantiles", "bebe", "bebé",
-    "bebes", "bebés", "toddler", "escolar",
+    "junior", "jr", "juvenil", "juveniles", "kids", "kid", "infantil",
+    "infantiles", "bebe", "bebé", "bebes", "bebés", "toddler", "escolar",
 )
 
 TIENDAS_SUPERMERCADO = {"Carrefour", "Jumbo", "Disco", "Vea", "Día", "MasOnline", "Toledo"}
@@ -506,6 +508,8 @@ PALABRAS_EXCLUIDAS_GLOBAL = (
     "cartucho", "toner", "tóner", "resma", "muestra", "sample", "vial",
     "toallita humeda", "toallitas humedas", "toallitas húmedas", "oleo calcareo",
     "óleo calcáreo", "chupete", "mamadera", "babero",
+    "bolsa plana", "bolsas freezer", "separadores de freezer", "set globos",
+    "hoja caladora", "hoja de caladora", "autotest", "jibbitz",
 )
 
 STOPWORDS = {
@@ -923,9 +927,13 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if pulg >= 50 and precio <= 500_000:
                 return f"TV {pulg}\" 4K <= $500k"
 
-    # 5. Sommier 2+ plazas (excluye respaldos, cabeceras, almohadas, sábanas, fundas, base sola)
+    # 5. Sommier 2+ plazas (excluye respaldos, cabeceras, almohadas, sábanas, fundas, base sola/de sommier)
     if "sommier" in t and not any(
-        w in tc for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "acolchado", "cubre", "funda", "protector", "base sola")
+        w in tc for w in (
+            "respaldo", "cabecera", "almohada", "sabana", "sábana",
+            "acolchado", "cubre", "funda", "protector", "base sola",
+            "base de sommier", "base sommier",
+        )
     ):
         if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")) and precio <= 300_000:
             return "Sommier 2+ plazas <= $300k"
@@ -985,6 +993,10 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
     if diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
         return False
     t = normalizar_texto(titulo)
+    if "lavarropas" in t and "lavasecarropas" not in t and precio > 850_000:
+        return True
+    if "aire acondicionado" in t and "split" in t and precio > 1_300_000:
+        return True
     if any(w in t for w in ("sommier", "colchon", "colchón")) and not any(
         w in t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector")
     ):
@@ -1039,7 +1051,7 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
                 bonus += 15
         elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
             bonus += 35
-    if any(w in t for w in PALABRAS_CALZADO) and descuento >= 50:
+    if any(w in t for w in PALABRAS_CALZADO) and descuento >= 55:
         bonus += 30
     if any(w in t for w in PALABRAS_PERFUMES) and any(m in t for m in MARCAS_PERFUMES_TOP):
         bonus += 25
@@ -1851,6 +1863,16 @@ def evaluar_lote_productos(
             else:
                 desc_min_req = DESCUENTO_MINIMO
 
+            es_botin = "botin" in info["titulo"].lower() or "botín" in info["titulo"].lower()
+            es_juguete_no_top = rubro == "jugueteria" and not any(
+                m in f"{info['titulo']} {info['marca']}".lower()
+                for m in (MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA)
+            )
+            if es_botin:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_CALZADO_BOTINES)
+            if es_juguete_no_top:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_JUGUETES_NO_TOP)
+
             if es_ninos:
                 desc_min_req = max(desc_min_req, 80)
 
@@ -2280,8 +2302,8 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.21 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
-        f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.22 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
 
@@ -2339,7 +2361,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.21")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.22")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
