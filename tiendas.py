@@ -136,6 +136,35 @@ HEADERS = {
     "Accept-Language": "es-AR,es;q=0.9",
 }
 
+try:
+    from curl_cffi import requests as cffi_requests
+except Exception:
+    cffi_requests = None
+
+
+def _get_fravega_json(url, params=None, timeout=10):
+    if cffi_requests is None:
+        return None
+    try:
+        r = cffi_requests.get(
+            url,
+            params=params,
+            impersonate="chrome131",
+            headers={
+                "Accept": "application/json, text/plain, */*",
+                "Accept-Language": "es-AR,es;q=0.9",
+                "Referer": "https://www.fravega.com/",
+            },
+            timeout=timeout,
+        )
+        if r.status_code in (200, 206):
+            return r.json()
+        print(f"   ⚠️ Frávega curl_cffi HTTP {r.status_code}", flush=True)
+    except Exception as e:
+        print(f"   ⚠️ Frávega curl_cffi error: {e}", flush=True)
+    return None
+
+
 HEADERS_WEB = {
     "User-Agent": HEADERS["User-Agent"],
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
