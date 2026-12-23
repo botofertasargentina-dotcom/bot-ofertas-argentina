@@ -33540,3 +33540,333 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-23 06:02:38,FARMAPLUS_22974,Farmaplus,perfumeria,Fragancia Masculina Bensimon Blue Night Extreme EDP 100ml,47591,36393,5,caro_vs_min
 2026-12-23 06:02:38,FARMAPLUS_20656,Farmaplus,perfumeria,Perfume Hombre Nautica Pure Blue Eau De Toilette 100ml,46920,35881,5,caro_vs_min
 2026-12-23 06:02:38,FARMAPLUS_16704,Farmaplus,perfumeria,Perfume Hombre Kevin Absolute Eau De Toilette 100ml,31875,29471,3,caro_vs_min
+2026-12-23 06:54:48,SPORTING_67713,Sporting,deportes,Zapatillas Running Puma Skyrocket Lite 2 Alt Unisex,75999,89999,0,SIN_COMP_BUG
+2026-12-23 06:54:51,WOKER_50900,Woker,deportes,Zapatillas adidas Adizero EVO SL De Hombre,279999,279999,1,SIN_COMP_BUG
+2026-12-23 06:54:52,SPORTING_66663,Sporting,deportes,Zapatillas Urbanas Puma Rickie de Niño,69999,69999,0,SIN_COMP_BUG
+2026-12-23 06:54:56,ARREDO_18120,Arredo,electro,Funda de Almohadón Flor x Nico de Caro Color Gris - 60X60,22990,22990,0,SIN_COMP_BUG
+2026-12-23 06:54:58,SPORTING_66079,Sporting,deportes,Zapatillas Urbanas adidas Technochaos 2000 de Hombre,106999,139999,0,SIN_COMP_BUG
+2026-12-23 06:54:58,SPORTOTAL_12391,Sportotal,deportes,Zapatillas Panchas Dc Hombre Trase Tx Azule,79999,152999,0,SIN_COMP_48pct
+2026-12-23 06:54:58,WOKER_50887,Woker,deportes,Zapatillas Nike Air Jordan 1 Low De Hombre,269999,269999,1,SIN_COMP_BUG
+2026-12-23 06:55:01,ARREDO_18017,Arredo,electro,Bandeja Decorativa Mediana Tejida Oval Color Unico - SMALL,27990,27990,0,SIN_COMP_BUG
+2026-12-23 06:55:02,LILIANA_44,Liliana,electro,Panel radiante de mica con forzador Eco-Mica,199999,159999,2,caro_vs_min
+2026-12-23 06:55:03,SPORTING_65382,Sporting,deportes,Botines adidas F50 Hyperfast Club Fg/Mg De Niño,99999,19999,2,caro_vs_min
+2026-12-23 06:55:03,PACOGARCÍA_138656,Paco García,deportes,Botines Adidas F50 Hyperfast Club Tf Fútbo,129999,19999,4,caro_vs_min
+2026-12-23 06:55:03,WOKER_50842,Woker,deportes,Chinelas DC Shoes Must Slide De Hombre,49999,49999,0,SIN_COMP_BUG
+2026-12-23 06:55:04,SPORTOTAL_6044,Sportotal,deportes,Zapatillas Dc Hombre Trase Tx Sp Azule,79999,152999,0,SIN_COMP_48pct
+2026-12-23 06:55:06,ARREDO_17539,Arredo,electro,Difusor Aromático de Ambiente Flor de Cerezo Color Unico - 100ML,32990,32990,0,SIN_COMP_BUG
+2026-12-23 06:55:06,SPORTING_64402,Sporting,deportes,Zapatillas Running Nike Downshifter 14 de Hombre,126999,149999,1,SIN_COMP_BUG
+2026-12-23 06:55:07,PACOGARCÍA_138655,Paco García,deportes,Zapatillas Adidas Vl Court 3.0 Moda Niña,99999,99999,1,SIN_COMP_BUG
+2026-12-23 06:55:09,SPORTOTAL_6001,Sportotal,deportes,Zapatillas Dc Hombre Trase Tx Sp Negra,79999,152999,0,SIN_COMP_48pct
+2026-12-23 06:55:10,WOKER_50833,Woker,deportes,Zapatillas Puma Fade LS Y2K De Hombre,169999,37999,2,caro_vs_min
+2026-12-23 06:55:11,PACOGARCÍA_138654,Paco García,deportes,Botines Adidas Predator Club Ft Fútbol Hombre,129999,19999,2,caro_vs_min
+2026-12-23 06:55:11,ARREDO_17489,Arredo,electro,Cubrecama Extra Suave Trama Geométrica Color Gris claro - TWIN,219990,219990,0,SIN_COMP_BUG
+2026-12-23 06:55:12,WOKER_50794,Woker,deportes,Zapatillas Fila New Retro De Hombre,119999,19999,5,caro_vs_min
+2026-12-23 06:55:12,WOKER_50793,Woker,deportes,Zapatillas Fila New Retro De Hombre,101999,19999,2,caro_vs_min
+2026-12-23 06:55:14,PACOGARCÍA_138652,Paco García,deportes,Botines Adidas Predator Club Fg/Mg Fútbol Hombre,129999,19999,4,caro_vs_min
+2026-12-23 06:55:14,SPORTOTAL_19210,Sportotal,deportes,Botines Umbro Niño Adamant Top Speed Fg Amarillo,29999,56999,0,SIN_COMP_47pct
+2026-12-23 06:55:14,PACOGARCÍA_138623,Paco García,deportes,Zapatillas Adidas Eclyptain Moda Hombre,149999,37999,6,caro_vs_min
+2026-12-23 06:55:15,SPORTING_63049,Sporting,deportes,Zapatillas Urbanas adidas Run 70s 2.0 de Mujer,101999,119999,1,SIN_COMP_BUG
+2026-12-23 06:55:16,WOKER_50789,Woker,deportes,Zapatillas Fila Wavy Block De Mujer,101999,119999,1,SIN_COMP_BUG
+2026-12-23 06:55:16,PACOGARCÍA_138561,Paco García,deportes,Zapatillas Adidas Terrex Tracefinder 2 Outdoor Hombre,139999,37999,3,caro_vs_min
+2026-12-23 06:55:17,ARREDO_17488,Arredo,electro,Cubrecama Reversible Trama Flores Color Blanco - TWIN,153993,219990,0,SIN_COMP_BUG
+2026-12-23 06:55:19,SPORTOTAL_17235,Sportotal,deportes,Top Deportivo Adidas Longline Verde,49999,94999,0,SIN_COMP_47pct
+2026-12-23 06:55:19,PACOGARCÍA_138556,Paco García,deportes,Zapatillas Adidas Grand Court Base 00S Moda Mujer,119999,119999,1,SIN_COMP_BUG
+2026-12-23 06:55:23,WOKER_50756,Woker,deportes,Boxer Lacoste Estampado Pack X3 De Hombre,78999,19999,2,caro_vs_min
+2026-12-23 06:55:23,PACOGARCÍA_138525,Paco García,deportes,Zapatillas Adidas Supernova Ease 2 Running Mujer,199999,37999,3,caro_vs_min
+2026-12-23 06:55:24,WOKER_50737,Woker,deportes,Zapatillas adidas Samba OG Unisex,209999,37999,2,caro_vs_min
+2026-12-23 06:55:24,PACOGARCÍA_137613,Paco García,deportes,Zapatillas Adidas Duramo Sl2 Running Mujer,139999,37999,4,caro_vs_min
+2026-12-23 06:55:25,PACOGARCÍA_137525,Paco García,deportes,Zapatillas Adidas Galaxy 8 Running Hombre,129999,19999,5,caro_vs_min
+2026-12-23 06:55:27,PACOGARCÍA_137524,Paco García,deportes,Zapatillas Adidas Runfalcon 6 Running Hombre,129999,19999,4,caro_vs_min
+2026-12-23 06:55:27,WOKER_50687,Woker,deportes,Zapatillas Puma Court Classics Vulc Kids De Bebe,79999,79999,1,SIN_COMP_BUG
+2026-12-23 06:55:29,NEWSPORT_77131,Newsport,deportes,Botines Nike Tiempo Maestro Club Tf Hombre,129999,129999,1,SIN_COMP_BUG
+2026-12-23 06:55:30,PACOGARCÍA_137518,Paco García,deportes,Zapatillas Adidas Runfalcon 6 Running Hombre,139999,139999,1,SIN_COMP_BUG
+2026-12-23 06:55:34,PACOGARCÍA_137516,Paco García,deportes,Zapatillas Adidas Runfalcon 6 Moda Bebe,89999,19999,3,caro_vs_min
+2026-12-23 06:55:35,NEWSPORT_77083,Newsport,deportes,Zapatillas Adidas Training Dropset 4 Hombre,249999,249999,1,SIN_COMP_BUG
+2026-12-23 06:55:35,PACOGARCÍA_137287,Paco García,deportes,Chinela Puma Cool Cat 3.0 Slide Moda Hombre,54900,19999,5,caro_vs_min
+2026-12-23 06:55:35,VALLEJOCALZADOS_11007,Vallejo Calzados,deportes,Zapatillas South 1 Mujer Kyron,39999,87999,0,SIN_COMP_55pct
+2026-12-23 06:55:36,GRID_56111,Grid,deportes,ZAPATILLAS AIR JORDAN  1 LOW HOMBRE,269999,269999,1,SIN_COMP_BUG
+2026-12-23 06:55:37,PACOGARCÍA_137276,Paco García,deportes,Patines Kossok Glide Con Proteccion Niña,114300,114300,0,SIN_COMP_BUG
+2026-12-23 06:55:40,NEWSPORT_77079,Newsport,deportes,Malla Adidas Iridescent Seersucker Hombre,79999,19999,2,caro_vs_min
+2026-12-23 06:55:40,GRID_56110,Grid,deportes,ZAPATILLAS AIR JORDAN  1 LOW HOMBRE,269999,49999,2,caro_vs_min
+2026-12-23 06:55:41,VALLEJOCALZADOS_1372,Vallejo Calzados,deportes,Borcegos Mujer Siris 1552 Natura,30999,67999,0,SIN_COMP_54pct
+2026-12-23 06:55:41,PACOGARCÍA_137275,Paco García,deportes,Patines Kossok Glide Con Proteccion Niña,114300,114300,0,SIN_COMP_BUG
+2026-12-23 06:55:42,GRID_55860,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR AIR FORCE 1 '07 ESSENTIALS MUJER,259999,39999,2,caro_vs_min
+2026-12-23 06:55:44,NEWSPORT_77035,Newsport,deportes,Zapatillas Nike Running Cosmic Runner Se 3 NiÑo/a,119999,119999,1,SIN_COMP_BUG
+2026-12-23 06:55:44,GRID_55812,Grid,deportes,ZAPATILLAS AIR JORDAN 1 RETRO HI OG MUJER,399999,399999,1,SIN_COMP_BUG
+2026-12-23 06:55:46,VALLEJOCALZADOS_966,Vallejo Calzados,deportes,Zapatillas Marsanto Hombre Andre,63999,139999,0,SIN_COMP_54pct
+2026-12-23 06:55:48,NEWSPORT_76866,Newsport,deportes,Botines Nike Tiempo Maestro Academy Tf Hombre,199999,37999,2,caro_vs_min
+2026-12-23 06:55:49,GRID_55759,Grid,deportes,OJOTAS ADIDAS SPORTSWEAR PURECHILL HOMBRE,109999,19999,2,caro_vs_min
+2026-12-23 06:55:51,VALLEJOCALZADOS_3825,Vallejo Calzados,deportes,Borcegos Ks Mujer 87 Blanco,32999,71999,0,SIN_COMP_54pct
+2026-12-23 06:55:51,GRID_55646,Grid,deportes,ZAPATILLAS AIR JORDAN 1 LOW HOMBRE,269999,49999,2,caro_vs_min
+2026-12-23 06:55:51,NEWSPORT_76864,Newsport,deportes,Botines Nike Tiempo Ligera Pro Tf Unisex,319999,319999,1,SIN_COMP_BUG
+2026-12-23 06:55:54,GRID_55461,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR AIR FORCE 1 '07 LOW ESS 3X UNISEX,259999,259999,1,SIN_COMP_BUG
+2026-12-23 06:55:54,VALLEJOCALZADOS_8106,Vallejo Calzados,deportes,Zapatillas South 1 Hombre Mody Blanca,39999,86999,0,SIN_COMP_54pct
+2026-12-23 06:55:55,NEWSPORT_76840,Newsport,deportes,Zapatillas Adidas Terrex Outdoor Hikster Hombre,109999,19999,2,caro_vs_min
+2026-12-23 06:55:56,NEWSPORT_76821,Newsport,deportes,Botines Adidas Predator Club Lengueta Plegable Fg/mg NiÑo/a,99999,19999,2,caro_vs_min
+2026-12-23 06:55:57,NEWSPORT_76657,Newsport,deportes,Zapatillas Puma Running Flyer Lite 4 Hombre,89999,19999,4,caro_vs_min
+2026-12-23 06:55:58,NEWSPORT_76531,Newsport,deportes,Zapatillas Nike Training Air Max Alpha Trainer 6 Hombre,209999,37999,2,caro_vs_min
+2026-12-23 06:55:58,GRID_55452,Grid,deportes,ZAPATILLAS JORDAN SPIZIKE LOW HOMBRE,369999,369999,1,SIN_COMP_BUG
+2026-12-23 06:56:00,NEWSPORT_76524,Newsport,deportes,Zapatillas Under Armour Training Commit Tr 4 Hombre,82161,128378,1,SIN_COMP_BUG
+2026-12-23 06:56:03,GRID_55180,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR KOBE AIR FORCE 1 LOW HOMBRE,289999,289999,1,SIN_COMP_BUG
+2026-12-23 06:56:04,SEVENSPORT_15126,Seven Sport,deportes,Zapatillas Hombre adidas Duramo Rc2,109999,99999,2,caro_vs_min
+2026-12-23 06:56:05,SEVENSPORT_15069,Seven Sport,deportes,Zapatillas Mujer adidas Streettalk,139999,139999,0,SIN_COMP_BUG
+2026-12-23 06:56:09,SEVENSPORT_14388,Seven Sport,deportes,Zapatillas Mujer Nike Court Vision,149999,149999,0,SIN_COMP_BUG
+2026-12-23 06:56:14,SEVENSPORT_14251,Seven Sport,deportes,Zapatillas Hombre Nike Run Defy,119999,119999,0,SIN_COMP_BUG
+2026-12-23 06:56:15,SPORTLINE_2097316,Sportline,deportes,Zapatillas adidas Runfalcon 6 El C Niño,99999,19999,4,caro_vs_min
+2026-12-23 06:56:16,SPORTLINE_2097057,Sportline,deportes,Ojotas adidas Adilette Aqua  Mujer,54999,19999,2,caro_vs_min
+2026-12-23 06:56:17,SPORTLINE_2096914,Sportline,deportes,Zapatillas adidas Duramo Sl2 W Mujer,139999,37999,3,caro_vs_min
+2026-12-23 06:56:18,SEVENSPORT_14151,Seven Sport,deportes,Zapatillas Unisex Puma Rebound V6 Low Adp,109999,109999,1,SIN_COMP_BUG
+2026-12-23 06:56:20,SPORTLINE_2096908,Sportline,deportes,Zapatillas Topper Basstrain Mujer,75999,19999,2,caro_vs_min
+2026-12-23 06:56:21,SPORTLINE_2096897,Sportline,deportes,Ojotas Puma Cool Cat 3.0 Slide Hombre,54999,19999,2,caro_vs_min
+2026-12-23 06:56:22,SEVENSPORT_12838,Seven Sport,deportes,Zapatillas Hombre Nike Court Vision Low,149999,149999,0,SIN_COMP_BUG
+2026-12-23 06:56:23,SPORTLINE_2096826,Sportline,deportes,Ojotas Bagunza Arg26 Entrenamiento Hombre,37900,37900,1,SIN_COMP_BUG
+2026-12-23 06:56:27,SPORTLINE_2096803,Sportline,deportes,Zapatillas Nike Air Max Bia Hombre,179999,37999,2,caro_vs_min
+2026-12-23 06:56:27,SPORTLINE_2096715,Sportline,deportes,Ojotas Puma Cool Cat 3.0 Slide Hombre,54999,19999,3,caro_vs_min
+2026-12-23 06:56:28,SPORTLINE_2096713,Sportline,deportes,Zapatillas Puma Flyer Lite 4 Adp Mujer,89999,19999,4,caro_vs_min
+2026-12-23 06:56:30,SPORTLINE_2096706,Sportline,deportes,Botines Topper Kaiser 4 Tf Hombre,73999,73999,1,SIN_COMP_BUG
+2026-12-23 06:56:34,SPORTLINE_2096664,Sportline,deportes,Ojotas Puma Leadcat 2.0 Wns Mujer,59999,19999,4,caro_vs_min
+2026-12-23 06:56:36,SPORTLINE_2096496,Sportline,deportes,Zapatillas adidas Adizero Pacer Hombre,199999,199999,1,SIN_COMP_BUG
+2026-12-23 06:56:40,SPORTLINE_2096460,Sportline,deportes,Zapatillas Puma Flyer Lite 4 Adp Hombre,89999,19999,5,caro_vs_min
+2026-12-23 06:56:41,SPORTLINE_2096409,Sportline,deportes,Zapatillas Puma Flyer Lite 4 Adp Hombre,89999,19999,4,caro_vs_min
+2026-12-23 06:56:42,SPORTLINE_2096402,Sportline,deportes,Ojotas Nike  Victori One Slide Hombre,69999,19999,3,caro_vs_min
+2026-12-23 06:56:43,SPORTLINE_2096267,Sportline,deportes,Zapatillas Puma Rebound Retro Sd Adp Hombre,89999,19999,2,caro_vs_min
+2026-12-23 06:56:44,SPORTLINE_2096246,Sportline,deportes,Ojotas Atomik Sand Unisex,39900,19999,2,caro_vs_min
+2026-12-23 06:56:47,SPORTLINE_2096170,Sportline,deportes,Zapatillas Atomik Shade Low Mujer,59900,59900,1,SIN_COMP_BUG
+2026-12-23 06:56:51,SPORTLINE_2096087,Sportline,deportes,Zapatillas Topper Quarter Cs Kids Niño,64999,19999,3,caro_vs_min
+2026-12-23 06:56:52,SPORTLINE_2096067,Sportline,deportes,Zapatillas Puma Skyrocket 2 Ac+ Ps Niño,84999,19999,3,caro_vs_min
+2026-12-23 06:56:52,TOPPER_11121,Topper,deportes,ZAPATILLAS SEGOVIA KID,59999,59999,1,SIN_COMP_BUG
+2026-12-23 06:56:57,TOPPER_11118,Topper,deportes,ZAPATILLAS STRONG PACE 4 C,74999,74999,1,SIN_COMP_BUG
+2026-12-23 06:57:01,TOPPER_11114,Topper,deportes,ZAPATILLAS STRONG PACE 4,77999,77999,0,SIN_COMP_BUG
+2026-12-23 06:57:04,TOPPER_11080,Topper,deportes,CORPIÑO MUJER TRAINING SENSE,59999,59999,0,SIN_COMP_BUG
+2026-12-23 06:57:08,TOPPER_11028,Topper,deportes,POLLERA MUJER TENIS PLISADA,59999,59999,0,SIN_COMP_BUG
+2026-12-23 06:57:15,PERFUMERÍASROUGE_18206,Perfumerías Rouge,perfumeria,Forever Skin Perfect Stick 1N Neutral,113220,133200,1,SIN_COMP_BUG
+2026-12-23 06:57:17,JULERIAQUE_1326,Juleriaque,perfumeria,Le Male Le Parfum EDP Intense 125 ml,344800,275840,4,caro_vs_min
+2026-12-23 06:57:19,JULERIAQUE_856,Juleriaque,perfumeria,Gentleman Originale EDT 100 ml,242400,303000,0,SIN_COMP_BUG
+2026-12-23 06:57:20,PERFUMERÍASROUGE_7561,Perfumerías Rouge,perfumeria,Scandal Pour Homme Le Parfu,270920,287550,3,caro_vs_min
+2026-12-23 06:57:21,LEVI'S_3598,Levi's,deportes,New basic Tab Wallet,119000,119000,1,SIN_COMP_BUG
+2026-12-23 06:57:22,PERFUMERÍASROUGE_5433,Perfumerías Rouge,perfumeria,Homme Sport EDT,209440,261800,1,SIN_COMP_BUG
+2026-12-23 06:57:23,JULERIAQUE_676,Juleriaque,perfumeria,Dylan Blue Pour Homme,293903,391140,1,SIN_COMP_BUG
+2026-12-23 06:57:26,JULERIAQUE_535,Juleriaque,perfumeria,Sauvage,228905,228905,3,caro_vs_min
+2026-12-23 06:57:27,LEVI'S_6928,Levi's,deportes,Baseball Cap The Original Two Horse,89000,89000,1,SIN_COMP_BUG
+2026-12-23 06:57:27,PERFUMERÍASROUGE_5122,Perfumerías Rouge,perfumeria,Le Beau Le Parfu,296800,371000,1,SIN_COMP_BUG
+2026-12-23 06:57:28,JULERIAQUE_375,Juleriaque,perfumeria,CHANCE EAU TENDRE,210035,247100,0,SIN_COMP_BUG
+2026-12-23 06:57:32,PERFUMERÍASROUGE_3862,Perfumerías Rouge,perfumeria,L'Eau d'Issey Pour Homme EDT,228000,182400,2,caro_vs_min
+2026-12-23 06:57:32,JULERIAQUE_20400,Juleriaque,perfumeria,GOOD GIRL BLUSH CRYSTAL CLASS EDP 80 ML + MINITALLA GG JASMINE ABSOLUTE 7 ML,386000,386000,0,SIN_COMP_BUG
+2026-12-23 06:57:32,PERFUMERÍASROUGE_2856,Perfumerías Rouge,perfumeria,One Million EDT,256600,218280,5,caro_vs_min
+2026-12-23 06:57:33,PERFUMERÍASROUGE_1517,Perfumerías Rouge,perfumeria,The Most Wanted Parfu,255000,255000,0,SIN_COMP_BUG
+2026-12-23 06:57:34,LEVI'S_6927,Levi's,deportes,Baseball Cap The Original Two Horse,89000,89000,1,SIN_COMP_BUG
+2026-12-23 06:57:36,JULERIAQUE_20399,Juleriaque,perfumeria,LE BEAU LE PARFUM INTENSO 125 ML + WEEKEND BAG,371000,371000,0,SIN_COMP_BUG
+2026-12-23 06:57:37,PERFUMERÍASROUGE_552,Perfumerías Rouge,perfumeria,Sauvage EDT,245360,228905,2,caro_vs_min
+2026-12-23 06:57:39,PERFUMERÍASROUGE_538,Perfumerías Rouge,perfumeria,J'adore Eau de Parfum Infinissime,171360,214200,0,SIN_COMP_BUG
+2026-12-23 06:57:39,LEVI'S_6926,Levi's,deportes,Baseball Cap Levi Strauss Script,89000,89000,1,SIN_COMP_BUG
+2026-12-23 06:57:45,LEVI'S_6925,Levi's,deportes,Baseball Cap Levi Strauss Script,89000,89000,1,SIN_COMP_BUG
+2026-12-23 06:57:49,BEAUTY24_24208,Beauty 24,perfumeria,Good Girl EDP 80 ml Set,340280,425350,0,SIN_COMP_BUG
+2026-12-23 06:57:52,BEAUTY24_24190,Beauty 24,perfumeria,Good Girl Jasmine Absolute EDP,325200,209720,3,caro_vs_min
+2026-12-23 06:57:54,BEAUTY24_24164,Beauty 24,perfumeria,Paradoxe Sweet Chemistry EDP,449000,449000,1,SIN_COMP_BUG
+2026-12-23 06:57:56,SIMPLICITY_229173,Simplicity,perfumeria,EDT Elizabeth Arden White Tea x 100 ml,113994,189990,0,SIN_COMP_BUG
+2026-12-23 06:57:59,BEAUTY24_24156,Beauty 24,perfumeria,La Vie Est Belle L'Eau de Parfum 100 ml Set,459000,459000,0,SIN_COMP_BUG
+2026-12-23 06:58:00,SIMPLICITY_236027,Simplicity,perfumeria,EDP Calvin Klein Everyone x 100 ml,152460,279510,3,OK_45pct
+2026-12-23 06:58:02,BEAUTY24_24085,Beauty 24,perfumeria,Dieciocho Body Splash 135 ml Set,29990,19493,3,caro_vs_min
+2026-12-23 06:58:03,BEAUTY24_24001,Beauty 24,perfumeria,Sauvage Extrait,353920,442400,0,SIN_COMP_BUG
+2026-12-23 06:58:04,SIMPLICITY_240960,Simplicity,perfumeria,Edp Davidoff Cool Water Reborn Woman x 100 ml,134315,206639,1,SIN_COMP_BUG
+2026-12-23 06:58:06,FARMACITY_249306,Farmacity,perfumeria,Perfume en Cristales Comfort Boom Segredos 10 x 275 g,7595,11371,2,caro_vs_min
+2026-12-23 06:58:07,SIMPLICITY_249566,Simplicity,perfumeria,EDP Davidoff Cool Elixir Woman x 100 ml,169000,169000,3,caro_vs_min
+2026-12-23 06:58:08,BEAUTY24_23998,Beauty 24,perfumeria,Miss Dior Eau de Parfu,177600,222000,1,SIN_COMP_BUG
+2026-12-23 06:58:08,SIMPLICITY_249311,Simplicity,perfumeria,EDP Calvin Klein Euphoria Solar Elixir x 100 ml,225225,225225,6,caro_vs_min
+2026-12-23 06:58:08,SIMPLICITY_236657,Simplicity,perfumeria,EDP Boss The Scent For Her x 50 ml,176196,183960,2,caro_vs_min
+2026-12-23 06:58:09,SIMPLICITY_229284,Simplicity,perfumeria,EDT Davidoff Cool Water Reborn Woman x 100 ml,128798,128801,2,caro_vs_min
+2026-12-23 06:58:10,SIMPLICITY_217855,Simplicity,perfumeria,EDP Hugo Boss Alive x 50 ml,143188,209300,2,caro_vs_min
+2026-12-23 06:58:11,SIMPLICITY_217854,Simplicity,perfumeria,EDP Hugo Boss Alive x 80 ml,194350,209300,2,caro_vs_min
+2026-12-23 06:58:12,SIMPLICITY_8059,Simplicity,perfumeria,EDT Davidoff Cool Water Woman x 50 ml,93436,143748,0,SIN_COMP_BUG
+2026-12-23 06:58:13,FARMAONLINE_8139680,Farmaonline,perfumeria,Sérum capilar dercos anti caída con aminexil fortalecedor del cabello 90ml,160022,160022,0,SIN_COMP_BUG
+2026-12-23 06:58:16,SIMPLICITY_229285,Simplicity,perfumeria,EDT Davidoff Cool Water Reborn Woman x 50 ml,93436,93439,2,caro_vs_min
+2026-12-23 06:58:16,SIMPLICITY_245863,Simplicity,perfumeria,EDT Chanson D'Eau Lemon x 100 ml,26950,28875,2,caro_vs_min
+2026-12-23 06:58:17,FARMAONLINE_8041525,Farmaonline,perfumeria,Dercos kera solutions mascara capilar 200 ml,81663,69414,4,caro_vs_min
+2026-12-23 06:58:18,SIMPLICITY_239645,Simplicity,perfumeria,EDT Giesso In Red Mujer x 100 ml,34930,39920,2,caro_vs_min
+2026-12-23 06:58:18,FARMAONLINE_8031104,Farmaonline,perfumeria,Lambdapil loción anticaída 125ml,155905,109133,3,caro_vs_min
+2026-12-23 06:58:18,FARMACITY_239565,Farmacity,perfumeria,Colonia Farmacity Bebé Aloe Vera Caléndula x 200 ml,5453,7790,0,SIN_COMP_BUG
+2026-12-23 06:58:19,FARMAONLINE_10001030,Farmaonline,perfumeria,Combo dercos caspa anti-graso,132026,132026,0,SIN_COMP_BUG
+2026-12-23 06:58:20,SIMPLICITY_246413,Simplicity,perfumeria,EDP Al Wataniah Tibyan Ux x 100 ml,52003,74290,1,SIN_COMP_BUG
+2026-12-23 06:58:22,FARMACITY_237033,Farmacity,perfumeria,Combo Infantil Crema Hipoglós + Protector Solar Dermaglós,31214,44591,0,SIN_COMP_BUG
+2026-12-23 06:58:23,FARMAONLINE_8126074,Farmaonline,perfumeria,Dercos densi solutions bálsamo densificador reconstituyente 200 ml,79604,67663,3,caro_vs_min
+2026-12-23 06:58:24,FARMAPLUS_22268,Farmaplus,perfumeria,Vichy Dermablend 3d Base Correctora 30 M,126286,126286,2,caro_vs_min
+2026-12-23 06:58:24,FARMAPLUS_22267,Farmaplus,perfumeria,Base Vichy Dermablend Fluido 30m,126286,126286,3,caro_vs_min
+2026-12-23 06:58:25,FARMAONLINE_8036326,Farmaonline,perfumeria,Dermablend base 3d tono 15 30ml,126286,126286,2,caro_vs_min
+2026-12-23 06:58:25,FARMAONLINE_8036325,Farmaonline,perfumeria,Base correctora fluido tono 15 30 ml,126286,126286,3,caro_vs_min
+2026-12-23 06:58:25,FARMALIFE_14916,Farmalife,perfumeria,Dermaglós Corporal Emulsión Hidratación Esencial X 300 Ml,19641,19641,3,caro_vs_min
+2026-12-23 06:58:26,FARMAONLINE_8029416,Farmaonline,perfumeria,Dermablend base fluido tono 55 30 ml,126286,126286,3,caro_vs_min
+2026-12-23 06:58:26,FARMALIFE_14276,Farmalife,perfumeria,Isdin Foto Fusion Water Magic 5 Stars 50 Spf - X 50Ml,50063,50064,4,caro_vs_min
+2026-12-23 06:58:26,FARMAONLINE_8029265,Farmaonline,perfumeria,Dermablend base 3d tono 55 30 ml,126286,126286,3,caro_vs_min
+2026-12-23 06:58:26,FARMAPLUS_25232,Farmaplus,perfumeria,Bálsamo Labial Reparador ACF by Dadatina Peptilab 15g,19847,21800,2,caro_vs_min
+2026-12-23 06:58:27,FARMALIFE_14048,Farmalife,perfumeria,Tratamiento Reparador Cicaplast Baume B5 15 Ml La Roche-Posay,27083,24375,4,caro_vs_min
+2026-12-23 06:58:27,FARMAONLINE_8029261,Farmaonline,perfumeria,Dermablend base fluido tono 45 30 ml,126286,126286,2,caro_vs_min
+2026-12-23 06:58:27,FARMALIFE_13860,Farmalife,perfumeria,Dermaglos Linea Solar Fps50 Efecto Seco X 180G,25305,20083,4,caro_vs_min
+2026-12-23 06:58:27,FARMAONLINE_8029260,Farmaonline,perfumeria,Dermablend base fluido tono 35 30 ml,126286,126286,2,caro_vs_min
+2026-12-23 06:58:28,FARMAONLINE_8029259,Farmaonline,perfumeria,Dermablend base fluido tono 25 30 ml,126286,126286,2,caro_vs_min
+2026-12-23 06:58:28,FARMALIFE_13810,Farmalife,perfumeria,Dermaglos Crema Gel Hidratante + After Shave Hombres X 100 Ml,16891,15535,4,caro_vs_min
+2026-12-23 06:58:28,FARMAONLINE_8042622,Farmaonline,perfumeria,Si-nails varnish fortalecedor de uñas 2.5 ml,59934,53941,4,caro_vs_min
+2026-12-23 06:58:29,FARMALIFE_13614,Farmalife,perfumeria,Cher Onyx Elixir 100Ml,42243,34492,5,caro_vs_min
+2026-12-23 06:58:29,FARMALIFE_13587,Farmalife,perfumeria,Dermaglos Linea Solar Post Solar Gel X 50 G,8458,6852,5,caro_vs_min
+2026-12-23 06:58:29,FARMAPLUS_18855,Farmaplus,perfumeria,Fragancia Infantil Mujercitas Funny Eau De Toilette 40ml,8720,9320,4,caro_vs_min
+2026-12-23 06:58:30,FARMALIFE_13586,Farmalife,perfumeria,Dermaglós Solar Protector Solar con FPS 50 X 50Ml,7958,6447,4,caro_vs_min
+2026-12-23 06:58:30,FARMAPLUS_17170,Farmaplus,perfumeria,Fragancia Infantil Mujercitas Sunny Perfume Niña Edt 40ml,8720,9320,3,caro_vs_min
+2026-12-23 06:58:30,FARMAONLINE_10001445,Farmaonline,perfumeria,Combo rutina AM protectora Combo rutina PM protectora,127900,232545,0,SIN_COMP_BUG
+2026-12-23 06:58:30,FARMAPLUS_17172,Farmaplus,perfumeria,Fragancia Infantil Paco Perfume Niños Edt 60ml,8075,8123,3,caro_vs_min
+2026-12-23 06:58:31,FARMALIFE_11998,Farmalife,perfumeria,Cher Zarci Edp 100Ml Fem,47992,44992,3,caro_vs_min
+2026-12-23 06:58:31,FARMAPLUS_16705,Farmaplus,perfumeria,Fragancia Infantil Mujercitas Perfume Niña Eau de Parfum 80ml,9775,9833,3,caro_vs_min
+2026-12-23 06:58:32,PIGMENTO_24150,Pigmento,perfumeria,Protector Solar Facial Efecto Seco FPS,17333,19333,5,caro_vs_min
+2026-12-23 06:58:32,FARMALIFE_11934,Farmalife,perfumeria,Dermaglos Linea Solar Fps 50 Niño Emulsión X 180 Ml,22472,17835,4,caro_vs_min
+2026-12-23 06:58:33,FARMAPLUS_18837,Farmaplus,perfumeria,Fragancia Infantil Coqueterias Perfume Niñas Eau De Toilette 80ml,8925,10500,1,SIN_COMP_BUG
+2026-12-23 06:58:33,FARMAONLINE_8135916,Farmaonline,perfumeria,Agua micelar hidratante facial 295 ml,30259,28412,4,caro_vs_min
+2026-12-23 06:58:34,FARMAONLINE_8115413,Farmaonline,perfumeria,Effaclar gel microexfoliante 200 ml,55289,55289,4,caro_vs_min
+2026-12-23 06:58:35,FARMAONLINE_8115414,Farmaonline,perfumeria,Effaclar gel microexfoliante 400 ml,79922,79922,4,caro_vs_min
+2026-12-23 06:58:35,FARMAONLINE_8028628,Farmaonline,perfumeria,Effaclar agua micelar ultra purificante 400ml,62706,62705,4,caro_vs_min
+2026-12-23 06:58:35,PIGMENTO_30432,Pigmento,perfumeria,Dieciocho EDP,37990,24693,6,caro_vs_min
+2026-12-23 06:58:36,FARMAONLINE_6030904,Farmaonline,perfumeria,Toleriane dermolimpiador fluído 200ml,65307,65306,4,caro_vs_min
+2026-12-23 06:58:36,FARMAPLUS_16703,Farmaplus,perfumeria,Colonia Infantil Danielle EDT Bebé 90ml,8925,8978,3,caro_vs_min
+2026-12-23 06:58:36,PIGMENTO_23526,Pigmento,perfumeria,Protector Solar Crema Con Color Tono Medio FPS,17333,20944,5,caro_vs_min
+2026-12-23 06:58:36,FARMAONLINE_8041257,Farmaonline,perfumeria,Gel de limpieza normaderm phytosolution 200 ml,55577,55577,4,caro_vs_min
+2026-12-23 06:58:37,FARMAPLUS_18858,Farmaplus,perfumeria,Fragancia Infantil Mujercitas Perfume Niña Eau De Parfum 40ml,8075,8123,3,caro_vs_min
+2026-12-23 06:58:38,FARMAPLUS_24128,Farmaplus,perfumeria,Colonia Infantil Paco Surf EDT Lata 60ml,12325,14500,1,SIN_COMP_BUG
+2026-12-23 06:58:39,FARMACIASDELPUEBLO_7914,Farmacias del Pueblo,perfumeria,Colonia Vertiente Flores De Oriente Edt x 100 Ml,23920,29900,0,SIN_COMP_BUG
+2026-12-23 06:58:39,PIGMENTO_30441,Pigmento,perfumeria,Onyx EDP,41993,38993,5,caro_vs_min
+2026-12-23 06:58:41,PIGMENTO_24515,Pigmento,perfumeria,Magic EDP,24500,16948,3,caro_vs_min
+2026-12-23 06:58:42,FARMAPLUS_13140,Farmaplus,perfumeria,Cheeky Mood Verde Cool Kids Perfume Edt X 100 Ml,19349,19349,1,SIN_COMP_BUG
+2026-12-23 06:58:43,PIGMENTO_24242,Pigmento,perfumeria,Ibiza 24/7 VIP EDT,20000,18500,2,caro_vs_min
+2026-12-23 06:58:43,FARMACIASDELPUEBLO_9276,Farmacias del Pueblo,perfumeria,Colonia Vertiente Rosas Bulgaria x 100 ml,23920,29900,0,SIN_COMP_BUG
+2026-12-23 06:58:43,FARMALIFE_5031,Farmalife,perfumeria,La Roche Posay Redermic Hyalu C Ligera X 40Ml,118924,118924,3,caro_vs_min
+2026-12-23 06:58:43,PIGMENTO_23235,Pigmento,perfumeria,Gel Post Solar Refrescante Con Vitamina E,28133,19600,5,caro_vs_min
+2026-12-23 06:58:44,FARMALIFE_8759,Farmalife,perfumeria,Anti Edad Redermic R Ojos Con Retinol De La Roche-Posay,113959,113959,4,caro_vs_min
+2026-12-23 06:58:44,PIGMENTO_23222,Pigmento,perfumeria,Gel Post Solar,8400,6852,5,caro_vs_min
+2026-12-23 06:58:45,PIGMENTO_23221,Pigmento,perfumeria,Protector Solar FPS,25600,20768,5,caro_vs_min
+2026-12-23 06:58:45,FARMALIFE_5032,Farmalife,perfumeria,Tratamiento  Antiedad Redermic Hyalu C Ojos Con Ácido Hialurónico Y Vitamina C De La ,111501,111501,4,caro_vs_min
+2026-12-23 06:58:46,FARMALIFE_8763,Farmalife,perfumeria,Tratamiento Para Ojos Antiedad Con Ácido Hialurónico Hyalu B5 De La Roche-Posay,84492,84491,4,caro_vs_min
+2026-12-23 06:58:46,FARMAPLUS_24976,Farmaplus,perfumeria,Perfume Infantil Jactans Mickey y Minnie 50ml,16424,16424,1,SIN_COMP_BUG
+2026-12-23 06:58:47,FARMALIFE_2242,Farmalife,perfumeria,Vichy Mineral 89 Contorno Ojos 15 Ml,91545,82391,3,caro_vs_min
+2026-12-23 06:58:47,PIGMENTO_21761,Pigmento,perfumeria,Boos Intense Rose EDP,54500,41936,5,caro_vs_min
+2026-12-23 06:58:47,FARMACIASDELPUEBLO_14116,Farmacias del Pueblo,perfumeria,Gel de Limpieza Dermaglos Corporal Todo Tipo Piel x 200 ml,12799,13823,2,caro_vs_min
+2026-12-23 06:58:47,ELMUNDODELJUGUETE_3557506,El Mundo del Juguete,jugueteria,Casa Plegable Grande - Princesas,37500,53900,0,SIN_COMP_BUG
+2026-12-23 06:58:47,FARMALIFE_18370,Farmalife,perfumeria,Vichy Liftactiv Collagen Specialist 16 Serum Eye X 15M,169520,152568,4,caro_vs_min
+2026-12-23 06:58:48,PIGMENTO_21629,Pigmento,perfumeria,212 Men NYC EDT,178500,144760,3,caro_vs_min
+2026-12-23 06:58:48,FARMALIFE_15116,Farmalife,perfumeria,Cerave Crema Reparadora Para El Contorno De Ojos X 14 Ml,57483,51735,4,caro_vs_min
+2026-12-23 06:58:49,PIGMENTO_21625,Pigmento,perfumeria,212 Nyc EDT,209335,187156,2,caro_vs_min
+2026-12-23 06:58:49,CEBRA_1248,Cebra,jugueteria,Maletín Bluey Para Crear Y Colorear Con Acuarelas,11750,14890,0,SIN_COMP_BUG
+2026-12-23 06:58:49,FARMALIFE_18828,Farmalife,perfumeria,La Roche Posay Mela B3 Contorno De Ojos X 15 Ml,168697,151827,4,caro_vs_min
+2026-12-23 06:58:49,FARMACIASDELPUEBLO_13085,Farmacias del Pueblo,perfumeria,Cera Capilar ACF Dadatina Nic en Barra x 20 gr,16731,18590,2,caro_vs_min
+2026-12-23 06:58:50,PIGMENTO_21560,Pigmento,perfumeria,Sisterland Pink Raspberry EDT,42000,44625,3,caro_vs_min
+2026-12-23 06:58:50,FARMALIFE_17520,Farmalife,perfumeria,Isdinceutics Serum Retinal Eyes X 20Ml,207967,187173,4,caro_vs_min
+2026-12-23 06:58:51,PIGMENTO_21493,Pigmento,perfumeria,Diavolo EDT,29400,29925,3,caro_vs_min
+2026-12-23 06:58:51,FARMALIFE_16247,Farmalife,perfumeria,Isdin Isdinceutics Hyaluronic Eyes X 15Gr,136262,91712,4,caro_vs_min
+2026-12-23 06:58:51,FARMACIASDELPUEBLO_12946,Farmacias del Pueblo,perfumeria,Protectores Diarios Always Xtras Sin Perfume x 40 unid,6264,8949,2,caro_vs_min
+2026-12-23 06:58:51,ELMUNDODELJUGUETE_3556902,El Mundo del Juguete,jugueteria,Garage Parking Estacion De Policia - Incluye Auto,7900,11190,0,SIN_COMP_BUG
+2026-12-23 06:58:51,FARMAPLUS_24972,Farmaplus,perfumeria,Body Splash Infantil Jactans K-Pop Saja Boys 65ml,8751,8751,0,SIN_COMP_BUG
+2026-12-23 06:58:52,FARMACIASDELPUEBLO_8358,Farmacias del Pueblo,perfumeria,Crema Gel Dermaglós Hombres Hidratante After Shave x100 ml,15640,15535,4,caro_vs_min
+2026-12-23 06:58:53,FARMACIASDELPUEBLO_8359,Farmacias del Pueblo,perfumeria,Gel de Limpieza Hombres Dermaglós x 100 gr,13950,15066,4,caro_vs_min
+2026-12-23 06:58:53,CEBRA_1184,Cebra,jugueteria,Bote Asiento Inflable Para Pileta,15550,19904,0,SIN_COMP_BUG
+2026-12-23 06:58:54,ELMUNDODELJUGUETE_3274701,El Mundo del Juguete,jugueteria,Masas Para Modelar Plastikids Valijita Con Accesorios Verde Agua,6800,12900,0,SIN_COMP_BUG
+2026-12-23 06:58:57,ELMUNDODELJUGUETE_3240901,El Mundo del Juguete,jugueteria,Pistola de Agua Power Shot River Plate 43 cm Roja,9200,16400,0,SIN_COMP_BUG
+2026-12-23 06:58:57,CEBRA_782,Cebra,jugueteria,Juego De Mesa Hipopótamos Glotones,10990,13990,0,SIN_COMP_BUG
+2026-12-23 06:59:01,ELMUNDODELJUGUETE_3240801,El Mundo del Juguete,jugueteria,Pistola de Agua Power Shot Boca Juniors 43 cm Azul,9200,16400,0,SIN_COMP_BUG
+2026-12-23 06:59:01,PIGMENTO_27483,Pigmento,perfumeria,Crema Gel Hidratante After Shave,15535,15640,4,caro_vs_min
+2026-12-23 06:59:02,CEBRA_681,Cebra,jugueteria,Familia De Conejos Juego De Muebles,17990,21990,0,SIN_COMP_BUG
+2026-12-23 06:59:02,CETROGAR_5806,Cetrogar,electro,Freidora de aire Moddo 1700W AF9011-DL 9 lt,119999,179999,0,SIN_COMP_BUG
+2026-12-23 06:59:07,CEBRA_67,Cebra,jugueteria,Juego De Mesa Vamos A Pescar,28990,34990,1,SIN_COMP_BUG
+2026-12-23 06:59:09,CETROGAR_5791,Cetrogar,electro,Cortadora de Césped Black+Decker1600W GGR3850 Cortadora de Césped B & D 1600W GGR3850,409999,559999,1,SIN_COMP_BUG
+2026-12-23 06:59:12,CETROGAR_5779,Cetrogar,electro,Gazebo Autoarmable Moddo 300x300 Azul LT-TE300,99999,119999,0,SIN_COMP_BUG
+2026-12-23 06:59:15,PIGMENTO_26890,Pigmento,perfumeria,Máscara Revitalizadora De Tonos Rubios Royal Elixir,25200,31500,1,SIN_COMP_BUG
+2026-12-23 06:59:16,CETROGAR_5639,Cetrogar,electro,Heladera con freezer Cíclica 277 lt Blanca Drean HDR280F50B,639999,749999,0,SIN_COMP_BUG
+2026-12-23 06:59:17,NALDO_4134,Naldo,electro,Lavarropas Samsung WW95AA046BWUBG 1400RPM inverter 9.5 Kg Lavarropas Samsung 9.5kg Ww,1345999,1199000,4,caro_vs_min
+2026-12-23 06:59:19,NALDO_3714,Naldo,electro,Mesa De Luz Orlandi 107 1 Cajon 1puerta Venecia,62199,62199,0,SIN_COMP_BUG
+2026-12-23 06:59:21,CETROGAR_5617,Cetrogar,electro,Heladera con freezer Cíclica 396 lt Black Steel Drean HDR400F41N,899999,1155999,0,SIN_COMP_BUG
+2026-12-23 06:59:22,PARDO_120499,Pardo,electro,Par de parlantes pasivos JBL Professional Control 25-1L Negro,1299144,1855920,0,SIN_COMP_BUG
+2026-12-23 06:59:23,ONCITY_88195,On City,electro,Heladera con Freezer Ciclica Drean 207L Rzd215pvarx0 Gris,599999,473999,3,caro_vs_min
+2026-12-23 06:59:23,NALDO_3712,Naldo,electro,Cama 1 Plaza Orlandi 105 Repisa Venecia,158199,185249,0,SIN_COMP_BUG
+2026-12-23 06:59:24,ONCITY_88188,On City,electro,"Smart Tv Led Google Rca 32"" Hd 1366 X 768 R32gl100",329999,339999,3,caro_vs_min
+2026-12-23 06:59:24,PIGMENTO_33647,Pigmento,perfumeria,The Ultimate Detangler The Devil Wears Prada,46500,46500,0,SIN_COMP_BUG
+2026-12-23 06:59:26,ONCITY_83979,On City,electro,Lavarropas Carga Frontal Drean 9 Kg 1400 Rpm Inverter Gris Lfdr0914isg0,1189999,950000,2,caro_vs_min
+2026-12-23 06:59:27,CASTILLO_4261,Castillo,electro,Calefactor Tiro Balanceado Longvie EBA3 con Salida Multigas,457488,538221,0,SIN_COMP_BUG
+2026-12-23 06:59:27,CASTILLO_4261,Castillo,electro,Calefactor Tiro Balanceado Longvie EBA3 con Salida Multigas,457488,0,0,calidad_precio_absurda
+2026-12-23 06:59:27,ONCITY_33554,On City,electro,Lavarropas Carga Frontal Smartlife 6 Kg 1000 Rpm Blanco Sl-Wmu061000w,499999,659999,2,OK_24pct
+2026-12-23 06:59:27,PARDO_120498,Pardo,electro,Par de parlantes pasivos Yamaha NS-AW190BL para exterior Negro,528774,755392,1,SIN_COMP_BUG
+2026-12-23 06:59:30,NALDO_1797,Naldo,electro,Pileta Pelopincho 1000Lts MOD.1020 1.85X1.45X0.40 1000L,109999,19999,2,caro_vs_min
+2026-12-23 06:59:30,CASTILLO_3295,Castillo,electro,Base Sommier Inducol Negro100x190 cm,242766,285607,0,SIN_COMP_BUG
+2026-12-23 06:59:30,PIGMENTO_33645,Pigmento,perfumeria,The Ultimate Detangler The Devil Wears Prada Rojo,51900,51900,1,SIN_COMP_BUG
+2026-12-23 06:59:31,ONCITY_10051,On City,electro,Pileta de Lona Pelopincho 1055 4500 Lt,254999,309999,3,caro_vs_min
+2026-12-23 06:59:31,NALDO_51232,Naldo,electro,Smart TV Noblex 50 Dv50x8580 4k Bt Google Tv,649999,669999,5,caro_vs_min
+2026-12-23 06:59:33,PARDO_120497,Pardo,electro,Par de parlantes pasivos Yamaha NS-AW150BL para exterior Negro,384475,549250,1,SIN_COMP_BUG
+2026-12-23 06:59:35,CASTILLO_3236,Castillo,electro,Placard Platinum 916 Roble Antique 1.85,394563,464191,0,SIN_COMP_BUG
+2026-12-23 06:59:35,ONCITY_160202,On City,electro,Aire Acondicionado Split Bgh Inverter 5700 F 6700 W Frio/Calor Bsi67wcnxs,1899999,2329999,1,SIN_COMP_BUG
+2026-12-23 06:59:36,NALDO_51082,Naldo,electro,"Yogurtera Ultracomb Yg-2707 1,2lt 7 Jarros Digital",47999,47999,1,SIN_COMP_BUG
+2026-12-23 06:59:39,ONCITY_159411,On City,electro,Heladera No Frost Inverter Drean 332 Rzn356pxarx0 Acero Inoxidable,999999,849999,5,caro_vs_min
+2026-12-23 06:59:39,PARDO_120496,Pardo,electro,Par de parlantes pasivos Yamaha NS-AW390BL para exterior Negro,442165,631664,1,SIN_COMP_BUG
+2026-12-23 06:59:40,CASTILLO_2828,Castillo,electro,Cortadora de Fiambre Moretti Trecento,1320693,1553756,0,SIN_COMP_BUG
+2026-12-23 06:59:42,NALDO_50951,Naldo,electro,Reacondicionado iPhone 13 Apple 128 GB 4 GB RAM 6.1 Pulgadas 5G Reacondicionado iPhon,786291,1268212,1,SIN_COMP_BUG
+2026-12-23 06:59:42,ONCITY_154793,On City,electro,Aire Acondicionado Split Hisense Inverter 5504 F 6400 W Frio/Calor As-22Uw4rbtcd00n,1629999,1729999,0,SIN_COMP_BUG
+2026-12-23 06:59:45,CASTILLO_1519,Castillo,electro,Almohada Fibra Vivencia 0.70x0.40 Nativa,16063,18897,0,SIN_COMP_BUG
+2026-12-23 06:59:45,PARDO_120495,Pardo,electro,Par de parlantes pasivos Dual Electronics LU43PB negro para interior y exterior,225387,321982,1,SIN_COMP_BUG
+2026-12-23 06:59:48,NALDO_50887,Naldo,electro,Freezer Mihura 198 Lts Mif-200 Horizontal Gri,499999,499999,1,SIN_COMP_BUG
+2026-12-23 06:59:48,ONCITY_154275,On City,electro,Heladera con Freezer Ciclica Neba 204L H240 Blanco,499999,596999,1,SIN_COMP_BUG
+2026-12-23 06:59:50,CASTILLO_1517,Castillo,electro,"Ventilador de Pared Liliana VWC2016 de 20""",185649,218410,0,SIN_COMP_BUG
+2026-12-23 06:59:50,CASTILLO_1517,Castillo,electro,"Ventilador de Pared Liliana VWC2016 de 20""",185649,0,0,calidad_precio_absurda
+2026-12-23 06:59:52,CASTILLO_1512,Castillo,electro,Pileta Natación Pelopincho Rectangular 40cm (1 500 L),163959,192892,0,SIN_COMP_BUG
+2026-12-23 06:59:54,ONCITY_153992,On City,electro,Aire Acondicionado Split Bgh Inverter 9116 F 10600 W Frio/Calor Bsi106wccws,2799999,2799999,1,SIN_COMP_BUG
+2026-12-23 06:59:54,MAXIHOGAR_2006727,Maxihogar,electro,Termotanque eléctrico Daewoo 50 litros conexión inferior DW004-50L,305581,381976,0,SIN_COMP_BUG
+2026-12-23 06:59:58,MAXIHOGAR_2006711,Maxihogar,electro,Pava eléctrica Daewoo DEK-1331BK 2 litros 1850W,37028,46285,0,SIN_COMP_BUG
+2026-12-23 07:00:02,COPPEL_40386,Coppel,electro,Cortina Blackout Roller 160x130 Atma Home Blanco 94CBRAH160PI,46999,46999,0,SIN_COMP_BUG
+2026-12-23 07:00:03,MAXIHOGAR_2006663,Maxihogar,electro,Bicicleta infantil Olmo Tiny rodado 16 modelo 1BO1723,332140,415175,0,SIN_COMP_BUG
+2026-12-23 07:00:03,MAXIHOGAR_2006663,Maxihogar,electro,Bicicleta infantil Olmo Tiny rodado 16 modelo 1BO1723,332140,0,0,calidad_precio_absurda
+2026-12-23 07:00:05,MAXIHOGAR_2006621,Maxihogar,electro,Sandwichera Kanji 700W antiadherente KJH-SM700SB,27221,34026,0,SIN_COMP_BUG
+2026-12-23 07:00:06,COPPEL_40385,Coppel,electro,Cortina Blackout Roller 120x120 Atma Home Blanco 94CBRAH120PI,35999,35999,0,SIN_COMP_BUG
+2026-12-23 07:00:09,EASY_1357660,Easy,electro,Caja de Pase Estanca IP65 310x310x135 Mm Gris 22313113G Genrod,6294,31470,1,SIN_COMP_80pct
+2026-12-23 07:00:09,MAXIHOGAR_2006610,Maxihogar,electro,Afeitadora Kanji recargable USB CBCL602,12897,16121,0,SIN_COMP_BUG
+2026-12-23 07:00:11,COPPEL_40046,Coppel,electro,Celular Motorola Moto G06  4GB 64GB NFC Naranja,259999,279999,0,SIN_COMP_BUG
+2026-12-23 07:00:13,MAXIHOGAR_2006506,Maxihogar,electro,Heladera LG 553 litros No Frost Inverter acero inoxidable GT-57BPSX,1548222,1935278,0,SIN_COMP_BUG
+2026-12-23 07:00:13,EASY_1357659,Easy,electro,Gabinete Estanco IP65 21x31x11 Cm Gris Genrod,4139,20695,1,SIN_COMP_80pct
+2026-12-23 07:00:15,COPPEL_39595,Coppel,electro,"Smart TV 43"" BGH B4326FG5G Full HD Google TV",529999,579999,0,SIN_COMP_BUG
+2026-12-23 07:00:17,EASY_1356084,Easy,electro,Cerradura Digital Zinc con Perilla Negro Arnik,46800,234000,1,SIN_COMP_80pct
+2026-12-23 07:00:19,COPPEL_38997,Coppel,electro,"Smart TV Samsung 55"" QLED 4K QN55Q6FAAGCZB",1049999,1149999,0,SIN_COMP_BUG
+2026-12-23 07:00:22,EASY_1356080,Easy,electro,Cerradura Sobreponer Doble Paleta Gris Mc Carthy,5800,29000,1,SIN_COMP_80pct
+2026-12-23 07:00:26,CARREFOUR_1758894,Carrefour,electro,Soporte Celular Baseus Sopapa Auto Ajustable Resistente,18999,19999,2,caro_vs_min
+2026-12-23 07:00:27,EASY_1350023,Easy,electro,Organizador de Cubiertos Extensible 49X39X5.5 Cm Plástico Gris Cotidiana,5958,29790,1,SIN_COMP_80pct
+2026-12-23 07:00:28,CARREFOUR_1758840,Carrefour,electro,Monitor de Presión de Neumáticos Gadnic CS2 Carga de Energía Solar,54902,19999,2,caro_vs_min
+2026-12-23 07:00:32,EASY_1350020,Easy,electro,organizador colgate 3 niveles,5499,27495,1,SIN_COMP_80pct
+2026-12-23 07:00:42,CARREFOUR_768114,Carrefour,electro,"Smart TV 58"" Philips led 4k google tv 58pud7310",540000,99999,2,caro_vs_min
+2026-12-23 07:00:43,MASONLINE_164103,MasOnline,electro,Impresora Epson L3250 Sistema Continuo C11cj67304,495999,619999,1,SIN_COMP_BUG
+2026-12-23 07:00:45,CARREFOUR_1779764,Carrefour,electro,"Smart TV LG 65"" QNED 4K Mini LED Procesador Alpha 7 Gen9 AI 65QNED70BSA",1599999,2529999,1,SIN_COMP_BUG
+2026-12-23 07:00:49,MASONLINE_225500,MasOnline,electro,"Monitor Samsung Smart M7 32"" Uhd 4k Con Smart Tv Experience",799999,999999,0,SIN_COMP_BUG
+2026-12-23 07:00:49,CARREFOUR_1761761,Carrefour,electro,"Smart TV BGH 60"" QLED 4K Google TV B6026US7G",959999,1079999,3,caro_vs_min
+2026-12-23 07:00:51,CARREFOUR_1770134,Carrefour,electro,Soporte Monitor Doble Escritorio Led 15 A 30 Pulgadas (SOP-090),57489,19999,2,caro_vs_min
+2026-12-23 07:00:52,CARREFOUR_1783148,Carrefour,electro,Smart TV Joog 55'' 55JGTV 4K UHD/ISDBT/Google TV,1379999,2058865,0,SIN_COMP_BUG
+2026-12-23 07:00:53,MASONLINE_205142,MasOnline,electro,Impresora Inalámbrica Epson Ecotank L1250,386999,429999,0,SIN_COMP_BUG
+2026-12-23 07:00:55,DÍA_309752,Día,electro,Separadores De Freezer 20X25 Go! 15 Ud.,3915,3915,1,SIN_COMP_BUG
+2026-12-23 07:00:57,CARREFOUR_1783149,Carrefour,electro,Smart TV Joog 50'' 4K UHD LED Android TV Sintonizador ISDB-T Digital,1119999,1666701,0,SIN_COMP_BUG
+2026-12-23 07:00:59,MASONLINE_143367,MasOnline,electro,Botella De Tinta Negra Hp Gt53 Original 1vv22a,29999,29999,1,SIN_COMP_BUG
+2026-12-23 07:00:59,DÍA_311787,Día,electro,Bandeja Para Freidora De Aire Domestic 30 Ud.,10990,12149,2,caro_vs_min
+2026-12-23 07:01:01,CARREFOUR_1783150,Carrefour,electro,Smart TV Joog 43'' A4300JTV Full HD/ISDBT/Android + Soporte Fijo,799999,1190499,0,SIN_COMP_BUG
+2026-12-23 07:01:02,SAMSUNGSTORE_1237853,Samsung Store,electro,Instalacion TV IP-M-MES-AMBA-STAND,463646,463646,0,SIN_COMP_BUG
+2026-12-23 07:01:04,DÍA_309661,Día,electro,Bolsas Freezer 25X35 Go! 100 Ud.,4240,4240,1,SIN_COMP_BUG
+2026-12-23 07:01:05,MASONLINE_249626,MasOnline,electro,Router Repetidor Noga Wi-Fi Dual Band 1200mbps,59999,59999,1,SIN_COMP_BUG
+2026-12-23 07:01:07,CARREFOUR_1771701,Carrefour,electro,Smart TV Samsung 65'' Qled 4K Q6F QN65Q6FAAGCZB Tizen,1793999,1799999,2,caro_vs_min
+2026-12-23 07:01:07,SAMSUNGSTORE_1237852,Samsung Store,electro,Instalacion TV IP-M-MES-CABA-STAND,429302,429302,0,SIN_COMP_BUG
+2026-12-23 07:01:09,DÍA_725654,Día,electro,Microondas Whirlpool con grill 30 Lts - Acero inoxidable WMG30SZ,464999,369999,3,caro_vs_min
+2026-12-23 07:01:09,DÍA_725632,Día,electro,Horno Empotrable Eléctrico Whirlpool WCollection 60 CM Inox WOC73AS,2201999,1904999,3,caro_vs_min
+2026-12-23 07:01:10,DÍA_725630,Día,electro,Horno Empotrable Eléctrico Whirlpool WCollection 60 CM Negro WOC73AE,2260999,1955999,3,caro_vs_min
+2026-12-23 07:01:11,DÍA_725421,Día,electro,Microondas Whirlpool 20 Ltrs WMS20BS,321999,212000,6,caro_vs_min
+2026-12-23 07:01:11,SAMSUNGSTORE_1237851,Samsung Store,electro,Instalacion TV IP-M-MES-INT-STAND,493697,493697,0,SIN_COMP_BUG
+2026-12-23 07:01:12,DÍA_725420,Día,electro,Horno Whirlpool Empotrable Eléctrico 71 Lts WOB71AS,1296999,1089999,6,caro_vs_min
+2026-12-23 07:01:13,DÍA_725418,Día,electro,Microondas Empotrable Whirlpool WCollection 31 Lts WMO31AE,2344999,1970000,4,caro_vs_min
+2026-12-23 07:01:14,DÍA_725373,Día,electro,Microondas Whirlpool con grill y convección 25 litros. MCP349SL,559999,453999,3,caro_vs_min
+2026-12-23 07:01:16,DÍA_719737,Día,electro,Microondas Whirlpool con grill 25 ltrs WMS25BS,380999,300999,6,caro_vs_min
+2026-12-23 07:01:16,SAMSUNGSTORE_1237849,Samsung Store,electro,Instalacion TV IP-M-PAR-CABA-WALL,506993,506993,0,SIN_COMP_BUG
+2026-12-23 07:01:17,DÍA_719601,Día,electro,Horno Whirlpool Empotrable Eléctrico 60 CM Inox AKZM756IX,1546999,1338999,3,caro_vs_min
+2026-12-23 07:01:18,CARREFOUR_1769498,Carrefour,electro,Smart Tv LG 60'' Uhd Ai 4k 60ua8050psa Magic Control Webos,1199999,1699999,1,SIN_COMP_BUG
+2026-12-23 07:01:18,TOLEDO_29389,Toledo,electro,BALD CHO-DDL-B SPLIT-VAIN,20809,20809,1,SIN_COMP_BUG
+2026-12-23 07:01:19,DÍA_725414,Día,electro,Heladera Whirlpool Inverter Bottom Mount Evox 397 Lts No Frost WRE44BK,1499999,1499999,2,caro_vs_min
+2026-12-23 07:01:21,DÍA_725689,Día,electro,Heladera Whirlpool Negra Xpert AI No Frost Inverter 535 / 510 Lts WRM62AEDIM,2558999,1939999,4,caro_vs_min
+2026-12-23 07:01:21,SAMSUNGSTORE_1237848,Samsung Store,electro,Instalacion TV IP-M-PAR-INT-WALL,583042,583042,0,SIN_COMP_BUG
+2026-12-23 07:01:21,DÍA_725679,Día,electro,Heladera Whirlpool Negra Xpert AI No Frost Inverter 472 / 518 Lts WRE68AEDIM,3034999,2549999,4,caro_vs_min
+2026-12-23 07:01:22,DÍA_725675,Día,electro,Heladera Whirlpool Inox Inverter No Frost 407 / 386 Lts WRM42MKDIM,1487999,1099999,6,caro_vs_min
+2026-12-23 07:01:24,DÍA_725674,Día,electro,Heladera Whirlpool Inox Xpert AI No Frost Inverter 535 / 510 Lts WRM62AKDIM,2379999,1662499,5,caro_vs_min
+2026-12-23 07:01:25,DÍA_725673,Día,electro,Heladera Whirlpool Inox Xpert AI No Frost Inverter 496 / 530 Lts WRE66AKDIM,2950999,1859999,6,caro_vs_min
+2026-12-23 07:01:26,DÍA_725668,Día,electro,Heladera Whirlpool Inox Xpert Inverter No Frost 403 / 383 Lts WRM46MKDIM,1546999,1250999,3,caro_vs_min
+2026-12-23 07:01:26,DÍA_725667,Día,electro,Freezer Whirlpool Blanco Inverter Horizontal 417 / 414 Lts WHB42MBDIM,1308999,1132999,3,caro_vs_min
