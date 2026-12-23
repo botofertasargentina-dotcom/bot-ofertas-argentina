@@ -20,7 +20,7 @@ concurrency:
 jobs:
   hardgamers:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 18
 
     steps:
       - name: Descargar código
