@@ -30,15 +30,22 @@ QUERIES_ELIMINAR = {
 
 # Topes máximos exactos (por query en minúsculas)
 NUEVOS_TOPES = {
+    "ssd 1tb": 190_000,
+    "sodimm ddr4 8gb": 85_000,
     "mother b550": 120_000,
     "mother b650": 129_999,
     "mother b760": 155_000,
     "mother b860": 159_999,
+    "ryzen 5 5600g": 250_000,
     "i5 14400f": 230_000,
     "ultra 5 245k": 349_999,
     "core ultra 5 245k": 349_999,
     "ultra 5 245kf": 348_999,
     "core ultra 5 245kf": 348_999,
+    "rx 7600": 600_000,
+    "rx 9070 xt": 1_500_000,
+    "rtx 4060": 900_000,
+    "rtx 5070 ti": 900_000,
     "gabinete mesh": 39_999,
     "mouse 3395se": 35_000,
     "mouse 3395": 50_000,
@@ -59,14 +66,14 @@ QUERIES_AGREGAR = [
 ]
 
 
+def _normalizar_gpu_sufijos(texto):
+    """Separa sufijos pegados en GPUs/modelos: 5070ti -> 5070 ti, 9070xt -> 9070 xt, 4070super -> 4070 super."""
+    t = core.normalizar_texto(texto)
+    t = re.sub(r"\b(\d{4})(ti|xt|xtx|super|gre)\b", r"\1 \2", t)
+    return t
+
+
 def parchear_filtro_hg():
-    """
-    1. Evita que HG_EXCLUIR mate teclados ('switch', 'cable', 'pad') y watercoolers ('cooler', 'fan', 'ventilador').
-    2. Separa bien 'teclado mecanico' de 'teclado magnetico'/'hall effect'/'he' (no más Shenlong mecánico en 'teclado he').
-    3. Evita que el sensor 3395SE / VXE R1 SE+ se cuele en 'mouse 3395'.
-    4. Parchea buscar_hardgamers para leer hasta 2 páginas en teclados y watercoolers
-       (evita que los banners/patrocinados de HG oculten los más baratos).
-    """
     orig_coincide = core._hg_coincide_categoria
     orig_familia = core._hg_familia_query
 
@@ -83,8 +90,8 @@ def parchear_filtro_hg():
         return orig_familia(query)
 
     def nuevo_coincide(query, t_low):
-        q_low = query.strip().lower()
-        t_norm = core.normalizar_texto(t_low)
+        q_low = _normalizar_gpu_sufijos(query.strip().lower())
+        t_norm = _normalizar_gpu_sufijos(t_low)
 
         if q_low == "mouse 3395":
             if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
@@ -93,7 +100,6 @@ def parchear_filtro_hg():
         if q_low == "teclado mecanico":
             if "teclado" not in t_norm:
                 return False
-            # No mezclar magnéticos/HE acá
             if any(w in t_norm for w in ("magnetico", "magnetic", "hall effect")) or re.search(r"\bhe\d*\b", t_norm):
                 return False
             return True
@@ -112,11 +118,28 @@ def parchear_filtro_hg():
                 "refrigeracion liquida", "refrigeración líquida", "aio"
             ))
 
-        return orig_coincide(query, t_low)
+        # GPUs con soporte para sufijos pegados (5070ti, 9070xt, etc.)
+        if "rtx" in q_low or "rx " in q_low:
+            if "5060 ti 16gb" in q_low:
+                return "5060" in t_norm and "ti" in t_norm and "16gb" in t_norm
+            if "super" in q_low:
+                base_num = q_low.split()[1]
+                return base_num in t_norm and "super" in t_norm
+            if "ti" in q_low:
+                base_num = q_low.split()[1]
+                return base_num in t_norm and "ti" in t_norm and "16gb" not in t_norm
+            if "xt" in q_low:
+                base_num = q_low.split()[1]
+                return base_num in t_norm and "xt" in t_norm
+            if any(x in q_low for x in ("4060", "4070", "5060", "5070", "9050", "9060", "9070")):
+                base_num = q_low.split()[1]
+                return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt", "xtx"))
+
+        return orig_coincide(q_low, t_norm)
 
     def nuevo_buscar_hardgamers(session, query, precio_tope):
         q_low = query.strip().lower()
-        max_paginas = 2 if ("teclado" in q_low or "water" in q_low or "refrigeracion" in q_low) else 1
+        max_paginas = 3 if ("teclado" in q_low or "water" in q_low or "refrigeracion" in q_low) else 1
         encontrados = []
         vistos_uid = set()
 
