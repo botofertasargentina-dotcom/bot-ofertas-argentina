@@ -27,15 +27,18 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.22 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.23 (ANTI-HUMO + COMP OK)
 # ==============================================================================
 DESCUENTO_MINIMO = 50               # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60 # Sin comparable: exige >=60% OFF real
 DESCUENTO_MIN_SIN_COMP_ELECTRO = 55 # Sin comparable en retail electro: exige >=55% OFF real
 DESCUENTO_MIN_LISTA_INFLADA = 65    # Marcas/tiendas con lista inflada (Liliana, etc.): >=65% OFF sin comp
 DESCUENTO_MAXIMO = 93               # Hasta 93% para errores reales de carga
-DESCUENTO_MIN_ACCESORIOS_ROPA = 65  # Gorras, medias, remeras, accesorios: mínimo 65% OFF
+DESCUENTO_MIN_ACCESORIOS_ROPA = 65  # Gorras, medias, remeras, blusas, accesorios: mínimo 65% OFF
 DESCUENTO_MIN_CALZADO_BOTINES = 60  # Botines: mínimo 60% OFF
+DESCUENTO_MIN_CALZADO_SECUNDARIO = 65 # Botas y calzado de marca secundaria: mínimo 65% OFF
+DESCUENTO_MIN_SMARTWATCH = 60       # Smartwatches y relojes inteligentes: mínimo 60% OFF
+DESCUENTO_MIN_MAQUILLAJE_SET = 65   # Sets de maquillaje, brochas y cosmética no-skincare: mínimo 65% OFF
 DESCUENTO_MIN_JUGUETES_NO_TOP = 65  # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
 DESCUENTO_MIN_TIENDA_LUJO = 75      # La Martina / indumentaria cara: solo bugs o liquidación >=75% OFF
 DESCUENTO_MIN_SUPERMERCADO = 75     # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
@@ -362,7 +365,7 @@ PALABRAS_ROPA_ACCESORIOS = (
     "gorra", "media", "medias", "soquete", "remera", "camiseta", "musculosa",
     "short", "bermuda", "buzo", "campera", "pantalon", "pantalón", "calza",
     "jogging", "mochila", "bolso", "riñonera", "guante", "pelota", "chomba",
-    "sweater", "pullover", "jean", "conjunto", "blazer", "saco", "camisa",
+    "sweater", "pullover", "jean", "conjunto", "blazer", "saco", "camisa", "blusa",
 )
 
 PALABRAS_NINOS = (
@@ -461,7 +464,7 @@ TIENDAS_VTEX = [
     {"nombre": "Batistella", "url": "https://www.batistella.com.ar", "grupo": "batistella", "rubro": "deportes", "escanear": True},
     {"nombre": "Juleriaque", "url": "https://www.juleriaque.com.ar", "grupo": "juleriaque", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Perfumerías Rouge", "url": "https://www.perfumeriasrouge.com", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "beauty24", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Simplicity", "url": "https://www.simplicity.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Get The Look", "url": "https://www.getthelook.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": False},
     {"nombre": "Farmacity", "url": "https://www.farmacity.com", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
@@ -503,6 +506,7 @@ PALABRAS_EXCLUIDAS_GLOBAL = (
     "sticker", "calcomania", "templado", "vidrio templado", "carcasa",
     "protector de pantalla", "film", "correa para", "estuche para",
     "repuesto", "accesorio para", "cable usb", "adaptador", "soporte para",
+    "porta celular", "portacelular", "soporte celular",
     "control remoto", "bolsa para", "filtro para", "cuchilla de repuesto",
     "anaquel", "estante", "burlete", "cajon para", "cajón para", "bandeja para",
     "cartucho", "toner", "tóner", "resma", "muestra", "sample", "vial",
@@ -807,10 +811,12 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
     inicio_b = " ".join(titulo_b.lower().split()[:3])
     if tiene(inicio_b, PALABRAS_EXCLUIDAS_GLOBAL):
         return False
+    marca_coincide = False
     if marca_a and marca_b:
         ma_low, mb_low = marca_a.lower().strip(), marca_b.lower().strip()
         if ma_low != mb_low and ma_low not in mb_low and mb_low not in ma_low:
             return False
+        marca_coincide = True
 
     ta_low, tb_low = titulo_a.lower(), titulo_b.lower()
     if any(w in ta_low for w in PALABRAS_SODIMM) != any(w in tb_low for w in PALABRAS_SODIMM):
@@ -837,7 +843,8 @@ def coincide_producto(titulo_a, titulo_b, marca_a="", marca_b=""):
 
     if not pal_a or not pal_b:
         return False
-    return len(pal_a & pal_b) / len(pal_a | pal_b) >= 0.32
+    umbral = 0.26 if marca_coincide else 0.32
+    return len(pal_a & pal_b) / len(pal_a | pal_b) >= umbral
 
 
 def es_seller_escrutinio(seller_name):
@@ -989,8 +996,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
     return None
 
 
-def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
-    if diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=0):
+    if cant_grupos >= 2 and diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
         return False
     t = normalizar_texto(titulo)
     if "lavarropas" in t and "lavasecarropas" not in t and precio > 850_000:
@@ -1000,7 +1007,12 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
     if any(w in t for w in ("sommier", "colchon", "colchón")) and not any(
         w in t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector")
     ):
-        es_1_plaza = any(w in t for w in ("1 plaza", "una plaza", "1pl", "80x190", "80 x 190", "90x190", "90 x 190", "100x190", "100 x 190"))
+        es_1_plaza = any(
+            w in t for w in (
+                "1 plaza", "una plaza", "1pl", "1 plaza y media", "plaza y media",
+                "80x190", "80 x 190", "90x190", "90 x 190", "100x190", "100 x 190",
+            )
+        )
         if es_1_plaza and precio > 280_000:
             return True
         if precio > 480_000:
@@ -1394,12 +1406,10 @@ def comparar_en_competencia_vtex(
         consultar_tanda(otras_tiendas, params_ref, True, 8.0)
 
     queries_txt = _queries_busqueda_competencia(titulo, marca)
-    if len(por_grupo) < MIN_GRUPOS_COMPARABLES and queries_txt:
+    if queries_txt:
         if not por_grupo:
             metodo = "similar"
         for q_txt in queries_txt:
-            if len(por_grupo) >= MIN_GRUPOS_COMPARABLES:
-                break
             params_q = {"ft": q_txt, "_from": 0, "_to": 6}
             consultar_tanda(otras_tiendas, params_q, True, 8.0)
 
@@ -1863,13 +1873,22 @@ def evaluar_lote_productos(
             else:
                 desc_min_req = DESCUENTO_MINIMO
 
-            es_botin = "botin" in info["titulo"].lower() or "botín" in info["titulo"].lower()
+            tit_low = info["titulo"].lower()
+            es_botin = "botin" in tit_low or "botín" in tit_low
+            es_smartwatch = any(w in tit_low for w in ("smartwatch", "reloj inteligente"))
+            es_maquillaje_set = any(w in tit_low for w in ("makeup set", "make up set", "set de maquillaje", "brocha", "brush"))
             es_juguete_no_top = rubro == "jugueteria" and not any(
-                m in f"{info['titulo']} {info['marca']}".lower()
+                m in f"{tit_low} {info['marca'].lower()}"
                 for m in (MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA)
             )
             if es_botin:
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_CALZADO_BOTINES)
+            if es_calz_sec:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_CALZADO_SECUNDARIO)
+            if es_smartwatch:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_SMARTWATCH)
+            if es_maquillaje_set:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_MAQUILLAJE_SET)
             if es_juguete_no_top:
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_JUGUETES_NO_TOP)
 
@@ -1943,7 +1962,7 @@ def evaluar_lote_productos(
                     marcar_visto(vistos, uid, TTL_DESCARTADO, precio=precio_real)
                 continue
 
-            if es_relacion_calidad_precio_absurda(info["titulo"], precio_real, diff_comp=diff_comp):
+            if es_relacion_calidad_precio_absurda(info["titulo"], precio_real, diff_comp=diff_comp, cant_grupos=cant_grupos):
                 stats["falso_desc"] += 1
                 marcar_visto(vistos, uid, TTL_DESCARTADO, precio=precio_real)
                 log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "calidad_precio_absurda")
@@ -2302,7 +2321,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.22 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.23 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2361,7 +2380,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.22")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.23")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
