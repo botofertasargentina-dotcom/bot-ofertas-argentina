@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.27 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.28 (ANTI-HUMO + COMP OK)
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -52,6 +52,10 @@ DESCUENTO_MIN_AUTOS_ESCALA = 55       # Autos a escala (Hot Wheels, Bburago, Mai
 DESCUENTO_MIN_PERFUME = 50            # Perfumes de marca top: mínimo 50% OFF
 DESCUENTO_MIN_SKINCARE = 55           # Skincare / dermocosmética facial de marca TOP: mínimo 55% OFF
 DESCUENTO_MIN_FARMACIA_RESTO = 65     # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
+DESCUENTO_MIN_ESMALTES_UNAS = 75      # Esmaltes, uñas, semipermanente, manicura: mínimo 75% OFF
+DESCUENTO_MIN_BANDAS_FITNESS = 75     # Tubos de resistencia, tiraband, bandas elásticas: mínimo 75% OFF
+DESCUENTO_MIN_MOCHILAS = 75           # Mochilas escolares / infantiles: mínimo 75% OFF
+DESCUENTO_MIN_PARLANTE_TORRE = 85     # Parlantes torre / bafles sin comparable: mínimo 85% OFF
 PRECIO_MINIMO_ARS = 3500              # Permite gangas reales de ticket bajo
 PRECIO_MINIMO_CONSTRUCCION = 15000    # Piso más alto para cerámicas, ladrillos, placas y similares
 PRECIO_TICKET_ALTO_MIN = 20000        # Debajo de $20.000 exige ganga extrema
@@ -92,6 +96,17 @@ GRUPOS_RETAIL_ELECTRO = {
     "castillo", "maxihogar", "coppel", "toledo",
     "authogar", "saturnohogar",
 }
+
+# Búsquedas directas por palabra clave (agarra ofertas aunque tengan poco % OFF en lista)
+QUERIES_DIRECTAS_ELECTRO = (
+    ("heladera inverter", "OrderByPriceASC"),
+    ("lavasecarropas", "OrderByPriceASC"),
+    ("cocina", "OrderByPriceASC"),
+    ("aire inverter", "OrderByPriceASC"),
+)
+QUERIES_DIRECTAS_DEPORTES = (
+    ("zapatilla", "OrderByBestDiscountDESC"),
+)
 
 # Límites y alcance
 MAX_ALERTAS_POR_TIENDA = 5
@@ -200,10 +215,16 @@ def _get_fravega_json(url, params=None, timeout=10):
     return None
 
 
-def enviar_telegram_seguro(mensaje, intentos=3):
+def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     for i in range(intentos):
         try:
-            enviar_telegram(mensaje)
+            if foto:
+                try:
+                    enviar_telegram(mensaje, foto=foto)
+                except TypeError:
+                    enviar_telegram(mensaje)
+            else:
+                enviar_telegram(mensaje)
             return True
         except Exception as e:
             if i == intentos - 1:
@@ -337,6 +358,20 @@ PALABRAS_BLANQUERIA = (
 
 PALABRAS_TRIMMERS = (
     "trimmer", "patillera", "maquina de corte", "máquina de corte", "clipper",
+)
+
+PALABRAS_ESMALTES_UNAS = (
+    "esmalte", "esmaltes", "semipermanente", "manicura", "manicuría",
+    "uñas", "unas", "gel on off", "cabina uv", "cabina led",
+)
+
+PALABRAS_BANDAS_FITNESS = (
+    "tubo de resistencia", "tiraband", "banda elastica", "banda elástica",
+    "banda de resistencia", "bandas de resistencia", "liga de resistencia",
+)
+
+PALABRAS_PARLANTE_TORRE = (
+    "torre", "tower", "bafle",
 )
 
 MARCAS_COLECCIONABLES = (
@@ -841,7 +876,7 @@ def normalizar_texto(titulo):
     t = re.sub(r"(\d+)\s*(gb|tb|mb|ml|gr|g)\b(?!it)", r"\1\2", t)
     t = re.sub(r"(\d+)\s*(?:pulgadas|pulg|pul|\"|'')\b", r"\1pulg", t)
     t = re.sub(r'(\d+)"', r"\1pulg", t)
-    t = re.sub(r"(\d+)\s*(watts|watt|w|fg|frigorias|btu|litros|lts|lt|hz)\b", r"\1\2", t)
+    t = re.sub(r"(\d+)\s*(watts|watt|w|fg|frigorias|frigorías|btu|litros|lts|lt|hz)\b", r"\1\2", t)
     return t
 
 
@@ -963,16 +998,22 @@ def detectar_precio_target(titulo, precio, categoria=""):
     t = normalizar_texto(titulo)
     tc = normalizar_texto(f"{titulo} {categoria}")
 
-    # 1. Heladeras (excluye anaqueles, estantes, repuestos, fundas, juguetes)
-    if "heladera" in t and not any(
+    # 1. Heladeras / Frigobar / Bajo mesada (excluye anaqueles, estantes, repuestos, fundas, juguetes)
+    if ("heladera" in t or "frigobar" in tc) and not any(
         w in tc for w in ("anaquel", "estante", "repuesto", "burlete", "cajon", "cajón", "funda", "iman", "imán", "juguete", "infantil")
     ):
-        m_litros = re.search(r"\b(\d{3})(?:lt|l|litros)?\b", t)
+        m_litros = re.search(r"\b(\d{2,3})(?:lt|l|litros)?\b", t)
         litros = int(m_litros.group(1)) if m_litros else 0
+
+        # Bajo mesada / frigobar >= 40L <= $200.000
+        if ("bajo mesada" in tc or "bajomesada" in tc or "frigobar" in tc) and litros >= 40 and precio <= 200_000:
+            return f"Frigobar / Bajo mesada {litros}L <= $200k"
+        # >300L No Frost Inverter <= $1.000.000 (prioridad)
         if "no frost" in tc and "inverter" in tc and litros >= 300 and precio <= 1_000_000:
             return "Heladera >300L No Frost Inverter <= $1M"
-        if litros >= 230 and "inverter" in tc and precio <= 600_000:
-            return "Heladera >=230L Inverter <= $600k"
+        # Inverter >= 250L <= $700.000
+        if litros >= 250 and "inverter" in tc and precio <= 700_000:
+            return "Heladera >=250L Inverter <= $700k"
         if litros >= 230 and precio <= 500_000:
             return "Heladera >=230L económica <= $500k"
 
@@ -999,7 +1040,18 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if es_marca_top and precio <= 550_000:
             return "Lavarropas marca top <= $550k"
 
-    # 4. Smart TV 4K / QLED por pulgadas
+    # 4. Cocinas <= $340.000 (excluye anafes, hornos sueltos, campanas, repuestos, juguetes)
+    if re.search(r"\bcocina\b", t) and not any(
+        w in tc for w in (
+            "anafe", "horno", "campana", "extractor", "purificador", "repuesto",
+            "juguete", "infantil", "kit", "combo", "mesada", "mueble", "bajo mesada",
+            "alacena", "isla", "griferia", "grifería", "bacha", "tabla", "balanza",
+            "robot", "utensilio", "sarten", "sartén", "olla", "cuchillo", "cortina",
+        )
+    ) and precio <= 340_000:
+        return "Cocina <= $340k"
+
+    # 5. Smart TV 4K / QLED por pulgadas
     if any(w in t for w in ("tv", "televisor", "smart tv")) and not any(w in tc for w in ("soporte", "control", "rack", "mesa")):
         es_4k = any(w in tc for w in ("4k", "uhd", "qled", "oled", "miniled", "mini led"))
         es_qled = any(w in tc for w in ("qled", "oled", "miniled", "mini led"))
@@ -1019,7 +1071,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if pulg >= 50 and precio <= 500_000:
                 return f"TV {pulg}\" 4K <= $500k"
 
-    # 5. Sommier 2+ plazas
+    # 6. Sommier 2+ plazas
     if "sommier" in t and not any(
         w in tc for w in (
             "respaldo", "cabecera", "almohada", "sabana", "sábana",
@@ -1030,16 +1082,21 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")) and precio <= 300_000:
             return "Sommier 2+ plazas <= $300k"
 
-    # 6. Aire Split Inverter <= $680.000
-    if "aire acondicionado" in tc and "inverter" in tc and precio <= 680_000:
-        return "Aire Split Inverter <= $680k"
+    # 7. Aire Split Inverter (>= 3000 fg <= $750k, general <= $680k)
+    if "aire acondicionado" in tc and "inverter" in tc:
+        m_fg = re.search(r"\b(\d{4})fg\b", t)
+        fg = int(m_fg.group(1)) if m_fg else 0
+        if fg >= 3000 and precio <= 750_000:
+            return f"Aire Split Inverter {fg}fg <= $750k"
+        if precio <= 680_000:
+            return "Aire Split Inverter <= $680k"
 
-    # 7. Freidora de aire >=6L <= $90.000
+    # 8. Freidora de aire >=6L <= $90.000
     if any(w in tc for w in ("freidora de aire", "airfryer", "air fryer")) and precio <= 90_000:
         if any(w in t for w in ("6lt", "6.5lt", "7lt", "7.5lt", "8lt", "9lt", "doble")):
             return "Airfryer >=6L <= $90k"
 
-    # 8. Pañales pack grande (>=48u y <= $220 c/u)
+    # 9. Pañales pack grande (>=48u y <= $220 c/u)
     if any(w in tc for w in ("pañal", "panal", "pañales")):
         m_u = re.search(r"\b(\d{2,3})\s*(?:u|ud|un|unid|unidades)\b", t)
         if m_u:
@@ -1047,11 +1104,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if cant >= 48 and (precio / cant) <= 220:
                 return f"Pañales {cant}u <= $220 c/u"
 
-    # 9. Zapatillas Marca Top adulto <= $50.000
+    # 10. Zapatillas Marca Top adulto <= $50.000
     if "zapatilla" in t and not es_calzado_o_ropa_ninos(titulo, categoria) and any(m in t for m in MARCAS_CALZADO_TOP) and precio <= 50_000:
         return "Zapatillas marca top <= $50k"
 
-    # 10. Bicicletas SOLO Rodado 29
+    # 11. Bicicletas SOLO Rodado 29
     if "bicicleta" in tc:
         es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b", t))
         if es_r29:
@@ -1061,7 +1118,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if precio <= 220_000:
                 return "Bicicleta R29 <= $220k"
 
-    # 11. Tablets
+    # 12. Tablets
     if "tablet" in tc or "ipad" in tc:
         if any(m in tc for m in MARCAS_TABLET_TOP):
             tiene_8gb_plus = bool(re.search(r"\b(?:8|12|16)gb\b", t))
@@ -1304,12 +1361,14 @@ def obtener_subcategorias(session, base_url):
     return cats
 
 
-def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDiscountDESC"):
+def buscar_vtex(session, base_url, desde, hasta, fq=None, ft=None, orden="OrderByBestDiscountDESC"):
     base = base_url.rstrip("/")
     url = f"{base}/api/catalog_system/pub/products/search"
     params = {"_from": desde, "_to": hasta, "O": orden}
     if fq:
         params["fq"] = fq
+    if ft:
+        params["ft"] = ft
 
     if "fravega.com" in base_url:
         data = _get_fravega_json(url, params=params, timeout=10)
@@ -1327,7 +1386,7 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
     except (requests.RequestException, ValueError):
         pass
 
-    if not fq:
+    if not fq and not ft:
         try:
             page = (desde // 50) + 1
             sort_map = {
@@ -1410,12 +1469,10 @@ def _queries_busqueda_competencia(titulo, marca, rubro=""):
         limpio = re.sub(r"[^a-záéíóúñü0-9\s]", " ", normalizar_texto(titulo))
         pals = [p for p in limpio.split() if len(p) > 1 and p not in PALABRAS_RUIDO_QUERY_PERFUME and p not in STOPWORDS]
         if marca_clean and pals:
-            # evitar repetir la marca si ya está al inicio
             sin_marca = [p for p in pals if p not in marca_clean.split()]
             if sin_marca:
                 queries.append(f"{marca_clean} {' '.join(sin_marca[:2])}")
-                if len(sin_marca) >= 1:
-                    queries.append(f"{marca_clean} {sin_marca[0]}")
+                queries.append(f"{marca_clean} {sin_marca[0]}")
         if len(pals) >= 2:
             q_p = " ".join(pals[:3])
             if q_p not in queries:
@@ -1566,6 +1623,14 @@ def comparar_en_competencia_vtex(
             texto = f"\n📉 Caída fuerte vs historial propio · <b>{descuento_tienda}% OFF</b> sobre lista"
             return True, texto, descuento_tienda, cant_grupos, max(0, round(precio_lista - precio_oferta)) if precio_lista > precio_oferta else 0
 
+        tit_low = titulo.lower()
+        if any(w in tit_low for w in PALABRAS_PARLANTE_TORRE) and descuento_tienda < DESCUENTO_MIN_PARLANTE_TORRE:
+            log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, "parlante_torre_sin_comp")
+            return False, "", 0, cant_grupos, 0
+        if "mochila" in tit_low and precio_oferta > 20_000:
+            log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, "mochila_cara_sin_comp")
+            return False, "", 0, cant_grupos, 0
+
         es_oficial = tienda_actual_info["nombre"] in TIENDAS_OFICIALES_MARCA
         es_coleccionable = rubro_actual == "jugueteria" and any(
             m in f"{titulo} {marca}".lower() for m in (MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA)
@@ -1688,7 +1753,6 @@ def extraer_talle_item(item, titulo_base):
             if v and len(v) <= 10:
                 return v
 
-    # revisar variaciones embebidas en el SKU
     for v_name in (item.get("variations") or []):
         if any(k in str(v_name).lower() for k in ("talle", "talla", "size", "num")):
             vals = item.get(v_name)
@@ -1866,7 +1930,7 @@ def enviar_alerta_telegram(alerta):
         f"🔗 <a href='{link_seguro}'>Ver en {html.escape(nombre_tienda)}</a>\n"
         f"🔎 Chequear afuera: <a href='{link_ml}'>Mercado Libre</a> · <a href='{link_google}'>Google Shopping</a>"
     )
-    enviar_telegram_seguro(mensaje)
+    enviar_telegram_seguro(mensaje, foto=info.get("imagen") or None)
 
 
 def enviar_resumen_2x1(vistos):
@@ -1969,7 +2033,6 @@ def evaluar_lote_productos(
             tit_low = info["titulo"].lower()
             tc_low = f"{tit_low} {info['categoria'].lower()}"
 
-            # Piso más alto para materiales de construcción / cerámica / ladrillo / etc. (Easy y similares)
             es_construccion = any(w in tc_low for w in PALABRAS_CONSTRUCCION_EASY)
             if es_construccion and info["precio"] < PRECIO_MINIMO_CONSTRUCCION:
                 stats["desc_bajo"] += 1
@@ -1988,6 +2051,9 @@ def evaluar_lote_productos(
             es_blanqueria = any(w in tc_low for w in PALABRAS_BLANQUERIA)
             es_nespresso = "nespresso" in tit_low
             es_trimmer = any(w in tit_low for w in PALABRAS_TRIMMERS)
+            es_esmalte = any(w in tc_low for w in PALABRAS_ESMALTES_UNAS)
+            es_banda_fit = any(w in tc_low for w in PALABRAS_BANDAS_FITNESS)
+            es_mochila = "mochila" in tc_low
             es_ticket_bajo = info["precio"] < PRECIO_TICKET_ALTO_MIN
 
             if es_tienda_lujo:
@@ -2017,6 +2083,12 @@ def evaluar_lote_productos(
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_NESPRESSO)
             if es_trimmer:
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_TRIMMERS)
+            if es_esmalte:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_ESMALTES_UNAS)
+            if es_banda_fit:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_BANDAS_FITNESS)
+            if es_mochila:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_MOCHILAS)
 
             es_botin = "botin" in tit_low or "botín" in tit_low
             es_smartwatch = any(w in tit_low for w in ("smartwatch", "reloj inteligente"))
@@ -2051,7 +2123,7 @@ def evaluar_lote_productos(
                 DETECTAR_BUGS_PRECIO and ref_hist > 0 and info["precio"] <= (ref_hist * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion and not es_esmalte and not es_banda_fit
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -2190,6 +2262,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     nombre = tienda_info["nombre"]
     base_url = tienda_info["url"]
     rubro = tienda_info["rubro"]
+    grupo = tienda_info["grupo"]
     session = get_thread_session()
     candidatos_tienda = []
     enviadas_instantaneas = [0]
@@ -2206,6 +2279,31 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     fin_tienda = min(_deadline, time.time() + SEGUNDOS_POR_TIENDA)
     stats["fin"] = fin_tienda
 
+    # 1) Búsquedas directas por palabra clave (lavasecarropas, heladeras inverter, cocinas, aires, zapatillas)
+    if rubro == "electro" and grupo in GRUPOS_RETAIL_ELECTRO:
+        for q_ft, q_ord in QUERIES_DIRECTAS_ELECTRO:
+            if time.time() > fin_tienda or enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA:
+                break
+            productos = buscar_vtex(session, base_url, 0, 29, ft=q_ft, orden=q_ord)
+            if productos:
+                evaluar_lote_productos(
+                    session, comp_executor, tienda_info, productos, vistos, historial,
+                    candidatos_tienda, enviadas_instantaneas, stats, orden="CATEGORIA"
+                )
+            time.sleep(PAUSA_ENTRE_REQUESTS)
+    elif rubro == "deportes":
+        for q_ft, q_ord in QUERIES_DIRECTAS_DEPORTES:
+            if time.time() > fin_tienda or enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA:
+                break
+            productos = buscar_vtex(session, base_url, 0, 49, ft=q_ft, orden=q_ord)
+            if productos:
+                evaluar_lote_productos(
+                    session, comp_executor, tienda_info, productos, vistos, historial,
+                    candidatos_tienda, enviadas_instantaneas, stats, orden="CATEGORIA"
+                )
+            time.sleep(PAUSA_ENTRE_REQUESTS)
+
+    # 2) Barrido global rotado
     turno = obtener_turno_tienda(turnos, base_url)
     ordenes_rotadas = ORDENES_GLOBALES[turno % len(ORDENES_GLOBALES):] + ORDENES_GLOBALES[:turno % len(ORDENES_GLOBALES)]
     for orden in ordenes_rotadas:
@@ -2224,6 +2322,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial)
             time.sleep(PAUSA_ENTRE_REQUESTS)
 
+    # 3) Subcategorías rotadas
     palabras_r = RUBROS_FILTRO.get(rubro, ())
     subcats = obtener_subcategorias(session, base_url)
     subcats.sort(key=lambda c: any(r in c["name"].lower() for r in palabras_r), reverse=True)
@@ -2494,7 +2593,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.27 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.28 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2559,7 +2658,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.27")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.28")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
