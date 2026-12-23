@@ -2291,6 +2291,12 @@ def ejecutar_tiendas():
     except Exception as e:
         print(f"   ⚠️ Error en HardGamers: {e}")
 
+    try:
+        from tiendanube import ejecutar_tiendanube
+        alertas_totales += ejecutar_tiendanube(vistos, historial)
+    except Exception as e:
+        print(f"   ⚠️ Error en Tiendanube: {e}")
+
     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
     guardar_json_atomico(ARCHIVO_TURNOS, turnos)
