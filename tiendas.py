@@ -19,18 +19,20 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.15 (FILTRO ESTRICTO)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.16 (ANTI-HUMO ESTRICTO)
 # ==============================================================================
 DESCUENTO_MINIMO = 45              # Mínimo % sobre ListPrice (solo ofertas fuertes)
 DESCUENTO_MAXIMO = 93              # Hasta 93% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 65 # Gorras, medias, remeras, accesorios: mínimo 65% OFF
+DESCUENTO_MIN_TIENDA_LUJO = 75     # La Martina / indumentaria cara: solo bugs o liquidación >=75% OFF
 DESCUENTO_MIN_SUPERMERCADO = 75    # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
 DESCUENTO_MIN_PANALES = 55         # Pañales (solo packs grandes >=48u): mínimo 55% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 55    # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
 DESCUENTO_MIN_PERFUME = 45         # Perfumes de marca top: mínimo 45% OFF
-DESCUENTO_MIN_SKINCARE = 50        # Skincare / dermocosmética facial de marca: mínimo 50% OFF
-DESCUENTO_MIN_FARMACIA_RESTO = 65  # Maquillaje, mascarillas pelo, jabones, higiene: mínimo 65% OFF
-PRECIO_MINIMO_ARS = 8000           # Piso mínimo general en ARS (evita fideos/sopas de $2.000)
+DESCUENTO_MIN_SKINCARE = 50        # Skincare / dermocosmética facial de marca TOP: mínimo 50% OFF
+DESCUENTO_MIN_FARMACIA_RESTO = 65  # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
+PRECIO_MINIMO_ARS = 3500           # Permite gangas reales de ticket bajo (ej: mousepad MSI $20k -> $4k)
+PRECIO_TICKET_ALTO_MIN = 15000     # Debajo de $15.000 exige ganga extrema (>=70% OFF o >=55% abajo afuera)
 PRECIO_LISTA_MAXIMO = 40_000_000   # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
@@ -46,16 +48,18 @@ SELLERS_ESCRUTINIO = ("ecomodico",)
 FACTOR_COMPETENCIA_ESCRUTINIO = 0.65  # Debe estar >=35% abajo del menor precio afuera
 
 # Tiendas oficiales de marca (únicas habilitadas para pasar sin 2 comparables)
+# Nota: Se excluyen tiendas con listas muy infladas como La Martina o Liliana
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
-    "Liliana", "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
-    "Samsung Store", "La Martina",
+    "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
+    "Samsung Store",
 }
+TIENDAS_LUJO_SOLO_BUG = {"La Martina"}
 DESC_EXCLUSIVO_OFICIAL = 60        # >=60% OFF en tienda oficial de marca pasa sin 2 comparables
 DESC_EXCLUSIVO_JUGUETERIA = 60     # >=60% OFF en coleccionables originales pasa sin 2 comparables
 
 # Límites y alcance
-MAX_ALERTAS_POR_TIENDA = 5         # Máximo 5 verdaderas bombas por tienda (menos ruido)
+MAX_ALERTAS_POR_TIENDA = 5         # Máximo 5 verdaderas bombas por tienda
 UMBRAL_SALIDA_DIRECTA = 45         # % abajo del menor precio afuera -> sale directo
 
 PAGINAS_GLOBALES = 8               # 8 x 50 = 400 productos por orden global
@@ -76,7 +80,7 @@ FACTOR_COMPETENCIA = 0.70               # Al menos 30% MÁS BARATO que el MENOR 
 FACTOR_TARGET_COMPETENCIA = 0.92        # En Precio Target: confirma que sea <=92% del mínimo afuera
 
 # --- VÁLVULA DE ESCAPE POR DESCUENTO REAL ---
-ESCAPE_DESCUENTO_REAL_PCT = 45     # Si está >=45% abajo del mínimo afuera, pasa siempre
+ESCAPE_DESCUENTO_REAL_PCT = 50     # Si está >=50% abajo del mínimo afuera, pasa siempre
 
 # --- CONCURRENCIA Y TIMINGS ---
 MAX_WORKERS_TIENDAS = 4
@@ -148,9 +152,12 @@ HG_BUSQUEDAS = [
     ("gabinete mesh", 65_000, "Gabinete Mesh + Fans <= $65k"),
     ("teclado mecanico", 35_000, "Teclado mecánico <= $35k"),
     ("teclado magnetico", 75_000, "Teclado magnético <= $75k"),
-    ("mouse 3395", 90_000, "Mouse sensor top <= $90k"),
-    ("mouse 3950", 90_000, "Mouse sensor top <= $90k"),
-    ("router wifi 6", 90_000, "Router Wi-Fi 6 <= $90k"),
+    ("mouse 3395se", 35_000, "Mouse PAW3395SE <= $35k"),
+    ("mouse 3395", 85_000, "Mouse sensor top <= $85k"),
+    ("mouse 3950", 85_000, "Mouse sensor top <= $85k"),
+    ("router ax1500", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
+    ("router ax1800", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
+    ("router ax3000", 75_000, "Router Wi-Fi 6 AX3000+ <= $75k"),
 ]
 
 HG_EXCLUIR = (
@@ -201,7 +208,7 @@ MARCAS_PERFUMES_TOP = (
     "chloé", "hermes", "hermès", "creed", "acqua di parma",
 )
 
-# Solo dermocosmética / skincare de marca real (excluye Hair Food / cremas de pelo comunes)
+# Solo dermocosmética / skincare de marca real (excluye solares genéricos FPS15 y Hair Food)
 MARCAS_SKINCARE_TOP = (
     "la roche", "la roche-posay", "vichy", "eucerin", "cerave", "isdin",
     "bioderma", "avene", "avène", "cetaphil", "neutrogena", "dermaglos",
@@ -239,7 +246,7 @@ PALABRAS_ROPA_ACCESORIOS = (
     "gorra", "media", "medias", "soquete", "remera", "camiseta", "musculosa",
     "short", "bermuda", "buzo", "campera", "pantalon", "pantalón", "calza",
     "jogging", "mochila", "bolso", "riñonera", "guante", "pelota", "chomba",
-    "sweater", "pullover", "jean", "conjunto",
+    "sweater", "pullover", "jean", "conjunto", "blazer", "saco", "camisa",
 )
 
 TIENDAS_SUPERMERCADO = {"Carrefour", "Jumbo", "Disco", "Vea", "Día", "MasOnline", "Toledo"}
@@ -269,7 +276,7 @@ PALABRAS_CONSUMO_SUPER = (
 )
 
 # ==============================================================================
-# REGLAS DE VALOR POR TIER (NOTEBOOKS) Y SEÑALES DE BUENA COMPRA
+# REGLAS DE VALOR POR TIER (NOTEBOOKS, CELULARES, ELECTRO/HOGAR)
 # ==============================================================================
 REGLAS_NOTEBOOK_MAX = {
     "celeron": 300_000,
@@ -728,6 +735,8 @@ def extraer_cupon_teaser(oferta):
     texto = json.dumps(teasers, ensure_ascii=False)
     m = re.search(r"(?:cup[oó]n|c[oó]digo)\s*[:\-]?\s*([A-Z0-9]{4,18})", texto, re.I)
     return m.group(1).upper() if m else None
+
+
 # ==============================================================================
 # DETECTOR DE "PRECIO TARGET / GANGA REAL" POR CATEGORÍA
 # ==============================================================================
@@ -809,9 +818,13 @@ def detectar_precio_target(titulo, precio):
         if any(w in t for w in ("mecanico", "mecánico")) and not es_magnetico and precio <= 35_000:
             return "Teclado mecánico <= $35k"
 
-    if "mouse" in t and any(w in t for w in ("3395", "3950", "3955", "paw3395", "paw3950", "paw3955", "focus pro", "hero 2")):
-        if precio <= 90_000:
-            return "Mouse sensor top <= $90k"
+    if "mouse" in t and "mousepad" not in t:
+        if any(w in t for w in ("3395se", "paw3395se")):
+            if precio <= 35_000:
+                return "Mouse PAW3395SE <= $35k"
+        elif any(w in t for w in ("3395", "3950", "3955", "paw3395", "paw3950", "paw3955", "focus pro", "hero 2")):
+            if precio <= 85_000:
+                return "Mouse sensor top <= $85k"
 
     if "monitor" in t:
         es_qhd = any(w in t for w in ("qhd", "1440p", "2k"))
@@ -874,28 +887,55 @@ def detectar_precio_target(titulo, precio):
         if precio <= 95_000:
             return "Headset gama media/alta <= $95k"
 
-    if "router" in t and any(w in t for w in ("wifi 6", "wi-fi 6", "ax1800", "ax3000", "ax5400")) and precio <= 90_000:
-        return "Router Wi-Fi 6 <= $90k"
+    if "router" in t:
+        if any(w in t for w in ("ax1500", "ax1800")) and precio <= 42_000:
+            return "Router Wi-Fi 6 AX1500/1800 <= $42k"
+        if any(w in t for w in ("ax3000", "ax5400", "ax6000")) and precio <= 75_000:
+            return "Router Wi-Fi 6 AX3000+ <= $75k"
 
     return None
 
 
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
+    """Bloquea productos con precio inflado respecto a su gama real, salvo caída extrema (>=50% abajo afuera)."""
     if diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
         return False
 
     t = normalizar_texto(titulo)
-    if not any(w in t for w in ("notebook", "laptop", "netbook", "chromebook")):
-        return False
 
-    if "rtx" in t and precio <= 1_500_000:
-        return False
-
-    for patron, tope in REGLAS_NOTEBOOK_MAX.items():
-        if re.search(rf"\b{re.escape(patron)}", t) and precio > tope:
+    # 1. Notebooks por procesador / RAM
+    if any(w in t for w in ("notebook", "laptop", "netbook", "chromebook")):
+        if "rtx" in t and precio <= 1_500_000:
+            return False
+        for patron, tope in REGLAS_NOTEBOOK_MAX.items():
+            if re.search(rf"\b{re.escape(patron)}", t) and precio > tope:
+                return True
+        if "4gb" in t and precio > 300_000:
             return True
 
-    if "4gb" in t and precio > 300_000:
+    # 2. Airfryers / freidoras de aire nunca > $120.000
+    if any(w in t for w in ("freidora de aire", "airfryer", "air fryer")) and precio > 120_000:
+        return True
+
+    # 3. Calefactores / estufas / ventiladores portátiles nunca > $45.000
+    if any(w in t for w in ("calefactor", "estufa", "convector", "caloventor", "vitroconvector", "ventilador")):
+        if "aire acondicionado" not in t and "split" not in t and precio > 45_000:
+            return True
+
+    # 4. Celulares gama entrada/media (128GB, 4GB/6GB RAM o modelos recortados S/Lite/C) nunca > $260.000
+    if any(w in t for w in ("celu", "celular", "smartphone", "motorola", "samsung", "xiaomi", "redmi", "tecno", "infinix", "tcl", "zte")):
+        if "iphone" not in t and "galaxy s" not in t and "razr" not in t and "edge" not in t:
+            es_recortado = (
+                "128gb" in t
+                or "6gb" in t
+                or "4gb" in t
+                or re.search(r"\b(?:30s|40s|50s|lite|a0\d|a1\d|a2\d|g0\d|g1\d|g2\d|e1\d|e2\d)\b", t)
+            )
+            if es_recortado and precio > 260_000:
+                return True
+
+    # 5. Routers Wi-Fi 6 de entrada (AX1500 / AX1800) nunca > $45.000
+    if "router" in t and any(w in t for w in ("ax1500", "ax1800")) and precio > 45_000:
         return True
 
     return False
@@ -909,10 +949,12 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
         bonus += 35
 
     if any(w in t for w in ("celu", "celular", "smartphone", "iphone", "motorola", "samsung", "xiaomi")):
-        if precio < 400_000:
+        if precio < 350_000:
             if "120hz" in t:
                 bonus += 20
-            if "8gb" in t:
+            if any(r in t for r in ("8gb", "12gb")):
+                bonus += 15
+            if "256gb" in t or "512gb" in t:
                 bonus += 15
             if any(p in t for p in BUENOS_PROCESADORES_CELU):
                 bonus += 15
@@ -992,14 +1034,16 @@ def es_auto_escala(titulo, marca=""):
 
 
 def clasificar_producto_perfumeria(titulo, categoria, marca=""):
-    """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, mascarillas capilares, jabón, higiene)."""
+    """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, solares sin marca top, capilar común)."""
     tcm = f"{titulo} {categoria} {marca}".lower()
     if any(w in tcm for w in PALABRAS_CAPILAR_COMUN):
+        return "resto"
+    if any(w in tcm for w in ("fps15", "fps 15", "fps20", "fps 20", "bronceador")):
         return "resto"
     if any(w in tcm for w in PALABRAS_PERFUMES) or any(m in tcm for m in MARCAS_PERFUMES_TOP):
         if "desodorante" not in tcm and "antitranspirante" not in tcm:
             return "perfume"
-    if any(m in tcm for m in MARCAS_SKINCARE_TOP) or any(w in tcm for w in PALABRAS_SKINCARE_FACIAL):
+    if any(m in tcm for m in MARCAS_SKINCARE_TOP):
         return "skincare"
     return "resto"
 
@@ -1199,6 +1243,7 @@ def comparar_en_competencia_vtex(
     rubro_actual = tienda_actual_info["rubro"]
     seller_low = str(seller_name or "").lower().strip()
     es_escrutinio = es_seller_escrutinio(seller_name)
+    es_ticket_bajo = precio_oferta < PRECIO_TICKET_ALTO_MIN
 
     otras_tiendas = [
         t for t in TIENDAS_VTEX
@@ -1266,8 +1311,9 @@ def comparar_en_competencia_vtex(
         descuento_tienda = round(((precio_lista - precio_oferta) / precio_lista) * 100) if precio_lista > precio_oferta else 0
         es_oficial = tienda_actual_info["nombre"] in TIENDAS_OFICIALES_MARCA
         es_jugueteria = rubro_actual == "jugueteria"
+        min_excl = 75 if es_ticket_bajo else DESC_EXCLUSIVO_OFICIAL
         if not es_escrutinio and not es_calz_sec and (
-            (es_oficial and descuento_tienda >= DESC_EXCLUSIVO_OFICIAL)
+            (es_oficial and descuento_tienda >= min_excl)
             or (es_jugueteria and descuento_tienda >= DESC_EXCLUSIVO_JUGUETERIA)
         ):
             etiqueta_excl = "tienda oficial" if es_oficial else "coleccionable/juguetería"
@@ -1287,6 +1333,9 @@ def comparar_en_competencia_vtex(
 
     if es_escrutinio:
         factor_req = min(FACTOR_COMPETENCIA_ESCRUTINIO, FACTOR_BUG_COMPETENCIA if es_modo_bug else 1.0)
+    elif es_ticket_bajo and not es_precio_target:
+        # Debajo de $15.000: solo gangas tipo Mousepad MSI $20k -> $4k (>=55% abajo del menor precio real afuera)
+        factor_req = 0.45
     elif es_modo_bug:
         factor_req = FACTOR_BUG_COMPETENCIA
     elif es_ropa_acc or es_calz_sec:
@@ -1647,6 +1696,7 @@ def evaluar_lote_productos(
         enviado_o_encolado = False
         try:
             tag_target = detectar_precio_target(info["titulo"], info["precio"])
+            es_tienda_lujo = nombre_tienda in TIENDAS_LUJO_SOLO_BUG
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
             es_calz_sec = es_calzado_marca_secundaria(info["titulo"], info["marca"])
             es_panales = es_panal(info["titulo"], info["categoria"])
@@ -1654,8 +1704,11 @@ def evaluar_lote_productos(
             es_auto = rubro == "jugueteria" and es_auto_escala(info["titulo"], info["marca"])
             tipo_perf = clasificar_producto_perfumeria(info["titulo"], info["categoria"], info["marca"]) if rubro == "perfumeria" else None
             es_perf_resto = tipo_perf == "resto"
+            es_ticket_bajo = info["precio"] < PRECIO_TICKET_ALTO_MIN
 
-            if es_super:
+            if es_tienda_lujo:
+                desc_min_req = DESCUENTO_MIN_TIENDA_LUJO
+            elif es_super:
                 desc_min_req = DESCUENTO_MIN_SUPERMERCADO
             elif es_panales:
                 desc_min_req = DESCUENTO_MIN_PANALES
@@ -1672,12 +1725,16 @@ def evaluar_lote_productos(
             else:
                 desc_min_req = DESCUENTO_MINIMO
 
+            # Debajo de $15.000 exige mínimo 70% OFF (ej: mousepad MSI $20k -> $4k = 80% OFF)
+            if es_ticket_bajo and not tag_target:
+                desc_min_req = max(desc_min_req, 70)
+
             es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO
             es_caida_hist = bool(
                 DETECTAR_BUGS_PRECIO and previo_ult and info["precio"] <= (previo_ult * CAIDA_HISTORIAL_BUG)
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -1731,7 +1788,7 @@ def evaluar_lote_productos(
             if es_relacion_calidad_precio_absurda(info["titulo"], precio_real, diff_comp=diff_comp):
                 stats["falso_desc"] += 1
                 marcar_visto(vistos, uid, TTL_DESCARTADO)
-                log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "notebook_inflada")
+                log_csv(uid, nombre_tienda, rubro, info["titulo"], precio_real, 0, cant_grupos, "calidad_precio_absurda")
                 continue
 
             estado_link = link_valido(session, base_url, info["link"])
@@ -1895,7 +1952,13 @@ def _hg_coincide_categoria(query, t_low):
     if "teclado" in query:
         return "teclado" in t_norm
     if "mouse" in query:
-        return "mouse" in t_norm
+        if "mouse" not in t_norm or "mousepad" in t_norm:
+            return False
+        if "3395se" in query:
+            return "3395se" in t_norm
+        if "3395" in query:
+            return "3395" in t_norm and "3395se" not in t_norm
+        return True
     if "router" in query:
         return "router" in t_norm
     return True
@@ -2035,7 +2098,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.15 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.16 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -2080,7 +2143,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.15")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.16")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
