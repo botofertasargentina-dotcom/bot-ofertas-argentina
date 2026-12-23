@@ -1956,7 +1956,13 @@ def evaluar_lote_productos(
                     persistir_alerta_enviada(alerta, vistos, historial)
                     enviadas_instantaneas[0] += 1
                     enviado_o_encolado = True
-                    print(f"   📤 ENVIADA ({nombre_tienda}): {info['titulo'][:40]} | -{diff_comp}% vs ref", flush=True)
+                    motivo_log = "TARGET" if tag_target else ("BUG" if es_modo_bug else "OK")
+                    print(
+                        f"   📤 ENVIADA ({nombre_tienda}) [{motivo_log}]: {info['titulo'][:40]} | "
+                        f"{pesos(precio_real)} (lista {pesos(info['precio_lista'])}) | "
+                        f"-{diff_comp}% vs ref | {cant_grupos} comp",
+                        flush=True,
+                    )
                     time.sleep(PAUSA_ENTRE_ALERTAS)
                 except Exception as e:
                     print(f"   ⚠️ Error Telegram ({uid}): {e}", flush=True)
@@ -1976,7 +1982,13 @@ def despachar_cola(candidatos, enviadas, vistos, historial):
                 enviar_alerta_telegram(alerta)
                 persistir_alerta_enviada(alerta, vistos, historial)
                 enviadas[0] += 1
-                print(f"   📤 ENVIADA ({alerta['tienda']}): {alerta['info']['titulo'][:40]}", flush=True)
+                motivo_log = "TARGET" if alerta.get("tag_target") else ("BUG" if alerta.get("es_bug") else "OK")
+                print(
+                    f"   📤 ENVIADA ({alerta['tienda']}) [{motivo_log}]: {alerta['info']['titulo'][:40]} | "
+                    f"{pesos(alerta['precio_real'])} (lista {pesos(alerta['info']['precio_lista'])}) | "
+                    f"-{alerta['diff_comp']}% vs ref | {alerta['cant_grupos']} comp",
+                    flush=True,
+                )
                 time.sleep(PAUSA_ENTRE_ALERTAS)
         except Exception as e:
             print(f"   ⚠️ Error Telegram ({alerta['uid']}): {e}", flush=True)
