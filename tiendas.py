@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.18 (ANTI-HUMO + BUGFIXES)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.19 (ANTI-HUMO + BUGFIXES)
 # ==============================================================================
 DESCUENTO_MINIMO = 45              # Mínimo % sobre ListPrice (solo ofertas fuertes)
 DESCUENTO_MAXIMO = 93              # Hasta 93% para errores reales de carga
@@ -108,6 +108,15 @@ ARCHIVO_TURNOS = "turnos_tiendas.json"
 ARCHIVO_LOG_CSV = "decisiones.csv"
 
 ERROR_TEMPORAL = object()
+
+MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "14"))  # corta solo y guarda
+SEGUNDOS_POR_TIENDA = 100          # cupo de tiempo de cada tienda por vuelta
+TTL_DESCARTE_CON_ERRORES = 20 * 60 # si la competencia falló, reintenta pronto
+MAX_FALLOS_DOMINIO = 8             # fallos seguidos para dejar de consultar un dominio
+_deadline = float("inf")
+_fallos_dominio = {}
+_ultimo_guardado = [0.0]
+
 _thread_local = threading.local()
 _state_lock = threading.RLock()
 _en_vuelo = set()
@@ -532,6 +541,7 @@ def crear_sesion():
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=("GET", "POST"),
         raise_on_status=False,
+        respect_retry_after_header=False,
     )
     adapter = HTTPAdapter(pool_connections=16, pool_maxsize=16, max_retries=retry)
     s.mount("https://", adapter)
@@ -561,6 +571,15 @@ def guardar_json_atomico(ruta, data):
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         os.replace(tmp, ruta)
+
+
+def checkpoint(vistos, historial, forzar=False):
+    with _state_lock:
+        if not forzar and time.time() - _ultimo_guardado[0] < 45:
+            return
+        _ultimo_guardado[0] = time.time()
+        guardar_json_atomico(ARCHIVO_VISTOS, vistos)
+        guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
 
 
 def log_csv(uid, tienda, rubro, titulo, precio, min_comp, cant_grupos, motivo):
@@ -1347,9 +1366,17 @@ def _consultar_una_tienda(
     sem = get_domain_semaphore(base_url)
     mejor = None
     piso_precio = precio_oferta * (0.45 if validar_texto else 0.15)
+    if _fallos_dominio.get(base_url, 0) >= MAX_FALLOS_DOMINIO:
+        return None
+    if time.time() > _deadline:
+        return ERROR_TEMPORAL
     try:
         with sem:
             r = session.get(url, headers=HEADERS, params=params, timeout=4.5)
+        if r.status_code == 429 or r.status_code >= 500:
+            _fallos_dominio[base_url] = _fallos_dominio.get(base_url, 0) + 1
+            return ERROR_TEMPORAL
+        _fallos_dominio[base_url] = 0
         if r.status_code not in (200, 206):
             return None
         productos = r.json()
@@ -1374,6 +1401,9 @@ def _consultar_una_tienda(
                     if stock > 0 and piso_precio <= p <= (precio_oferta * factor_techo):
                         if mejor is None or p < mejor[0]:
                             mejor = (p, lp)
+    except requests.RequestException:
+        _fallos_dominio[base_url] = _fallos_dominio.get(base_url, 0) + 1
+        return ERROR_TEMPORAL
     except Exception:
         return None
     return (tienda_info["nombre"], tienda_info["grupo"], mejor[0], mejor[1]) if mejor is not None else None
@@ -1381,7 +1411,8 @@ def _consultar_una_tienda(
 
 def comparar_en_competencia_vtex(
     executor, tienda_actual_info, uid, titulo, marca, ean, ref_id, precio_oferta, precio_lista,
-    seller_name="", es_modo_bug=False, es_precio_target=False, es_ropa_acc=False, es_calz_sec=False
+    seller_name="", es_modo_bug=False, es_precio_target=False, es_ropa_acc=False, es_calz_sec=False,
+    errores=None
 ):
     grupo_actual = tienda_actual_info["grupo"]
     rubro_actual = tienda_actual_info["rubro"]
@@ -1406,6 +1437,10 @@ def comparar_en_competencia_vtex(
     metodo = "EAN"
 
     def registrar(res):
+        if res is ERROR_TEMPORAL:
+            if errores is not None:
+                errores.append(1)
+            return
         if not res:
             return
         nom, grp, p, lp = res
@@ -1414,12 +1449,16 @@ def comparar_en_competencia_vtex(
 
     if ean_valido(ean):
         params_ean = {"fq": f"alternateIds_Ean:{ean}", "_from": 0, "_to": 3}
-        futuros = [
-            executor.submit(_consultar_una_tienda, t, params_ean, precio_oferta, titulo, marca, False, 12.0)
-            for t in todas_otras_tiendas
-        ]
-        for fut in as_completed(futuros):
-            registrar(fut.result())
+        otros_rubros = [t for t in todas_otras_tiendas if t["rubro"] != rubro_actual][:12]
+        for tanda in (otras_tiendas, otros_rubros):
+            if len(por_grupo) >= MIN_GRUPOS_COMPARABLES:
+                break
+            futuros = [
+                executor.submit(_consultar_una_tienda, t, params_ean, precio_oferta, titulo, marca, False, 12.0)
+                for t in tanda
+            ]
+            for fut in as_completed(futuros):
+                registrar(fut.result())
 
     if len(por_grupo) < MIN_GRUPOS_COMPARABLES and ref_id and len(ref_id) >= 5:
         if not por_grupo:
@@ -1841,6 +1880,9 @@ def evaluar_lote_productos(
             continue
         stats["procesados_vuelta"].add(uid)
 
+        if enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA or time.time() > stats.get("fin", _deadline):
+            continue
+
         if not reservar_claves(vistos, claves, precio_actual=info["precio"]):
             stats["ya_vistos"] += 1
             continue
@@ -1924,17 +1966,22 @@ def evaluar_lote_productos(
                 stats["desc_bajo"] += 1
                 continue
 
+            errores = []
             es_real, texto_comp, diff_comp, cant_grupos, ahorro_ars = comparar_en_competencia_vtex(
                 comp_executor, tienda_info, uid, info["titulo"], info["marca"],
                 info["ean"], info["ref_id"], precio_real, info["precio_lista"],
                 seller_name=info["seller_name"], es_modo_bug=es_modo_bug,
                 es_precio_target=bool(tag_target),
                 es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto),
-                es_calz_sec=es_calz_sec,
+                es_calz_sec=es_calz_sec, errores=errores,
             )
             if not es_real:
-                stats["falso_desc"] += 1
-                marcar_visto(vistos, uid, TTL_DESCARTADO, precio=precio_real)
+                if errores and cant_grupos < MIN_GRUPOS_COMPARABLES:
+                    stats["err_temp"] += 1
+                    marcar_visto(vistos, uid, TTL_DESCARTE_CON_ERRORES, precio=precio_real)
+                else:
+                    stats["falso_desc"] += 1
+                    marcar_visto(vistos, uid, TTL_DESCARTADO, precio=precio_real)
                 continue
 
             if es_relacion_calidad_precio_absurda(info["titulo"], precio_real, diff_comp=diff_comp):
@@ -1996,6 +2043,24 @@ def evaluar_lote_productos(
                 liberar_claves(claves)
 
 
+def despachar_cola(candidatos, enviadas, vistos, historial):
+    candidatos.sort(key=lambda a: a["score"], reverse=True)
+    for alerta in candidatos:
+        try:
+            if enviadas[0] < MAX_ALERTAS_POR_TIENDA:
+                enviar_alerta_telegram(alerta)
+                persistir_alerta_enviada(alerta, vistos, historial)
+                enviadas[0] += 1
+                print(f"   📤 ENVIADA ({alerta['tienda']}): {alerta['info']['titulo'][:40]}", flush=True)
+                time.sleep(PAUSA_ENTRE_ALERTAS)
+        except Exception as e:
+            print(f"   ⚠️ Error Telegram ({alerta['uid']}): {e}", flush=True)
+        finally:
+            liberar_claves((alerta["uid"], alerta["clave_ean"], alerta["clave_mod"]))
+    candidatos.clear()
+    checkpoint(vistos, historial)
+
+
 def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     nombre = tienda_info["nombre"]
     base_url = tienda_info["url"]
@@ -2009,10 +2074,17 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
         "falso_desc": 0, "err_temp": 0, "bugs_chequeados": 0, "procesados_vuelta": set(),
     }
 
+    if time.time() > _deadline:
+        print(f"⏭️ {nombre}: sin tiempo en esta vuelta", flush=True)
+        return 0
     print(f"🏬 Escaneando {nombre} [{rubro}]...", flush=True)
+    fin_tienda = min(_deadline, time.time() + SEGUNDOS_POR_TIENDA)
+    stats["fin"] = fin_tienda
 
     for orden in ORDENES_GLOBALES:
         for pagina in range(PAGINAS_GLOBALES):
+            if time.time() > fin_tienda:
+                break
             desde = pagina * 50
             hasta = desde + 49
             productos = buscar_vtex(session, base_url, desde, hasta, orden=orden)
@@ -2022,6 +2094,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
                 session, comp_executor, tienda_info, productos, vistos, historial,
                 candidatos_tienda, enviadas_instantaneas, stats, orden=orden
             )
+            despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial)
             time.sleep(PAUSA_ENTRE_REQUESTS)
 
     palabras_r = RUBROS_FILTRO.get(rubro, ())
@@ -2030,6 +2103,8 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     turno = obtener_turno_tienda(turnos, base_url)
     bloque = rotar_lista(subcats, turno, MAX_SUBCATEGORIAS_POR_TIENDA)
     for cat in bloque:
+        if time.time() > fin_tienda:
+            break
         productos = buscar_vtex(
             session, base_url, 0, PRODUCTOS_POR_CATEGORIA - 1,
             fq=cat["fq"], orden="OrderByBestDiscountDESC"
@@ -2041,28 +2116,13 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             )
         time.sleep(PAUSA_ENTRE_REQUESTS)
 
-    cupo_restante = MAX_ALERTAS_POR_TIENDA - enviadas_instantaneas[0]
-    candidatos_tienda.sort(key=lambda a: a["score"], reverse=True)
-    enviadas_top = 0
-    for alerta in candidatos_tienda[:cupo_restante]:
-        try:
-            enviar_alerta_telegram(alerta)
-            persistir_alerta_enviada(alerta, vistos, historial)
-            enviadas_top += 1
-            time.sleep(PAUSA_ENTRE_ALERTAS)
-        except Exception as e:
-            print(f"   ⚠️ Error Telegram ({alerta['uid']}): {e}", flush=True)
-        finally:
-            liberar_claves((alerta["uid"], alerta["clave_ean"], alerta["clave_mod"]))
-
-    for alerta in candidatos_tienda[cupo_restante:]:
-        liberar_claves((alerta["uid"], alerta["clave_ean"], alerta["clave_mod"]))
-
-    total_tienda = enviadas_instantaneas[0] + enviadas_top
+    despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial)
+    total_tienda = enviadas_instantaneas[0]
     print(
-        f"   -> {nombre}: {total_tienda} enviadas ({enviadas_instantaneas[0]} directas, {enviadas_top} top) | "
+        f"   -> {nombre}: {total_tienda} enviadas | "
         f"rev: {stats['revisados']} | desc: {stats['fuera_rubro']} excl, "
-        f"{stats['sin_stock']} s/stock, {stats['falso_desc']} falsos/caros, {stats['link_roto']} rotos",
+        f"{stats['sin_stock']} s/stock, {stats['falso_desc']} falsos/caros, {stats['link_roto']} rotos, "
+        f"{stats['err_temp']} errores, {stats['desc_bajo']} desc bajo",
         flush=True,
     )
     return total_tienda
@@ -2287,7 +2347,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.18 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.19 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2299,11 +2359,18 @@ def ejecutar_tiendas():
     turnos_raw = cargar_json(ARCHIVO_TURNOS, {})
     turnos = turnos_raw if isinstance(turnos_raw, dict) else {}
 
+    global _deadline
     alertas_totales = 0
     inicio = time.time()
+    _deadline = inicio + MINUTOS_MAXIMOS * 60
+    _fallos_dominio.clear()
+    salto = (obtener_turno_tienda(turnos, "_orden_tiendas") * 24) % len(tiendas_activas)
+    tiendas_activas = tiendas_activas[salto:] + tiendas_activas[:salto]
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS_TIENDAS) as tienda_exec, \
-         ThreadPoolExecutor(max_workers=MAX_WORKERS_COMPETENCIA) as comp_exec:
+         ThreadPoolExecutor(max_workers=MAX_WORKERS_COMPETENCIA) as comp_exec, \
+         ThreadPoolExecutor(max_workers=1) as hg_exec:
+        futuro_hg = hg_exec.submit(ejecutar_hardgamers, vistos, historial)
         futuros = [
             tienda_exec.submit(escanear_una_tienda, t, comp_exec, vistos, historial, turnos)
             for t in tiendas_activas
@@ -2313,16 +2380,16 @@ def ejecutar_tiendas():
                 alertas_totales += fut.result()
             except Exception as e:
                 print(f"   ⚠️ Error en hilo de tienda: {e}", flush=True)
+            checkpoint(vistos, historial)
+        try:
+            alertas_totales += futuro_hg.result()
+        except Exception as e:
+            print(f"   ⚠️ Error en HardGamers: {e}", flush=True)
 
     try:
         alertas_totales += enviar_resumen_2x1(vistos)
     except Exception as e:
         print(f"   ⚠️ Error enviando 2x1: {e}", flush=True)
-
-    try:
-        alertas_totales += ejecutar_hardgamers(vistos, historial)
-    except Exception as e:
-        print(f"   ⚠️ Error en HardGamers: {e}", flush=True)
 
     try:
         from tiendanube import ejecutar_tiendanube
@@ -2339,7 +2406,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.18")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.19")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
