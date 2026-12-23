@@ -9,7 +9,7 @@ core.MINUTOS_MAXIMOS = 14
 core.HG_PAUSA_REQ = 4.5
 core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo en NINGÚN producto
 
-# Queries que dieron '0 matches filtrados' -> se eliminan
+# Queries muertas que se eliminan
 QUERIES_ELIMINAR = {
     "ryzen 5 4600g",
     "ryzen 5 7500f",
@@ -24,56 +24,80 @@ QUERIES_ELIMINAR = {
     "gamepad hall effect",
 }
 
-# Nuevos topes máximos por query exacta
+# Topes máximos exactos (por query en minúsculas)
 NUEVOS_TOPES = {
     "mother b550": 120_000,
-    "mother b650": 180_000,
+    "mother b650": 129_999,
     "mother b760": 155_000,
     "i5 14400f": 230_000,
+    "core ultra 5 245kf": 348_999,
+    "ultra 5 245kf": 348_999,
+    "gabinete mesh": 39_999,
+    "gabinete": 39_999,
+    "mouse 3395se": 35_000,
+    "mouse 3950": 69_999,
+    "paw 3950": 69_999,
+    "mouse paw3950": 69_999,
     "router ax1500": 38_000,
     "router ax1800": 38_000,
     "router ax3000": 55_000,
-    "mouse 3395se": 35_000,
 }
 
-# Queries extra genéricas (sin marcas ni modelos fijos) + variantes con tilde
+# Queries extra genéricas (sin marcas/modelos fijos ni tildes duplicadas)
 QUERIES_AGREGAR = [
     ("i5 14600kf", 390_000, "CPU Intel i5-14600KF <= $390k"),
     ("i7 14700kf", 550_000, "CPU Intel i7-14700KF <= $550k"),
-    ("teclado mecánico", 26_000, "Teclado mecánico (tilde) <= $26k"),
-    ("teclado magnético", 45_000, "Teclado magnético (tilde) <= $45k"),
-    ("teclado magneticos", 45_000, "Teclado magnético (plural) <= $45k"),
-    ("teclado magnéticos", 45_000, "Teclado magnético (plural tilde) <= $45k"),
-    ("teclado hall effect", 45_000, "Teclado Hall Effect <= $45k"),
-    ("refrigeración líquida", 70_000, "Watercooling (tildes) <= $70k"),
-    ("refrigeración liquida", 70_000, "Watercooling (tilde) <= $70k"),
+    ("watercooler", 70_000, "Watercooler <= $70k"),
+    ("water cooler", 70_000, "Water cooler <= $70k"),
+    ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
+    ("teclado he", 45_000, "Teclado HE <= $45k"),
+    ("mouse 3955", 89_999, "Mouse PAW3955 <= $90k"),
 ]
 
 
 def parchear_filtro_hg():
     """
-    1. Evita que el sensor 3395SE / VXE R1 SE+ se cuele por la query de 'mouse 3395'.
-    2. Asegura que las variantes con tilde ('refrigeración') pasen la misma regla que 'watercooling'.
+    1. Evita que el sensor 3395SE / VXE R1 SE+ se cuele en 'mouse 3395'.
+    2. Relaja 'teclado mecanico', 'teclado magnetico'/'hall effect'/'he' y 'watercooler'/'watercooling'
+       para que no se pierdan productos reales cuando el título viene recortado o sin la palabra exacta.
+    3. Loguea si algún producto de teclado/watercooler es descartado por _hg_coincide_categoria.
     """
     orig_coincide = core._hg_coincide_categoria
     orig_familia = core._hg_familia_query
 
-    # Permitir cooler/ventilador/fan también cuando la query lleva tilde
-    if "refrigeración" not in core.HG_PERMITIDAS:
-        core.HG_PERMITIDAS["refrigeración"] = {"cooler", "ventilador", "fan"}
+    if "watercooler" not in core.HG_PERMITIDAS:
+        core.HG_PERMITIDAS["watercooler"] = {"cooler", "ventilador", "fan"}
+    if "water" not in core.HG_PERMITIDAS:
+        core.HG_PERMITIDAS["water"] = {"cooler", "ventilador", "fan"}
 
     def nueva_familia(query):
-        if "refrigeración" in query:
+        q_low = query.strip().lower()
+        if "water" in q_low or "refrigeracion" in q_low:
             return "watercooling"
         return orig_familia(query)
 
     def nuevo_coincide(query, t_low):
+        q_low = query.strip().lower()
         t_norm = core.normalizar_texto(t_low)
-        if query == "mouse 3395":
+
+        if q_low == "mouse 3395":
             if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
                 return False
-        if "refrigeración" in query:
-            return any(w in t_norm for w in ("watercooling", "water cooling", "liquid", "liquida", "líquida", "aio"))
+
+        # Como la búsqueda en HardGamers ya filtra por 'teclado mecanico' / 'magnetico' / 'he',
+        # aceptamos cualquier resultado que sea un teclado para no perder los títulos cortos.
+        if q_low in ("teclado mecanico", "teclado magnetico", "teclado hall effect", "teclado he"):
+            ok = "teclado" in t_norm
+            if not ok:
+                print(f"   ⚠️ [DEBUG HG] '{query}' descartó: {t_low[:80]}", flush=True)
+            return ok
+
+        if q_low in ("watercooler", "water cooler", "watercooling", "refrigeracion liquida"):
+            ok = any(w in t_norm for w in ("watercool", "water cool", "liquid", "liquida", "aio"))
+            if not ok:
+                print(f"   ⚠️ [DEBUG HG] '{query}' descartó: {t_low[:80]}", flush=True)
+            return ok
+
         return orig_coincide(query, t_low)
 
     core._hg_familia_query = nueva_familia
@@ -107,7 +131,7 @@ def actualizar_busquedas_hg():
     core.HG_BUSQUEDAS = nueva
     print(
         f"🔧 HG_BUSQUEDAS: -{eliminadas} sin match, {ajustadas} topes ajustados, "
-        f"+{agregadas} agregadas (KF/tildes/genéricos), precio mínimo en $0.",
+        f"+{agregadas} agregadas, precio mínimo en $0.",
         flush=True,
     )
 
