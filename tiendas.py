@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.31
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.32
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -151,7 +151,8 @@ ARCHIVO_LOG_CSV = "decisiones.csv"
 
 ERROR_TEMPORAL = object()
 
-MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "20"))
+# Tope interno en 17 min para cerrar limpio antes del timeout de 20m de GitHub Actions
+MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "17"))
 SEGUNDOS_POR_TIENDA = 240
 MAX_COMP_POR_TIENDA = 25
 TTL_DESCARTE_CON_ERRORES = 20 * 60
@@ -163,6 +164,7 @@ _ultimo_guardado = [0.0]
 _thread_local = threading.local()
 _state_lock = threading.RLock()
 _en_vuelo = set()
+_enviados_titulo_precio = set()
 _domain_semaphores = {}
 _domain_lock = threading.Lock()
 
@@ -244,10 +246,11 @@ HEADERS_WEB = {
 # ==============================================================================
 # CONFIGURACIÓN HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
-HG_PAUSA_REQ = 0.8
+HG_PAUSA_REQ = 2.0
 HG_MAX_ALERTAS = 40
 HG_MAX_POR_FAMILIA = 3
 HG_CAIDA_HISTORIAL = 0.82
+HG_MAX_BLOQUEOS = 3
 
 HG_BUSQUEDAS = [
     ("nvme 512gb", 130_000, "NVMe 512GB <= $130k"),
@@ -527,7 +530,7 @@ MARCAS_TABLET_TOP = (
 )
 
 TIENDAS_VTEX = [
-    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
+    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": False},
     {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
     {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
     {"nombre": "On City", "url": "https://www.oncity.com", "grupo": "oncity", "rubro": "electro", "escanear": True},
@@ -595,7 +598,7 @@ TIENDAS_VTEX = [
     {"nombre": "Smartlife", "url": "https://www.smartlife.com.ar", "grupo": "smartlife", "rubro": "electro", "escanear": True},
     {"nombre": "Exo", "url": "https://www.tiendaexo.com", "grupo": "exo", "rubro": "electro", "escanear": True},
     {"nombre": "Tramontina", "url": "https://www.tramontina.com.ar", "grupo": "tramontina", "rubro": "electro", "escanear": True},
-    {"nombre": "Asics", "url": "https://www.asics.com.ar", "grupo": "asics", "rubro": "deportes", "escanear": True},
+    {"nombre": "Asics", "url": "https://www.asics.com.ar", "grupo": "asics", "rubro": "deportes", "escanear": False},
     {"nombre": "Redsport", "url": "https://www.redsportonline.com.ar", "grupo": "redsport", "rubro": "deportes", "escanear": True},
     {"nombre": "Ricky Sarkany", "url": "https://www.rickysarkany.com", "grupo": "rickysarkany", "rubro": "deportes", "escanear": True},
     {"nombre": "Viamo", "url": "https://www.viamo.com", "grupo": "viamo", "rubro": "deportes", "escanear": True},
@@ -1018,7 +1021,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
     t = normalizar_texto(titulo)
     tc = normalizar_texto(f"{titulo} {categoria}")
 
-    # 1. Heladeras / Frigobar / Bajo mesada (excluye anaqueles, estantes, repuestos, fundas, juguetes)
+    # 1. Heladeras / Frigobar / Bajo mesada
     if ("heladera" in t or "frigobar" in tc) and not any(
         w in tc for w in ("anaquel", "estante", "repuesto", "burlete", "cajon", "cajón", "funda", "iman", "imán", "juguete", "infantil")
     ):
@@ -1038,7 +1041,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
     if "lavasecarropas" in tc and precio <= 900_000:
         return "Lavasecarropas <= $900k"
 
-    # 3. Lavarropas automático (Inverter <= $500k ok; carga superior <= $360k; común <= $430k; marca top <= $550k)
+    # 3. Lavarropas automático
     if "lavarropas" in tc and "lavasecarropas" not in tc and not any(
         w in tc for w in (
             "semiautomatico", "semiautomático", "semi automatico", "semi automático",
@@ -1066,6 +1069,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
                 "anafe", "horno", "campana", "extractor", "purificador", "repuesto",
                 "juguete", "infantil", "valija", "set de cocina", "juego de cocina",
                 "kit", "combo", "mesada", "mueble", "bajo mesada", "alacena", "isla",
+                "aparador", "despensero", "vitrina", "modulado",
                 "griferia", "grifería", "bacha", "tabla", "balanza", "robot", "utensilio",
                 "sarten", "sartén", "olla", "cuchillo", "cortina", "delantal", "paño",
                 "paños", "pano", "panos", "repasador", "repasadores", "servilleta",
@@ -1098,7 +1102,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
 
     # 6. Sommier 2+ plazas
     if "sommier" in t and not any(
-        w in tc for w in (
+        w in " ".join(t.split()[:3]) for w in (
             "respaldo", "cabecera", "almohada", "sabana", "sábana",
             "acolchado", "cubre", "funda", "protector", "base sola",
             "base de sommier", "base sommier",
@@ -1107,7 +1111,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")) and precio <= 300_000:
             return "Sommier 2+ plazas <= $300k"
 
-    # 7. Aire Split Inverter (>= 3000 fg <= $750k, general <= $680k)
+    # 7. Aire Split Inverter
     if "aire acondicionado" in tc and "inverter" in tc:
         m_fg = re.search(r"\b(\d{4})fg\b", t)
         fg = int(m_fg.group(1)) if m_fg else 0
@@ -1165,8 +1169,9 @@ def detectar_precio_target(titulo, precio, categoria=""):
 
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=0):
     t = normalizar_texto(titulo)
+    inicio_t = " ".join(t.split()[:3])
     es_colchon_o_sommier = any(w in t for w in ("sommier", "colchon", "colchón")) and not any(
-        w in t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector", "cubresommier")
+        w in inicio_t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector", "cubresommier")
     )
     if es_colchon_o_sommier:
         es_1_plaza = any(
@@ -1902,6 +1907,17 @@ def enviar_alerta_telegram(alerta):
     cant_dias = alerta.get("cant_dias", 0)
     tag_target = alerta.get("tag_target")
 
+    # Candado antiduplicado en la misma vuelta (tienda + título normalizado + precio)
+    clave_dup = (
+        nombre_tienda.lower().strip(),
+        re.sub(r"\s+", " ", info["titulo"].lower().strip()),
+        int(round(precio_real)),
+    )
+    with _state_lock:
+        if clave_dup in _enviados_titulo_precio:
+            return
+        _enviados_titulo_precio.add(clave_dup)
+
     if es_bug or diff_comp >= 45:
         encabezado = f"🔥 <b>Baja fuerte de precio en {html.escape(nombre_tienda)}</b>"
     elif tag_target:
@@ -2320,7 +2336,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     fin_tienda = min(_deadline, time.time() + SEGUNDOS_POR_TIENDA)
     stats["fin"] = fin_tienda
 
-    # 1) Búsquedas directas por palabra clave (lavasecarropas, heladeras inverter, cocinas, aires, zapatillas)
+    # 1) Búsquedas directas por palabra clave
     if rubro == "electro" and grupo in GRUPOS_RETAIL_ELECTRO:
         for q_ft, q_ord in QUERIES_DIRECTAS_ELECTRO:
             if time.time() > fin_tienda or enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA:
@@ -2514,9 +2530,11 @@ def buscar_hardgamers(session, query, precio_tope):
     try:
         r = session.get(url, headers=HEADERS_WEB, timeout=10)
         if r.status_code != 200:
-            return []
-    except requests.RequestException:
-        return []
+            print(f"   ⚠️ HG HTTP {r.status_code} en '{query}'", flush=True)
+            return None
+    except requests.RequestException as e:
+        print(f"   ⚠️ HG error red en '{query}': {e}", flush=True)
+        return None
 
     soup = BeautifulSoup(r.text, "html.parser")
     encontrados = []
@@ -2581,7 +2599,6 @@ def obtener_link_final_hardgamers(session, hg_url):
             return hg_url
         soup = BeautifulSoup(r.text, "html.parser")
 
-        # 1) Buscar enlace por texto ("Ver producto en ...") o ruta de redirección interna
         for a in soup.select("a[href]"):
             texto = a.get_text(" ", strip=True).lower()
             href = a.get("href", "").strip()
@@ -2601,13 +2618,11 @@ def obtener_link_final_hardgamers(session, hg_url):
                 except requests.RequestException:
                     pass
 
-        # 2) Buscar cualquier <a> externo (target="_blank" o rel="nofollow") dentro del detalle del producto
         for a in soup.select("a[href^='http']"):
             href = a.get("href", "").strip()
             if not any(d in href for d in dominios_ignorar):
                 return href
 
-        # 3) Fallback por regex en atributos data-url / onclick / scripts inline
         for m in re.finditer(r"https?://[^\s\"'<>]+", r.text):
             cand = m.group(0).rstrip("\\/")
             if not any(d in cand for d in dominios_ignorar) and not cand.endswith((".js", ".css", ".png", ".jpg", ".webp", ".svg")):
@@ -2620,11 +2635,12 @@ def obtener_link_final_hardgamers(session, hg_url):
 def ejecutar_hardgamers(vistos, historial):
     print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...", flush=True)
     enviadas = 0
+    bloqueos_seguidos = 0
     por_familia = {}
     enviados_vuelta = set()
     with crear_sesion() as session:
         for query, tope, etiqueta in HG_BUSQUEDAS:
-            if enviadas >= HG_MAX_ALERTAS:
+            if enviadas >= HG_MAX_ALERTAS or time.time() > _deadline:
                 break
 
             fam = _hg_familia_query(query)
@@ -2632,6 +2648,15 @@ def ejecutar_hardgamers(vistos, historial):
                 continue
 
             resultados = buscar_hardgamers(session, query, tope)
+            if resultados is None:
+                bloqueos_seguidos += 1
+                if bloqueos_seguidos >= HG_MAX_BLOQUEOS:
+                    print("   🛑 HardGamers cortado por bloqueos/rate-limit seguidos.", flush=True)
+                    break
+                time.sleep(HG_PAUSA_REQ * 2)
+                continue
+            bloqueos_seguidos = 0
+
             if not resultados:
                 print(f"   · HG '{query}': 0 matches filtrados", flush=True)
             elif resultados[0]["precio"] > tope:
@@ -2731,7 +2756,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.31 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.32 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2749,8 +2774,9 @@ def ejecutar_tiendas():
     inicio = time.time()
     _deadline = inicio + MINUTOS_MAXIMOS * 60
     _fallos_dominio.clear()
+    _enviados_titulo_precio.clear()
 
-    # Priorizar siempre retail electro primero (lavasecarropas, heladeras, cocinas, aires)
+    # Priorizar siempre retail electro primero
     tiendas_retail_electro = [t for t in tiendas_activas if t["grupo"] in GRUPOS_RETAIL_ELECTRO]
     tiendas_resto = [t for t in tiendas_activas if t["grupo"] not in GRUPOS_RETAIL_ELECTRO]
     if tiendas_resto:
@@ -2802,7 +2828,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.31")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.32")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
