@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.29 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.30
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -36,7 +36,7 @@ DESCUENTO_MIN_LISTA_INFLADA = 65      # Marcas/tiendas con lista inflada (Lilian
 DESCUENTO_MAXIMO = 93                 # Hasta 93% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 65    # Gorras, medias, remeras, blusas, accesorios: mínimo 65% OFF
 DESCUENTO_MIN_CALZADO_BOTINES = 60    # Botines: mínimo 60% OFF
-DESCUENTO_MIN_CALZADO_SECUNDARIO = 72 # Botas, borcegos, zuecos y marcas raras: mínimo 72% OFF
+DESCUENTO_MIN_CALZADO_SECUNDARIO = 75 # Botas, borcegos, zuecos y marcas raras: mínimo 75% OFF
 DESCUENTO_MIN_SKATE_PATIN = 72        # Skates, longboards, rollers y patines: mínimo 72% OFF
 DESCUENTO_MIN_SMARTWATCH = 60         # Smartwatches y relojes inteligentes: mínimo 60% OFF
 DESCUENTO_MIN_MAQUILLAJE_SET = 65     # Sets de maquillaje, brochas y cosmética no-skincare: mínimo 65% OFF
@@ -152,7 +152,8 @@ ARCHIVO_LOG_CSV = "decisiones.csv"
 ERROR_TEMPORAL = object()
 
 MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "20"))
-SEGUNDOS_POR_TIENDA = 100
+SEGUNDOS_POR_TIENDA = 240
+MAX_COMP_POR_TIENDA = 25
 TTL_DESCARTE_CON_ERRORES = 20 * 60
 MAX_FALLOS_DOMINIO = 8
 _deadline = float("inf")
@@ -268,8 +269,8 @@ HG_BUSQUEDAS = [
     ("mother b760", 210_000, "Motherboard Intel B760 <= $210k"),
     ("mother z790", 360_000, "Motherboard Intel Z790 <= $360k"),
     ("mother b860", 280_000, "Motherboard Intel B860 <= $280k"),
-    ("ryzen 3 3200g", 90_000, "CPU Ryzen 3 3200G <= $90k"),
-    ("ryzen 5 3400g", 118_000, "CPU Ryzen 5 3400G <= $118k"),
+    ("ryzen 3 3200g", 85_000, "CPU Ryzen 3 3200G <= $85k"),
+    ("ryzen 5 3400g", 110_000, "CPU Ryzen 5 3400G <= $110k"),
     ("ryzen 5 3500x", 105_000, "CPU Ryzen 5 3500X <= $105k"),
     ("ryzen 5 4500", 115_000, "CPU Ryzen 5 4500 <= $115k"),
     ("ryzen 5 5500", 145_000, "CPU Ryzen 5 5500 <= $145k"),
@@ -314,7 +315,10 @@ HG_BUSQUEDAS = [
     ("monitor 240hz", 300_000, "Monitor 240Hz-300Hz+ <= $300k"),
     ("fuente 80 plus white", 55_000, "Fuente 80 Plus White <= $55k"),
     ("fuente 80 plus bronze", 60_000, "Fuente 80 Plus Bronze <= $60k"),
+    ("fuente 500w 80", 55_000, "Fuente 500W+ 80 Plus <= $55k"),
+    ("fuente 600w 80", 60_000, "Fuente 600W+ 80 Plus <= $60k"),
     ("watercooling", 70_000, "Watercooling <= $70k"),
+    ("refrigeracion liquida", 70_000, "Watercooling <= $70k"),
     ("gabinete mesh", 65_000, "Gabinete Mesh + Fans <= $65k"),
     ("teclado mecanico", 26_000, "Teclado mecánico <= $26k"),
     ("teclado magnetico", 45_000, "Teclado magnético <= $45k"),
@@ -323,8 +327,10 @@ HG_BUSQUEDAS = [
     ("mouse 3950", 100_000, "Mouse PAW3950/3955 <= $100k"),
     ("mouse 3955", 100_000, "Mouse PAW3950/3955 <= $100k"),
     ("joystick hall effect", 40_000, "Joystick Hall Effect <= $40k"),
+    ("gamepad hall effect", 40_000, "Joystick Hall Effect <= $40k"),
     ("silla gamer", 80_000, "Silla gamer <= $80k"),
     ("mousepad xxl", 8_000, "Mousepad XXL <= $8k"),
+    ("mouse pad xxl", 8_000, "Mousepad XXL <= $8k"),
     ("router ax1500", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
     ("router ax1800", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
     ("router ax3000", 75_000, "Router Wi-Fi 6 AX3000+ <= $75k"),
@@ -343,6 +349,7 @@ HG_PERMITIDAS = {
     "teclado": {"switch", "keycap", "cable"},
     "mouse": {"cable"},
     "mousepad": {"pad", "mousepad"},
+    "mouse pad": {"pad", "mousepad"},
     "ryzen": {"cooler", "disipador", "fan"},
     "i3 ": {"cooler", "disipador", "fan"},
     "i5 ": {"cooler", "disipador", "fan"},
@@ -352,6 +359,7 @@ HG_PERMITIDAS = {
     "sodimm": {"notebook", "laptop"},
     "monitor": {"soporte"},
     "watercooling": {"cooler", "ventilador", "fan"},
+    "refrigeracion": {"cooler", "ventilador", "fan"},
 }
 
 PALABRAS_SODIMM = ("sodimm", "so-dimm", "so dimm", "notebook", "laptop")
@@ -1436,7 +1444,7 @@ def _consultar_una_tienda(tienda_info, params, precio_oferta, titulo_orig, marca
         return ERROR_TEMPORAL
     try:
         with sem:
-            r = session.get(url, headers=HEADERS, params=params, timeout=6.5)
+            r = session.get(url, headers=HEADERS, params=params, timeout=4.0)
         if r.status_code == 429 or r.status_code >= 500:
             _fallos_dominio[base_url] = _fallos_dominio.get(base_url, 0) + 1
             return ERROR_TEMPORAL
@@ -1856,11 +1864,13 @@ def extraer_candidatos_oferta(producto, base_url):
         precio_1pago, pct_1pago = extraer_precio_un_pago(oferta, precio)
         cupon = extraer_cupon_teaser(oferta)
 
+        link_sku = f"{link}?skuId={sku_id}" if (sku_id and "skuId=" not in link) else link
+
         candidato = {
             "id": prod_id, "sku_id": sku_id, "seller_id": seller_id, "seller_name": seller_name,
             "ean": ean, "ref_id": ref_id, "marca": marca,
             "titulo": titulo_base if talles_disponibles else titulo_raw,
-            "link": link, "imagen": imagen, "categoria": categoria,
+            "link": link_sku, "imagen": imagen, "categoria": categoria,
             "precio": precio, "precio_lista": precio_lista, "descuento": descuento,
             "cuotas_csi": cuotas_csi, "precio_1pago": precio_1pago, "pct_1pago": pct_1pago,
             "cupon": cupon, "stock": stock, "talles": [],
@@ -2073,6 +2083,9 @@ def evaluar_lote_productos(
             es_trimmer = any(w in tit_low for w in PALABRAS_TRIMMERS)
             es_esmalte = any(w in tc_low for w in PALABRAS_ESMALTES_UNAS)
             es_banda_fit = any(w in tc_low for w in PALABRAS_BANDAS_FITNESS)
+            if es_banda_fit and info["precio"] >= 5_500:
+                stats["desc_bajo"] += 1
+                continue
             es_mochila = "mochila" in tc_low
             es_ticket_bajo = info["precio"] < PRECIO_TICKET_ALTO_MIN
 
@@ -2184,6 +2197,10 @@ def evaluar_lote_productos(
                 stats["desc_bajo"] += 1
                 continue
 
+            if stats["comp_chequeadas"] >= MAX_COMP_POR_TIENDA:
+                continue
+            stats["comp_chequeadas"] += 1
+
             errores = []
             es_real, texto_comp, diff_comp, cant_grupos, ahorro_ars = comparar_en_competencia_vtex(
                 comp_executor, tienda_info, uid, info["titulo"], info["marca"],
@@ -2292,7 +2309,8 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     stats = {
         "revisados": 0, "max_desc": 0, "ya_vistos": 0, "fuera_rubro": 0,
         "desc_bajo": 0, "sin_stock": 0, "precio_cambio": 0, "link_roto": 0,
-        "falso_desc": 0, "err_temp": 0, "bugs_chequeados": 0, "procesados_vuelta": set(),
+        "falso_desc": 0, "err_temp": 0, "bugs_chequeados": 0, "comp_chequeadas": 0,
+        "procesados_vuelta": set(),
     }
 
     if time.time() > _deadline:
@@ -2383,8 +2401,8 @@ def _hg_familia_query(query):
     for fam in (
         "nvme", "ssd", "ddr4", "ddr5", "sodimm", "mother", "ryzen",
         "i3 ", "i5 ", "i7 ", "ultra ", "rx ", "rtx", "monitor",
-        "fuente", "watercooling", "gabinete", "teclado", "mousepad",
-        "mouse", "joystick", "silla", "router",
+        "fuente", "watercooling", "refrigeracion", "gabinete", "teclado", "mousepad",
+        "mouse pad", "mouse", "joystick", "gamepad", "silla", "router",
     ):
         if fam in query:
             if fam in ("ryzen", "i3 ", "i5 ", "i7 ", "ultra "):
@@ -2393,6 +2411,12 @@ def _hg_familia_query(query):
                 return "gpu"
             if fam in ("ddr4", "ddr5", "sodimm"):
                 return "ram"
+            if fam in ("watercooling", "refrigeracion"):
+                return "watercooling"
+            if fam in ("mousepad", "mouse pad"):
+                return "mousepad"
+            if fam in ("joystick", "gamepad"):
+                return "joystick"
             return fam.strip()
     return query.split()[0]
 
@@ -2443,19 +2467,19 @@ def _hg_coincide_categoria(query, t_low):
         return all(tok in t_norm for tok in tokens_q)
     if "monitor" in query:
         return "monitor" in t_norm
+    if "watercooling" in query or "refrigeracion" in query:
+        return any(w in t_norm for w in ("watercooling", "water cooling", "liquid", "liquida", "líquida", "aio"))
     if "80 plus white" in query:
-        return "fuente" in t_norm and "80" in t_norm and "white" in t_norm
+        return "fuente" in t_norm and "white" in t_norm
     if "80 plus bronze" in query:
-        return "fuente" in t_norm and "80" in t_norm and "bronze" in t_norm
+        return "fuente" in t_norm and "bronze" in t_norm
     if "fuente" in query:
         return "fuente" in t_norm
-    if "watercooling" in query:
-        return any(w in t_norm for w in ("watercooling", "liquid", "liquida", "líquida"))
     if "gabinete" in query:
         return "gabinete" in t_norm
     if "teclado" in query:
         return "teclado" in t_norm
-    if "mousepad" in query:
+    if "mousepad" in query or "mouse pad" in query:
         return ("mousepad" in t_norm or "mouse pad" in t_norm) and "xxl" in t_norm
     if "mouse" in query:
         if "mouse" not in t_norm or "mousepad" in t_norm:
@@ -2465,7 +2489,7 @@ def _hg_coincide_categoria(query, t_low):
         if "3395" in query:
             return "3395" in t_norm and "3395se" not in t_norm
         return True
-    if "joystick" in query:
+    if "joystick" in query or "gamepad" in query:
         return "joystick" in t_norm or "gamepad" in t_norm
     if "silla gamer" in query:
         return "silla" in t_norm
@@ -2533,6 +2557,33 @@ def buscar_hardgamers(session, query, precio_tope):
     return encontrados
 
 
+def obtener_link_final_hardgamers(session, hg_url):
+    """Entra a la ficha de HardGamers y extrae el link directo a la tienda final."""
+    try:
+        r = session.get(hg_url, headers=HEADERS_WEB, timeout=8)
+        if r.status_code != 200:
+            return hg_url
+        soup = BeautifulSoup(r.text, "html.parser")
+        for a in soup.select("a[href]"):
+            texto = a.get_text(" ", strip=True).lower()
+            href = a.get("href", "").strip()
+            if "ver producto en" in texto and href.startswith("http") and "hardgamers.com.ar" not in href:
+                return href
+            if "/redirect" in href or "out?" in href:
+                url_redir = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
+                try:
+                    rr = session.get(url_redir, headers=HEADERS_WEB, allow_redirects=True, timeout=6, stream=True)
+                    final_url = rr.url
+                    rr.close()
+                    if final_url and "hardgamers.com.ar" not in final_url:
+                        return final_url
+                except requests.RequestException:
+                    pass
+    except requests.RequestException:
+        pass
+    return hg_url
+
+
 def ejecutar_hardgamers(vistos, historial):
     print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...", flush=True)
     enviadas = 0
@@ -2548,6 +2599,11 @@ def ejecutar_hardgamers(vistos, historial):
                 continue
 
             resultados = buscar_hardgamers(session, query, tope)
+            if not resultados:
+                print(f"   · HG '{query}': 0 matches filtrados", flush=True)
+            elif resultados[0]["precio"] > tope:
+                print(f"   · HG '{query}': más barato {pesos(resultados[0]['precio'])} > tope {pesos(tope)}", flush=True)
+
             for item in resultados[:5]:
                 if enviadas >= HG_MAX_ALERTAS or por_familia.get(fam, 0) >= HG_MAX_POR_FAMILIA:
                     break
@@ -2587,12 +2643,19 @@ def ejecutar_hardgamers(vistos, historial):
                 if mediana and previo_min and cant_dias >= MIN_DIAS_MEDIANA:
                     extra_hist += f"\n📈 Habitual {pesos(mediana)} · mín. {pesos(previo_min)} ({cant_dias} días)"
 
+                link_final = obtener_link_final_hardgamers(session, item["link"])
+                texto_boton = (
+                    f"Ver en {html.escape(item['tienda'])}"
+                    if link_final != item["link"]
+                    else "Ver en HardGamers"
+                )
+
                 mensaje = (
                     f"{motivo_hg}\n"
                     f"📂 HARDWARE · HardGamers\n\n"
                     f"📦 <b>{html.escape(item['titulo'])}</b>\n"
                     f"💰 <b>Precio: {pesos(item['precio'])}</b>{extra_hist}\n\n"
-                    f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en HardGamers</a>"
+                    f"🔗 <a href='{html.escape(link_final, quote=True)}'>{texto_boton}</a>"
                 )
                 try:
                     enviar_telegram_seguro(mensaje)
@@ -2635,7 +2698,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.29 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.30 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2706,7 +2769,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.29")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.30")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
