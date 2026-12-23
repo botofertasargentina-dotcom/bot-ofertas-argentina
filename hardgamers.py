@@ -73,6 +73,30 @@ def _normalizar_gpu_sufijos(texto):
     return t
 
 
+def _extraer_precio_art(art):
+    """Lee el precio desde content='...' y, si falta o da 0, desde el texto visible."""
+    precio_el = art.select_one('span[itemprop="price"]')
+    if precio_el:
+        crudo = (precio_el.get("content") or "").strip()
+        if crudo:
+            try:
+                val = int(float(crudo))
+                if val > 0:
+                    return val
+            except ValueError:
+                pass
+        txt = precio_el.get_text(" ", strip=True)
+        digs = re.sub(r"[^\d]", "", txt)
+        if digs:
+            try:
+                val = int(digs)
+                if val > 0:
+                    return val
+            except ValueError:
+                pass
+    return 0
+
+
 def parchear_filtro_hg():
     orig_coincide = core._hg_coincide_categoria
     orig_familia = core._hg_familia_query
@@ -144,7 +168,8 @@ def parchear_filtro_hg():
         vistos_uid = set()
 
         for page in range(1, max_paginas + 1):
-            url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}&sort=price_asc"
+            # SIN &sort=price_asc (HardGamers ya ordena por precio por defecto)
+            url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
             if page > 1:
                 url += f"&page={page}"
             try:
@@ -168,10 +193,17 @@ def parchear_filtro_hg():
 
                 nombre_el = art.select_one("p.product-name")
                 tienda_el = art.select_one("p.store")
-                precio_el = art.select_one('span[itemprop="price"]')
-                link_el = art.select_one("a.img-container[href]")
+                link_el = (
+                    art.select_one("a.img-container[href]")
+                    or art.select_one("a[href*='/product/']")
+                    or art.select_one("a[href]")
+                )
 
-                if not (nombre_el and precio_el and link_el):
+                if not (nombre_el and link_el):
+                    continue
+
+                precio = _extraer_precio_art(art)
+                if precio <= 0 or precio < core.PRECIO_MINIMO_ARS:
                     continue
 
                 titulo = nombre_el.get_text(strip=True)
@@ -183,14 +215,6 @@ def parchear_filtro_hg():
                     continue
 
                 tienda = tienda_el.get_text(strip=True) if tienda_el else "HardGamers"
-                try:
-                    precio = int(float(precio_el.get("content", "0")))
-                except ValueError:
-                    continue
-
-                if precio < core.PRECIO_MINIMO_ARS:
-                    continue
-
                 href = link_el.get("href", "")
                 link = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
                 if "/product/" in href:
