@@ -10,8 +10,40 @@ core.ARCHIVO_HISTORIAL = "historial_electro.json"
 core.ARCHIVO_TURNOS = "turnos_electro.json"
 core.MINUTOS_MAXIMOS = 16
 
+# Ajustes para aprovechar el tiempo sobrante (~8m usados de 16m) sin tocar tiendas.py
+core.MAX_COMP_POR_TIENDA = 60
+core.MAX_ALERTAS_POR_TIENDA = 10
+core.SEGUNDOS_POR_TIENDA = 300
+core.QUERIES_DIRECTAS_ELECTRO = (
+    ("heladera no frost inverter", "OrderByPriceASC"),
+    ("heladera inverter", "OrderByPriceASC"),
+    ("lavasecarropas", "OrderByPriceASC"),
+    ("lavarropas inverter", "OrderByPriceASC"),
+    ("cocina", "OrderByPriceASC"),
+    ("aire inverter", "OrderByPriceASC"),
+)
+
+# Ruido de bazar/navidad/ticket muy bajo que no suma en Electro
+PALABRAS_BAZAR_EXCLUIR = (
+    "arbol navide", "árbol navide", "arbol pino", "árbol pino", "navidad", "guirnalda",
+    "espatula", "espátula", "cortador de pizza", "organizador cajon", "organizador cajón",
+    "caja rigida", "caja rígida", "almohadon", "almohadón", "manta polar", "cajonera modular",
+)
+
 ML_API = "https://api.mercadolibre.com"
 _ml_token = {"valor": None, "vence": 0}
+
+
+def parchear_filtros_electro():
+    orig_interesante = core.es_producto_interesante
+
+    def nuevo_es_producto_interesante(titulo, categoria, rubro, marca=""):
+        t_low = titulo.lower()
+        if rubro == "electro" and any(w in t_low for w in PALABRAS_BAZAR_EXCLUIR):
+            return False
+        return orig_interesante(titulo, categoria, rubro, marca)
+
+    core.es_producto_interesante = nuevo_es_producto_interesante
 
 
 def _obtener_token_ml(session):
@@ -121,10 +153,11 @@ def main():
     parser.add_argument("--solo-ml", action="store_true", help="Corre únicamente el diagnóstico de Mercado Libre")
     args = parser.parse_args()
 
-    # Corre diagnóstico ML primero si están configurados ML_CLIENT_ID y ML_CLIENT_SECRET
     probar_catalogo_ml()
     if args.solo_ml:
         return
+
+    parchear_filtros_electro()
 
     if args.reset:
         core.resetear_archivos_estado()
@@ -134,12 +167,15 @@ def main():
         t for t in core.TIENDAS_VTEX
         if t.get("escanear", True) and t["rubro"] == "electro"
     ]
-    # Priorizar retail electro primero, luego supermercados / marcas / resto
     retail = [t for t in tiendas_activas if t["grupo"] in core.GRUPOS_RETAIL_ELECTRO]
     resto = [t for t in tiendas_activas if t["grupo"] not in core.GRUPOS_RETAIL_ELECTRO]
     tiendas_activas = retail + resto
 
-    print(f"⚡ Electro Scanner ({len(tiendas_activas)} tiendas activas | {len(retail)} retail prioritarias)", flush=True)
+    print(
+        f"⚡ Electro Scanner ({len(tiendas_activas)} tiendas activas | {len(retail)} retail prioritarias | "
+        f"max comp: {core.MAX_COMP_POR_TIENDA} | max alertas: {core.MAX_ALERTAS_POR_TIENDA})",
+        flush=True,
+    )
 
     vistos = core.limpiar_vistos_expirados(core.cargar_json(core.ARCHIVO_VISTOS, {}))
     historial = core.limpiar_historial_viejo(core.cargar_json(core.ARCHIVO_HISTORIAL, {}))
