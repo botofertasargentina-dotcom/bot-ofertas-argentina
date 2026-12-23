@@ -1026,9 +1026,9 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if litros >= 230 and precio <= 500_000:
             return "Heladera >=230L económica <= $500k"
 
-    # 2. Lavasecarropas <= $1.000.000
-    if "lavasecarropas" in tc and precio <= 1_000_000:
-        return "Lavasecarropas <= $1M"
+    # 2. Lavasecarropas <= $900.000
+    if "lavasecarropas" in tc and precio <= 900_000:
+        return "Lavasecarropas <= $900k"
 
     # 3. Lavarropas automático (Inverter <= $500k ok; carga superior <= $360k; común <= $430k; marca top <= $550k)
     if "lavarropas" in tc and "lavasecarropas" not in tc and not any(
