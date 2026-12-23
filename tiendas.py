@@ -19,7 +19,7 @@ from urllib3.util.retry import Retry
 from bot import enviar_telegram
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.16 (ANTI-HUMO ESTRICTO)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.17
 # ==============================================================================
 DESCUENTO_MINIMO = 45              # Mínimo % sobre ListPrice (solo ofertas fuertes)
 DESCUENTO_MAXIMO = 93              # Hasta 93% para errores reales de carga
@@ -41,14 +41,13 @@ FILTRAR_POR_RUBRO = False
 DETECTAR_BUGS_PRECIO = True
 CAIDA_HISTORIAL_BUG = 0.58         # Alerta si cayó >=42% vs último precio visto
 FACTOR_BUG_COMPETENCIA = 0.60      # Alerta si está >=40% abajo del MENOR precio afuera
-REAVISO_CAIDA_EXTRA = 0.90         # Reavisa un producto ya enviado si cae otro >=10%
+REAVISO_CAIDA_EXTRA = 0.80         # Solo reavisa un producto ya enviado si cae OTRO >=20% real
 
 # Sellers de marketplace con doble filtro
 SELLERS_ESCRUTINIO = ("ecomodico",)
 FACTOR_COMPETENCIA_ESCRUTINIO = 0.65  # Debe estar >=35% abajo del menor precio afuera
 
 # Tiendas oficiales de marca (únicas habilitadas para pasar sin 2 comparables)
-# Nota: Se excluyen tiendas con listas muy infladas como La Martina o Liliana
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
     "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
@@ -80,7 +79,7 @@ FACTOR_COMPETENCIA = 0.70               # Al menos 30% MÁS BARATO que el MENOR 
 FACTOR_TARGET_COMPETENCIA = 0.92        # En Precio Target: confirma que sea <=92% del mínimo afuera
 
 # --- VÁLVULA DE ESCAPE POR DESCUENTO REAL ---
-ESCAPE_DESCUENTO_REAL_PCT = 50     # Si está >=50% abajo del mínimo afuera, pasa siempre
+ESCAPE_DESCUENTO_REAL_PCT = 55     # Exige >=55% abajo del mínimo afuera para saltar reglas calidad/precio
 
 # --- CONCURRENCIA Y TIMINGS ---
 MAX_WORKERS_TIENDAS = 4
@@ -90,7 +89,7 @@ PAUSA_ENTRE_REQUESTS = 0.10
 PAUSA_ENTRE_ALERTAS = 0.8
 
 # --- TTL DE PERSISTENCIA ---
-TTL_ENVIADO = 7 * 24 * 3600        # 7 días para ofertas ya enviadas (salvo baja extra >=10%)
+TTL_ENVIADO = 14 * 24 * 3600       # 14 días sin repetir ofertas enviadas (salvo baja extra >=20%)
 TTL_DESCARTADO = 12 * 3600         # 12 h para descartes
 TTL_HISTORIAL = 60 * 24 * 3600     # 60 días de memoria de precios
 MIN_DIAS_MEDIANA = 3               # Días mínimos para mostrar "Precio habitual" y validar 2x1
@@ -130,21 +129,68 @@ HEADERS_WEB = {
 # CONFIGURACIÓN HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
 HG_PAUSA_REQ = 1.0
-HG_MAX_ALERTAS = 6
-HG_CAIDA_HISTORIAL = 0.85
+HG_MAX_ALERTAS = 12
+HG_CAIDA_HISTORIAL = 0.82          # Red de seguridad: alerta si bajó >=18% vs su propio historial
 
 HG_BUSQUEDAS = [
+    # --- ALMACENAMIENTO (tus techos v4.16) ---
     ("nvme 512gb", 130_000, "NVMe 512GB <= $130k"),
     ("nvme 1tb", 250_000, "NVMe 1TB <= $250k"),
     ("nvme 2tb", 420_000, "NVMe 2TB <= $420k"),
     ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
     ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
+
+    # --- RAM (tus techos v4.16 + fix estricto contra 16GBIT) ---
     ("ddr4 16gb", 200_000, "RAM DIMM DDR4 16GB <= $200k"),
     ("ddr5 8gb", 220_000, "RAM DIMM DDR5 8GB <= $220k"),
     ("ddr5 16gb", 400_000, "RAM DIMM DDR5 16GB <= $400k"),
     ("sodimm ddr4 8gb", 80_000, "RAM SO-DIMM DDR4 8GB <= $80k"),
     ("sodimm ddr4 16gb", 150_000, "RAM SO-DIMM DDR4 16GB <= $150k"),
     ("sodimm ddr5 16gb", 280_000, "RAM SO-DIMM DDR5 16GB <= $280k"),
+
+    # --- MOTHERBOARDS AMD + INTEL ---
+    ("mother b550", 160_000, "Motherboard AM4 B550 <= $160k"),
+    ("mother b650", 230_000, "Motherboard AM5 B650 <= $230k"),
+    ("mother x670", 360_000, "Motherboard AM5 X670 <= $360k"),
+    ("mother x870", 400_000, "Motherboard AM5 X870 <= $400k"),
+    ("mother b760", 210_000, "Motherboard Intel B760 <= $210k"),
+    ("mother z790", 360_000, "Motherboard Intel Z790 <= $360k"),
+    ("mother b860", 280_000, "Motherboard Intel B860 <= $280k"),
+
+    # --- PROCESADORES AMD + INTEL (techos realistas de oportunidad) ---
+    ("ryzen 5 5600", 185_000, "CPU Ryzen 5 5600/5600X <= $185k"),
+    ("ryzen 5 7600", 310_000, "CPU Ryzen 5 7600/7600X <= $310k"),
+    ("ryzen 7 5700x3d", 360_000, "CPU Ryzen 7 5700X3D <= $360k"),
+    ("ryzen 7 7700", 390_000, "CPU Ryzen 7 7700/7700X <= $390k"),
+    ("ryzen 7 7800x3d", 590_000, "CPU Ryzen 7 7800X3D <= $590k"),
+    ("ryzen 7 9800x3d", 680_000, "CPU Ryzen 7 9800X3D <= $680k"),
+    ("i3 12100f", 145_000, "CPU Intel i3-12100F <= $145k"),
+    ("i5 12400f", 195_000, "CPU Intel i5-12400F <= $195k"),
+    ("i5 13400f", 265_000, "CPU Intel i5-13400F <= $265k"),
+    ("i5 14400f", 295_000, "CPU Intel i5-14400F <= $295k"),
+    ("i5 14600k", 420_000, "CPU Intel i5-14600K <= $420k"),
+    ("i7 14700k", 590_000, "CPU Intel i7-14700K <= $590k"),
+    ("ultra 5 245k", 450_000, "CPU Intel Core Ultra 5 245K <= $450k"),
+
+    # --- PLACAS DE VIDEO (RX 6000/7000/9000 + RTX 4000/5000 realistas) ---
+    ("rx 6600", 370_000, "GPU Radeon RX 6600 <= $370k"),
+    ("rx 7600", 460_000, "GPU Radeon RX 7600 <= $460k"),
+    ("rx 9060", 520_000, "GPU Radeon RX 9060 <= $520k"),
+    ("rx 9060 xt", 650_000, "GPU Radeon RX 9060 XT <= $650k"),
+    ("rx 7700 xt", 690_000, "GPU Radeon RX 7700 XT <= $690k"),
+    ("rx 7800 xt", 840_000, "GPU Radeon RX 7800 XT <= $840k"),
+    ("rx 9070", 980_000, "GPU Radeon RX 9070 <= $980k"),
+    ("rx 9070 xt", 1_150_000, "GPU Radeon RX 9070 XT <= $1.15M"),
+    ("rtx 4060", 510_000, "GPU GeForce RTX 4060 <= $510k"),
+    ("rtx 4060 ti", 660_000, "GPU GeForce RTX 4060 Ti <= $660k"),
+    ("rtx 5060", 590_000, "GPU GeForce RTX 5060 <= $590k"),
+    ("rtx 5060 ti", 760_000, "GPU GeForce RTX 5060 Ti <= $760k"),
+    ("rtx 4070", 880_000, "GPU GeForce RTX 4070 <= $880k"),
+    ("rtx 4070 super", 990_000, "GPU GeForce RTX 4070 Super <= $990k"),
+    ("rtx 5070", 1_120_000, "GPU GeForce RTX 5070 <= $1.12M"),
+    ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
+
+    # --- MONITORES, FUENTES, GABINETES, PERIFÉRICOS Y REDES ---
     ("monitor qhd", 300_000, "Monitor QHD <= $300k"),
     ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
     ("monitor 240hz", 300_000, "Monitor 240Hz-300Hz+ <= $300k"),
@@ -153,8 +199,9 @@ HG_BUSQUEDAS = [
     ("teclado mecanico", 35_000, "Teclado mecánico <= $35k"),
     ("teclado magnetico", 75_000, "Teclado magnético <= $75k"),
     ("mouse 3395se", 35_000, "Mouse PAW3395SE <= $35k"),
-    ("mouse 3395", 85_000, "Mouse sensor top <= $85k"),
-    ("mouse 3950", 85_000, "Mouse sensor top <= $85k"),
+    ("mouse 3395", 50_000, "Mouse PAW3395 <= $50k"),
+    ("mouse 3950", 100_000, "Mouse PAW3950/3955 <= $100k"),
+    ("mouse 3955", 100_000, "Mouse PAW3950/3955 <= $100k"),
     ("router ax1500", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
     ("router ax1800", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
     ("router ax3000", 75_000, "Router Wi-Fi 6 AX3000+ <= $75k"),
@@ -164,7 +211,8 @@ HG_EXCLUIR = (
     "cable", "adaptador", "soporte", "cooler", "disipador", "watercooling",
     "refrigeracion", "refrigeración", "ventilador", "fan", "repuesto", "funda",
     "pad", "mousepad", "keycap", "switch", "pasta termica", "pasta térmica",
-    "caddy", "enclosure", "carry disk",
+    "caddy", "enclosure", "carry disk", "pc armada", "pc gamer", "equipo armado",
+    "combo actualizacion", "combo actualización", "notebook", "laptop",
 )
 
 PALABRAS_SODIMM = ("sodimm", "so-dimm", "so dimm", "notebook", "laptop")
@@ -208,7 +256,6 @@ MARCAS_PERFUMES_TOP = (
     "chloé", "hermes", "hermès", "creed", "acqua di parma",
 )
 
-# Solo dermocosmética / skincare de marca real (excluye solares genéricos FPS15 y Hair Food)
 MARCAS_SKINCARE_TOP = (
     "la roche", "la roche-posay", "vichy", "eucerin", "cerave", "isdin",
     "bioderma", "avene", "avène", "cetaphil", "neutrogena", "dermaglos",
@@ -232,7 +279,6 @@ PALABRAS_CAPILAR_COMUN = (
     "sedal", "dove", "tresemme", "tresemmé", "head & shoulders",
 )
 
-# Marcas principales de calzado (son las caras; el resto tiene tope estricto)
 MARCAS_CALZADO_TOP = (
     "nike", "adidas", "puma", "under armour", "asics", "new balance",
     "saucony", "hoka", "mizuno", "salomon", "jordan", "on running",
@@ -276,7 +322,7 @@ PALABRAS_CONSUMO_SUPER = (
 )
 
 # ==============================================================================
-# REGLAS DE VALOR POR TIER (NOTEBOOKS, CELULARES, ELECTRO/HOGAR)
+# REGLAS DE VALOR POR TIER (NOTEBOOKS, CELULARES, TABLETS)
 # ==============================================================================
 REGLAS_NOTEBOOK_MAX = {
     "celeron": 300_000,
@@ -299,9 +345,14 @@ REGLAS_NOTEBOOK_MAX = {
     "r7-": 1_200_000,
 }
 
-BUENOS_PROCESADORES_CELU = (
+BUENOS_PROCESADORES_CELU_TABLET = (
     "snapdragon", "dimensity", "exynos", "tensor", "bionic",
-    "a15", "a16", "a17", "a18", "helio g99",
+    "a14", "a15", "a16", "a17", "a18", "m1", "m2", "m3", "m4", "helio g99",
+)
+
+MARCAS_TABLET_TOP = (
+    "samsung", "galaxy tab", "lenovo", "xiaomi", "redmi pad", "poco pad",
+    "ipad", "apple", "motorola", "moto tab", "tcl", "huawei",
 )
 
 # ==============================================================================
@@ -627,7 +678,7 @@ def corregir_link(base_url, url):
 
 def normalizar_texto(titulo):
     t = str(titulo).lower()
-    t = re.sub(r"(\d+)\s*(gb|tb|mb|ml|gr|g)\b", r"\1\2", t)
+    t = re.sub(r"(\d+)\s*(gb|tb|mb|ml|gr|g)\b(?!it)", r"\1\2", t)
     t = re.sub(r"(\d+)\s*(?:pulgadas|pulg|pul|\"|'')\b", r"\1pulg", t)
     t = re.sub(r'(\d+)"', r"\1pulg", t)
     t = re.sub(r"(\d+)\s*(watts|watt|w|fg|frigorias|btu|litros|lts|lt|hz)\b", r"\1\2", t)
@@ -641,7 +692,7 @@ def limpiar_palabras(titulo):
 
 def extraer_atributos_criticos(titulo):
     t = normalizar_texto(titulo)
-    caps = set(re.findall(r"\b\d+(?:gb|tb)\b", t))
+    caps = set(re.findall(r"\b\d+(?:gb|tb)\b(?!it)", t))
     vols = set(re.findall(r"\b\d+(?:ml)\b", t))
     pulg = set(re.findall(r"\b\d{2,3}pulg\b", t))
     if not pulg and any(w in t for w in ("tv", "televisor", "monitor")):
@@ -652,7 +703,7 @@ def extraer_atributos_criticos(titulo):
 def tokens_modelo(titulo):
     return {
         t for t in limpiar_palabras(titulo)
-        if any(c.isdigit() for c in t) and t not in TOKENS_GENERICOS_MODELO
+        if any(c.isdigit() for c in t) and t not in TOKENS_GENERICOS_MODELO and not t.endswith("gbit")
     }
 
 
@@ -743,11 +794,16 @@ def extraer_cupon_teaser(oferta):
 def detectar_precio_target(titulo, precio):
     t = normalizar_texto(titulo)
 
-    # 1. Heladera >300L No Frost Inverter <= $1.000.000
-    if "heladera" in t and "no frost" in t and "inverter" in t and precio <= 1_000_000:
+    # 1. Heladeras (gama alta + accesibles reales >= 230L)
+    if "heladera" in t:
         m_litros = re.search(r"\b(\d{3})(?:lt|l|litros)?\b", t)
-        if m_litros and int(m_litros.group(1)) >= 300:
+        litros = int(m_litros.group(1)) if m_litros else 0
+        if "no frost" in t and "inverter" in t and litros >= 300 and precio <= 1_000_000:
             return "Heladera >300L No Frost Inverter <= $1M"
+        if litros >= 230 and "inverter" in t and precio <= 600_000:
+            return "Heladera >=230L Inverter <= $600k"
+        if litros >= 230 and precio <= 500_000:
+            return "Heladera >=230L económica <= $500k"
 
     # 2. Lavasecarropas <= $1.000.000
     if "lavasecarropas" in t and precio <= 1_000_000:
@@ -810,7 +866,39 @@ def detectar_precio_target(titulo, precio):
             if cant >= 48 and (precio / cant) <= 220:
                 return f"Pañales {cant}u <= $220 c/u"
 
-    # 9. Hardware y periféricos gamer
+    # 9. Zapatillas Marca Top <= $50.000 (las más caras siguen entrando por buen % OFF real)
+    if "zapatilla" in t and any(m in t for m in MARCAS_CALZADO_TOP) and precio <= 50_000:
+        return "Zapatillas marca top <= $50k"
+
+    # 10. Bicicletas SOLO Rodado 29 (<= $220k común / <= $350k frenos hidráulicos)
+    if "bicicleta" in t:
+        es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b", t))
+        if es_r29:
+            es_hidraulica = any(w in t for w in ("hidraulico", "hidráulico", "hidraulicos", "hidráulicos"))
+            if es_hidraulica and precio <= 350_000:
+                return "Bicicleta R29 frenos hidráulicos <= $350k"
+            if precio <= 220_000:
+                return "Bicicleta R29 <= $220k"
+
+    # 11. Tablets (por RAM, pantalla 120Hz y procesador real)
+    if "tablet" in t or "ipad" in t:
+        if any(m in t for m in MARCAS_TABLET_TOP):
+            tiene_8gb_plus = bool(re.search(r"\b(?:8|12|16)gb\b", t))
+            tiene_6gb = bool(re.search(r"\b6gb\b", t))
+            tiene_4gb = bool(re.search(r"\b4gb\b", t))
+            es_panel_top = any(w in t for w in ("120hz", "144hz", "oled", "amoled", "2.5k", "3k"))
+            tiene_chip_top = any(p in t for p in BUENOS_PROCESADORES_CELU_TABLET)
+
+            if tiene_8gb_plus and (es_panel_top or tiene_chip_top or "ipad" in t) and precio <= 420_000:
+                return "Tablet 8GB+ 120Hz/Chip Top <= $420k"
+            if tiene_8gb_plus and precio <= 300_000:
+                return "Tablet 8GB+ RAM <= $300k"
+            if tiene_6gb and precio <= 230_000:
+                return "Tablet 6GB RAM <= $230k"
+            if tiene_4gb and precio <= 130_000:
+                return "Tablet 4GB RAM <= $130k"
+
+    # 12. Hardware y periféricos gamer (tus techos v4.16 + mouse ajustados)
     if "teclado" in t:
         es_magnetico = any(w in t for w in ("magnetico", "magnético", "hall effect", "rapid trigger"))
         if es_magnetico and precio <= 75_000:
@@ -822,9 +910,12 @@ def detectar_precio_target(titulo, precio):
         if any(w in t for w in ("3395se", "paw3395se")):
             if precio <= 35_000:
                 return "Mouse PAW3395SE <= $35k"
-        elif any(w in t for w in ("3395", "3950", "3955", "paw3395", "paw3950", "paw3955", "focus pro", "hero 2")):
-            if precio <= 85_000:
-                return "Mouse sensor top <= $85k"
+        elif any(w in t for w in ("3395", "paw3395")):
+            if precio <= 50_000:
+                return "Mouse PAW3395 <= $50k"
+        elif any(w in t for w in ("3950", "3955", "paw3950", "paw3955", "focus pro", "hero 2")):
+            if precio <= 100_000:
+                return "Mouse PAW3950/3955 <= $100k"
 
     if "monitor" in t:
         es_qhd = any(w in t for w in ("qhd", "1440p", "2k"))
@@ -857,21 +948,23 @@ def detectar_precio_target(titulo, precio):
 
     if any(w in t for w in ("ram", "memoria", "ddr4", "ddr5")):
         es_sodimm = any(w in t for w in PALABRAS_SODIMM)
+        tiene_8gb = bool(re.search(r"\b8gb\b", t)) and "2x8" not in t
+        tiene_16gb = bool(re.search(r"\b16gb\b|2x8gb|2x8", t)) and not re.search(r"\b32gb\b|2x16", t)
         if es_sodimm:
             if "ddr4" in t:
-                if "8gb" in t and "2x8" not in t and precio <= 80_000:
+                if tiene_8gb and precio <= 80_000:
                     return "RAM SO-DIMM DDR4 8GB <= $80k"
-                if any(w in t for w in ("16gb", "2x8", "2x8gb")) and precio <= 150_000:
+                if tiene_16gb and precio <= 150_000:
                     return "RAM SO-DIMM DDR4 16GB <= $150k"
-            elif "ddr5" in t and "16gb" in t and "2x16" not in t and precio <= 280_000:
+            elif "ddr5" in t and tiene_16gb and not tiene_8gb and precio <= 280_000:
                 return "RAM SO-DIMM DDR5 16GB <= $280k"
         else:
             if "ddr5" in t:
-                if "8gb" in t and "2x8" not in t and precio <= 220_000:
+                if tiene_8gb and precio <= 220_000:
                     return "RAM DIMM DDR5 8GB <= $220k"
-                if any(w in t for w in ("16gb", "2x8", "2x8gb")) and "2x16" not in t and precio <= 400_000:
+                if tiene_16gb and not tiene_8gb and precio <= 400_000:
                     return "RAM DIMM DDR5 16GB <= $400k"
-            elif "ddr4" in t and any(w in t for w in ("16gb", "2x8", "2x8gb")) and "2x16" not in t and precio <= 200_000:
+            elif "ddr4" in t and tiene_16gb and not tiene_8gb and precio <= 200_000:
                 return "RAM DIMM DDR4 16GB <= $200k"
 
     if "fuente" in t and any(w in t for w in ("80 plus", "80plus", "80+")) and precio <= 70_000:
@@ -897,7 +990,7 @@ def detectar_precio_target(titulo, precio):
 
 
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
-    """Bloquea productos con precio inflado respecto a su gama real, salvo caída extrema (>=50% abajo afuera)."""
+    """Bloquea productos con precio inflado respecto a su gama real, salvo caída extrema (>=55% abajo afuera)."""
     if diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
         return False
 
@@ -922,7 +1015,16 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
         if "aire acondicionado" not in t and "split" not in t and precio > 45_000:
             return True
 
-    # 4. Celulares gama entrada/media (128GB, 4GB/6GB RAM o modelos recortados S/Lite/C) nunca > $260.000
+    # 4. Tablets de entrada (2GB/3GB/4GB RAM) nunca > $165.000
+    if "tablet" in t and any(r in t for r in ("2gb", "3gb", "4gb")) and precio > 165_000:
+        return True
+
+    # 5. Bicicletas comunes sin frenos hidráulicos nunca > $300.000
+    if "bicicleta" in t and not any(w in t for w in ("hidraulico", "hidráulico", "electrica", "eléctrica")):
+        if precio > 300_000:
+            return True
+
+    # 6. Celulares gama entrada/media (128GB, 4GB/6GB RAM o modelos recortados S/Lite/C) nunca > $260.000
     if any(w in t for w in ("celu", "celular", "smartphone", "motorola", "samsung", "xiaomi", "redmi", "tecno", "infinix", "tcl", "zte")):
         if "iphone" not in t and "galaxy s" not in t and "razr" not in t and "edge" not in t:
             es_recortado = (
@@ -934,7 +1036,7 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0):
             if es_recortado and precio > 260_000:
                 return True
 
-    # 5. Routers Wi-Fi 6 de entrada (AX1500 / AX1800) nunca > $45.000
+    # 7. Routers Wi-Fi 6 de entrada (AX1500 / AX1800) nunca > $45.000
     if "router" in t and any(w in t for w in ("ax1500", "ax1800")) and precio > 45_000:
         return True
 
@@ -956,18 +1058,18 @@ def bonus_ejemplo_real(titulo, precio, descuento=0, diff_comp=0, tag_target=None
                 bonus += 15
             if "256gb" in t or "512gb" in t:
                 bonus += 15
-            if any(p in t for p in BUENOS_PROCESADORES_CELU):
+            if any(p in t for p in BUENOS_PROCESADORES_CELU_TABLET):
                 bonus += 15
         elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
             bonus += 35
 
     if any(w in t for w in PALABRAS_CALZADO):
-        if descuento >= 55:
+        if descuento >= 50:
             bonus += 30
         if any(m in t for m in MARCAS_CALZADO_TOP):
-            if precio < 60_000:
-                bonus += 35
-            elif diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+            if precio <= 50_000:
+                bonus += 40
+            elif diff_comp >= 45 or descuento >= 50:
                 bonus += 35
 
     if any(w in t for w in PALABRAS_PERFUMES):
@@ -1034,7 +1136,6 @@ def es_auto_escala(titulo, marca=""):
 
 
 def clasificar_producto_perfumeria(titulo, categoria, marca=""):
-    """Devuelve 'perfume', 'skincare' o 'resto' (maquillaje, solares sin marca top, capilar común)."""
     tcm = f"{titulo} {categoria} {marca}".lower()
     if any(w in tcm for w in PALABRAS_CAPILAR_COMUN):
         return "resto"
@@ -1307,7 +1408,6 @@ def comparar_en_competencia_vtex(
                 texto = f"\n📊 Ref. afuera desde {pesos(p_u)} en {nom_u}"
                 return True, texto, diff, 1, max(0, round(p_u - precio_oferta))
 
-        # SOLO tiendas oficiales de marca o coleccionables pasan sin 2 comparables
         descuento_tienda = round(((precio_lista - precio_oferta) / precio_lista) * 100) if precio_lista > precio_oferta else 0
         es_oficial = tienda_actual_info["nombre"] in TIENDAS_OFICIALES_MARCA
         es_jugueteria = rubro_actual == "jugueteria"
@@ -1334,7 +1434,6 @@ def comparar_en_competencia_vtex(
     if es_escrutinio:
         factor_req = min(FACTOR_COMPETENCIA_ESCRUTINIO, FACTOR_BUG_COMPETENCIA if es_modo_bug else 1.0)
     elif es_ticket_bajo and not es_precio_target:
-        # Debajo de $15.000: solo gangas tipo Mousepad MSI $20k -> $4k (>=55% abajo del menor precio real afuera)
         factor_req = 0.45
     elif es_modo_bug:
         factor_req = FACTOR_BUG_COMPETENCIA
@@ -1725,7 +1824,6 @@ def evaluar_lote_productos(
             else:
                 desc_min_req = DESCUENTO_MINIMO
 
-            # Debajo de $15.000 exige mínimo 70% OFF (ej: mousepad MSI $20k -> $4k = 80% OFF)
             if es_ticket_bajo and not tag_target:
                 desc_min_req = max(desc_min_req, 70)
 
@@ -1938,11 +2036,35 @@ def _hg_coincide_categoria(query, t_low):
         es_sodimm_prod = any(w in t_norm for w in PALABRAS_SODIMM)
         if ("sodimm" in query) != es_sodimm_prod:
             return False
-        if "8gb" in query:
-            return "8gb" in t_norm and not any(x in t_norm for x in ("16gb", "2x8", "32gb", "2x16"))
-        if "16gb" in query:
-            return any(x in t_norm for x in ("16gb", "2x8", "2x8gb")) and not any(x in t_norm for x in ("32gb", "2x16", "64gb"))
+        if re.search(r"\b8\s*gb\b(?!it)", query):
+            return bool(re.search(r"\b8\s*gb\b(?!it)", t_norm)) and not re.search(r"\b(?:16|32|64)\s*gb\b(?!it)|2x8", t_norm)
+        if re.search(r"\b16\s*gb\b(?!it)", query):
+            if re.search(r"\b8\s*gb\b(?!it)", t_norm) and "2x8" not in t_norm:
+                return False
+            return bool(re.search(r"\b16\s*gb\b(?!it)|2x8", t_norm)) and not re.search(r"\b(?:32|64)\s*gb\b(?!it)|2x16", t_norm)
         return True
+    if "mother" in query:
+        if any(bad in t_norm for bad in ("a320", "a520", "h310", "h410", "h510", "h610")):
+            return False
+        chipset = query.replace("mother", "").strip()
+        return chipset in t_norm
+    if any(k in query for k in ("ryzen", "i3 ", "i5 ", "i7 ", "ultra ")):
+        tokens_q = query.split()
+        return all(tok in t_norm for tok in tokens_q)
+    if "rtx" in query or "rx " in query:
+        if "super" in query:
+            return "4070" in t_norm and "super" in t_norm
+        if "ti" in query:
+            base_num = query.split()[1]
+            return base_num in t_norm and "ti" in t_norm
+        if "xt" in query:
+            base_num = query.split()[1]
+            return base_num in t_norm and "xt" in t_norm
+        if any(x in query for x in ("4060", "4070", "5060", "5070", "9060", "9070")):
+            base_num = query.split()[1]
+            return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt"))
+        tokens_q = query.split()
+        return all(tok in t_norm for tok in tokens_q)
     if "monitor" in query:
         return "monitor" in t_norm
     if "fuente" in query:
@@ -2002,7 +2124,7 @@ def buscar_hardgamers(session, query, precio_tope):
         except ValueError:
             continue
 
-        if precio < PRECIO_MINIMO_ARS or precio > precio_tope:
+        if precio < PRECIO_MINIMO_ARS:
             continue
 
         href = link_el.get("href", "")
@@ -2018,6 +2140,7 @@ def buscar_hardgamers(session, query, precio_tope):
             "titulo": titulo,
             "tienda": tienda,
             "precio": precio,
+            "tope": precio_tope,
             "link": link,
         })
 
@@ -2034,12 +2157,19 @@ def ejecutar_hardgamers(vistos, historial):
                 break
 
             resultados = buscar_hardgamers(session, query, tope)
-            for item in resultados[:3]:
+            for item in resultados[:5]:
                 if enviadas >= HG_MAX_ALERTAS:
                     break
 
                 previo_min, previo_ult, mediana, cant_dias = actualizar_historial(historial, item["uid"], item["precio"])
-                es_baja_hist = bool(previo_ult and item["precio"] <= (previo_ult * HG_CAIDA_HISTORIAL))
+                es_baja_hist = bool(
+                    previo_ult and cant_dias >= 1 and item["precio"] <= (previo_ult * HG_CAIDA_HISTORIAL)
+                )
+                es_target_ok = item["precio"] <= item["tope"]
+
+                # Pasa SOLO si cumple el techo objetivo O si bajó >=18% contra su propio historial
+                if not (es_target_ok or es_baja_hist):
+                    continue
 
                 with _state_lock:
                     reg_visto = vistos.get(item["uid"])
@@ -2048,12 +2178,18 @@ def ejecutar_hardgamers(vistos, historial):
                         if not (p_prev and item["precio"] <= p_prev * REAVISO_CAIDA_EXTRA):
                             continue
 
+                motivo_hg = (
+                    f"🎯 <b>Precio objetivo en {html.escape(item['tienda'])}</b> ({html.escape(etiqueta)})"
+                    if es_target_ok
+                    else f"🔥 <b>Baja fuerte en {html.escape(item['tienda'])}</b> (-{round((1 - item['precio'] / previo_ult) * 100)}% vs historial)"
+                )
+
                 extra_hist = f"\n📉 Bajó desde {pesos(previo_ult)}" if es_baja_hist else ""
                 if mediana and previo_min and cant_dias >= MIN_DIAS_MEDIANA:
                     extra_hist += f"\n📈 Habitual {pesos(mediana)} · mín. {pesos(previo_min)} ({cant_dias} días)"
 
                 mensaje = (
-                    f"🎯 <b>Precio objetivo en {html.escape(item['tienda'])}</b> ({html.escape(etiqueta)})\n"
+                    f"{motivo_hg}\n"
                     f"📂 HARDWARE · HardGamers\n\n"
                     f"📦 <b>{html.escape(item['titulo'])}</b>\n"
                     f"💰 <b>Precio: {pesos(item['precio'])}</b>{extra_hist}\n\n"
@@ -2098,7 +2234,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.16 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.17 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})"
     )
 
@@ -2143,7 +2279,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.16")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.17")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
     parser.add_argument("--intervalo", type=int, default=300, help="Segundos entre pasadas en modo --loop")
