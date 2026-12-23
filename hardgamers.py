@@ -1,6 +1,10 @@
 import argparse
+import hashlib
 import re
 import time
+import urllib.parse
+import requests
+from bs4 import BeautifulSoup
 import tiendas as core
 
 core.ARCHIVO_VISTOS = "vistos_hg.json"
@@ -29,46 +33,48 @@ NUEVOS_TOPES = {
     "mother b550": 120_000,
     "mother b650": 129_999,
     "mother b760": 155_000,
+    "mother b860": 159_999,
     "i5 14400f": 230_000,
-    "core ultra 5 245kf": 348_999,
+    "ultra 5 245k": 349_999,
+    "core ultra 5 245k": 349_999,
     "ultra 5 245kf": 348_999,
+    "core ultra 5 245kf": 348_999,
     "gabinete mesh": 39_999,
-    "gabinete": 39_999,
     "mouse 3395se": 35_000,
+    "mouse 3395": 50_000,
     "mouse 3950": 69_999,
-    "paw 3950": 69_999,
-    "mouse paw3950": 69_999,
+    "mouse 3955": 89_999,
     "router ax1500": 38_000,
     "router ax1800": 38_000,
     "router ax3000": 55_000,
 }
 
-# Queries extra genéricas (sin marcas/modelos fijos ni tildes duplicadas)
+# Queries extra genéricas (sin marcas ni modelos fijos)
 QUERIES_AGREGAR = [
     ("i5 14600kf", 390_000, "CPU Intel i5-14600KF <= $390k"),
     ("i7 14700kf", 550_000, "CPU Intel i7-14700KF <= $550k"),
     ("watercooler", 70_000, "Watercooler <= $70k"),
-    ("water cooler", 70_000, "Water cooler <= $70k"),
     ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
     ("teclado he", 45_000, "Teclado HE <= $45k"),
-    ("mouse 3955", 89_999, "Mouse PAW3955 <= $90k"),
 ]
 
 
 def parchear_filtro_hg():
     """
-    1. Evita que el sensor 3395SE / VXE R1 SE+ se cuele en 'mouse 3395'.
-    2. Relaja 'teclado mecanico', 'teclado magnetico'/'hall effect'/'he' y 'watercooler'/'watercooling'
-       para que no se pierdan productos reales cuando el título viene recortado o sin la palabra exacta.
-    3. Loguea si algún producto de teclado/watercooler es descartado por _hg_coincide_categoria.
+    1. Evita que HG_EXCLUIR mate teclados ('switch', 'cable', 'pad') y watercoolers ('cooler', 'fan', 'ventilador').
+    2. Separa bien 'teclado mecanico' de 'teclado magnetico'/'hall effect'/'he' (no más Shenlong mecánico en 'teclado he').
+    3. Evita que el sensor 3395SE / VXE R1 SE+ se cuele en 'mouse 3395'.
+    4. Parchea buscar_hardgamers para leer hasta 2 páginas en teclados y watercoolers
+       (evita que los banners/patrocinados de HG oculten los más baratos).
     """
     orig_coincide = core._hg_coincide_categoria
     orig_familia = core._hg_familia_query
 
-    if "watercooler" not in core.HG_PERMITIDAS:
-        core.HG_PERMITIDAS["watercooler"] = {"cooler", "ventilador", "fan"}
-    if "water" not in core.HG_PERMITIDAS:
-        core.HG_PERMITIDAS["water"] = {"cooler", "ventilador", "fan"}
+    core.HG_PERMITIDAS["teclado"] = {"switch", "switches", "keycap", "cable", "pad"}
+    core.HG_PERMITIDAS["watercooler"] = {"cooler", "ventilador", "fan", "disipador"}
+    core.HG_PERMITIDAS["watercooling"] = {"cooler", "ventilador", "fan", "disipador"}
+    core.HG_PERMITIDAS["refrigeracion"] = {"cooler", "ventilador", "fan", "disipador"}
+    core.HG_PERMITIDAS["water"] = {"cooler", "ventilador", "fan", "disipador"}
 
     def nueva_familia(query):
         q_low = query.strip().lower()
@@ -84,24 +90,110 @@ def parchear_filtro_hg():
             if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
                 return False
 
-        # Como la búsqueda en HardGamers ya filtra por 'teclado mecanico' / 'magnetico' / 'he',
-        # aceptamos cualquier resultado que sea un teclado para no perder los títulos cortos.
-        if q_low in ("teclado mecanico", "teclado magnetico", "teclado hall effect", "teclado he"):
-            ok = "teclado" in t_norm
-            if not ok:
-                print(f"   ⚠️ [DEBUG HG] '{query}' descartó: {t_low[:80]}", flush=True)
-            return ok
+        if q_low == "teclado mecanico":
+            if "teclado" not in t_norm:
+                return False
+            # No mezclar magnéticos/HE acá
+            if any(w in t_norm for w in ("magnetico", "magnetic", "hall effect")) or re.search(r"\bhe\d*\b", t_norm):
+                return False
+            return True
 
-        if q_low in ("watercooler", "water cooler", "watercooling", "refrigeracion liquida"):
-            ok = any(w in t_norm for w in ("watercool", "water cool", "liquid", "liquida", "aio"))
-            if not ok:
-                print(f"   ⚠️ [DEBUG HG] '{query}' descartó: {t_low[:80]}", flush=True)
-            return ok
+        if q_low in ("teclado magnetico", "teclado hall effect", "teclado he"):
+            if "teclado" not in t_norm:
+                return False
+            return (
+                any(w in t_norm for w in ("magnetico", "magnetic", "hall effect", "hall"))
+                or bool(re.search(r"\bhe\d*\b", t_norm))
+            )
+
+        if q_low in ("watercooler", "watercooling", "refrigeracion liquida"):
+            return any(w in t_norm for w in (
+                "watercool", "water cool", "liquid", "liquida", "líquida",
+                "refrigeracion liquida", "refrigeración líquida", "aio"
+            ))
 
         return orig_coincide(query, t_low)
 
+    def nuevo_buscar_hardgamers(session, query, precio_tope):
+        q_low = query.strip().lower()
+        max_paginas = 2 if ("teclado" in q_low or "water" in q_low or "refrigeracion" in q_low) else 1
+        encontrados = []
+        vistos_uid = set()
+
+        for page in range(1, max_paginas + 1):
+            url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}&sort=price_asc"
+            if page > 1:
+                url += f"&page={page}"
+            try:
+                r = session.get(url, headers=core.HEADERS_WEB, timeout=10)
+                if r.status_code != 200:
+                    print(f"   ⚠️ HG HTTP {r.status_code} en '{query}' (p{page})", flush=True)
+                    return None if page == 1 else encontrados
+            except requests.RequestException as e:
+                print(f"   ⚠️ HG error red en '{query}': {e}", flush=True)
+                return None if page == 1 else encontrados
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            arts = soup.select("article.One-Bit-Product")
+            if not arts:
+                break
+
+            for art in arts:
+                disp_el = art.select_one('link[itemprop="availability"]')
+                if disp_el and "OutOfStock" in disp_el.get("href", ""):
+                    continue
+
+                nombre_el = art.select_one("p.product-name")
+                tienda_el = art.select_one("p.store")
+                precio_el = art.select_one('span[itemprop="price"]')
+                link_el = art.select_one("a.img-container[href]")
+
+                if not (nombre_el and precio_el and link_el):
+                    continue
+
+                titulo = nombre_el.get_text(strip=True)
+                t_low = titulo.lower()
+                permitidas = set().union(*(v for k, v in core.HG_PERMITIDAS.items() if k in q_low))
+                if core.tiene(t_low, [p for p in core.HG_EXCLUIR if p not in permitidas]):
+                    continue
+                if not core._hg_coincide_categoria(query, t_low):
+                    continue
+
+                tienda = tienda_el.get_text(strip=True) if tienda_el else "HardGamers"
+                try:
+                    precio = int(float(precio_el.get("content", "0")))
+                except ValueError:
+                    continue
+
+                if precio < core.PRECIO_MINIMO_ARS:
+                    continue
+
+                href = link_el.get("href", "")
+                link = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
+                if "/product/" in href:
+                    uid = f"HG_{href.split('/product/')[-1]}"
+                else:
+                    digest = hashlib.md5(f"{titulo}|{tienda}".encode("utf-8")).hexdigest()[:12]
+                    uid = f"HG_{digest}"
+
+                if uid in vistos_uid:
+                    continue
+                vistos_uid.add(uid)
+
+                encontrados.append({
+                    "uid": uid, "titulo": titulo, "tienda": tienda,
+                    "precio": precio, "tope": precio_tope, "link": link,
+                })
+
+            if page < max_paginas:
+                time.sleep(1.5)
+
+        encontrados.sort(key=lambda x: x["precio"])
+        return encontrados
+
     core._hg_familia_query = nueva_familia
     core._hg_coincide_categoria = nuevo_coincide
+    core.buscar_hardgamers = nuevo_buscar_hardgamers
 
 
 def actualizar_busquedas_hg():
