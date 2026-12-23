@@ -7,7 +7,7 @@ core.ARCHIVO_VISTOS = "vistos_hg.json"
 core.ARCHIVO_HISTORIAL = "historial_hg.json"
 core.MINUTOS_MAXIMOS = 14
 core.HG_PAUSA_REQ = 4.5
-core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo: si aparece un bug de precio, entra igual
+core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo en NINGÚN producto
 
 # Queries que dieron '0 matches filtrados' -> se eliminan
 QUERIES_ELIMINAR = {
@@ -36,28 +36,47 @@ NUEVOS_TOPES = {
     "mouse 3395se": 35_000,
 }
 
-# Queries extra que faltaban (KF + búsquedas más amplias de teclados)
+# Queries extra genéricas (sin marcas ni modelos fijos) + variantes con tilde
 QUERIES_AGREGAR = [
     ("i5 14600kf", 390_000, "CPU Intel i5-14600KF <= $390k"),
     ("i7 14700kf", 550_000, "CPU Intel i7-14700KF <= $550k"),
-    ("teclado atom", 26_000, "Teclado mecánico Fantech Atom <= $26k"),
-    ("teclado he68", 45_000, "Teclado magnético HE68 <= $45k"),
-    ("teclado hall effect", 45_000, "Teclado Hall Effect <= $45k"),
+    ("teclado mecánico", 26_000, "Teclado mecánico (tilde) <= $26k"),
+    ("teclado magnético", 45_000, "Teclado magnético (tilde) <= $45k"),
     ("teclado magneticos", 45_000, "Teclado magnético (plural) <= $45k"),
+    ("teclado magnéticos", 45_000, "Teclado magnético (plural tilde) <= $45k"),
+    ("teclado hall effect", 45_000, "Teclado Hall Effect <= $45k"),
+    ("refrigeración líquida", 70_000, "Watercooling (tildes) <= $70k"),
+    ("refrigeración liquida", 70_000, "Watercooling (tilde) <= $70k"),
 ]
 
 
 def parchear_filtro_hg():
-    """Evita que el sensor 3395SE / VXE R1 SE+ se cuele por la query de 'mouse 3395'."""
+    """
+    1. Evita que el sensor 3395SE / VXE R1 SE+ se cuele por la query de 'mouse 3395'.
+    2. Asegura que las variantes con tilde ('refrigeración') pasen la misma regla que 'watercooling'.
+    """
     orig_coincide = core._hg_coincide_categoria
+    orig_familia = core._hg_familia_query
+
+    # Permitir cooler/ventilador/fan también cuando la query lleva tilde
+    if "refrigeración" not in core.HG_PERMITIDAS:
+        core.HG_PERMITIDAS["refrigeración"] = {"cooler", "ventilador", "fan"}
+
+    def nueva_familia(query):
+        if "refrigeración" in query:
+            return "watercooling"
+        return orig_familia(query)
 
     def nuevo_coincide(query, t_low):
         t_norm = core.normalizar_texto(t_low)
         if query == "mouse 3395":
             if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
                 return False
+        if "refrigeración" in query:
+            return any(w in t_norm for w in ("watercooling", "water cooling", "liquid", "liquida", "líquida", "aio"))
         return orig_coincide(query, t_low)
 
+    core._hg_familia_query = nueva_familia
     core._hg_coincide_categoria = nuevo_coincide
 
 
@@ -88,7 +107,7 @@ def actualizar_busquedas_hg():
     core.HG_BUSQUEDAS = nueva
     print(
         f"🔧 HG_BUSQUEDAS: -{eliminadas} sin match, {ajustadas} topes ajustados, "
-        f"+{agregadas} agregadas (KF/teclados), precio mínimo en $0.",
+        f"+{agregadas} agregadas (KF/tildes/genéricos), precio mínimo en $0.",
         flush=True,
     )
 
