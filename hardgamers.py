@@ -73,6 +73,14 @@ def _normalizar_gpu_sufijos(texto):
     return t
 
 
+def _clave_dedup_gabinete(titulo):
+    """Normaliza títulos de gabinetes para detectar duplicados con palabras reordenadas o 'kit'."""
+    t = core.normalizar_texto(titulo)
+    ruido = {"gabinete", "kit", "con", "fuente", "gamer", "atx", "mid", "tower"}
+    tokens = sorted(w for w in re.findall(r"[a-z0-9]+", t) if w not in ruido)
+    return " ".join(tokens)
+
+
 def _extraer_precio_art(art):
     """Lee el precio desde content='...' y, si falta o da 0, desde el texto visible."""
     precio_el = art.select_one('span[itemprop="price"]')
@@ -142,22 +150,27 @@ def parchear_filtro_hg():
                 "refrigeracion liquida", "refrigeración líquida", "aio"
             ))
 
-        # GPUs con soporte para sufijos pegados (5070ti, 9070xt, etc.)
+        # GPUs con soporte para sufijos pegados (5070ti, 9070xt, etc.) y límites de palabra
         if "rtx" in q_low or "rx " in q_low:
+            tiene_ti = bool(re.search(r"\bti\b", t_norm))
+            tiene_xt = bool(re.search(r"\bxt\b", t_norm))
+            tiene_xtx = bool(re.search(r"\bxtx\b", t_norm))
+            tiene_super = bool(re.search(r"\bsuper\b", t_norm))
+
             if "5060 ti 16gb" in q_low:
-                return "5060" in t_norm and "ti" in t_norm and "16gb" in t_norm
+                return "5060" in t_norm and tiene_ti and "16gb" in t_norm
             if "super" in q_low:
                 base_num = q_low.split()[1]
-                return base_num in t_norm and "super" in t_norm
+                return base_num in t_norm and tiene_super
             if "ti" in q_low:
                 base_num = q_low.split()[1]
-                return base_num in t_norm and "ti" in t_norm and "16gb" not in t_norm
+                return base_num in t_norm and tiene_ti and "16gb" not in t_norm
             if "xt" in q_low:
                 base_num = q_low.split()[1]
-                return base_num in t_norm and "xt" in t_norm
+                return base_num in t_norm and tiene_xt
             if any(x in q_low for x in ("4060", "4070", "5060", "5070", "9050", "9060", "9070")):
                 base_num = q_low.split()[1]
-                return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt", "xtx"))
+                return base_num in t_norm and not (tiene_super or tiene_ti or tiene_xt or tiene_xtx)
 
         return orig_coincide(q_low, t_norm)
 
@@ -236,6 +249,19 @@ def parchear_filtro_hg():
                 time.sleep(1.5)
 
         encontrados.sort(key=lambda x: x["precio"])
+
+        # Deduplicación de gabinetes iguales: deja solo el más barato
+        if "gabinete" in q_low:
+            filtrados = []
+            modelos_vistos = set()
+            for item in encontrados:
+                clave = _clave_dedup_gabinete(item["titulo"])
+                if clave in modelos_vistos:
+                    continue
+                modelos_vistos.add(clave)
+                filtrados.append(item)
+            return filtrados
+
         return encontrados
 
     core._hg_familia_query = nueva_familia
