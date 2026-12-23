@@ -1,0 +1,64 @@
+name: Scanner Resto (Deportes / Perfumería / Juguetería)
+
+on:
+  schedule:
+    - cron: '25,55 * * * *'
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: 'Borrar vistos e historial de Resto antes de correr'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-ofertas-resto
+  cancel-in-progress: false
+
+jobs:
+  resto:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar scanner Resto
+        timeout-minutes: 20
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_resto.py --reset
+          else
+            python -u tiendas_resto.py
+          fi
+
+      - name: Resumen de decisiones (diagnóstico)
+        if: always()
+        run: |
+          python -c "import csv,collections,os; rows=list(csv.DictReader(open('decisiones.csv',encoding='utf-8'))) if os.path.exists('decisiones.csv') else []; print(collections.Counter(r.get('motivo','sin_motivo').split('_')[0] for r in rows))"
+
+      - name: Guardar historial de Resto
+        if: always()
+        run: |
+          git config --global user.name "BotOfertas"
+          git config --global user.email "bot@ofertas.local"
+          for f in vistos_resto.json historial_resto.json turnos_resto.json decisiones.csv; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet || git commit -m "Actualiza vistos e historial Resto"
+          git pull --rebase origin main -X ours || true
+          git push origin main
