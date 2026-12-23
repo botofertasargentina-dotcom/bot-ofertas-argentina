@@ -29285,3 +29285,623 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-23 02:10:09,ELMUNDODELJUGUETE_2697039,El Mundo del Juguete,jugueteria,Pistola Nerf Fortnite Micro Thunder Crash,33000,0,0,sin_comparable
 2026-12-23 02:10:09,ELMUNDODELJUGUETE_35672,El Mundo del Juguete,jugueteria,Pistola Nerf Zombie Strike Strikeout Con 8 Dardos,75000,0,0,sin_comparable
 2026-12-23 02:10:09,ELMUNDODELJUGUETE_28440,El Mundo del Juguete,jugueteria,Set Pistola Lanza Dardo Pack x5 Nerf Alpha Strike Ultimate Mission,137000,0,0,sin_comparable
+2026-12-23 05:26:25,NALDO_50071,Naldo,electro,Aspiradora Karcher Hogar 1000W Lavable Karcher VC 1,199999,37999,2,caro_vs_min
+2026-12-23 05:26:25,CASTILLO_7299,Castillo,electro,Cafetera de Cápsulas Nespresso Inissia Black,192867,0,0,sin_comparable
+2026-12-23 05:26:26,CETROGAR_9596,Cetrogar,electro,"Ventilador de Techo Codini 42"" Retráctil con Luz LED Negro VIATB42DIN Ventilador de T",139999,0,0,sin_comparable
+2026-12-23 05:26:26,COPPEL_33832,Coppel,electro,Camisa Docha de Hotfix Negro Mujer,7999,0,0,sin_comparable
+2026-12-23 05:26:27,NALDO_48154,Naldo,electro,Soga de Salto Randers ARG-013 PVC 2.9 mt,4404,3519,3,caro_vs_min
+2026-12-23 05:26:27,CARREFOUR_1746000,Carrefour,electro,Espatula La Planchetta,10000,0,1,sin_comparable
+2026-12-23 05:26:27,PARDO_19159,Pardo,electro,Caja Herramientas Con Sistema De Fuelle x 1 Unidad,92609,0,1,sin_comparable
+2026-12-23 05:26:27,ONCITY_130165,On City,electro,Batidora De Mesa Doble Bowl 4Lt Negro Mondial B-04 NP,95999,0,1,sin_comparable
+2026-12-23 05:26:28,CETROGAR_4520,Cetrogar,electro,"Ventilador de Techo Codini VI42B 42"" Aspas Retráctiles Blanco",139999,0,0,sin_comparable
+2026-12-23 05:26:28,COPPEL_29475,Coppel,electro,Campera Refill 6219 Rosa Nena,9999,0,0,sin_comparable
+2026-12-23 05:26:29,NALDO_48163,Naldo,electro,Powerband Banda Elástica Amarilla 6m,5989,5038,3,caro_vs_min
+2026-12-23 05:26:30,CARREFOUR_1770768,Carrefour,electro,Soga de Salto Randers Azul ARG-013A PVC 2.9 mt,3519,4404,2,caro_vs_min
+2026-12-23 05:26:31,CETROGAR_9594,Cetrogar,electro,Lavarropas Carga Frontal Codini Inverter 9 kg 1400 RPM Gris AIAFB9014G Lavarropas Fro,999999,0,0,sin_comparable
+2026-12-23 05:26:31,NALDO_48159,Naldo,electro,Soga De Salto Arg-013S Randers Pvc Acero 2.9 Mts Negro,7051,5635,3,caro_vs_min
+2026-12-23 05:26:31,COPPEL_25329,Coppel,electro,Short de Baño Topper Super Slim Negro Hombre,8799,0,0,sin_comparable
+2026-12-23 05:26:31,MAXIHOGAR_2007073,Maxihogar,electro,Smart TV BGH LED 50 pulgadas 4K Ultra HD con Google TV B5026UH6G,719250,0,0,sin_comparable
+2026-12-23 05:26:31,CASTILLO_7368,Castillo,electro,Respaldo de Cama Sommier Kappesberg CAB011/AO27 160cm,209321,0,0,sin_comparable
+2026-12-23 05:26:32,PARDO_104895,Pardo,electro,Caja De Herramienta Con Divisores Fijos x 1 Unidad,88709,0,1,sin_comparable
+2026-12-23 05:26:32,CARREFOUR_1746811,Carrefour,electro,Soga de Salto Randers ARG-013 PVC 2.9 mt,3519,4404,3,caro_vs_min
+2026-12-23 05:26:33,NALDO_48140,Naldo,electro,Ladrillo de Yoga Randers Verde Calma Calm Collection,8458,6759,2,caro_vs_min
+2026-12-23 05:26:33,ONCITY_123879,On City,electro,Cesto Tacho De Basura Onebox 4L Con Sensor Y Aromatizador Color Blanco,18281,0,1,sin_comparable
+2026-12-23 05:26:33,CETROGAR_9290,Cetrogar,electro,Frazada Arredo Flannel Sherpa con Corderito 1 Plaza Verde agua,59995,0,0,sin_comparable
+2026-12-23 05:26:34,COPPEL_34238,Coppel,electro,Pañalera Baby Colors con Cambiador Verde bebé,5999,0,0,sin_comparable
+2026-12-23 05:26:34,CARREFOUR_1780684,Carrefour,electro,Parlante Portátil Noak Ion 8W RMS Bateria 1800 mah Bluetooth,73999,19999,2,caro_vs_min
+2026-12-23 05:26:35,MAXIHOGAR_2006920,Maxihogar,electro,Aire acondicionado Split Hyundai HY11INV3200FCW Inverter 3200W Frío calor Wi-Fi,775704,0,0,sin_comparable
+2026-12-23 05:26:35,ONCITY_162086,On City,electro,Exprimidor Portatil Atma Home USB Blanco AAEU102-NS,18999,19999,2,caro_vs_min
+2026-12-23 05:26:35,CASTILLO_5497,Castillo,electro,Aire Split Inverter BGH BSI37WCNX– 3650 W/3139 F A++ Frío/calor,999999,0,0,sin_comparable
+2026-12-23 05:26:36,CARREFOUR_1746242,Carrefour,electro,Powerband Banda Elástica Amarilla 6mm,5038,5989,3,caro_vs_min
+2026-12-23 05:26:36,CETROGAR_9288,Cetrogar,electro,Frazada Arredo Flannel Sherpa con Corderito 1 Plaza Gris claro,59995,0,0,sin_comparable
+2026-12-23 05:26:36,PARDO_19364,Pardo,electro,Carro Porta Herramientas Con Cajones Telescopicos x 1 Unidad,743886,0,0,sin_comparable
+2026-12-23 05:26:37,COPPEL_27662,Coppel,electro,Remera Nexport Amarillo Infanti,3999,0,0,sin_comparable
+2026-12-23 05:26:37,MAXIHOGAR_2006866,Maxihogar,electro,Heladera BGH BRC310I2A Combi No Frost Inverter 312 litros Dark Inox,1338606,0,0,sin_comparable
+2026-12-23 05:26:37,NALDO_50840,Naldo,electro,Ladrillo de Yoga Randers ARG-037RC Rosa Coral Calm Collection,9313,0,1,sin_comparable
+2026-12-23 05:26:38,CARREFOUR_1770140,Carrefour,electro,Soga De Salto Arg-013S Randers Pvc Acero 2.9 Mts Negro,5635,7051,3,caro_vs_min
+2026-12-23 05:26:38,CASTILLO_7366,Castillo,electro,Minipimer Daewoo Titan Smart DHB-109SC,68395,0,0,sin_comparable
+2026-12-23 05:26:39,CETROGAR_9285,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Flying Birds King Verde claro,71495,0,1,sin_comparable
+2026-12-23 05:26:39,NALDO_46784,Naldo,electro,Ladrillo de Yoga Randers Celeste Hielo Calm Collection,9313,7442,2,caro_vs_min
+2026-12-23 05:26:40,CARREFOUR_1780683,Carrefour,electro,"Parlante Bluetooth Noak Party Sound Dual 8"" TWS Con Mic y Luz RGB Negro",295999,49999,2,caro_vs_min
+2026-12-23 05:26:40,COPPEL_36106,Coppel,electro,Pantalón Docha Sastrero Checo Mujer,9999,0,0,sin_comparable
+2026-12-23 05:26:40,ONCITY_123852,On City,electro,Cepillo Eléctrico Onebox Multiuso 7 Cabezales 2 Velocidades,43164,0,1,sin_comparable
+2026-12-23 05:26:40,MAXIHOGAR_2006844,Maxihogar,electro,Smart TV BGH LED 32 pulgadas B3225H5 HD Vidaa,330855,0,0,sin_comparable
+2026-12-23 05:26:41,PARDO_104542,Pardo,electro,Juego De Tubos Estriado Métrico 25 Piezas x 1 Unidad,224656,0,1,sin_comparable
+2026-12-23 05:26:41,CASTILLO_6675,Castillo,electro,Aire Acondicionado TCL Inverter TACA-5700W FCSD/TPRO- 5700W/4902F - Frio/Calor,1321799,0,0,sin_comparable
+2026-12-23 05:26:42,CARREFOUR_1780676,Carrefour,electro,"Parlante BT Noak Party Max Dual 8"" Mic Luces RGB Bateria Larga Duracion Negro",355999,54999,2,caro_vs_min
+2026-12-23 05:26:42,CETROGAR_9280,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Liberty Calm King Rosa viejo,71495,0,1,sin_comparable
+2026-12-23 05:26:42,ONCITY_116870,On City,electro,Sonajero para bebé Tiny Love León,11999,19999,3,caro_vs_min
+2026-12-23 05:26:43,COPPEL_25328,Coppel,electro,Short de Baño Topper Super Slim Rosa Hombre,9899,0,0,sin_comparable
+2026-12-23 05:26:43,CARREFOUR_1776367,Carrefour,electro,Ladrillo Randers para Yoga Violeta,6759,8458,2,caro_vs_min
+2026-12-23 05:26:44,MAXIHOGAR_2006681,Maxihogar,electro,Lavarropas BGH Inverter carga frontal 6 kg 1000 RPM blanco BWFE06W24AR,514284,0,0,sin_comparable
+2026-12-23 05:26:44,NALDO_46177,Naldo,electro,Sombrilla Outdoors Upright 3m Bordo,105999,0,1,sin_comparable
+2026-12-23 05:26:44,CASTILLO_2516,Castillo,electro,Heladera Exhibidora Vertical Inelro MT450 437,1344064,0,0,sin_comparable
+2026-12-23 05:26:44,CETROGAR_9256,Cetrogar,electro,Acolchado Arredo Plush Velvet Liso King Verde,174995,0,1,sin_comparable
+2026-12-23 05:26:45,PARDO_104090,Pardo,electro,Hoja  Caladora Para Madera Corte Curvo x 5 Unidades,34484,0,0,sin_comparable
+2026-12-23 05:26:45,COPPEL_37711,Coppel,electro,Camiseta Refill Azul Marino Niño,4999,0,0,sin_comparable
+2026-12-23 05:26:45,NALDO_45526,Naldo,electro,Corte Plasma 12Mm 50Amp x 1 Unidad,349999,54999,2,caro_vs_min
+2026-12-23 05:26:46,CARREFOUR_1746800,Carrefour,electro,Ladrillo Randers para Yoga Gris,6759,8458,3,caro_vs_min
+2026-12-23 05:26:46,MAXIHOGAR_2006633,Maxihogar,electro,Lavarropas Smartlife Inverter 6 kg 1000 RPM blanco SL-WMI061000W,490908,0,0,sin_comparable
+2026-12-23 05:26:46,ONCITY_153271,On City,electro,Silla Plegable Portatil Onebox Plastico Reforzado Color Blanco,34634,0,0,sin_comparable
+2026-12-23 05:26:46,CETROGAR_9250,Cetrogar,electro,Acolchado Arredo Reversible Patch Grounding Twin Natural,59995,0,0,sin_comparable
+2026-12-23 05:26:46,CASTILLO_1120,Castillo,electro,"Ventilador de pie Liliana VP20P 20""",127169,0,0,sin_comparable
+2026-12-23 05:26:47,CARREFOUR_1770142,Carrefour,electro,Ladrillo de Yoga Randers Celeste Hielo Calm Collection,7442,9313,2,caro_vs_min
+2026-12-23 05:26:47,PARDO_104411,Pardo,electro,Hoja De Caladora Para Madera Corte Recto 6 Dientes x 5 Unidades,38354,0,0,sin_comparable
+2026-12-23 05:26:47,COPPEL_30076,Coppel,electro,Campera Gruesa Baby Colors 24FW Rosa Niña,12999,0,0,sin_comparable
+2026-12-23 05:26:48,ONCITY_116908,On City,electro,Sonajero para bebé Tiny Love Florence,11999,19999,3,caro_vs_min
+2026-12-23 05:26:49,MAXIHOGAR_2006448,Maxihogar,electro,Cómoda Máximo 1 puerta 4 cajones color golden oregon 50011,146193,0,0,sin_comparable
+2026-12-23 05:26:49,CARREFOUR_1761729,Carrefour,electro,Ladrillo de Yoga Randers Verde Calma Calm Collection,7442,8458,2,caro_vs_min
+2026-12-23 05:26:49,CETROGAR_9219,Cetrogar,electro,Frazada Arredo Baby Skin Lisa 1 Plaza Off white,37495,0,0,sin_comparable
+2026-12-23 05:26:49,CASTILLO_7233,Castillo,electro,Aire Acondicionado Split TCL TACA-3700W FCSD/BREE inverter- 3700W/3182F - Frío/Calor,899999,0,0,sin_comparable
+2026-12-23 05:26:50,PARDO_104899,Pardo,electro,Hoja  Caladora Para Madera Corte Curvo x 5 Unidades,48244,0,0,sin_comparable
+2026-12-23 05:26:50,NALDO_48227,Naldo,electro,Alfombra de agua 121 Bebesit Pulpo Celeste,12788,0,1,sin_comparable
+2026-12-23 05:26:50,COPPEL_27653,Coppel,electro,Top Atomik Bend Bordo Mujer,12999,0,0,sin_comparable
+2026-12-23 05:26:50,ONCITY_154881,On City,electro,Flexible Mallado Litium 1/2 X 30cm Agua Macho Hembra Con Llave De Ajuste,5354,0,0,sin_comparable
+2026-12-23 05:26:51,MAXIHOGAR_2006438,Maxihogar,electro,Ropero Máximo 4 puertas color grafito teca 54010,213851,0,0,sin_comparable
+2026-12-23 05:26:51,CETROGAR_9188,Cetrogar,electro,Acolchado Arredo Plush Velvet Liso Twin Verde,112495,0,1,sin_comparable
+2026-12-23 05:26:51,NALDO_46696,Naldo,electro,Colgante Tiny Love Christopher Jitter,29999,19999,3,caro_vs_min
+2026-12-23 05:26:52,CASTILLO_6043,Castillo,electro,Heladera Drean RZD215PVARX0 215 L Inoxidable,697982,0,0,sin_comparable
+2026-12-23 05:26:52,PARDO_104238,Pardo,electro,Hoja  Caladora Para Madera Corte Curvo x 5 Unidades,48244,0,0,sin_comparable
+2026-12-23 05:26:52,COPPEL_39108,Coppel,electro,Zueco Pantufla Calzados Gusti Argentina Infanti,3999,0,0,sin_comparable
+2026-12-23 05:26:53,ONCITY_86588,On City,electro,Oxímetro De Pulso Para Dedo Icare Standard Oximetro Standard Icare,12000,19999,3,caro_vs_min
+2026-12-23 05:26:53,CARREFOUR_1767528,Carrefour,electro,Tiraband Randers Light 1.5m Amarilla,7057,0,1,sin_comparable
+2026-12-23 05:26:54,NALDO_50065,Naldo,electro,Cepilladora Garlopa De Banco 1500 Watts 204mm Konan,602586,99999,3,caro_vs_min
+2026-12-23 05:26:54,MAXIHOGAR_2006414,Maxihogar,electro,Freidora de aire Embassy FF-1013 10 litros,142336,0,0,sin_comparable
+2026-12-23 05:26:54,CETROGAR_9180,Cetrogar,electro,Cubrecama Arredo Reversible Extra Suave Curvas King Azul,121495,0,0,sin_comparable
+2026-12-23 05:26:55,CASTILLO_5468,Castillo,electro,Smart TV TCL  32S5K‑F│32″QLED Full HD Google  TV,409999,0,0,sin_comparable
+2026-12-23 05:26:56,PARDO_104729,Pardo,electro,Hoja De Caladora Multiuso Corte Curvo x 5 Unidades,24595,0,0,sin_comparable
+2026-12-23 05:26:56,COPPEL_44271,Coppel,electro,Campera Grapot Camp 3 Satisfaction Capucha Niño,17999,0,0,sin_comparable
+2026-12-23 05:26:56,ONCITY_154878,On City,electro,Flexible Mallado Litium 1/2 X 60cm Agua Macho/Hembra Con Llave De Ajuste,6211,0,0,sin_comparable
+2026-12-23 05:26:56,NALDO_44664,Naldo,electro,Colchón Native 400 - La Cardeuse Colchón 1 plaza 080x190 Native 400 - UNICO,597729,0,0,sin_comparable
+2026-12-23 05:26:56,MAXIHOGAR_2006264,Maxihogar,electro,Lavarropas Bgh Inverter Carga Frontal 6Kg Bwfe06S24Ar,691198,0,0,sin_comparable
+2026-12-23 05:26:57,CETROGAR_9156,Cetrogar,electro,Cubrecama Arredo Reversible New Waffle Liso King Coral,126495,0,1,sin_comparable
+2026-12-23 05:26:57,CASTILLO_5280,Castillo,electro,Smart TV LED Noblex DV50X8580 |50″ 4K UHD,779999,0,0,sin_comparable
+2026-12-23 05:26:57,CARREFOUR_1780687,Carrefour,electro,Parlante Noak Stage Tower 60W 3 Vías 2 Micrófonos Inalambricos Ecualizador y Torre Ne,750999,0,1,sin_comparable
+2026-12-23 05:26:57,COPPEL_37582,Coppel,electro,Campera Grapot Dinosaurios Verde Niño,17899,0,0,sin_comparable
+2026-12-23 05:26:58,PARDO_104325,Pardo,electro,Hoja Caladora Bimetal Corte Curvo x 5 Unidades,24595,0,0,sin_comparable
+2026-12-23 05:26:58,NALDO_44658,Naldo,electro,Sommier Native 400 - La Cardeuse Sommier 1 plaza 080x190 Native 400,952635,0,0,sin_comparable
+2026-12-23 05:26:58,MAXIHOGAR_2005560,Maxihogar,electro,Aire Acondicionado Ventana Midea Mvf12cfn81f 3000w Frio Solo,720396,0,0,sin_comparable
+2026-12-23 05:26:58,CASTILLO_5114,Castillo,electro,LG Aire Acondicionado DUALCOOL Frío/Calor 5275W │ S3-W181L1DA │Inverter│70% de ahorro,1899999,0,0,sin_comparable
+2026-12-23 05:26:59,CETROGAR_9101,Cetrogar,electro,Frazada Arredo Baby Skin Lisa Queen Azul oscuro,59995,0,0,sin_comparable
+2026-12-23 05:26:59,ONCITY_154880,On City,electro,Flexible Mallado Litium 1/2 X 70cm Agua Macho/Hembra Con Llave De Ajuste,6866,0,0,sin_comparable
+2026-12-23 05:26:59,COPPEL_29479,Coppel,electro,Gorro Girls Attitude AW24TB Rosa Nena,3599,0,0,sin_comparable
+2026-12-23 05:27:00,PARDO_104162,Pardo,electro,Hoja Caladora Bimetal Corte Curvo x 5 Unidades,24595,0,0,sin_comparable
+2026-12-23 05:27:00,NALDO_44652,Naldo,electro,Sommier Native 800 - La Cardeuse Sommier 1 plaza 080x190 Native 800,1259347,0,0,sin_comparable
+2026-12-23 05:27:00,MAXIHOGAR_2004344,Maxihogar,electro,Ventilador De Techo Liliana VTHB104,101692,0,0,sin_comparable
+2026-12-23 05:27:00,CARREFOUR_1767524,Carrefour,electro,Tubo de Resistencia Randers Light 9 kg Rojo,7769,0,1,sin_comparable
+2026-12-23 05:27:00,CASTILLO_4259,Castillo,electro,Silla M.Patria Konci Caoba / Inka Beige,187994,0,0,sin_comparable
+2026-12-23 05:27:01,COPPEL_38906,Coppel,electro,Buzo Ecko Unltd. Juvenil Negro,9999,0,0,sin_comparable
+2026-12-23 05:27:02,CETROGAR_9062,Cetrogar,electro,Cubrecama Arredo Extra Suave Reversible Ondas Queen Azul,99995,0,1,sin_comparable
+2026-12-23 05:27:02,NALDO_44656,Naldo,electro,Colchón Native 800 - La Cardeuse Colchón 1 Plaza 080x190 Native 800,863534,0,0,sin_comparable
+2026-12-23 05:27:02,PARDO_104289,Pardo,electro,Combo Inflador Compresor Auto 12v + Lampara Led Portátil x 1 Unidad,59999,0,0,sin_comparable
+2026-12-23 05:27:02,MAXIHOGAR_2006922,Maxihogar,electro,Lavarropas Drean LFDR0710ISB0 7.5 kg 1000 RPM Inverter,789998,0,0,sin_comparable
+2026-12-23 05:27:03,CASTILLO_1014,Castillo,electro,Horno Pizzero 6 Moldes Sol Real Gauchito 607-I G/e,424368,0,0,sin_comparable
+2026-12-23 05:27:03,ONCITY_145978,On City,electro,Mate Acero Inoxidable Un Mate Color Negro,35547,0,1,sin_comparable
+2026-12-23 05:27:03,NALDO_45431,Naldo,electro,Almohada para niños visceolástica Pillow Cube Kid Dino,19900,0,0,sin_comparable
+2026-12-23 05:27:04,COPPEL_36104,Coppel,electro,Pantalón Docha Símil Lino Cargo Tostado Mujer,11999,0,0,sin_comparable
+2026-12-23 05:27:04,CETROGAR_9053,Cetrogar,electro,Cubrecama Arredo Heat Press Trama Teen 1 Plaza Verde agua,64995,0,1,sin_comparable
+2026-12-23 05:27:04,NALDO_45430,Naldo,electro,Almohada para niños visceolástica Pillow Cube Kid Tiburón,19900,0,0,sin_comparable
+2026-12-23 05:27:04,MAXIHOGAR_2006921,Maxihogar,electro,Almohada Suavestar Bienestar Fibra 70x40 cm,15152,0,0,sin_comparable
+2026-12-23 05:27:05,CARREFOUR_1767526,Carrefour,electro,Tiraband Randers Medium 1.5m Roja,8095,0,1,sin_comparable
+2026-12-23 05:27:05,CASTILLO_7234,Castillo,electro,Aire Acondicionado Split TCL TACA-6400W FCSD/TPRO inverter- 6400W/5504F - Frío/Calor,1699999,0,0,sin_comparable
+2026-12-23 05:27:05,NALDO_45429,Naldo,electro,Almohada para niños visceolástica Pillow Cube Kid Unicornio Violeta,19900,0,0,sin_comparable
+2026-12-23 05:27:06,COPPEL_30995,Coppel,electro,Remera Menga Larga Refill LPJ037 Rojo Niño,6999,0,0,sin_comparable
+2026-12-23 05:27:06,PARDO_104579,Pardo,electro,"Juego De Tubos 1/2"" Estriado 12 Piezas x 1 Unidad",145493,0,1,sin_comparable
+2026-12-23 05:27:06,CETROGAR_9051,Cetrogar,electro,Cubrecama Arredo Reversible Extra Suave Curvas King Coral,121495,0,0,sin_comparable
+2026-12-23 05:27:07,NALDO_45427,Naldo,electro,Almohada para niños visceolástica Pillow Cube Kid Unicornio Arco Iris,19900,0,0,sin_comparable
+2026-12-23 05:27:07,MAXIHOGAR_2006899,Maxihogar,electro,Aire acondicionado ventana Midea MVF18CFN81F 5300 watts frío solo,1078816,0,0,sin_comparable
+2026-12-23 05:27:08,PARDO_104589,Pardo,electro,Combo Compresor 12v Portátil + Lampara Portátil Clip 12v x 1 Unidad,44999,19999,3,caro_vs_min
+2026-12-23 05:27:08,CASTILLO_7186,Castillo,electro,Licuadora Daewoo DIBL-210E Profesional 2L,189739,0,0,sin_comparable
+2026-12-23 05:27:08,ONCITY_145977,On City,electro,Mate Acero Inoxidable Un Mate + Regalo Color Blanco,35547,0,1,sin_comparable
+2026-12-23 05:27:08,COPPEL_39182,Coppel,electro,Buzo Juvenil Mimpi Kid,9999,0,0,sin_comparable
+2026-12-23 05:27:09,NALDO_47989,Naldo,electro,Soga de salto Azul rulemanes aluminio crossfit ARG-0,15971,12763,2,caro_vs_min
+2026-12-23 05:27:09,CETROGAR_9021,Cetrogar,electro,Frazada Arredo Flannel Fleece Lisa King Azul,74995,0,0,sin_comparable
+2026-12-23 05:27:09,CARREFOUR_1769710,Carrefour,electro,Tubo de Resistencia Randers Medium 13.6 kg Azul,8466,0,1,sin_comparable
+2026-12-23 05:27:10,MAXIHOGAR_2006860,Maxihogar,electro,Plancha a vapor Ultracomb PL-4170 1400W,30585,0,0,sin_comparable
+2026-12-23 05:27:11,CASTILLO_7143,Castillo,electro,Freidora de Aire Daewoo DAF-1891 7 Ltrs,207616,0,0,sin_comparable
+2026-12-23 05:27:11,NALDO_48504,Naldo,electro,Corralito Hexagonal Playard Cosco,64999,19999,3,caro_vs_min
+2026-12-23 05:27:11,COPPEL_28141,Coppel,electro,Short Atomik Biker Sprint Gris Oscuro Hombre,15999,0,0,sin_comparable
+2026-12-23 05:27:12,CETROGAR_8988,Cetrogar,electro,Frazada Cuna Arredo Flannel Fleece Lisa Blanco,21495,0,0,sin_comparable
+2026-12-23 05:27:12,PARDO_104827,Pardo,electro,"Juego Tubos Torx Hembra 3/8"" 6 Piezas x 1 Unidad",31505,0,1,sin_comparable
+2026-12-23 05:27:13,ONCITY_145975,On City,electro,Mate Acero Inoxidable Un Mate Color Lunar Grey,35547,0,1,sin_comparable
+2026-12-23 05:27:13,NALDO_48162,Naldo,electro,Powerband Banda Elástica Negra 22m,17447,14676,2,caro_vs_min
+2026-12-23 05:27:13,MAXIHOGAR_2006749,Maxihogar,electro,Freidora de aire Lusqtoff TRI-FORCE 10 litros 1400W,124132,0,0,sin_comparable
+2026-12-23 05:27:13,CASTILLO_7010,Castillo,electro,Cómoda Infantil Kappesberg T402 Verde Oliva,295212,0,0,sin_comparable
+2026-12-23 05:27:14,COPPEL_32257,Coppel,electro,Short De Baño Nexport Rojo Hombre,6499,0,0,sin_comparable
+2026-12-23 05:27:15,CARREFOUR_1767525,Carrefour,electro,Tiraband Randers Heavy 1.5m Azul,9138,0,1,sin_comparable
+2026-12-23 05:27:15,NALDO_48137,Naldo,electro,Rodillo Rolo Yoga Randers ARG-018 Foam Roller Masajeador,22058,17627,3,caro_vs_min
+2026-12-23 05:27:15,CETROGAR_8951,Cetrogar,electro,Frazada Arredo Brilla en la Oscuridad Hojas 1 Plaza Verde,37495,0,1,sin_comparable
+2026-12-23 05:27:16,MAXIHOGAR_2006679,Maxihogar,electro,Smart TV BGH LED 43 pulgadas con Google TV B4326FG5G,517860,0,0,sin_comparable
+2026-12-23 05:27:16,CASTILLO_6705,Castillo,electro,Plancha a Vapor Philco PVP1117N PLANCHA PHILCO PVP1117N  1200W A VAPOR ROCIADOR,38559,0,0,sin_comparable
+2026-12-23 05:27:17,COPPEL_39367,Coppel,electro,Set de Guante y Esponja Babylon Baño Full Print Autitos Bebé,5999,0,0,sin_comparable
+2026-12-23 05:27:17,PARDO_11996,Pardo,electro,"Juego Tubos 1/2"" Hexagonales 10-19 12 Piezas x 1 Unidad",76014,0,1,sin_comparable
+2026-12-23 05:27:17,ONCITY_145973,On City,electro,Mate Acero Inoxidable Un Mate Polar Blue,35547,0,1,sin_comparable
+2026-12-23 05:27:17,NALDO_4058,Naldo,electro,Cubierta 185/65R14 86T F.Energy 2695900 Neumaticos F Energy 185/65R14 86 2695900,132399,0,0,sin_comparable
+2026-12-23 05:27:17,CETROGAR_8926,Cetrogar,electro,Frazada Arredo Jacquard Flannel Fleece Lisa King Verde,74995,0,1,sin_comparable
+2026-12-23 05:27:18,MAXIHOGAR_2006520,Maxihogar,electro,Celular Samsung Galaxy A07 liberado 4GB RAM 64GB,315804,0,0,sin_comparable
+2026-12-23 05:27:18,NALDO_47605,Naldo,electro,Skate Doble Cola F-2,37199,0,0,sin_comparable
+2026-12-23 05:27:18,CARREFOUR_1770753,Carrefour,electro,Tubo de Resistencia Randers Hard 18 kg Negro,9151,0,1,sin_comparable
+2026-12-23 05:27:18,CASTILLO_5498,Castillo,electro,Aire Split Inverter BGH BSI55WCNX– 5500 W/4730 F A++ Frío/Calor,1499999,0,0,sin_comparable
+2026-12-23 05:27:18,COPPEL_28096,Coppel,electro,Mochila Negra 31.5*45*12.5c,11999,0,0,sin_comparable
+2026-12-23 05:27:18,PARDO_105778,Pardo,electro,Vestido Nerine estampa excl. flores Rosa - modal soft Talle M - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:19,ONCITY_154877,On City,electro,Flexible Mallado Litium 1/2 X 80cm Agua Macho/Hembra Con Llave De Ajuste,7272,0,0,sin_comparable
+2026-12-23 05:27:19,CETROGAR_8909,Cetrogar,electro,Frazada Cuna Arredo Flannel Fleece Lisa Gris,21495,0,0,sin_comparable
+2026-12-23 05:27:19,NALDO_48796,Naldo,electro,Bicicleta R12 Nathor con cantimplora Amarillo c/Rojo,112089,19999,3,caro_vs_min
+2026-12-23 05:27:20,MAXIHOGAR_2006442,Maxihogar,electro,Ropero Máximo 3 puertas color grafito teca 53010,172904,0,0,sin_comparable
+2026-12-23 05:27:21,CASTILLO_5413,Castillo,electro,Ventilador de techo Severbon VTML 420 DC con luz Cedro/Haya (30182),199015,0,0,sin_comparable
+2026-12-23 05:27:22,NALDO_48503,Naldo,electro,Cuna Colecho Near Crib Cosco,189999,37999,3,caro_vs_min
+2026-12-23 05:27:22,COPPEL_24362,Coppel,electro,Conjunto Deportivo Nexport Camiseta Crop Top Calza Mujer,17999,0,0,sin_comparable
+2026-12-23 05:27:22,PARDO_105737,Pardo,electro,Vestido Nerine estampa excl. flores Rosa - modal soft Talle XL - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:22,CETROGAR_8840,Cetrogar,electro,Frazada Arredo Baby Skin Lisa King Gris claro,74995,0,1,sin_comparable
+2026-12-23 05:27:23,CARREFOUR_1774710,Carrefour,electro,Cortador De Pizza Roller Bbq Con Mango De Madera Plateado,4800,0,1,sin_comparable
+2026-12-23 05:27:23,MAXIHOGAR_2006328,Maxihogar,electro,Cocina Orbis 948AC4M Acero Inoxidable,796311,0,0,sin_comparable
+2026-12-23 05:27:23,CASTILLO_5369,Castillo,electro,Heladera Drean HDR320F50 314 L Gris,939716,0,0,sin_comparable
+2026-12-23 05:27:24,ONCITY_86586,On City,electro,Aerocámara Espaciadora Doble Válvula Lactante Icare Aerocámara Espaciadora Lactante I,8000,0,1,sin_comparable
+2026-12-23 05:27:24,COPPEL_36444,Coppel,electro,Calza Nexport Deportiva Larga Rojo Mujer,9999,0,0,sin_comparable
+2026-12-23 05:27:24,CETROGAR_8827,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Liso King Celeste,71495,0,1,sin_comparable
+2026-12-23 05:27:24,PARDO_105649,Pardo,electro,Piloto Alicia de cire - Negro Talle L - Haya Paz,35000,0,0,sin_comparable
+2026-12-23 05:27:24,CARREFOUR_1777715,Carrefour,electro,Combo 2230 NORCEE 140x190 Sommier + Colchón + Respaldo y 2 almohadas de regalo Espuma,948999,0,0,sin_comparable
+2026-12-23 05:27:25,NALDO_50051,Naldo,electro,Cepilladora de banco Konan 2000 Watts 330Mm Ancho Cepillado,761999,0,1,sin_comparable
+2026-12-23 05:27:26,COPPEL_38598,Coppel,electro,Campera Larga Nexport Nylon Negro Hombre,29999,0,0,sin_comparable
+2026-12-23 05:27:27,CETROGAR_8816,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Flor Olivia 1 Plaza Coral,36495,0,1,sin_comparable
+2026-12-23 05:27:27,PARDO_105612,Pardo,electro,Cárdigan Leticia - Verde Talle M - Haya Paz,45947,0,0,sin_comparable
+2026-12-23 05:27:27,CARREFOUR_1777292,Carrefour,electro,Combo Sommier + Colchón + Respaldo y 1 almohada de regalo 2230 SYRMA 80x190 Espuma Al,558999,0,0,sin_comparable
+2026-12-23 05:27:27,NALDO_48221,Naldo,electro,Camicleta Bicicleta de equilibrio sin pedales Bebesit Rosa Rosa/Marron,36003,19999,3,caro_vs_min
+2026-12-23 05:27:27,CASTILLO_2667,Castillo,electro,Base de Sommier Suavestar Rockstar 2 plazas 140x190x20 cm,252794,0,0,sin_comparable
+2026-12-23 05:27:27,MAXIHOGAR_2001413,Maxihogar,electro,Lavarropas Codini 4051 Silent 10 KG,210247,0,0,sin_comparable
+2026-12-23 05:27:28,ONCITY_86585,On City,electro,Aerocámara Espaciadora Doble Válvula Adultos Icare Aerocámara Espaciadora Adultos Ica,8000,0,1,sin_comparable
+2026-12-23 05:27:28,COPPEL_30236,Coppel,electro,Campera Grapot Rojo Niño,20999,0,0,sin_comparable
+2026-12-23 05:27:28,NALDO_48293,Naldo,electro,Camicleta Bicicleta equilibrio sin pedales Bebesit Celeste,36003,19999,3,caro_vs_min
+2026-12-23 05:27:29,CETROGAR_8813,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Liso King Rosa claro,71495,0,1,sin_comparable
+2026-12-23 05:27:29,CARREFOUR_1777187,Carrefour,electro,Sommier y Colchón 2230 SYRMA 100x190 Espuma Alta Densidad + Almohada de Regalo,418999,0,0,sin_comparable
+2026-12-23 05:27:29,PARDO_105583,Pardo,electro,Vestido Nerine estampa excl. flores Rosa - modal soft Talle XXL - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:30,NALDO_47119,Naldo,electro,Sonajero para bebé Tiny Love León,22999,11999,3,caro_vs_min
+2026-12-23 05:27:30,CASTILLO_7447,Castillo,electro,Respaldo de Cama Sommier Kappesberg CAB010/AO35 140cm,189629,0,0,sin_comparable
+2026-12-23 05:27:31,COPPEL_30700,Coppel,electro,Botines Nexport Negro Juveni,19899,0,0,sin_comparable
+2026-12-23 05:27:31,CETROGAR_8797,Cetrogar,electro,Juego de Sábanas Arredo Extra Suave Sueño Botánico King Verde claro,64995,0,0,sin_comparable
+2026-12-23 05:27:32,CARREFOUR_1777192,Carrefour,electro,"COMBO X 2 TWIN 2230 - Colchon, Sommier, Respaldo y Almohada SYRMA 80x190 Espuma",1120999,0,0,sin_comparable
+2026-12-23 05:27:32,NALDO_50073,Naldo,electro,Aparejo Manual 3 Tns. Konan 3 Mts. Cad.,146072,37999,2,caro_vs_min
+2026-12-23 05:27:32,MAXIHOGAR_2006928,Maxihogar,electro,Lavarropas Drean LPDRU0670ILGO 6 kg 700 RPM Starry Grey,606934,0,0,sin_comparable
+2026-12-23 05:27:32,PARDO_105561,Pardo,electro,Vestido Nerine estampa excl. flores azul - modal soft Talle L - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:32,ONCITY_86262,On City,electro,Aerocámara Espaciadora Doble Válvula Infantil Icare Aerocámara Espaciadora Infantil I,8000,0,1,sin_comparable
+2026-12-23 05:27:32,CASTILLO_7420,Castillo,electro,Respaldo de Cama Sommier Kappesberg CAB010/AO27 140cm,189629,0,0,sin_comparable
+2026-12-23 05:27:33,NALDO_48291,Naldo,electro,Cochecito Bebesit 1052-F Tours Paraguita Negro,77249,19999,3,caro_vs_min
+2026-12-23 05:27:33,COPPEL_38054,Coppel,electro,Borcegos Sahara Con Cordones Negro Mujer,21999,0,0,sin_comparable
+2026-12-23 05:27:34,CETROGAR_8661,Cetrogar,electro,Frazada Arredo Flannel Fleece Lisa Queen Blanco,59995,0,0,sin_comparable
+2026-12-23 05:27:34,CARREFOUR_1777191,Carrefour,electro,"COMBO X 2 TWIN 2230 - Colchon, Sommier, Respaldo y Almohada SYRMA 100x190 Espuma",1265999,0,0,sin_comparable
+2026-12-23 05:27:35,NALDO_48272,Naldo,electro,Cochecito Bebesit 1052 Tours Paraguita Negro Lila,77249,19999,3,caro_vs_min
+2026-12-23 05:27:35,PARDO_105314,Pardo,electro,Vestido Nerine estampa excl. flores Rosa - modal soft Talle L - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:35,CASTILLO_7397,Castillo,electro,Respaldo de Cama Sommier Kappesberg CAB011/A050 160cm Respaldo de Cama Sommier Kappes,227882,0,0,sin_comparable
+2026-12-23 05:27:35,CETROGAR_8557,Cetrogar,electro,Acolchado Arredo Brilla en la Oscuridad Reversible Dragones 1 Plaza Celeste acero,88995,0,0,sin_comparable
+2026-12-23 05:27:36,ONCITY_142245,On City,electro,Boquilla P/ Acople Rápido Manguera Chorro Regulable Vonder,3792,0,1,sin_comparable
+2026-12-23 05:27:36,COPPEL_38733,Coppel,electro,Calza Reebok Lux HR Tight Blanco Mujer,29999,0,0,sin_comparable
+2026-12-23 05:27:36,NALDO_48240,Naldo,electro,Cochecito Bebesit 1052 Tours Paraguita Negro Celeste Negro/Celeste,77249,19999,3,caro_vs_min
+2026-12-23 05:27:37,CARREFOUR_1777190,Carrefour,electro,Sommier y Colchón 2230 SYRMA 80x190 Espuma Alta Densidad + Almohada de Regalo,378999,0,0,sin_comparable
+2026-12-23 05:27:37,PARDO_105312,Pardo,electro,Vestido Nerine estampa excl. flores azul - modal soft Talle M - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:37,CASTILLO_7384,Castillo,electro,Base de Sommier Kappesberg  2 plazas 138X188X30 cm,183931,0,0,sin_comparable
+2026-12-23 05:27:37,CETROGAR_8394,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Unicornios de Ensueño 1 Plaza Rosa,36495,0,1,sin_comparable
+2026-12-23 05:27:38,ONCITY_125345,On City,electro,Tapones Para Oídos Silicona Protectores Auditivos Color Negro,7362,0,0,sin_comparable
+2026-12-23 05:27:38,COPPEL_38599,Coppel,electro,Chaleco Nexport Nylon Hombre,29899,0,0,sin_comparable
+2026-12-23 05:27:38,NALDO_46707,Naldo,electro,Juguete de arrastre Tiny Love Leonardo,39999,0,0,sin_comparable
+2026-12-23 05:27:38,CARREFOUR_1777717,Carrefour,electro,Combo 2230 ZETA PILLOW 140x190 Sommier + Colchón + Respaldo y 2 almohadas de regalo,998999,0,0,sin_comparable
+2026-12-23 05:27:39,PARDO_105311,Pardo,electro,Vestido Nerine estampa excl. flores negro - modal soft Talle M - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:39,CETROGAR_8298,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend con Faja Búlgaro Inca King Coral,71495,0,1,sin_comparable
+2026-12-23 05:27:39,ONCITY_145974,On City,electro,Una Matera Un Mate Bolso Matero Impermeable Dos Divisiones Color Militar,56025,0,0,sin_comparable
+2026-12-23 05:27:40,COPPEL_37390,Coppel,electro,Lunchera Girls Attitude Smiles Morado,17999,0,0,sin_comparable
+2026-12-23 05:27:40,CARREFOUR_1777193,Carrefour,electro,Sommier y Colchón 2230 SYRMA 140x190 Espuma Alta Densidad,538999,0,0,sin_comparable
+2026-12-23 05:27:41,PARDO_105310,Pardo,electro,Vestido Nerine estampa excl. flores negro - modal soft Talle L - Haya Paz,29945,0,0,sin_comparable
+2026-12-23 05:27:41,CETROGAR_8239,Cetrogar,electro,Frazada Arredo Flannel Fleece Lisa King Visón,74995,0,0,sin_comparable
+2026-12-23 05:27:41,NALDO_42726,Naldo,electro,Reposera Mir Plástica Plegable A-9 Blanca,22699,0,1,sin_comparable
+2026-12-23 05:27:41,ONCITY_154872,On City,electro,Set X2 Flexibles Litium Mallados 1/2 Monocomando 30cm,7974,0,0,sin_comparable
+2026-12-23 05:27:41,COPPEL_29112,Coppel,electro,Zapatillas Atomik Vita Negro Infanti,19899,0,0,sin_comparable
+2026-12-23 05:27:42,NALDO_3343,Naldo,electro,Estantería Silcar Luci Uno Colores Varios ESTANTERÍASILCARLUCIUNOCOLORESVARIOS,217899,37999,2,caro_vs_min
+2026-12-23 05:27:42,CARREFOUR_1777185,Carrefour,electro,Sommier y Colchón 2230 SYRMA 140x190 Espuma Alta Densidad con 2 almohadas de regalo,604999,0,0,sin_comparable
+2026-12-23 05:27:42,PARDO_105485,Pardo,electro,Vestido Lara estampa exclusiva - Rosa Talle S - Haya Paz,28611,0,0,sin_comparable
+2026-12-23 05:27:42,CETROGAR_8238,Cetrogar,electro,Frazada Cuna Arredo Flannel Fleece Lisa Funcional Blanco,23995,0,0,sin_comparable
+2026-12-23 05:27:43,ONCITY_154876,On City,electro,Flexible Mallado Litium 1/2 X 1m Agua HH Con Llave De Ajuste,7974,0,0,sin_comparable
+2026-12-23 05:27:43,COPPEL_31923,Coppel,electro,Zapatillas Nexport Gris Mujer,29999,0,0,sin_comparable
+2026-12-23 05:27:43,NALDO_42505,Naldo,electro,"Parlante Portatil Moonki Sound Mw-Pb250 Bt 900w 2x5""",359999,54999,2,caro_vs_min
+2026-12-23 05:27:44,PARDO_104065,Pardo,electro,Pulverizador fumigador 16 L. x 1 Unidad,61458,19999,3,caro_vs_min
+2026-12-23 05:27:45,CARREFOUR_1782006,Carrefour,electro,Parlante Portátil Noak Vulcano 20W RMS Bluetooth RGB,154999,37999,2,caro_vs_min
+2026-12-23 05:27:46,CETROGAR_8207,Cetrogar,electro,Cubrecama Arredo Reversible Costuras a Cuadros King Verde claro,99995,0,0,sin_comparable
+2026-12-23 05:27:46,NALDO_3444,Naldo,electro,"Juego De Mesa Venpuermar 1,20 + 4 Sillas",479599,0,0,sin_comparable
+2026-12-23 05:27:46,PARDO_10661,Pardo,electro,Lampara Led Portátil x 1 Unidad,33471,19999,4,caro_vs_min
+2026-12-23 05:27:47,COPPEL_40369,Coppel,electro,Pijama Bob Esponja Invierno Niña Infanti,15999,0,0,sin_comparable
+2026-12-23 05:27:47,ONCITY_142943,On City,electro,Auriculares Gamer Rapoo Vh310 7.1 Rgb Usb Con Microfono,47422,0,1,sin_comparable
+2026-12-23 05:27:48,CARREFOUR_1777716,Carrefour,electro,Combo 2230 MALMOK140x190 Sommier + Colchón + Respaldo y 2 almohadas de regalo,1148999,0,0,sin_comparable
+2026-12-23 05:27:48,PARDO_104317,Pardo,electro,Inflador Compresor Eléctrico Auto 12v Portatil. x 1 Unidad,39999,19999,4,caro_vs_min
+2026-12-23 05:27:48,CETROGAR_8071,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Conejitos 1 Plaza Crudo,36495,0,1,sin_comparable
+2026-12-23 05:27:48,EASY_1501056,Easy,electro,Cerámica 61X61 Portland Negro 2Da Alberdi,4604,0,1,sin_comparable
+2026-12-23 05:27:49,NALDO_44212,Naldo,electro,Colchón LIP Foam - La Cardeuse Colchón Queen 140x190 LIP Foam - UNICO,2734192,0,0,sin_comparable
+2026-12-23 05:27:49,ONCITY_161585,On City,electro,Asiento Plastico Apilable Proline Blanco HD0293-NS,19999,19999,2,caro_vs_min
+2026-12-23 05:27:50,PARDO_103692,Pardo,electro,Juego de Cuchillos Ultracorte con Lámina de Acero Inoxidable y Mango de Polipropileno,71029,19999,3,caro_vs_min
+2026-12-23 05:27:50,COPPEL_36253,Coppel,electro,Vestido Docha Safari Mujer,15999,0,0,sin_comparable
+2026-12-23 05:27:51,CETROGAR_7974,Cetrogar,electro,Acolchado Arredo Reversible Flores King Natural,93995,0,0,sin_comparable
+2026-12-23 05:27:52,MASONLINE_251172,MasOnline,electro,Árbol Navideño 100cm Blanco,18600,0,0,sin_comparable
+2026-12-23 05:27:52,NALDO_44218,Naldo,electro,Colchón LC 1000 - La Cardeuse Colchón 1 Plaza 80x190  LC 1000 - UNICO,2442647,0,0,sin_comparable
+2026-12-23 05:27:52,ONCITY_153297,On City,electro,Cubiertos De Ensalada De Acrílico Set X 2 Color Naranja,4287,0,0,sin_comparable
+2026-12-23 05:27:52,CARREFOUR_1782590,Carrefour,electro,PS5 Lego Horizon Adventures,37079,0,1,sin_comparable
+2026-12-23 05:27:53,COPPEL_30447,Coppel,electro,Zapatillas Nexport Blanco-Azul Juveni,19999,0,0,sin_comparable
+2026-12-23 05:27:53,EASY_1445187,Easy,electro,Mantel Gasa Premium Tiza 140x200 Cm VH Fabrics,7999,0,1,sin_comparable
+2026-12-23 05:27:54,CETROGAR_7931,Cetrogar,electro,Acolchado Arredo Reversible Patch Grounding King Natural,93995,0,0,sin_comparable
+2026-12-23 05:27:54,PARDO_103631,Pardo,electro,Sarten Solar de Acero Inoxidable con Fondo Triple 28 cm Sartén Solar de acero inoxida,145889,0,1,sin_comparable
+2026-12-23 05:27:54,MASONLINE_251337,MasOnline,electro,Pino Con Luces Navideño 35cm,9000,0,0,sin_comparable
+2026-12-23 05:27:55,NALDO_44225,Naldo,electro,Colchón LIP Pocket - La Cardeuse Colchón Queen 140x190 LIP Pocket - UNICO,5097404,0,0,sin_comparable
+2026-12-23 05:27:55,ONCITY_154875,On City,electro,Set X2 Flexibles Litium Mallados 1/2 Monocomando 40cm,8706,0,0,sin_comparable
+2026-12-23 05:27:55,CARREFOUR_1777713,Carrefour,electro,Combo Sommier + Colchón + Respaldo y 1 almohada de regalo 2230 SYRMA 100x190 Espuma A,598999,0,0,sin_comparable
+2026-12-23 05:27:56,COPPEL_38585,Coppel,electro,Bota Cianna Casual Negro Hombre,22999,0,0,sin_comparable
+2026-12-23 05:27:56,CETROGAR_7906,Cetrogar,electro,Frazada Arredo Flannel Fleece Lisa Twin Blanco,49995,0,0,sin_comparable
+2026-12-23 05:27:56,PARDO_102257,Pardo,electro,Sommier Plegable King Koil de 1 plaza 80x190,190999,37999,4,caro_vs_min
+2026-12-23 05:27:57,ONCITY_163352,On City,electro,Caja de Joyeria Rectangular Terciopelo Rosa HD0167R-NS,16999,19999,2,caro_vs_min
+2026-12-23 05:27:58,MASONLINE_251336,MasOnline,electro,Pino Con Luces Navideño 35cm,9000,0,0,sin_comparable
+2026-12-23 05:27:58,CARREFOUR_1749737,Carrefour,electro,Colchón Resortes Springwall Upper Rest 080x190 1 Plaza,330699,49999,2,caro_vs_min
+2026-12-23 05:27:58,EASY_1356276,Easy,electro,Ladrillo Vidrio Azul 19X19X8 Cm Baldara,4800,0,1,sin_comparable
+2026-12-23 05:27:58,NALDO_44209,Naldo,electro,Colchón Dofuan - La Cardeuse Colchón 1 Plaza 80x190  Dofuan - UNICO,1411795,0,0,sin_comparable
+2026-12-23 05:27:58,COPPEL_38702,Coppel,electro,Blusa Sweet Shine Negro Mujer,42899,0,0,sin_comparable
+2026-12-23 05:28:00,CETROGAR_7905,Cetrogar,electro,Frazada Arredo Flannel Fleece Lisa Queen Gris,59995,0,0,sin_comparable
+2026-12-23 05:28:00,MASONLINE_251330,MasOnline,electro,Pesebre Navideño 16.5cm Blanco,4000,0,0,sin_comparable
+2026-12-23 05:28:01,CARREFOUR_1658176,Carrefour,electro,Sommier Y Colchón Resortes Soñador Bahamas 140x190 2 Plazas,713299,0,0,sin_comparable
+2026-12-23 05:28:01,NALDO_44213,Naldo,electro,Colchón Topfuan - La Cardeuse Colchón 1 Plaza 80x190  Topfuan - UNICO,1745760,0,0,sin_comparable
+2026-12-23 05:28:02,ONCITY_123851,On City,electro,Cesto Tacho De Basura Onebox 12L Inteligente Con Sensor Y Succión,44180,0,1,sin_comparable
+2026-12-23 05:28:02,PARDO_102239,Pardo,electro,Heladera con Freezer Gafa HGBF270P Plata 254L Bottom Freezer,749999,739151,5,caro_vs_min
+2026-12-23 05:28:02,COPPEL_38765,Coppel,electro,Bota Borcego South 1 Urbano Suela Hombre,34999,0,0,sin_comparable
+2026-12-23 05:28:02,EASY_1454211,Easy,electro,"Placa Antihumedad 28,5x48 Cm x 4 Un Seccoplac",4380,0,1,sin_comparable
+2026-12-23 05:28:02,CETROGAR_7877,Cetrogar,electro,Juego de Sábanas Arredo Algodón Blend Liso Extra Queen Rosa claro,68995,0,1,sin_comparable
+2026-12-23 05:28:03,MASONLINE_251329,MasOnline,electro,Pesebre Navideño 12m Blanco,4000,0,0,sin_comparable
+2026-12-23 05:28:03,PARDO_114068,Pardo,electro,Aire acondicionado portátil Noblex NXP26HC9BN frío calor 2650 W blanco,649999,99999,3,caro_vs_min
+2026-12-23 05:28:04,ONCITY_158987,On City,electro,Pastillas Iniciadoras De Fuego Humos Carbon Parrilla X,6793,3999,3,caro_vs_min
+2026-12-23 05:28:04,CARREFOUR_1657990,Carrefour,electro,Colchón Resortes Springwall MCB 115 Euro Pillow 140x190 2 Plazas,640899,0,0,sin_comparable
+2026-12-23 05:28:05,COPPEL_27695,Coppel,electro,Zapatillas Nexport Azul Juveni,19999,0,0,sin_comparable
+2026-12-23 05:28:06,PARDO_109801,Pardo,electro,Ventilador Liliana Vtf10p De Mesa/de Pared - 10 - Negro - 220v,95729,19999,3,caro_vs_min
+2026-12-23 05:28:06,CETROGAR_7856,Cetrogar,electro,Juego de Sábanas Arredo Extra Suave Nativas Twin Verde,41495,0,0,sin_comparable
+2026-12-23 05:28:06,MASONLINE_251328,MasOnline,electro,Pesebre Estrella Navideño 14cm Dorado Y Blanco,4000,0,0,sin_comparable
+2026-12-23 05:28:07,NALDO_3342,Naldo,electro,Escritorio Silcar Luci Negro/Olmo,327299,0,1,sin_comparable
+2026-12-23 05:28:07,EASY_1442811,Easy,electro,Cajonera Modular Individual Blanco S Hacks & Racks,8879,0,1,sin_comparable
+2026-12-23 05:28:07,PARDO_102848,Pardo,electro,Smart TV 43” Full HD Enova TE43FG11 Google TV,534999,99999,2,caro_vs_min
+2026-12-23 05:28:08,CARREFOUR_1658002,Carrefour,electro,Colchón y Sommier Resortes Springwall MCB 115 Euro Pillow 180x200 - King,1294999,0,0,sin_comparable
+2026-12-23 05:28:08,COPPEL_40367,Coppel,electro,Borcego Estoril Cordón Negro Juveni,21999,0,0,sin_comparable
+2026-12-23 05:28:09,NALDO_48157,Naldo,electro,Soga de Tricep Randers 70c,24825,19999,3,caro_vs_min
+2026-12-23 05:28:09,ONCITY_142326,On City,electro,Acople Rápido P/ Manguera 3/4 Bloqueador De Flujo Vonder Acople Rápido P/ Manguera 3/,4074,0,1,sin_comparable
+2026-12-23 05:28:10,CETROGAR_7817,Cetrogar,electro,Acolchado Arredo Thin Stripes King Azul,174995,0,0,sin_comparable
+2026-12-23 05:28:10,PARDO_91534,Pardo,electro,Smart TV 50” UHD 4K Noblex 91DV50X8580,789999,649999,5,caro_vs_min
+2026-12-23 05:28:10,MASONLINE_251311,MasOnline,electro,"Guirnalda Caramelo Navideña 150cm Blanco, Rojo Y Verde",4000,0,0,sin_comparable
+2026-12-23 05:28:11,NALDO_46750,Naldo,electro,Monopatín plegable con luces LED Infanti Jelly,122709,19999,3,caro_vs_min
+2026-12-23 05:28:11,CARREFOUR_1658186,Carrefour,electro,Colchón y Sommier Resortes Springwall MCB 115 Euro Pillow 160x200 - Queen,1177099,0,0,sin_comparable
+2026-12-23 05:28:12,COPPEL_39666,Coppel,electro,Borcego Estoril Hebilla Negro Mujer,21999,0,0,sin_comparable
+2026-12-23 05:28:12,EASY_1331758,Easy,electro,Roller Sunscreen Gris 150x165 Cm Enrollable Dina,32599,0,1,sin_comparable
+2026-12-23 05:28:12,NALDO_46744,Naldo,electro,Monopatín 2 en 1 Plegable K4 Infanti,122709,19999,3,caro_vs_min
+2026-12-23 05:28:13,CETROGAR_7813,Cetrogar,electro,Acolchado Arredo Thin Stripes King Terracota,174995,0,0,sin_comparable
+2026-12-23 05:28:13,PARDO_34257,Pardo,electro,Lavarropas Inverter Carga Frontal BGH 8Kg BWFE08W24AR Blanco,789999,0,0,sin_comparable
+2026-12-23 05:28:13,MASONLINE_251181,MasOnline,electro,Árbol Papel 3d Navideño 30cm Blanco,4000,0,0,sin_comparable
+2026-12-23 05:28:14,NALDO_47019,Naldo,electro,Sonajero para bebé Tiny Love Florence,22999,11999,3,caro_vs_min
+2026-12-23 05:28:14,ONCITY_142247,On City,electro,Acople Rápido P/ Manguera 1/2 Bloqueador De Flujo Vonder Acople Rápido P/ Manguera 1/,4074,0,1,sin_comparable
+2026-12-23 05:28:15,COPPEL_39083,Coppel,electro,Borcego Estoril Prince Negro Mujer,21999,0,0,sin_comparable
+2026-12-23 05:28:16,CETROGAR_7799,Cetrogar,electro,Cubrecama Arredo Reversible Flores Labradas 1 Plaza Verde agua,54995,0,0,sin_comparable
+2026-12-23 05:28:16,NALDO_48228,Naldo,electro,Booster Bebe Bebesit 9015 Grupo 2 -3 Negro/Gris,32797,19999,3,caro_vs_min
+2026-12-23 05:28:17,MASONLINE_251373,MasOnline,electro,Set Adornos Santa Navideño 4 Piezas,8000,0,0,sin_comparable
+2026-12-23 05:28:17,CARREFOUR_1658280,Carrefour,electro,Sommier Baulera Roomy y Colchón Resortes Springwall MCB 115 Euro Pillow 080x190 - 1 P,1240899,0,0,sin_comparable
+2026-12-23 05:28:17,EASY_1320419,Easy,electro,Cortina Roller Blackout Beige 180x250 Cm Dina,36599,0,1,sin_comparable
+2026-12-23 05:28:18,NALDO_48160,Naldo,electro,Disco Masajeador de Equilibrio 33c,26294,19999,3,caro_vs_min
+2026-12-23 05:28:18,PARDO_6869,Pardo,electro,Aire acondicionado Split Frío/Calor Philco 5418F 6300W PHS60HA4CN,1449999,0,1,sin_comparable
+2026-12-23 05:28:18,COPPEL_32072,Coppel,electro,Zapatillas Nexport Blanco Juveni,19999,0,0,sin_comparable
+2026-12-23 05:28:19,ONCITY_142969,On City,electro,Teclado Inalambrico Rapoo E9550l Bluetooth Recargable,63644,0,1,sin_comparable
+2026-12-23 05:28:19,CETROGAR_7796,Cetrogar,electro,Cubrecama Arredo Extra Suave Reversible Ondas King Azul,121495,0,1,sin_comparable
+2026-12-23 05:28:20,MASONLINE_251368,MasOnline,electro,Set Adornos Casita Caramelo Roja Navideño 4 Piezas,8000,0,0,sin_comparable
+2026-12-23 05:28:20,NALDO_45517,Naldo,electro,"Llave De Impacto Neumática 1"" x 1 Unidad",299999,49999,3,caro_vs_min
+2026-12-23 05:28:22,NALDO_44922,Naldo,electro,Depiladora Philips Bre227/00 Satinelle Essential,72999,19999,7,caro_vs_min
+2026-12-23 05:28:23,CARREFOUR_1658267,Carrefour,electro,Sommier Baulera Roomy y Colchón Resortes Springwall MCB 115 Euro Pillow 090x190 - 1 1,1312399,0,0,sin_comparable
+2026-12-23 05:28:23,COPPEL_31104,Coppel,electro,Zapatillas Nexport Blanco Juveni,19999,0,0,sin_comparable
+2026-12-23 05:28:23,EASY_1311073,Easy,electro,Cortina Roller Blackout Gris 180x250 Cm Enrrollable Dina,36599,0,1,sin_comparable
+2026-12-23 05:28:23,CETROGAR_7700,Cetrogar,electro,Acolchado Arredo Reversible Estampado Estrella 1 Plaza Gris oscuro,47495,0,0,sin_comparable
+2026-12-23 05:28:23,MASONLINE_251327,MasOnline,electro,Pesebre Estrella Navideño 12.5cm Verde Y Lila,4000,0,0,sin_comparable
+2026-12-23 05:28:24,NALDO_43546,Naldo,electro,Grill/Waflera Peugeot Pb-G321 Digital 2000w Grill Waflera Peugeot Pb-G321 Digital 200,99999,19999,2,caro_vs_min
+2026-12-23 05:28:24,PARDO_4335,Pardo,electro,Ventilador Pie 20' Gar-20 Garma,99999,0,1,sin_comparable
+2026-12-23 05:28:24,ONCITY_78840,On City,electro,Aspiradora Robot Inteligente Overtech Ov-r20 200PA Sensor App 3 en 1 3905000011,149999,0,1,sin_comparable
+2026-12-23 05:28:25,CARREFOUR_1658179,Carrefour,electro,Colchón Resortes Springwall MCB 115 Euro Pillow 160x200 Queen,762699,0,0,sin_comparable
+2026-12-23 05:28:26,COPPEL_38356,Coppel,electro,Chaleco Refill Liso Azul Niño,17999,0,0,sin_comparable
+2026-12-23 05:28:26,MASONLINE_251320,MasOnline,electro,Lata Sweet Shop Navideña 19.5cm Multicolor,6000,0,0,sin_comparable
+2026-12-23 05:28:26,CETROGAR_7696,Cetrogar,electro,Cubrecama Arredo Reversible New Waffle Liso Queen Coral,104995,0,1,sin_comparable
+2026-12-23 05:28:26,NALDO_3182,Naldo,electro,Batidora Philips P.A.D. De Pie Hr7200/02 300W  3.5L Blc BatidoraPhilipsHR7200/02,119999,19999,4,caro_vs_min
+2026-12-23 05:28:26,PARDO_1111,Pardo,electro,Pileta estructural Pelopincho 1043 2.800 L 270x160x65 cm,224399,0,0,sin_comparable
+2026-12-23 05:28:27,ONCITY_145971,On City,electro,Mochila Matera Luxury Roll Un Mate Porta Notebook Cuero Pu Color Verde,109875,0,0,sin_comparable
+2026-12-23 05:28:27,EASY_1272588,Easy,electro,Cerámica para Piso 20x20 Cm Naranja Mosaicos Lanik,4599,0,1,sin_comparable
+2026-12-23 05:28:27,PARDO_1023,Pardo,electro,Pileta estructural Pelopincho 1076 8.000 L 445x225x80 cm,478999,0,0,sin_comparable
+2026-12-23 05:28:28,NALDO_50965,Naldo,electro,Multigimnasio Multigym Randers ARG-63170 80Kg,1038513,1060481,2,caro_vs_min
+2026-12-23 05:28:28,COPPEL_36834,Coppel,electro,Zapatillas Head Dubai Negro Juveni,29899,0,0,sin_comparable
+2026-12-23 05:28:28,ONCITY_162766,On City,electro,Globo Terraqueo Decorativo Negro Dorado MO1314-NS,19999,19999,2,caro_vs_min
+2026-12-23 05:28:29,MASONLINE_251310,MasOnline,electro,Guirnalda Caramelo Navideña 150cm Blanco Y Rojo,4000,0,0,sin_comparable
+2026-12-23 05:28:29,CETROGAR_7682,Cetrogar,electro,Frazada Arredo Flannel Fleece Lisa King Gris,74995,0,0,sin_comparable
+2026-12-23 05:28:30,CARREFOUR_1658268,Carrefour,electro,Sommier Baulera Roomy y Colchón Resortes Springwall MCB 115 Euro Pillow 180x200 - Kin,2605999,0,0,sin_comparable
+2026-12-23 05:28:30,NALDO_49710,Naldo,electro,"Ventilador De Pie Liliana Vvp27pow 27"" 200w 2 En 1 P.Meta",252699,37999,5,caro_vs_min
+2026-12-23 05:28:31,PARDO_952,Pardo,electro,Pileta estructural Pelopincho 1030 1.500 L 240x155x40 cm,130999,0,0,sin_comparable
+2026-12-23 05:28:31,COPPEL_38580,Coppel,electro,Borcego Fluxa Cordón Negro Mujer,24999,0,0,sin_comparable
+2026-12-23 05:28:32,MASONLINE_251261,MasOnline,electro,Globo Caramelo Navideño 15cm Blanco Y Rojo,6000,0,0,sin_comparable
+2026-12-23 05:28:32,CETROGAR_7666,Cetrogar,electro,Frazada Arredo Brilla en la Oscuridad Hojas 1 Plaza Gris,37495,0,1,sin_comparable
+2026-12-23 05:28:32,NALDO_48161,Naldo,electro,Powerband Banda Elástica Purpura 32m,23817,19999,3,caro_vs_min
+2026-12-23 05:28:33,PARDO_435,Pardo,electro,Pileta estructural Pelopincho 1010 500 L 155x107x30 cm,89999,19999,2,caro_vs_min
+2026-12-23 05:28:33,EASY_1491053,Easy,electro,Pdq Manta Polar Lisa 120x150 Cm 5C,3600,0,1,sin_comparable
+2026-12-23 05:28:34,ONCITY_142974,On City,electro,Teclado Inalambrico Rapoo E9310M Bluetooth Multidispositivo,37909,0,1,sin_comparable
+2026-12-23 05:28:34,COPPEL_32121,Coppel,electro,Zapatillas Nexport Blanco-Rosa Mujer,24999,0,0,sin_comparable
+2026-12-23 05:28:35,MASONLINE_251203,MasOnline,electro,"Campanita Navideña 17.5cm Rojo, Blanco Y Negro",4000,0,0,sin_comparable
+2026-12-23 05:28:35,CARREFOUR_1770944,Carrefour,electro,Colchón Resortes Springwall UPPER PLUS 160x200 Queen,786299,0,0,sin_comparable
+2026-12-23 05:28:35,CETROGAR_7542,Cetrogar,electro,Frazada Cuna Arredo Flannel Fleece Lisa Funcional Gris,23995,0,0,sin_comparable
+2026-12-23 05:28:35,NALDO_43199,Naldo,electro,"Valija Dudley D07 Abs Mediana 24"" Colores Varios VALIJA D07 ABS MEDIANA 24"" CL/VS",79599,0,0,sin_comparable
+2026-12-23 05:28:35,PARDO_114374,Pardo,electro,Aspiradora Inalámbrica para Piscina Kokido XTROVAC 320 Recargable con Pértiga de Alum,333667,0,0,sin_comparable
+2026-12-23 05:28:36,ONCITY_143969,On City,electro,Ford Raptor a batería 6v Cosco,153999,37999,3,caro_vs_min
+2026-12-23 05:28:36,CARREFOUR_1749741,Carrefour,electro,Colchón Resortes Springwall Upper Rest 140x190 2 Plazas,551399,99999,2,caro_vs_min
+2026-12-23 05:28:37,NALDO_50837,Naldo,electro,Disco Masajeador de Equilibrio 33cm Randers ARG-009RC Rosa Coral Calm Collection,28078,19999,2,caro_vs_min
+2026-12-23 05:28:37,PARDO_112189,Pardo,electro,Smart TV Noblex 43 pulgadas DB43X3110 Full HD Roku TV,509999,99999,4,caro_vs_min
+2026-12-23 05:28:38,COPPEL_31914,Coppel,electro,Zapatillas Nexport Blanco Juveni,24999,0,0,sin_comparable
+2026-12-23 05:28:38,MASONLINE_251202,MasOnline,electro,Campanas Navideñas 33cm Dorado,7400,0,0,sin_comparable
+2026-12-23 05:28:38,EASY_1490885,Easy,electro,Plumón Sintetico Bicolor Mf 75-180 Kp Azul Aqua,21600,0,1,sin_comparable
+2026-12-23 05:28:38,ONCITY_143974,On City,electro,Ford Raptor a batería 6v Cosco,153999,37999,3,caro_vs_min
+2026-12-23 05:28:39,CARREFOUR_1749734,Carrefour,electro,Colchón Resortes Springwall UPPER PLUS 140x190 2 Plazas,589999,99999,2,caro_vs_min
+2026-12-23 05:28:39,CETROGAR_7462,Cetrogar,electro,Frazada Arredo Baby Skin Lisa Queen Visón,59995,0,1,sin_comparable
+2026-12-23 05:28:39,NALDO_45601,Naldo,electro,Aparejo Electrico  250Kg 600W x 1 Unidad,154999,37999,3,caro_vs_min
+2026-12-23 05:28:41,ONCITY_143965,On City,electro,Ford Raptor a batería 6v Cosco,153999,37999,3,caro_vs_min
+2026-12-23 05:28:41,PARDO_109297,Pardo,electro,"Televisor TCL 32"" S5K 32S5K Qled Google Tv",499999,0,0,sin_comparable
+2026-12-23 05:28:42,COPPEL_40365,Coppel,electro,Borcego Estoril Hebilla Negro Mujer,24999,0,0,sin_comparable
+2026-12-23 05:28:42,NALDO_49709,Naldo,electro,"Ventilador De Pie Liliana Vvp16d 16"" 65w Pie Y Piso",107999,19999,2,caro_vs_min
+2026-12-23 05:28:42,MASONLINE_251188,MasOnline,electro,Arbolito Caramelo Navideño 22cm Blanco,6000,0,0,sin_comparable
+2026-12-23 05:28:42,CARREFOUR_1658183,Carrefour,electro,Colchón y Sommier Resortes Springwall MCB 115 Euro Pillow 080x190 - 1 Plazas,619899,0,0,sin_comparable
+2026-12-23 05:28:43,CETROGAR_7334,Cetrogar,electro,Acolchado Cuna Arredo Reversible Rayado Sutil Crudo,37495,0,0,sin_comparable
+2026-12-23 05:28:43,PARDO_108450,Pardo,electro,Celular ZTE Blade A56 Pro 128/4GB Gray,249998,37999,3,caro_vs_min
+2026-12-23 05:28:44,NALDO_2537,Naldo,electro,Licuadora + Picador Liliana AM312 700W 3En1,128999,19999,4,caro_vs_min
+2026-12-23 05:28:44,EASY_1444557,Easy,electro,colgante bamboo capelina 1l e27 lumi,26400,0,1,sin_comparable
+2026-12-23 05:28:45,CETROGAR_3082,Cetrogar,electro,Aspiradora Robot Electrolux 4 en 1 Wi-Fi Experience Azul ERB44,254387,39999,4,caro_vs_min
+2026-12-23 05:28:45,COPPEL_34090,Coppel,electro,Zapatilla Refill Tinto Mujer,22999,0,0,sin_comparable
+2026-12-23 05:28:45,MASONLINE_251180,MasOnline,electro,Árbol Navideño 60cm Blanco,10000,0,0,sin_comparable
+2026-12-23 05:28:46,ONCITY_78824,On City,electro,Aspiradora Robot Inteligente Overtech Ov-r10 3905000010,124999,0,1,sin_comparable
+2026-12-23 05:28:47,NALDO_48501,Naldo,electro,Ford Raptor a batería 6v Cosco,219999,37999,3,caro_vs_min
+2026-12-23 05:28:47,CARREFOUR_1658265,Carrefour,electro,Sommier Baulera Roomy y Colchón Resortes Springwall MCB 115 Euro Pillow 160x200 - Que,2443599,0,0,sin_comparable
+2026-12-23 05:28:48,CETROGAR_9460,Cetrogar,electro,Set de 6 Patas para Placard Madesa Luke Denver y Dallas PVC 10 cm Gris,59919,0,0,sin_comparable
+2026-12-23 05:28:48,NALDO_48158,Naldo,electro,Mancuerna Hexagonal Engomada 2.5kg,29164,19999,2,caro_vs_min
+2026-12-23 05:28:48,COPPEL_32071,Coppel,electro,Zapatillas Nexport Blanco Mujer,29999,0,0,sin_comparable
+2026-12-23 05:28:48,PARDO_108284,Pardo,electro,Celular Tecno Spark GO 2024 64/2GB Gravity black Celular Tecno Spark GO 2024 64/2GB G,249999,0,1,sin_comparable
+2026-12-23 05:28:48,MASONLINE_251169,MasOnline,electro,Árbol Clásico Navideño 60cm Verde,8000,0,0,sin_comparable
+2026-12-23 05:28:50,EASY_1442858,Easy,electro,Organizador Cajón 4 Piezas Hacks & Racks,3599,0,1,sin_comparable
+2026-12-23 05:28:50,CETROGAR_3071,Cetrogar,electro,Aspiradora Robot Electrolux ERB80 4 en 1 WiFi Autolimpieza,532439,99999,2,caro_vs_min
+2026-12-23 05:28:50,ONCITY_16356,On City,electro,Desmalezadora Motoguadaña Montana Multifunción 4 en 1 55cc 1.9Hp 3000Rpm 1200ml Desma,224900,0,1,sin_comparable
+2026-12-23 05:28:51,NALDO_46796,Naldo,electro,Tabla de Pilates Randers ARG-920VC,64195,19999,2,caro_vs_min
+2026-12-23 05:28:52,PARDO_106950,Pardo,electro,Termotanque Eléctrico Escorial 30 Litros EL,280999,0,0,sin_comparable
+2026-12-23 05:28:52,CARREFOUR_1658269,Carrefour,electro,Sommier Baulera Roomy y Colchón Resortes Springwall MCB 115 Euro Pillow 200x200 - Kin,2825099,0,0,sin_comparable
+2026-12-23 05:28:53,COPPEL_32818,Coppel,electro,Zapatillas Topper Fast 2.0 Rosa Mujer,39999,0,0,sin_comparable
+2026-12-23 05:28:53,ONCITY_84509,On City,electro,Almohada para niños visceolástica Pillow Cube Kid Dino,19900,0,0,sin_comparable
+2026-12-23 05:28:54,NALDO_44035,Naldo,electro,Smartwatch NDL Am04-Amoled Negro,39999,0,0,sin_comparable
+2026-12-23 05:28:54,PARDO_106374,Pardo,electro,Reacondicionado Tablet Apple iPad Pro 10.5 pulgadas Wi-Fi 64GB Modelo A1701 Reacondic,562214,99999,2,caro_vs_min
+2026-12-23 05:28:54,MASONLINE_240848,MasOnline,electro,Set Globos Hg Home Fieltro 4u Surtido,4000,0,1,sin_comparable
+2026-12-23 05:28:54,EASY_1441883,Easy,electro,caja rigida rattan madera blanca,11279,0,1,sin_comparable
+2026-12-23 05:28:55,COPPEL_31103,Coppel,electro,Zapatillas Nexport Blanco Juveni,24999,0,0,sin_comparable
+2026-12-23 05:28:56,NALDO_48290,Naldo,electro,Cochecito Bebesit 1058 Neuf Paraguita Negro/Bordo,113952,19999,3,caro_vs_min
+2026-12-23 05:28:56,CETROGAR_7113,Cetrogar,electro,Aire Acondicionado Split BGH 5400W FC BSI54WCRYS Inverter,1529999,1399999,2,caro_vs_min
+2026-12-23 05:28:56,ONCITY_84507,On City,electro,Almohada para niños visceolástica Pillow Cube Kid Tiburón,19900,0,0,sin_comparable
+2026-12-23 05:28:57,CARREFOUR_1658203,Carrefour,electro,Colchón Resortes Springwall MCB 115 Euro Pillow 200x200 King,943499,0,0,sin_comparable
+2026-12-23 05:28:58,PARDO_102857,Pardo,electro,Celular Motorola Moto G17 256GB 4GB Alaskan Blue Celular Motorola Moto G17 256GB Alas,449999,0,0,sin_comparable
+2026-12-23 05:28:58,NALDO_46628,Naldo,electro,Libro doble Cara Tiny Love Meadows Days,44999,19999,3,caro_vs_min
+2026-12-23 05:28:59,CARREFOUR_1749740,Carrefour,electro,Colchón Resortes Springwall UPPER PLUS 080x190 1 Plaza,353899,54999,2,caro_vs_min
+2026-12-23 05:29:00,COPPEL_34494,Coppel,electro,Sandalia Viamo Maiten Con Plataforma Negro Mujer,64999,0,0,sin_comparable
+2026-12-23 05:29:00,ONCITY_84506,On City,electro,Almohada para niños visceolástica Pillow Cube Kid Unicornio Violeta,19900,0,0,sin_comparable
+2026-12-23 05:29:00,MASONLINE_240752,MasOnline,electro,Árbol Pino Hg Home Led Texturado 19cm,7400,0,1,sin_comparable
+2026-12-23 05:29:01,EASY_1441882,Easy,electro,caja rigida rattan madera blanca,8399,0,1,sin_comparable
+2026-12-23 05:29:01,CETROGAR_6836,Cetrogar,electro,Aire Acondicionado Split Midea MSZIC12HN81F Frío Calor 3610W,869999,0,0,sin_comparable
+2026-12-23 05:29:01,CARREFOUR_1658189,Carrefour,electro,Colchón y Sommier Resortes Springwall MCB 115 Euro Pillow 200x200 - King,1392199,0,0,sin_comparable
+2026-12-23 05:29:02,COPPEL_26610,Coppel,electro,Sandalia Moda Kate Kuba Negro Mujer,17999,0,0,sin_comparable
+2026-12-23 05:29:02,NALDO_42961,Naldo,electro,Freezer Horizontal Midea Mdrc411fze01 285 Lts A+ Blanco,749999,0,1,sin_comparable
+2026-12-23 05:29:03,ONCITY_84504,On City,electro,Almohada para niños visceolástica Pillow Cube Kid Unicornio Arco Iris,19900,0,0,sin_comparable
+2026-12-23 05:29:03,CETROGAR_2115,Cetrogar,electro,Aire acondicionado Split TCL TACA-5400FCSD/EL4 frio calor 5400W,1159999,1199999,3,caro_vs_min
+2026-12-23 05:29:03,MASONLINE_251395,MasOnline,electro,Tren Caramelo Navideño 23.5cm Multicolor,7800,0,0,sin_comparable
+2026-12-23 05:29:05,CARREFOUR_1658177,Carrefour,electro,Colchón Resortes Soñador Bahamas 140x190 2 Plazas,455199,0,0,sin_comparable
+2026-12-23 05:29:05,CETROGAR_2094,Cetrogar,electro,Aire Acondicionado Split Philco PHIN37HA2AN 3750W frio calor Inverter,899999,849995,5,caro_vs_min
+2026-12-23 05:29:05,EASY_1436066,Easy,electro,Almohadón Algodón Negro/Rojo 45x45 Cm D1 M+Design,7199,0,1,sin_comparable
+2026-12-23 05:29:06,COPPEL_30660,Coppel,electro,Zapatillas Nexport Negro Mujer,31899,0,0,sin_comparable
+2026-12-23 05:29:07,MASONLINE_251317,MasOnline,electro,Guirnalda Nieve Navideña 190cm Plateado Y Blanco,7400,0,0,sin_comparable
+2026-12-23 05:29:07,NALDO_1764,Naldo,electro,Cort.Cesped Dibra R42Sr 3/4 Hp 1300W C/Freno Canast Rig. CORT CESP R42SR 3/4 HP C/FRE,114999,0,1,sin_comparable
+2026-12-23 05:29:08,ONCITY_142944,On City,electro,Mousepad Gamer 80x30 Cm XL Antideslizante Rapoo V1L,15660,0,1,sin_comparable
+2026-12-23 05:29:08,CETROGAR_1843,Cetrogar,electro,"Tablet Quantic 4806 10.1"" 4GB 128GB",199999,0,0,sin_comparable
+2026-12-23 05:29:09,CETROGAR_1774,Cetrogar,electro,Aire Acondicionado Split BGH BSI37WCNX frio calor 3650W Inverter,969999,969999,3,caro_vs_min
+2026-12-23 05:29:09,COPPEL_38581,Coppel,electro,Bota Cianna Casual Hebillas Negro Mujer,29999,0,0,sin_comparable
+2026-12-23 05:29:09,CARREFOUR_1749735,Carrefour,electro,Colchón Espuma Springwall UPPER MAX 140x190 2 Plazas,540599,0,1,sin_comparable
+2026-12-23 05:29:09,MASONLINE_251316,MasOnline,electro,Guirnalda Moños Navideña 190cm Rojo Y Dorado,7400,0,0,sin_comparable
+2026-12-23 05:29:09,EASY_1417076,Easy,electro,Manta Frazada Flannel Teddy Queen 220x240,9999,0,1,sin_comparable
+2026-12-23 05:29:10,NALDO_45474,Naldo,electro,Parlante Port. NDL  S6600 120w Bt Aux Rgb 2mic Pie,329999,0,0,sin_comparable
+2026-12-23 05:29:10,ONCITY_160390,On City,electro,Provoletera De Hierro Humos 15 Cm De Diámetro Mango Hierro,16495,0,0,sin_comparable
+2026-12-23 05:29:13,COPPEL_38312,Coppel,electro,Chaleco Sahara Largo Con Cinturón Negro Mujer,29999,0,0,sin_comparable
+2026-12-23 05:29:13,MASONLINE_251249,MasOnline,electro,Ginger Caramelo 3d Navideño 15cm Multicolor,4000,0,0,sin_comparable
+2026-12-23 05:29:14,CETROGAR_7128,Cetrogar,electro,Aire acondicionado Split Hisense AS12UW4RLRCD02N 3600W frio calor Inverter,889999,0,0,sin_comparable
+2026-12-23 05:29:14,CARREFOUR_1769907,Carrefour,electro,Sommier Baulera Roomy y Colchon Springwall MCB 115 Euro Pillow 140x190 2 Plazas,1614799,0,0,sin_comparable
+2026-12-23 05:29:14,EASY_1417075,Easy,electro,Manta Frazada Flannel Teddy 11/2 150x220,7999,0,1,sin_comparable
+2026-12-23 05:29:14,NALDO_46325,Naldo,electro,Parlante JBL Grip Blk 16w Bt Negro,229999,0,1,sin_comparable
+2026-12-23 05:29:15,ONCITY_123855,On City,electro,Cesto Tacho De Basura Doble Onebox Reciclaje 5l Acero Inoxidable,59900,0,1,sin_comparable
+2026-12-23 05:29:15,COPPEL_32075,Coppel,electro,Zapatillas Nexport Lila Mujer,29999,0,0,sin_comparable
+2026-12-23 05:29:15,CETROGAR_6838,Cetrogar,electro,Lavarropas Philco PHLF64BN 6K 1200RPM Carga Frontal Blanco,589999,99999,2,caro_vs_min
+2026-12-23 05:29:15,MASONLINE_251216,MasOnline,electro,Cascabel Navideño 16cm Rojo Burdeos,4000,0,0,sin_comparable
+2026-12-23 05:29:17,CARREFOUR_1658194,Carrefour,electro,Colchón y Sommier Resortes Springwall MCB 115 Euro Pillow 090x190 - 1 1/2 Plazas,674499,0,0,sin_comparable
+2026-12-23 05:29:17,NALDO_47279,Naldo,electro,Sofá Esquinero Atenas Valdt King Grafito 3 Cuerpos,1149999,0,0,sin_comparable
+2026-12-23 05:29:18,COPPEL_37729,Coppel,electro,Zapatillas Nexport Negro Juveni,29999,0,0,sin_comparable
+2026-12-23 05:29:18,MASONLINE_251189,MasOnline,electro,Arbolito Caramelo Navideño 22cm Verde,6000,0,0,sin_comparable
+2026-12-23 05:29:18,EASY_1398534,Easy,electro,Manta Polar Kids 120X150 Cm Cotidiana,6000,0,1,sin_comparable
+2026-12-23 05:29:19,NALDO_48260,Naldo,electro,Cochecito Travel System Azul con Manillar Rebatible,342902,54999,3,caro_vs_min
+2026-12-23 05:29:19,ONCITY_162480,On City,electro,Bicicleta de Spinning OverTech 3.0 X Series Fija 6 Kg Bluetooth Rojo/Negro,319999,0,1,sin_comparable
+2026-12-23 05:29:19,CARREFOUR_1658174,Carrefour,electro,Sommier Y Colchón Resortes Soñador Bahamas 080x190 1 Plaza,493599,0,0,sin_comparable
+2026-12-23 05:29:19,CETROGAR_6837,Cetrogar,electro,Aire Acondicionado Split Surrey 553PIQ18N81 Frío Calor 5820W,1419999,0,0,sin_comparable
+2026-12-23 05:29:20,COPPEL_32399,Coppel,electro,Zapatillas Nexport Gris Hombre,34999,0,0,sin_comparable
+2026-12-23 05:29:20,NALDO_47206,Naldo,electro,PUERTA DE SEGURIDAD PARA BEBÉS VINTAGE SAFETY 1ST.,74169,19999,3,caro_vs_min
+2026-12-23 05:29:21,ONCITY_143967,On City,electro,Corralito Hexagonal Playard Cosco,64999,19999,3,caro_vs_min
+2026-12-23 05:29:22,MASONLINE_251186,MasOnline,electro,Árbol Velvet Navideño 24cm Verde,7000,0,0,sin_comparable
+2026-12-23 05:29:23,NALDO_48256,Naldo,electro,Corralito Bebesit 2119 Verde,47759,19999,3,caro_vs_min
+2026-12-23 05:29:23,CARREFOUR_1658199,Carrefour,electro,Colchón Resortes Springwall MCB 115 Euro Pillow 180x200 King,860599,0,0,sin_comparable
+2026-12-23 05:29:23,EASY_1392490,Easy,electro,Soporte Posa Ollas Ajustable 38.5x30x7 Cm Hierro Negro Cotidiana,4958,0,1,sin_comparable
+2026-12-23 05:29:24,COPPEL_39084,Coppel,electro,Mocasín 47 Street Reve Plataforma Negro Mujer,64999,0,0,sin_comparable
+2026-12-23 05:29:24,ONCITY_116839,On City,electro,Juguete de arrastre Tiny Love Leonardo,32999,0,0,sin_comparable
+2026-12-23 05:29:24,CETROGAR_6834,Cetrogar,electro,Aire Acondicionado Split Surrey 553PIQ12N81 Frío Calor 3610W,999999,0,0,sin_comparable
+2026-12-23 05:29:25,MASONLINE_251183,MasOnline,electro,Árbol Papel 3d Navideño 30cm Verde,4000,0,0,sin_comparable
+2026-12-23 05:29:25,NALDO_48711,Naldo,electro,Base ISOFIX FamilyFix S Maxi-Cosi,464999,0,0,sin_comparable
+2026-12-23 05:29:25,CARREFOUR_1657991,Carrefour,electro,Colchón y Sommier Resortes Springwall MCB 115 Euro Pillow 140x190 - 2 Plazas,899099,0,0,sin_comparable
+2026-12-23 05:29:26,CETROGAR_4545,Cetrogar,electro,"Celular Motorola g06 PANTONE 6,88"" 64 GB 4 GB Tapestry Azul",279999,49999,6,caro_vs_min
+2026-12-23 05:29:27,NALDO_49841,Naldo,electro,Aspiradora Inalambrica Midow Multi-funcion A Bateria 3 En 1,85999,19999,3,caro_vs_min
+2026-12-23 05:29:27,COPPEL_30702,Coppel,electro,Zapatillas Nexport Blanco Juveni,32899,0,0,sin_comparable
+2026-12-23 05:29:28,EASY_1329393,Easy,electro,Cortina Roller Blackout Marfil 120X220 Cm Coleccionne,31099,0,1,sin_comparable
+2026-12-23 05:29:28,MASONLINE_251170,MasOnline,electro,Árbol De Adviento Navideño 76cm Multicolor,11000,0,0,sin_comparable
+2026-12-23 05:29:28,CETROGAR_3645,Cetrogar,electro,"Celular Samsung Galaxy A57 5G 6,7"" 256GB 8GB Awesome Navy Celular Samsung Galaxy A57 ",1439999,1424999,4,caro_vs_min
+2026-12-23 05:29:29,NALDO_3175,Naldo,electro,"Afeitadora Philips  Recort Nariz,Orejas Y Cejas Nt1620/15 Recortadora Philips Nt1620/",23999,19999,2,caro_vs_min
+2026-12-23 05:29:30,ONCITY_134498,On City,electro,Parrilla Kamado Ahumador Akorn Jr Char Griller PAR-CHG-AKR-JNR-144,499990,0,1,sin_comparable
+2026-12-23 05:29:31,CARREFOUR_1770943,Carrefour,electro,Colchón Resortes Springwall UPPER REST 160X200 Queen,672099,0,1,sin_comparable
+2026-12-23 05:29:31,COPPEL_38053,Coppel,electro,Botas Strona Casual Negro Mujer,32999,0,0,sin_comparable
+2026-12-23 05:29:31,MASONLINE_251382,MasOnline,electro,Soldado Navideño 38cm Rojo,12000,0,0,sin_comparable
+2026-12-23 05:29:31,NALDO_50074,Naldo,electro,Aparejo Manual 1 Tns. Konan 3 Mts. Cad.,74999,19999,3,caro_vs_min
+2026-12-23 05:29:33,EASY_1303962,Easy,electro,"Basurero con Pedal 5,8 Lts Plástico Turquesa Cotidiana",7039,0,1,sin_comparable
+2026-12-23 05:29:33,CETROGAR_2808,Cetrogar,electro,Pileta Bestway 56677 Estructural 4678 lt,234999,0,1,sin_comparable
+2026-12-23 05:29:33,CARREFOUR_1657718,Carrefour,electro,Colchón Resortes Springwall MCB 115 Euro Pillow 080x190 1 Plazas,429799,0,0,sin_comparable
+2026-12-23 05:29:34,COPPEL_31915,Coppel,electro,Zapatillas Nexport Blanco Juveni,22999,0,0,sin_comparable
+2026-12-23 05:29:34,MASONLINE_251340,MasOnline,electro,Pino Navideño 10cm Natural Y Verde,4000,0,0,sin_comparable
+2026-12-23 05:29:35,ONCITY_105006,On City,electro,Tensiómetro Digital Automático Icare Hl858a3 240 Memorias HL858A3,22000,0,1,sin_comparable
+2026-12-23 05:29:35,CETROGAR_2114,Cetrogar,electro,Aire acondicionado Split TCL TACA-3350FCSD/EL5 frio calor 3350W,789999,799999,2,caro_vs_min
+2026-12-23 05:29:35,NALDO_50815,Naldo,electro,Celular Xiaomi Redmi 17 5g 4/256gb Black,749999,0,0,sin_comparable
+2026-12-23 05:29:36,CARREFOUR_1658202,Carrefour,electro,Colchón Resortes Springwall MCB 115 Euro Pillow 090x190 1 1/2 Plazas,470899,0,0,sin_comparable
+2026-12-23 05:29:37,COPPEL_38052,Coppel,electro,Botas Sahara Con Hebilla Y Cierre Negro Mujer,35999,0,0,sin_comparable
+2026-12-23 05:29:37,CETROGAR_1991,Cetrogar,electro,Heladera Drean RZD215PVARX 207 L plateada,639999,99999,4,caro_vs_min
+2026-12-23 05:29:37,MASONLINE_251314,MasOnline,electro,Guirnalda Casitas Navideña 190cm Rojo Y Blanco,7400,0,0,sin_comparable
+2026-12-23 05:29:37,EASY_1194849,Easy,electro,Roller Poliéster Gris Oscuro 180X165 Cm Zebra M+Design,25999,0,1,sin_comparable
+2026-12-23 05:29:37,NALDO_47606,Naldo,electro,Patineta con Luces F-104 Bebito,47599,0,0,sin_comparable
+2026-12-23 05:29:39,ONCITY_123847,On City,electro,Cesto De Basura Inteligente Onebox 12L Autoabsorción Color Blanco,34531,0,1,sin_comparable
+2026-12-23 05:29:39,COPPEL_31922,Coppel,electro,Zapatillas Nexport Negro Mujer,35999,0,0,sin_comparable
+2026-12-23 05:29:40,CETROGAR_1898,Cetrogar,electro,Ventilador de techo Moddo retráctil 4PNG Led blanco,126999,0,0,sin_comparable
+2026-12-23 05:29:40,MASONLINE_251269,MasOnline,electro,Globo De Agua Mini Barrio Navideño 14cm Multicolor,10000,0,0,sin_comparable
+2026-12-23 05:29:40,CARREFOUR_1749736,Carrefour,electro,Colchón Espuma Springwall UPPER MAX 080x190 1 Plaza,324299,0,1,sin_comparable
+2026-12-23 05:29:41,NALDO_46809,Naldo,electro,Monopatín infantil plegable Randers Kids Verde,35242,0,1,sin_comparable
+2026-12-23 05:29:42,ONCITY_153296,On City,electro,Porta Celular Termico E Impermeable Con Tarjetero Celsius Color Verde Militar,29059,0,0,sin_comparable
+2026-12-23 05:29:42,COPPEL_32785,Coppel,electro,Zapatillas Addnice Boston Azul-Naranja Juveni,29899,0,0,sin_comparable
+2026-12-23 05:29:42,EASY_1513927,Easy,electro,calendario 3d colgante natural Calendario Colgante 3D 13.5x15x6 Cm Beige Elkas,3799,0,1,sin_comparable
+2026-12-23 05:29:42,MASONLINE_251253,MasOnline,electro,Ginger De Tela Navideño 55cm Multicolor,8600,0,0,sin_comparable
+2026-12-23 05:29:43,CARREFOUR_1658175,Carrefour,electro,Colchón Resortes Soñador Bahamas 080x190 1 Plazas,303499,0,0,sin_comparable
+2026-12-23 05:29:43,DÍA_310892,Día,electro,Parlante Inalambrico TG659 T&G 1 Ud.,17588,0,1,sin_comparable
+2026-12-23 05:29:43,CETROGAR_1775,Cetrogar,electro,Aire Acondicionado Split BGH BS26WCDW frio calor 2800W,809999,0,1,sin_comparable
+2026-12-23 05:29:44,NALDO_3680,Naldo,electro,Bicicleta Odlan R29 Xc21 17/M 21v Tourney F.Mec Alum Colores Varios,366699,0,0,sin_comparable
+2026-12-23 05:29:44,ONCITY_13303,On City,electro,Mesa Pizarra / pizarrón Infantil Montessori + Silla De Regalo 897197186,61200,0,0,sin_comparable
+2026-12-23 05:29:44,COPPEL_30448,Coppel,electro,Zapatillas Nexport Blanco Juveni,25999,0,0,sin_comparable
+2026-12-23 05:29:45,MASONLINE_251206,MasOnline,electro,Canasta Santa Navideña 28.5cm Blanco Y Rojo,12000,0,0,sin_comparable
+2026-12-23 05:29:45,CETROGAR_1772,Cetrogar,electro,Aire Acondicionado Split BGH BS35WCDW frio calor 3600W,859999,839999,3,caro_vs_min
+2026-12-23 05:29:46,NALDO_48209,Naldo,electro,Cochecito Bebesit 1052 Tours Paraguita Negro/Lila,95370,19999,3,caro_vs_min
+2026-12-23 05:29:46,ONCITY_143973,On City,electro,Cuna Colecho Near Crib Cosco,172999,37999,3,caro_vs_min
+2026-12-23 05:29:47,EASY_1456920,Easy,electro,Lámpara Escritorio 2 Luces E27 Verde Budy Text Don Bell,15749,0,1,sin_comparable
+2026-12-23 05:29:48,COPPEL_38768,Coppel,electro,Pantubota Cromic Dreamee Bootie Corderito,25999,0,0,sin_comparable
+2026-12-23 05:29:48,NALDO_48187,Naldo,electro,Cochecito Bebesit 1052 Tours Paraguita Negro/Celeste,95370,19999,3,caro_vs_min
+2026-12-23 05:29:48,CARREFOUR_759025,Carrefour,electro,Tira led carrefour tv smart rgb 1.2 mt,49000,0,1,sin_comparable
+2026-12-23 05:29:49,MASONLINE_239863,MasOnline,electro,Árbol De Navidad Hg Home Flock 180cm Rojo,36000,0,0,sin_comparable
+2026-12-23 05:29:49,ONCITY_143964,On City,electro,Cuna Colecho Near Crib Cosco,172999,37999,3,caro_vs_min
+2026-12-23 05:29:50,NALDO_1457,Naldo,electro,Freezers Vertical Midea No Frost 230 Lts Ff-Ec8Sar1 Inox Freezermideaff-ec8sar1,1509999,1399999,2,caro_vs_min
+2026-12-23 05:29:51,CETROGAR_955,Cetrogar,electro,Ventilador de pie 18'' Moddo MOVP18M 75W,57999,0,1,sin_comparable
+2026-12-23 05:29:51,COPPEL_29420,Coppel,electro,Botines Puma Ultra 5 play TT Negro Hombre,54999,0,0,sin_comparable
+2026-12-23 05:29:52,NALDO_48264,Naldo,electro,Triciclo con Manija Bebesit Azul Canasto,97173,19999,3,caro_vs_min
+2026-12-23 05:29:52,MASONLINE_251379,MasOnline,electro,Soldadito Navideño 16cm 1u Surtido,4000,0,0,sin_comparable
+2026-12-23 05:29:53,EASY_1442814,Easy,electro,Cajonera Modular Individual Rojo M Hacks & Racks,11279,0,1,sin_comparable
+2026-12-23 05:29:53,CARREFOUR_1776388,Carrefour,electro,Aire Acondicionado Portátil Surrey 3010fg F/C Wifi 551PXQ12N81F,719999,0,1,sin_comparable
+2026-12-23 05:29:54,ONCITY_163334,On City,electro,Bicicleta de Spinning OverTech 3.0 X Series Fija 6 Kg Bluetooth Gris/Negro 5997910.02,349999,0,1,sin_comparable
+2026-12-23 05:29:55,COPPEL_30327,Coppel,electro,Blusa Sahara Negra Dama,19999,0,0,sin_comparable
+2026-12-23 05:29:55,MASONLINE_251339,MasOnline,electro,Pino Navideño 10cm Natural Y Dorado,4000,0,0,sin_comparable
+2026-12-23 05:29:56,CETROGAR_7129,Cetrogar,electro,"Smart TV LED 32"" Noblex 91DB32X3010 Roku HD",339999,0,1,sin_comparable
+2026-12-23 05:29:57,NALDO_49374,Naldo,electro,Split RCA 2650w F/C A Rl2650fc-F-Sk,649999,0,1,sin_comparable
+2026-12-23 05:29:58,COPPEL_30957,Coppel,electro,Zapatillas Puma Carina 3.0 Pearl Mujer,49999,0,0,sin_comparable
+2026-12-23 05:29:58,CETROGAR_2260,Cetrogar,electro,Lavarropas Philco PHLS67GN 5kg 700RPM CS gris Lavarropas Philco  PHLS67GN 5kg 700RPM ,469999,99999,2,caro_vs_min
+2026-12-23 05:29:58,EASY_1398372,Easy,electro,manta polar estamp 120x150 5d pdq oi24,6000,0,1,sin_comparable
+2026-12-23 05:29:59,MASONLINE_251376,MasOnline,electro,Set Cascanueces Navideño 15cm 6u Surtido 2,9000,0,0,sin_comparable
+2026-12-23 05:29:59,CARREFOUR_1779036,Carrefour,electro,Apple Watch Ultra 2 Reloj Smartwatch 49mm Alpine S LTE BLACK TITANIUM DARK GREEN,1392791,0,0,sin_comparable
+2026-12-23 05:29:59,ONCITY_87489,On City,electro,Parlante Tronsmart T6 Mini Rojo,53005,0,1,sin_comparable
+2026-12-23 05:30:01,NALDO_3505,Naldo,electro,Silla Venpuermar Castaño Mate,54999,0,0,sin_comparable
+2026-12-23 05:30:01,CARREFOUR_1772748,Carrefour,electro,Bicicleta R12 Nathor con cantimplora Negro c/ Verde,112089,19999,3,caro_vs_min
+2026-12-23 05:30:02,COPPEL_34263,Coppel,electro,Zapatilla Deportiva Nexport Training Gris Rosa Mujer,34999,0,0,sin_comparable
+2026-12-23 05:30:03,NALDO_2382,Naldo,electro,Aspiradora Vertical Electrolux Power Speed1000W 1.2L AspiradoraElectroluxVerticalSTK1,92999,19999,2,caro_vs_min
+2026-12-23 05:30:03,CETROGAR_5611,Cetrogar,electro,Heladera No Frost Inverter 356 lt Inox Drean RZN356PXARX0,959999,0,0,sin_comparable
+2026-12-23 05:30:03,CARREFOUR_1780680,Carrefour,electro,Parlante Portátil Noak Atom 5W RMS Cubic Nano Bluetooth,66999,19999,2,caro_vs_min
+2026-12-23 05:30:03,EASY_1392184,Easy,electro,Set Accesorios de Baño Plástico Mármol Gris Cube QUO Productos,5199,0,1,sin_comparable
+2026-12-23 05:30:03,MASONLINE_240750,MasOnline,electro,Árbol Pino Hg Home Fieltro 21cm Rojo,4000,0,1,sin_comparable
+2026-12-23 05:30:04,NALDO_1217,Naldo,electro,Cocina Whirlpool 56Cm Wfb57Dw Blanca Mg Luz C/V Cocinawhirlpoolwfb57dw,939999,939999,4,caro_vs_min
+2026-12-23 05:30:05,ONCITY_30317,On City,electro,Perfume Ted Lapidus Orissima EDP 30ml 30 Ml,39543,0,1,sin_comparable
+2026-12-23 05:30:05,CARREFOUR_1780692,Carrefour,electro,Parlante Portátil Noak Titán Bluetooth DSP 60W RMS,255999,39999,2,caro_vs_min
+2026-12-23 05:30:05,COPPEL_38588,Coppel,electro,Zapatilla Nexport Deportiva Negro Blanco Hombre,34999,0,0,sin_comparable
+2026-12-23 05:30:07,MASONLINE_251381,MasOnline,electro,Soldado Navideño 18cm Rojo,5000,0,0,sin_comparable
+2026-12-23 05:30:07,CARREFOUR_1782593,Carrefour,electro,PS5 Lost Soul Aside,63599,19999,2,caro_vs_min
+2026-12-23 05:30:08,NALDO_45818,Naldo,electro,Nintendo Switch Oled Super Mario NS SWITCH OLED SUPER MARIO,799999,0,0,sin_comparable
+2026-12-23 05:30:08,EASY_1388653,Easy,electro,Colgante Esférico 2 Luces E27 Negro Don Bell,22039,0,1,sin_comparable
+2026-12-23 05:30:08,COPPEL_37322,Coppel,electro,Zapatillas Head Plataforma Paris Black Juveni,34899,0,0,sin_comparable
+2026-12-23 05:30:09,NALDO_46928,Naldo,electro,Capota solar para cochecitos Maxi Cosi,148999,37999,3,caro_vs_min
+2026-12-23 05:30:10,ONCITY_142935,On City,electro,Teclado Gamer Mecanico Rapoo V500Pro-87 Tkl Retroiluminado,48330,0,1,sin_comparable
+2026-12-23 05:30:10,CETROGAR_1759,Cetrogar,electro,Reloj Inteligente Miccell VQ-SM11 negro Reloj Inteligente Miccell VQ-SM11&nbsp;negro,29999,0,1,sin_comparable
+2026-12-23 05:30:10,MASONLINE_251187,MasOnline,electro,Árbol Verde Navideño 15cm,5000,0,0,sin_comparable
+2026-12-23 05:30:11,NALDO_48284,Naldo,electro,Camicleta Bicicleta de equilibrio sin pedales Bebesit Verde,46788,19999,3,caro_vs_min
+2026-12-23 05:30:12,COPPEL_38066,Coppel,electro,Zapatillas Atomik Magic Negro Juveni,34999,0,0,sin_comparable
+2026-12-23 05:30:12,CARREFOUR_1777296,Carrefour,electro,Funda Hp Sleeve Para Notebooks De 14 Pulgadas Impermeable,26999,0,1,sin_comparable
+2026-12-23 05:30:12,ONCITY_129921,On City,electro,Cuadro Animales Geometricos - Leon - Madera Calada - 60x50,22550,0,0,sin_comparable
+2026-12-23 05:30:12,EASY_1379016,Easy,electro,Cortina Roller Pvc Blanco 80x165 Cm Dina,20799,0,1,sin_comparable
+2026-12-23 05:30:12,MASONLINE_251280,MasOnline,electro,Globo De Agua Santa Navideño 6.5cm Blanco Y Rojo 4,4600,0,0,sin_comparable
+2026-12-23 05:30:13,CARREFOUR_1782007,Carrefour,electro,Parlante Portátil Noak Aura 15W RMS Estereo Slim Bluetooth,109999,19999,2,caro_vs_min
+2026-12-23 05:30:14,NALDO_3642,Naldo,electro,Colchón 1 plaza Espuma Parma 80X190X20 COLCHON 1P ESPUMA PARMA 80X190X20,249199,0,0,sin_comparable
+2026-12-23 05:30:14,COPPEL_29404,Coppel,electro,Zapatillas Nexport Blanco Hombre,34999,0,0,sin_comparable
+2026-12-23 05:30:15,CARREFOUR_1780675,Carrefour,electro,Parlante Portátil Noak Kraken Bluetooth Bass 40W RMS,220999,37999,2,caro_vs_min
+2026-12-23 05:30:16,MASONLINE_251251,MasOnline,electro,Ginger Caramelo Navideño 18cm Amarillo Y Violeta,5200,0,0,sin_comparable
+2026-12-23 05:30:16,EASY_1358559,Easy,electro,Linterna Led 3W Camping y Exterior Probattery,5170,0,1,sin_comparable
+2026-12-23 05:30:16,ONCITY_145846,On City,electro,Cama Cucha Tipo Cueva Diseno De Tortuga Mascotas Proline Verde,28321,0,1,sin_comparable
+2026-12-23 05:30:17,COPPEL_38978,Coppel,electro,Chaleco Fila Puffer Vest Casual Negro Mujer,44999,0,0,sin_comparable
+2026-12-23 05:30:18,CETROGAR_9255,Cetrogar,electro,Cubresommier Arredo con Tablas Algodón Panamá King Blanco,79992,0,0,sin_comparable
+2026-12-23 05:30:18,NALDO_43098,Naldo,electro,Hidrolavadoras Daewoo Dax 22-180 2200w 120bar,259999,0,1,sin_comparable
+2026-12-23 05:30:19,MASONLINE_251250,MasOnline,electro,Ginger Caramelo Navideño 18cm Amarillo Y Rojo,5200,0,0,sin_comparable
+2026-12-23 05:30:20,NALDO_2426,Naldo,electro,Cafetera Nespresso Cafetera Essenza Mini Black C30-Ar-Bk-Ne,181899,37999,3,caro_vs_min
+2026-12-23 05:30:20,COPPEL_35640,Coppel,electro,Top Puma 4 Keeps Padded Verde Mujer,29999,0,0,sin_comparable
+2026-12-23 05:30:20,CARREFOUR_1774133,Carrefour,electro,Camicleta Bicicleta de equilibrio sin pedales Bebesit Negro,37389,0,1,sin_comparable
+2026-12-23 05:30:21,EASY_1356275,Easy,electro,Ladrillo Vidrio Rojo 19x19x8 Cm Baldara,4800,0,1,sin_comparable
+2026-12-23 05:30:21,TOLEDO_16438,Toledo,electro,Bolsa Plana 60x90cm Task x 10un,4199,0,1,sin_comparable
+2026-12-23 05:30:21,MASONLINE_251175,MasOnline,electro,Árbol Navideño 18.5cm Rojo Y Dorado,5000,0,0,sin_comparable
+2026-12-23 05:30:22,CARREFOUR_1770492,Carrefour,electro,Camicleta Bicicleta de equilibrio sin pedales Bebesit Verde,37389,19999,3,caro_vs_min
+2026-12-23 05:30:23,NALDO_44034,Naldo,electro,Smartwatch NDL G10 Negro,49999,0,0,sin_comparable
+2026-12-23 05:30:25,ONCITY_142699,On City,electro,Rascador Con Cucha Para Gatos Proline Blanco,35401,0,1,sin_comparable
+2026-12-23 05:30:28,COPPEL_35638,Coppel,electro,Top Puma 4 Keeps Logo Negro Mujer,29999,0,0,sin_comparable
+2026-12-23 05:30:28,MASONLINE_251246,MasOnline,electro,Doble Caramelo Navideño 18cm Blanco Y Rojo,4600,0,0,sin_comparable
+2026-12-23 05:30:28,NALDO_49400,Naldo,electro,Monopatín Free Style Giro 360° Bebitos Vintage,99999,0,0,sin_comparable
+2026-12-23 05:30:28,CETROGAR_1758,Cetrogar,electro,Reloj Inteligente Miccell VQ-SM12  Negro Reloj Inteligente Miccell VQ-SM12 & Negro,29999,0,1,sin_comparable
+2026-12-23 05:30:28,EASY_1356082,Easy,electro,Cerradura Digital Aleación Zinc con Manilla Negro Arnik,43800,0,1,sin_comparable
+2026-12-23 05:30:30,CARREFOUR_1769353,Carrefour,electro,Camicleta Bicicleta de equilibrio sin pedales Bebesit Lila,37389,19999,2,caro_vs_min
+2026-12-23 05:30:30,NALDO_46921,Naldo,electro,COCHECITO QUINNY ZAPP FLEX RED ON GRAPHITE,299999,49999,3,caro_vs_min
+2026-12-23 05:30:30,MASONLINE_238784,MasOnline,electro,Esterilla Inflable Bestway Para Bolsa De Dormir,38000,19999,2,caro_vs_min
+2026-12-23 05:30:30,COPPEL_35139,Coppel,electro,Zapatillas 47 Street Swipe Gris Mujer,59999,0,0,sin_comparable
+2026-12-23 05:30:31,CARREFOUR_1769352,Carrefour,electro,Camicleta Bicicleta equilibrio sin pedales Bebesit Celeste,37389,19999,3,caro_vs_min
+2026-12-23 05:30:32,CETROGAR_5260,Cetrogar,electro,Heladera Gafa 320L No Frost Top Freezer Inverter Plata HGNF283P,888269,888269,2,caro_vs_min
+2026-12-23 05:30:32,ONCITY_145839,On City,electro,Cama Cucha Ultra Confort Redonda Para Mascotas Proline 63 Cm Beige,33041,0,1,sin_comparable
+2026-12-23 05:30:32,MASONLINE_225401,MasOnline,electro,Freidora De Aire Electrolux Eaf90 Horno Digital 12 Lts Negro,249897,37999,2,caro_vs_min
+2026-12-23 05:30:33,NALDO_49523,Naldo,electro,Smart TV Samsung 43 Un43f6000-Imp Fhd Hdr Tizen,599999,0,0,sin_comparable
+2026-12-23 05:30:33,CARREFOUR_1769354,Carrefour,electro,Camicleta Bicicleta de equilibrio sin pedales Bebesit Rosa,37389,19999,3,caro_vs_min
+2026-12-23 05:30:34,COPPEL_32774,Coppel,electro,Zapatillas Converse Chuck Taylor Blanco Hombre,59999,0,0,sin_comparable
+2026-12-23 05:30:34,CETROGAR_5262,Cetrogar,electro,Heladera Gafa 350L No Frost Top Freezer Inverter Plata HGNF340P,913673,913673,2,caro_vs_min
+2026-12-23 05:30:34,MASONLINE_247154,MasOnline,electro,Cafetera Nescafé Dolce Gusto Genios 800ml Gris Oscuro,179799,37999,4,caro_vs_min
+2026-12-23 05:30:35,EASY_1351843,Easy,electro,Cubresommier Beige 2X2 M King Size Fielderstadt,6859,19999,1,TARGET_OK_66pct
+2026-12-23 05:30:36,CARREFOUR_1768435,Carrefour,electro,Sommier Plegable Serta de 1 plaza 80x190,190999,37999,3,caro_vs_min
+2026-12-23 05:30:36,CETROGAR_5258,Cetrogar,electro,Heladera Gafa 350L No Frost Top Freezer Inverter Negra HGNF340N,941078,941078,2,caro_vs_min
+2026-12-23 05:30:37,MASONLINE_247151,MasOnline,electro,Cafetera Nescafé Dolce Gusto Genios 800ml Blanco,179799,37999,4,caro_vs_min
+2026-12-23 05:30:38,COPPEL_32768,Coppel,electro,Zapatillas Addnice Skate In The Dark Azul Naranja Infanti,29899,0,0,sin_comparable
+2026-12-23 05:30:38,CARREFOUR_1768439,Carrefour,electro,Sommier Plegable Zafiro de 1 plaza 80x190,192999,37999,3,caro_vs_min
+2026-12-23 05:30:38,ONCITY_143999,On City,electro,Cama Cucha Para Gatos Proline Diseno De Sandia Verde,26551,0,1,sin_comparable
+2026-12-23 05:30:38,NALDO_50816,Naldo,electro,Celular Xiaomi Redmi 17 5g 4/128gb Black,649999,0,1,sin_comparable
+2026-12-23 05:30:39,CARREFOUR_1656594,Carrefour,electro,Colchón de espuma Zafiro Terminus de 1 plaza 80x190 cm,194999,37999,3,caro_vs_min
+2026-12-23 05:30:41,CARREFOUR_1768437,Carrefour,electro,Sommier Plegable King Koil de 1 plaza 80x190,213999,37999,4,caro_vs_min
+2026-12-23 05:30:42,COPPEL_710,Coppel,electro,Pileta Rectangular Pelopincho 1055 4500,299999,0,0,sin_comparable
+2026-12-23 05:30:43,CARREFOUR_1656795,Carrefour,electro,Colchón de resortes Zafiro Iridio de 1 plaza 80x190 cm,222999,37999,2,caro_vs_min
+2026-12-23 05:30:43,ONCITY_145837,On City,electro,Cama Cucha Tipo Cueva Diseno De Tiburon Mascotas Proline Gris,20411,0,1,sin_comparable
