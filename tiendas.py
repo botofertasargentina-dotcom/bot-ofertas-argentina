@@ -41,7 +41,7 @@ FILTRAR_POR_RUBRO = False
 DETECTAR_BUGS_PRECIO = True
 CAIDA_HISTORIAL_BUG = 0.58         # Alerta si cayó >=42% vs último precio visto o mediana
 FACTOR_BUG_COMPETENCIA = 0.60      # Alerta si está >=40% abajo del MENOR precio afuera
-REAVISO_CAIDA_EXTRA = 0.80         # Solo reavisa un producto ya enviado si cae OTRO >=20% real
+REAVISO_CAIDA_EXTRA = 0.80         # En el mismo día, solo reavisa si cae OTRO >=20% real
 
 # Sellers de marketplace con doble filtro
 SELLERS_ESCRUTINIO = ("ecomodico",)
@@ -89,7 +89,7 @@ PAUSA_ENTRE_REQUESTS = 0.10
 PAUSA_ENTRE_ALERTAS = 0.8
 
 # --- TTL DE PERSISTENCIA ---
-TTL_ENVIADO = 14 * 24 * 3600       # 14 días sin repetir ofertas enviadas (salvo baja extra >=20%)
+TTL_ENVIADO = 14 * 24 * 3600       # 14 días de memoria en vistos (reavisa a las 24h si sigue igual o mejor)
 TTL_DESCARTADO = 12 * 3600         # 12 h para descartes
 TTL_HISTORIAL = 60 * 24 * 3600     # 60 días de memoria de precios
 MIN_DIAS_MEDIANA = 3               # Días mínimos para mostrar "Precio habitual" y validar 2x1
@@ -551,7 +551,7 @@ def guardar_json_atomico(ruta, data):
     with _state_lock:
         tmp = f"{ruta}.tmp.{threading.get_ident()}"
         with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=2, ensure_ascii=False)
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
         os.replace(tmp, ruta)
 
 
@@ -604,7 +604,8 @@ def limpiar_historial_viejo(historial):
 
 def marcar_visto(vistos, uid, ttl, precio=None):
     with _state_lock:
-        entry = {"exp": time.time() + ttl}
+        ahora = time.time()
+        entry = {"exp": ahora + ttl, "ts": ahora}
         if precio is not None:
             entry["precio"] = precio
         vistos[uid] = entry
@@ -1781,13 +1782,15 @@ def enviar_resumen_2x1(vistos):
 def persistir_alerta_enviada(alerta, vistos, historial):
     uid = alerta["uid"]
     precio_real = alerta["precio_real"]
+    ahora = time.time()
 
     with _state_lock:
-        vistos[uid] = {"exp": time.time() + TTL_ENVIADO, "precio": precio_real}
+        reg = {"exp": ahora + TTL_ENVIADO, "ts": ahora, "precio": precio_real}
+        vistos[uid] = dict(reg)
         if alerta["clave_ean"]:
-            vistos[alerta["clave_ean"]] = {"exp": time.time() + TTL_ENVIADO, "precio": precio_real}
+            vistos[alerta["clave_ean"]] = dict(reg)
         if alerta["clave_mod"]:
-            vistos[alerta["clave_mod"]] = {"exp": time.time() + TTL_ENVIADO, "precio": precio_real}
+            vistos[alerta["clave_mod"]] = dict(reg)
 
     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
@@ -2212,7 +2215,11 @@ def ejecutar_hardgamers(vistos, historial):
                     reg_visto = vistos.get(item["uid"])
                     if isinstance(reg_visto, dict):
                         p_prev = reg_visto.get("precio")
-                        if not (p_prev and item["precio"] <= p_prev * REAVISO_CAIDA_EXTRA):
+                        ts_prev = reg_visto.get("ts") or 0
+                        bajo_extra = bool(p_prev and item["precio"] <= p_prev * REAVISO_CAIDA_EXTRA)
+                        pasaron_24h = bool(ts_prev and (time.time() - ts_prev) >= 24 * 3600)
+                        precio_ok = bool(not p_prev or item["precio"] <= p_prev * 1.05)
+                        if not (bajo_extra or (pasaron_24h and precio_ok)):
                             continue
 
                 motivo_hg = (
