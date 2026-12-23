@@ -81,7 +81,7 @@ PRODUCTOS_POR_CATEGORIA = 50
 # --- VERIFICACIÓN REAL CONTRA EL MENOR PRECIO DEL MERCADO ---
 VERIFICAR_COMPETENCIA_VTEX = True
 VERIFICAR_MERCADOLIBRE_PUBLICO = False
-EXIGIR_COMPARABLE = True
+EXIGIR_COMPARABLE = False
 MIN_GRUPOS_COMPARABLES = 2              # 2+ grupos económicos distintos
 FACTOR_COMPETENCIA = 0.70               # Al menos 30% MÁS BARATO que el MENOR precio afuera
 FACTOR_TARGET_COMPETENCIA = 0.92        # En Precio Target: confirma que sea <=92% del mínimo afuera
@@ -1558,10 +1558,22 @@ def comparar_en_competencia_vtex(
             texto = f"\n🏷️ <b>{descuento_tienda}% OFF directo</b> en {etiqueta_excl} (modelo exclusivo / sin stock en otras cadenas)"
             return True, texto, descuento_tienda, cant_grupos, max(0, round(precio_lista - precio_oferta))
 
-        log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, cant_grupos, "sin_comparable")
-        if EXIGIR_COMPARABLE or es_escrutinio:
+        if es_escrutinio:
+            log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, cant_grupos, "sin_comparable_escrutinio")
             return False, "", 0, 0, 0
-        return True, "\n🔎 Sin comparables en stock", 0, 0, 0
+
+        if not EXIGIR_COMPARABLE and (es_modo_bug or es_precio_target or descuento_tienda >= DESCUENTO_MINIMO):
+            motivo_sin = "SIN_COMP_BUG" if es_modo_bug else ("SIN_COMP_TARGET" if es_precio_target else f"SIN_COMP_{descuento_tienda}pct")
+            log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista or 0, cant_grupos, motivo_sin)
+            texto = (
+                f"\n🔎 Sin comparables en stock · <b>{descuento_tienda}% OFF</b> sobre lista de tienda"
+                if precio_lista > precio_oferta
+                else "\n🔎 Sin comparables en stock (revisado por caída/target)"
+            )
+            return True, texto, descuento_tienda, 0, max(0, round(precio_lista - precio_oferta)) if precio_lista > precio_oferta else 0
+
+        log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, cant_grupos, "sin_comparable")
+        return False, "", 0, 0, 0
 
     ordenados = sorted(por_grupo.values(), key=lambda x: x[1])
     precios = [v[1] for v in ordenados]
@@ -2471,6 +2483,3 @@ if __name__ == "__main__":
             time.sleep(args.intervalo)
     else:
         ejecutar_tiendas()
-```[cite: 3]
-
-Recordá también tener `curl_cffi` en `requirements.txt` y validar con `python -m py_compile tiendas.py` antes de subirlo a GitHub Actions.
