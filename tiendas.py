@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.28 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.29 (ANTI-HUMO + COMP OK)
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -90,7 +90,7 @@ TIENDAS_LISTA_INFLADA = {"Liliana", "Las Margaritas"}
 DESC_EXCLUSIVO_OFICIAL = 60
 DESC_EXCLUSIVO_JUGUETERIA = 60
 
-# Sub-grupos de retail electro para priorizar comparación entre casas del mismo tipo
+# Sub-grupos de retail electro para priorizar comparación y escaneo primero
 GRUPOS_RETAIL_ELECTRO = {
     "fravega", "cetrogar", "naldo", "oncity", "pardo",
     "castillo", "maxihogar", "coppel", "toledo",
@@ -244,8 +244,8 @@ HEADERS_WEB = {
 # CONFIGURACIÓN HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
 HG_PAUSA_REQ = 0.8
-HG_MAX_ALERTAS = 30
-HG_MAX_POR_FAMILIA = 2
+HG_MAX_ALERTAS = 40
+HG_MAX_POR_FAMILIA = 3
 HG_CAIDA_HISTORIAL = 0.82
 
 HG_BUSQUEDAS = [
@@ -253,6 +253,7 @@ HG_BUSQUEDAS = [
     ("nvme 1tb", 250_000, "NVMe 1TB <= $250k"),
     ("nvme 2tb", 420_000, "NVMe 2TB <= $420k"),
     ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
+    ("ssd 512gb", 100_000, "SSD SATA 512GB <= $100k"),
     ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
     ("ddr4 16gb", 200_000, "RAM DIMM DDR4 16GB <= $200k"),
     ("ddr5 8gb", 220_000, "RAM DIMM DDR5 8GB <= $220k"),
@@ -267,6 +268,8 @@ HG_BUSQUEDAS = [
     ("mother b760", 210_000, "Motherboard Intel B760 <= $210k"),
     ("mother z790", 360_000, "Motherboard Intel Z790 <= $360k"),
     ("mother b860", 280_000, "Motherboard Intel B860 <= $280k"),
+    ("ryzen 3 3200g", 90_000, "CPU Ryzen 3 3200G <= $90k"),
+    ("ryzen 5 3400g", 118_000, "CPU Ryzen 5 3400G <= $118k"),
     ("ryzen 5 3500x", 105_000, "CPU Ryzen 5 3500X <= $105k"),
     ("ryzen 5 4500", 115_000, "CPU Ryzen 5 4500 <= $115k"),
     ("ryzen 5 5500", 145_000, "CPU Ryzen 5 5500 <= $145k"),
@@ -290,39 +293,46 @@ HG_BUSQUEDAS = [
     ("ultra 5 245k", 450_000, "CPU Intel Core Ultra 5 245K <= $450k"),
     ("rx 6600", 370_000, "GPU Radeon RX 6600 <= $370k"),
     ("rx 7600", 460_000, "GPU Radeon RX 7600 <= $460k"),
-    ("rx 9060", 520_000, "GPU Radeon RX 9060 <= $520k"),
-    ("rx 9060 xt", 650_000, "GPU Radeon RX 9060 XT <= $650k"),
+    ("rx 9050", 600_000, "GPU Radeon RX 9050 <= $600k"),
+    ("rx 9060", 800_000, "GPU Radeon RX 9060 <= $800k"),
+    ("rx 9060 xt", 850_000, "GPU Radeon RX 9060 XT <= $850k"),
     ("rx 7700 xt", 690_000, "GPU Radeon RX 7700 XT <= $690k"),
     ("rx 7800 xt", 840_000, "GPU Radeon RX 7800 XT <= $840k"),
-    ("rx 9070", 980_000, "GPU Radeon RX 9070 <= $980k"),
+    ("rx 9070", 1_200_000, "GPU Radeon RX 9070 <= $1.2M"),
     ("rx 9070 xt", 1_150_000, "GPU Radeon RX 9070 XT <= $1.15M"),
     ("rtx 4060", 510_000, "GPU GeForce RTX 4060 <= $510k"),
     ("rtx 4060 ti", 660_000, "GPU GeForce RTX 4060 Ti <= $660k"),
-    ("rtx 5060", 590_000, "GPU GeForce RTX 5060 <= $590k"),
-    ("rtx 5060 ti", 760_000, "GPU GeForce RTX 5060 Ti <= $760k"),
+    ("rtx 5060", 900_000, "GPU GeForce RTX 5060 <= $900k"),
+    ("rtx 5060 ti", 1_000_000, "GPU GeForce RTX 5060 Ti 8GB <= $1M"),
+    ("rtx 5060 ti 16gb", 1_400_000, "GPU GeForce RTX 5060 Ti 16GB <= $1.4M"),
     ("rtx 4070", 880_000, "GPU GeForce RTX 4070 <= $880k"),
     ("rtx 4070 super", 990_000, "GPU GeForce RTX 4070 Super <= $990k"),
-    ("rtx 5070", 1_120_000, "GPU GeForce RTX 5070 <= $1.12M"),
+    ("rtx 5070", 1_500_000, "GPU GeForce RTX 5070 <= $1.5M"),
     ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
     ("monitor qhd", 300_000, "Monitor QHD <= $300k"),
     ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
     ("monitor 240hz", 300_000, "Monitor 240Hz-300Hz+ <= $300k"),
-    ("fuente 80 plus", 70_000, "Fuente 80 Plus <= $70k"),
+    ("fuente 80 plus white", 55_000, "Fuente 80 Plus White <= $55k"),
+    ("fuente 80 plus bronze", 60_000, "Fuente 80 Plus Bronze <= $60k"),
+    ("watercooling", 70_000, "Watercooling <= $70k"),
     ("gabinete mesh", 65_000, "Gabinete Mesh + Fans <= $65k"),
-    ("teclado mecanico", 35_000, "Teclado mecánico <= $35k"),
-    ("teclado magnetico", 75_000, "Teclado magnético <= $75k"),
+    ("teclado mecanico", 26_000, "Teclado mecánico <= $26k"),
+    ("teclado magnetico", 45_000, "Teclado magnético <= $45k"),
     ("mouse 3395se", 35_000, "Mouse PAW3395SE <= $35k"),
     ("mouse 3395", 50_000, "Mouse PAW3395 <= $50k"),
     ("mouse 3950", 100_000, "Mouse PAW3950/3955 <= $100k"),
     ("mouse 3955", 100_000, "Mouse PAW3950/3955 <= $100k"),
+    ("joystick hall effect", 40_000, "Joystick Hall Effect <= $40k"),
+    ("silla gamer", 80_000, "Silla gamer <= $80k"),
+    ("mousepad xxl", 8_000, "Mousepad XXL <= $8k"),
     ("router ax1500", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
     ("router ax1800", 42_000, "Router Wi-Fi 6 AX1500/1800 <= $42k"),
     ("router ax3000", 75_000, "Router Wi-Fi 6 AX3000+ <= $75k"),
 ]
 
 HG_EXCLUIR = (
-    "cable", "adaptador", "soporte", "cooler", "disipador", "watercooling",
-    "refrigeracion", "refrigeración", "ventilador", "fan", "repuesto", "funda",
+    "cable", "adaptador", "soporte", "cooler", "disipador",
+    "ventilador", "fan", "repuesto", "funda",
     "pad", "mousepad", "keycap", "switch", "pasta termica", "pasta térmica",
     "caddy", "enclosure", "carry disk", "pc armada", "pc gamer", "equipo armado",
     "combo actualizacion", "combo actualización", "notebook", "laptop",
@@ -332,6 +342,7 @@ HG_PERMITIDAS = {
     "gabinete": {"fan", "cooler", "ventilador"},
     "teclado": {"switch", "keycap", "cable"},
     "mouse": {"cable"},
+    "mousepad": {"pad", "mousepad"},
     "ryzen": {"cooler", "disipador", "fan"},
     "i3 ": {"cooler", "disipador", "fan"},
     "i5 ": {"cooler", "disipador", "fan"},
@@ -340,6 +351,7 @@ HG_PERMITIDAS = {
     "nvme": {"disipador"},
     "sodimm": {"notebook", "laptop"},
     "monitor": {"soporte"},
+    "watercooling": {"cooler", "ventilador", "fan"},
 }
 
 PALABRAS_SODIMM = ("sodimm", "so-dimm", "so dimm", "notebook", "laptop")
@@ -1005,13 +1017,10 @@ def detectar_precio_target(titulo, precio, categoria=""):
         m_litros = re.search(r"\b(\d{2,3})(?:lt|l|litros)?\b", t)
         litros = int(m_litros.group(1)) if m_litros else 0
 
-        # Bajo mesada / frigobar >= 40L <= $200.000
         if ("bajo mesada" in tc or "bajomesada" in tc or "frigobar" in tc) and litros >= 40 and precio <= 200_000:
             return f"Frigobar / Bajo mesada {litros}L <= $200k"
-        # >300L No Frost Inverter <= $1.000.000 (prioridad)
         if "no frost" in tc and "inverter" in tc and litros >= 300 and precio <= 1_000_000:
             return "Heladera >300L No Frost Inverter <= $1M"
-        # Inverter >= 250L <= $700.000
         if litros >= 250 and "inverter" in tc and precio <= 700_000:
             return "Heladera >=250L Inverter <= $700k"
         if litros >= 230 and precio <= 500_000:
@@ -1040,15 +1049,23 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if es_marca_top and precio <= 550_000:
             return "Lavarropas marca top <= $550k"
 
-    # 4. Cocinas <= $340.000 (excluye anafes, hornos sueltos, campanas, repuestos, juguetes)
-    if re.search(r"\bcocina\b", t) and not any(
-        w in tc for w in (
-            "anafe", "horno", "campana", "extractor", "purificador", "repuesto",
-            "juguete", "infantil", "kit", "combo", "mesada", "mueble", "bajo mesada",
-            "alacena", "isla", "griferia", "grifería", "bacha", "tabla", "balanza",
-            "robot", "utensilio", "sarten", "sartén", "olla", "cuchillo", "cortina",
+    # 4. Cocinas reales ($120.000 a $340.000)
+    if (
+        re.search(r"\bcocina\b", t)
+        and 120_000 <= precio <= 340_000
+        and not any(
+            w in tc for w in (
+                "anafe", "horno", "campana", "extractor", "purificador", "repuesto",
+                "juguete", "infantil", "valija", "set de cocina", "juego de cocina",
+                "kit", "combo", "mesada", "mueble", "bajo mesada", "alacena", "isla",
+                "griferia", "grifería", "bacha", "tabla", "balanza", "robot", "utensilio",
+                "sarten", "sartén", "olla", "cuchillo", "cortina", "delantal", "paño",
+                "paños", "pano", "panos", "repasador", "repasadores", "servilleta",
+                "individual", "agarradera", "manopla", "guante", "textil", "mantel",
+                "toalla", "luces", "luz", "sonido", "piezas",
+            )
         )
-    ) and precio <= 340_000:
+    ):
         return "Cocina <= $340k"
 
     # 5. Smart TV 4K / QLED por pulgadas
@@ -2039,6 +2056,9 @@ def evaluar_lote_productos(
                 continue
 
             tag_target = detectar_precio_target(info["titulo"], info["precio"], info["categoria"])
+            if tag_target and rubro == "jugueteria" and not tag_target.startswith("Pañales"):
+                tag_target = None
+
             es_tienda_lujo = nombre_tienda in TIENDAS_LUJO_SOLO_BUG
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])
             es_calz_sec = es_calzado_marca_secundaria(info["titulo"], info["marca"])
@@ -2157,6 +2177,9 @@ def evaluar_lote_productos(
             if info["precio_lista"] > precio_real:
                 info["descuento"] = round(((info["precio_lista"] - precio_real) / info["precio_lista"]) * 100)
             tag_target = detectar_precio_target(info["titulo"], precio_real, info["categoria"])
+            if tag_target and rubro == "jugueteria" and not tag_target.startswith("Pañales"):
+                tag_target = None
+
             if not es_modo_bug and not tag_target and info["descuento"] < desc_min_req:
                 stats["desc_bajo"] += 1
                 continue
@@ -2357,7 +2380,12 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
 # MÓDULO HARDGAMERS (Hardware / Periféricos / Redes)
 # ==============================================================================
 def _hg_familia_query(query):
-    for fam in ("nvme", "ssd", "ddr4", "ddr5", "sodimm", "mother", "ryzen", "i3 ", "i5 ", "i7 ", "ultra ", "rx ", "rtx", "monitor", "fuente", "gabinete", "teclado", "mouse", "router"):
+    for fam in (
+        "nvme", "ssd", "ddr4", "ddr5", "sodimm", "mother", "ryzen",
+        "i3 ", "i5 ", "i7 ", "ultra ", "rx ", "rtx", "monitor",
+        "fuente", "watercooling", "gabinete", "teclado", "mousepad",
+        "mouse", "joystick", "silla", "router",
+    ):
         if fam in query:
             if fam in ("ryzen", "i3 ", "i5 ", "i7 ", "ultra "):
                 return "cpu"
@@ -2398,27 +2426,37 @@ def _hg_coincide_categoria(query, t_low):
         tokens_q = query.split()
         return all(tok in t_norm for tok in tokens_q)
     if "rtx" in query or "rx " in query:
+        if "5060 ti 16gb" in query:
+            return "5060" in t_norm and "ti" in t_norm and "16gb" in t_norm
         if "super" in query:
             return "4070" in t_norm and "super" in t_norm
         if "ti" in query:
             base_num = query.split()[1]
-            return base_num in t_norm and "ti" in t_norm
+            return base_num in t_norm and "ti" in t_norm and "16gb" not in t_norm
         if "xt" in query:
             base_num = query.split()[1]
             return base_num in t_norm and "xt" in t_norm
-        if any(x in query for x in ("4060", "4070", "5060", "5070", "9060", "9070")):
+        if any(x in query for x in ("4060", "4070", "5060", "5070", "9050", "9060", "9070")):
             base_num = query.split()[1]
             return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt"))
         tokens_q = query.split()
         return all(tok in t_norm for tok in tokens_q)
     if "monitor" in query:
         return "monitor" in t_norm
+    if "80 plus white" in query:
+        return "fuente" in t_norm and "80" in t_norm and "white" in t_norm
+    if "80 plus bronze" in query:
+        return "fuente" in t_norm and "80" in t_norm and "bronze" in t_norm
     if "fuente" in query:
         return "fuente" in t_norm
+    if "watercooling" in query:
+        return any(w in t_norm for w in ("watercooling", "liquid", "liquida", "líquida"))
     if "gabinete" in query:
         return "gabinete" in t_norm
     if "teclado" in query:
         return "teclado" in t_norm
+    if "mousepad" in query:
+        return ("mousepad" in t_norm or "mouse pad" in t_norm) and "xxl" in t_norm
     if "mouse" in query:
         if "mouse" not in t_norm or "mousepad" in t_norm:
             return False
@@ -2427,13 +2465,17 @@ def _hg_coincide_categoria(query, t_low):
         if "3395" in query:
             return "3395" in t_norm and "3395se" not in t_norm
         return True
+    if "joystick" in query:
+        return "joystick" in t_norm or "gamepad" in t_norm
+    if "silla gamer" in query:
+        return "silla" in t_norm
     if "router" in query:
         return "router" in t_norm
     return True
 
 
 def buscar_hardgamers(session, query, precio_tope):
-    url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
+    url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}&sort=price_asc"
     try:
         r = session.get(url, headers=HEADERS_WEB, timeout=10)
         if r.status_code != 200:
@@ -2593,7 +2635,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.28 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.29 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2611,8 +2653,14 @@ def ejecutar_tiendas():
     inicio = time.time()
     _deadline = inicio + MINUTOS_MAXIMOS * 60
     _fallos_dominio.clear()
-    salto = (obtener_turno_tienda(turnos, "_orden_tiendas") * 24) % len(tiendas_activas)
-    tiendas_activas = tiendas_activas[salto:] + tiendas_activas[:salto]
+
+    # Priorizar siempre retail electro primero (lavasecarropas, heladeras, cocinas, aires)
+    tiendas_retail_electro = [t for t in tiendas_activas if t["grupo"] in GRUPOS_RETAIL_ELECTRO]
+    tiendas_resto = [t for t in tiendas_activas if t["grupo"] not in GRUPOS_RETAIL_ELECTRO]
+    if tiendas_resto:
+        salto = (obtener_turno_tienda(turnos, "_orden_tiendas") * 24) % len(tiendas_resto)
+        tiendas_resto = tiendas_resto[salto:] + tiendas_resto[:salto]
+    tiendas_activas = tiendas_retail_electro + tiendas_resto
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS_TIENDAS) as tienda_exec, \
          ThreadPoolExecutor(max_workers=MAX_WORKERS_COMPETENCIA) as comp_exec, \
@@ -2658,7 +2706,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.28")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.29")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
