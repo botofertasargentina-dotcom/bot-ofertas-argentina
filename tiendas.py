@@ -660,6 +660,9 @@ def rotar_lista(lista, turno, cuantas):
 
 
 def reservar_claves(vistos, claves, precio_actual=None):
+    ahora = time.time()
+    COOLDOWN_SEGUNDOS = 24 * 3600  # 24 horas (no repite en el mismo día)
+
     with _state_lock:
         for c in claves:
             if not c:
@@ -667,8 +670,21 @@ def reservar_claves(vistos, claves, precio_actual=None):
             if c in _en_vuelo:
                 return False
             if c in vistos:
-                p_prev = vistos[c].get("precio") if isinstance(vistos[c], dict) else None
-                if not (p_prev and precio_actual is not None and precio_actual <= p_prev * REAVISO_CAIDA_EXTRA):
+                info = vistos[c] if isinstance(vistos[c], dict) else {}
+                p_prev = info.get("precio")
+                ts_prev = info.get("ts") or info.get("timestamp") or 0
+
+                # 1) Si bajó mucho (ej. -20% extra), avisa igual aunque sea el mismo día
+                bajo_extra = bool(p_prev and precio_actual is not None and precio_actual <= p_prev * REAVISO_CAIDA_EXTRA)
+
+                # 2) Si ya pasaron 24h y el precio es igual o mejor (hasta +5% de margen), vuelve a avisar
+                pasaron_24h = bool(ts_prev and (ahora - ts_prev) >= COOLDOWN_SEGUNDOS)
+                precio_similar_o_mejor = bool(
+                    not p_prev or precio_actual is None or precio_actual <= p_prev * 1.05
+                )
+                reaviso_diario = pasaron_24h and precio_similar_o_mejor
+
+                if not (bajo_extra or reaviso_diario):
                     return False
         for c in claves:
             if c:
