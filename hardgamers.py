@@ -1,4 +1,5 @@
 import argparse
+import re
 import time
 import tiendas as core
 
@@ -6,44 +7,90 @@ core.ARCHIVO_VISTOS = "vistos_hg.json"
 core.ARCHIVO_HISTORIAL = "historial_hg.json"
 core.MINUTOS_MAXIMOS = 14
 core.HG_PAUSA_REQ = 4.5
+core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo: si aparece un bug de precio, entra igual
 
-# Topes ajustados para motherboards (por modelo/chipset).
-# La MSI PRO B550M-A salió en $124.492 / $126.990 / $127.550 -> bajamos b550 a $120.000
-TOPES_MOTHER_MODELO = {
-    "b550": 120000,
-    "a520": 75000,
-    "b450": 85000,
-    "a620": 115000,
-    "b650": 180000,
-    "h610": 90000,
-    "b760": 155000,
+# Queries que dieron '0 matches filtrados' -> se eliminan
+QUERIES_ELIMINAR = {
+    "ryzen 5 4600g",
+    "ryzen 5 7500f",
+    "ryzen 7 5700x3d",
+    "i5 13400f",
+    "rx 6600",
+    "rx 7700 xt",
+    "rx 7800 xt",
+    "rtx 4060 ti",
+    "rtx 4070",
+    "rtx 4070 super",
+    "gamepad hall effect",
 }
 
+# Nuevos topes máximos por query exacta
+NUEVOS_TOPES = {
+    "mother b550": 120_000,
+    "mother b650": 180_000,
+    "mother b760": 155_000,
+    "i5 14400f": 230_000,
+    "router ax1500": 38_000,
+    "router ax1800": 38_000,
+    "router ax3000": 55_000,
+    "mouse 3395se": 35_000,
+}
 
-def ajustar_topes_mothers():
-    """Baja los topes de motherboards en memoria sin modificar tiendas.py."""
-    for attr in ("HG_QUERIES", "BUSQUEDAS_HG", "HARDGAMERS_QUERIES"):
-        lista = getattr(core, attr, None)
-        if not isinstance(lista, list):
+# Queries extra que faltaban (KF + búsquedas más amplias de teclados)
+QUERIES_AGREGAR = [
+    ("i5 14600kf", 390_000, "CPU Intel i5-14600KF <= $390k"),
+    ("i7 14700kf", 550_000, "CPU Intel i7-14700KF <= $550k"),
+    ("teclado atom", 26_000, "Teclado mecánico Fantech Atom <= $26k"),
+    ("teclado he68", 45_000, "Teclado magnético HE68 <= $45k"),
+    ("teclado hall effect", 45_000, "Teclado Hall Effect <= $45k"),
+    ("teclado magneticos", 45_000, "Teclado magnético (plural) <= $45k"),
+]
+
+
+def parchear_filtro_hg():
+    """Evita que el sensor 3395SE / VXE R1 SE+ se cuele por la query de 'mouse 3395'."""
+    orig_coincide = core._hg_coincide_categoria
+
+    def nuevo_coincide(query, t_low):
+        t_norm = core.normalizar_texto(t_low)
+        if query == "mouse 3395":
+            if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
+                return False
+        return orig_coincide(query, t_low)
+
+    core._hg_coincide_categoria = nuevo_coincide
+
+
+def actualizar_busquedas_hg():
+    nueva = []
+    existentes = set()
+    eliminadas = 0
+    ajustadas = 0
+
+    for query, tope, etiqueta in core.HG_BUSQUEDAS:
+        q_low = query.strip().lower()
+        if q_low in QUERIES_ELIMINAR:
+            eliminadas += 1
             continue
-        ajustadas = 0
-        for item in lista:
-            if isinstance(item, dict):
-                q = str(item.get("query") or item.get("q") or "").lower()
-                if "mother" in q or "b550" in q or "a520" in q or "b450" in q or "a620" in q or "b650" in q or "h610" in q or "b760" in q:
-                    for modelo, nuevo_tope in TOPES_MOTHER_MODELO.items():
-                        if modelo in q:
-                            tope_actual = item.get("tope") or item.get("max_precio") or 0
-                            if tope_actual == 0 or nuevo_tope < tope_actual:
-                                if "tope" in item:
-                                    item["tope"] = nuevo_tope
-                                elif "max_precio" in item:
-                                    item["max_precio"] = nuevo_tope
-                                ajustadas += 1
-                            break
-        if ajustadas:
-            print(f"🔧 Se ajustaron {ajustadas} topes de motherboards en {attr}.", flush=True)
-            return
+        existentes.add(q_low)
+        if q_low in NUEVOS_TOPES:
+            tope = NUEVOS_TOPES[q_low]
+            etiqueta = f"{etiqueta.split('<=')[0].strip()} <= ${tope // 1000}k"
+            ajustadas += 1
+        nueva.append((query, tope, etiqueta))
+
+    agregadas = 0
+    for q_new, tope_new, etq_new in QUERIES_AGREGAR:
+        if q_new.lower() not in existentes:
+            nueva.append((q_new, tope_new, etq_new))
+            agregadas += 1
+
+    core.HG_BUSQUEDAS = nueva
+    print(
+        f"🔧 HG_BUSQUEDAS: -{eliminadas} sin match, {ajustadas} topes ajustados, "
+        f"+{agregadas} agregadas (KF/teclados), precio mínimo en $0.",
+        flush=True,
+    )
 
 
 def main():
@@ -55,7 +102,8 @@ def main():
         core.resetear_archivos_estado()
         print("🧹 Estado de HardGamers reiniciado.", flush=True)
 
-    ajustar_topes_mothers()
+    parchear_filtro_hg()
+    actualizar_busquedas_hg()
 
     vistos = core.limpiar_vistos_expirados(core.cargar_json(core.ARCHIVO_VISTOS, {}))
     historial = core.limpiar_historial_viejo(core.cargar_json(core.ARCHIVO_HISTORIAL, {}))
