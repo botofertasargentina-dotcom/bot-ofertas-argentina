@@ -1,0 +1,58 @@
+name: Scanner HardGamers
+
+on:
+  schedule:
+    - cron: '5,35 * * * *'
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: 'Borrar vistos e historial de HardGamers antes de correr'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-ofertas-hg
+  cancel-in-progress: false
+
+jobs:
+  hardgamers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar HardGamers
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u hardgamers.py --reset
+          else
+            python -u hardgamers.py
+          fi
+
+      - name: Guardar historial de HardGamers
+        if: always()
+        run: |
+          git config --global user.name "BotOfertas"
+          git config --global user.email "bot@ofertas.local"
+          for f in vistos_hg.json historial_hg.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet || git commit -m "Actualiza vistos e historial HG"
+          git pull --rebase origin main -X ours || true
+          git push origin main
