@@ -1324,6 +1324,19 @@ def generar_links_comparacion(titulo):
 
 def obtener_subcategorias(session, base_url):
     url = f"{base_url.rstrip('/')}/api/catalog_system/pub/category/tree/2"
+    if "fravega.com" in base_url:
+    data = _get_fravega_json(url, timeout=8)
+    if isinstance(data, list):
+        cats = []
+        for raiz in data:
+            hijos = raiz.get("children") or []
+            if hijos:
+                for h in hijos:
+                    if h.get("id"):
+                        cats.append({"id": h["id"], "name": h.get("name", ""), "fq": f"C:/{raiz['id']}/{h['id']}/"})
+            elif raiz.get("id"):
+                cats.append({"id": raiz["id"], "name": raiz.get("name", ""), "fq": f"C:/{raiz['id']}/"})
+        return cats
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
@@ -1352,6 +1365,10 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, orden="OrderByBestDisc
     url = f"{base}/api/catalog_system/pub/products/search"
     params = {"_from": desde, "_to": hasta, "O": orden}
     if fq:
+        if "fravega.com" in base_url:
+    data = _get_fravega_json(url, params=params, timeout=10)
+    if isinstance(data, list):
+        return data
         params["fq"] = fq
 
     sem = get_domain_semaphore(base_url)
