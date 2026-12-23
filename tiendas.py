@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.25 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.26 (ANTI-HUMO + COMP OK)
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -41,7 +41,7 @@ DESCUENTO_MIN_SKATE_PATIN = 72        # Skates, longboards, rollers y patines: m
 DESCUENTO_MIN_SMARTWATCH = 60         # Smartwatches y relojes inteligentes: mínimo 60% OFF
 DESCUENTO_MIN_MAQUILLAJE_SET = 65     # Sets de maquillaje, brochas y cosmética no-skincare: mínimo 65% OFF
 DESCUENTO_MIN_JUGUETES_NO_TOP = 65    # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
-DESCUENTO_MIN_TIENDA_LUJO = 75        # La Martina / indumentaria cara: solo bugs o liquidación >=75% OFF
+DESCUENTO_MIN_TIENDA_LUJO = 75        # La Martina / indumentaria cara / Volf: solo bugs o liquidación >=75% OFF
 DESCUENTO_MIN_SUPERMERCADO = 75       # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
 DESCUENTO_MIN_PANALES = 55            # Pañales (solo packs grandes >=48u): mínimo 55% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 55       # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
@@ -69,8 +69,14 @@ TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
     "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
     "Samsung Store",
+    "Gafa", "Smartlife", "Exo", "Tramontina", "Asics", "Ricky Sarkany", "Viamo",
 }
-TIENDAS_LUJO_SOLO_BUG = {"La Martina"}
+TIENDAS_LUJO_SOLO_BUG = {
+    "La Martina",
+    "47 Street", "Mimo", "Portsaid", "Ayres", "Cuesta Blanca",
+    "Tommy Hilfiger", "Legacy", "Tascani", "Equus", "Desiderata",
+    "Volf",
+}
 TIENDAS_LISTA_INFLADA = {"Liliana"}
 DESC_EXCLUSIVO_OFICIAL = 60
 DESC_EXCLUSIVO_JUGUETERIA = 60
@@ -79,6 +85,7 @@ DESC_EXCLUSIVO_JUGUETERIA = 60
 GRUPOS_RETAIL_ELECTRO = {
     "fravega", "cetrogar", "naldo", "oncity", "pardo",
     "castillo", "maxihogar", "coppel", "toledo",
+    "authogar", "saturnohogar",
 }
 
 # Límites y alcance
@@ -167,14 +174,14 @@ def _get_fravega_json(url, params=None, timeout=10):
     try:
         if _fravega_session is None:
             _fravega_session = cffi_requests.Session(impersonate="chrome131")
-            _fravega_session.get("https://www.fravega.com/", timeout=timeout)
+            _fravega_session.get("[https://www.fravega.com/](https://www.fravega.com/)", timeout=timeout)
         r = _fravega_session.get(
             url,
             params=params,
             headers={
                 "Accept": "application/json, text/plain, */*",
                 "Accept-Language": "es-AR,es;q=0.9",
-                "Referer": "https://www.fravega.com/",
+                "Referer": "[https://www.fravega.com/](https://www.fravega.com/)",
             },
             timeout=timeout,
         )
@@ -388,7 +395,10 @@ PALABRAS_NINOS = (
     "infantiles", "bebe", "bebé", "bebes", "bebés", "toddler", "escolar",
 )
 
-TIENDAS_SUPERMERCADO = {"Carrefour", "Jumbo", "Disco", "Vea", "Día", "MasOnline", "Toledo"}
+TIENDAS_SUPERMERCADO = {
+    "Carrefour", "Jumbo", "Disco", "Vea", "Día", "MasOnline", "Toledo",
+    "Comodín",
+}
 
 PALABRAS_NO_COMESTIBLE_SUPER = (
     "tv", "smart tv", "televisor", "heladera", "freezer", "lavarropas",
@@ -433,63 +443,91 @@ MARCAS_TABLET_TOP = (
 )
 
 TIENDAS_VTEX = [
-    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
-    {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
-    {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
-    {"nombre": "On City", "url": "https://www.oncity.com", "grupo": "oncity", "rubro": "electro", "escanear": True},
-    {"nombre": "Pardo", "url": "https://www.pardo.com.ar", "grupo": "pardo", "rubro": "electro", "escanear": True},
-    {"nombre": "Castillo", "url": "https://www.castillo.com.ar", "grupo": "castillo", "rubro": "electro", "escanear": True},
-    {"nombre": "Maxihogar", "url": "https://www.maxihogar.com.ar", "grupo": "maxihogar", "rubro": "electro", "escanear": True},
-    {"nombre": "Coppel", "url": "https://www.coppel.com.ar", "grupo": "coppel", "rubro": "electro", "escanear": True},
-    {"nombre": "Carrefour", "url": "https://www.carrefour.com.ar", "grupo": "carrefour", "rubro": "electro", "escanear": True},
-    {"nombre": "Easy", "url": "https://www.easy.com.ar", "grupo": "cencosud_easy", "rubro": "electro", "escanear": True},
-    {"nombre": "MasOnline", "url": "https://www.masonline.com.ar", "grupo": "masonline", "rubro": "electro", "escanear": True},
-    {"nombre": "Jumbo", "url": "https://www.jumbo.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
-    {"nombre": "Disco", "url": "https://www.disco.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
-    {"nombre": "Vea", "url": "https://www.vea.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
-    {"nombre": "Día", "url": "https://diaonline.supermercadosdia.com.ar", "grupo": "dia", "rubro": "electro", "escanear": True},
-    {"nombre": "Toledo", "url": "https://www.toledodigital.com.ar", "grupo": "toledo", "rubro": "electro", "escanear": True},
-    {"nombre": "Samsung Store", "url": "https://shop.samsung.com/ar", "grupo": "samsung", "rubro": "electro", "escanear": True},
-    {"nombre": "Sony Store", "url": "https://store.sony.com.ar", "grupo": "sony", "rubro": "electro", "escanear": True},
-    {"nombre": "Tienda LG", "url": "https://shop.lg.com.ar", "grupo": "lg", "rubro": "electro", "escanear": True},
-    {"nombre": "Motorola", "url": "https://www.motorola.com.ar", "grupo": "motorola", "rubro": "electro", "escanear": True},
-    {"nombre": "Liliana", "url": "https://www.liliana.com.ar", "grupo": "liliana", "rubro": "electro", "escanear": True},
-    {"nombre": "Oster", "url": "https://www.osterargentina.com", "grupo": "oster", "rubro": "electro", "escanear": True},
-    {"nombre": "Whirlpool", "url": "https://www.whirlpool.com.ar", "grupo": "whirlpool", "rubro": "electro", "escanear": True},
-    {"nombre": "Arredo", "url": "https://www.arredo.com.ar", "grupo": "arredo", "rubro": "electro", "escanear": True},
-    {"nombre": "BGH", "url": "https://www.bgh.com.ar", "grupo": "bgh", "rubro": "electro", "escanear": True},
-    {"nombre": "Electrolux", "url": "https://www.tienda.electrolux.com.ar", "grupo": "electrolux", "rubro": "electro", "escanear": True},
-    {"nombre": "Sporting", "url": "https://www.sporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
-    {"nombre": "Woker", "url": "https://www.wokerbysporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
-    {"nombre": "Paco García", "url": "https://www.pacogarcia.com.ar", "grupo": "pacogarcia", "rubro": "deportes", "escanear": True},
-    {"nombre": "Sportotal", "url": "https://www.sportotal.com.ar", "grupo": "sportotal", "rubro": "deportes", "escanear": True},
-    {"nombre": "Dash", "url": "https://www.tiendadash.com.ar", "grupo": "dash", "rubro": "deportes", "escanear": True},
-    {"nombre": "Grid", "url": "https://www.grid.com.ar", "grupo": "grid", "rubro": "deportes", "escanear": True},
-    {"nombre": "Newsport", "url": "https://www.newsport.com.ar", "grupo": "newsport", "rubro": "deportes", "escanear": True},
-    {"nombre": "Vallejo Calzados", "url": "https://www.vallejocalzados.com.ar", "grupo": "vallejo", "rubro": "deportes", "escanear": True},
-    {"nombre": "Sportline", "url": "https://www.sportline.com.ar", "grupo": "sportline", "rubro": "deportes", "escanear": True},
-    {"nombre": "Seven Sport", "url": "https://www.sevensport.com.ar", "grupo": "sevensport", "rubro": "deportes", "escanear": True},
-    {"nombre": "ShowSport", "url": "https://www.showsport.com.ar", "grupo": "showsport", "rubro": "deportes", "escanear": True},
-    {"nombre": "Under Armour", "url": "https://www.underarmour.com.ar", "grupo": "underarmour", "rubro": "deportes", "escanear": True},
-    {"nombre": "Fila", "url": "https://www.fila.com.ar", "grupo": "fila", "rubro": "deportes", "escanear": True},
-    {"nombre": "Topper", "url": "https://www.topper.com.ar", "grupo": "topper", "rubro": "deportes", "escanear": True},
-    {"nombre": "Levi's", "url": "https://www.levi.com.ar", "grupo": "levis", "rubro": "deportes", "escanear": True},
-    {"nombre": "La Martina", "url": "https://www.lamartina.com.ar", "grupo": "lamartina", "rubro": "deportes", "escanear": True},
-    {"nombre": "Batistella", "url": "https://www.batistella.com.ar", "grupo": "batistella", "rubro": "deportes", "escanear": True},
-    {"nombre": "Juleriaque", "url": "https://www.juleriaque.com.ar", "grupo": "juleriaque", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Perfumerías Rouge", "url": "https://www.perfumeriasrouge.com", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "beauty24", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Simplicity", "url": "https://www.simplicity.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Get The Look", "url": "https://www.getthelook.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Farmacity", "url": "https://www.farmacity.com", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Farmaonline", "url": "https://www.farmaonline.com", "grupo": "farmaonline", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Farmaplus", "url": "https://www.farmaplus.com.ar", "grupo": "farmaplus", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Farmalife", "url": "https://www.farmalife.com.ar", "grupo": "farmalife", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Farmacias del Pueblo", "url": "https://www.farmaciasdelpueblo.com.ar", "grupo": "farmaciasdelpueblo", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Pigmento", "url": "https://www.perfumeriaspigmento.com.ar", "grupo": "pigmento", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "Las Margaritas", "url": "https://www.lasmargaritas.com.ar", "grupo": "lasmargaritas", "rubro": "perfumeria", "escanear": True},
-    {"nombre": "El Mundo del Juguete", "url": "https://www.elmundodeljuguete.com.ar", "grupo": "elmundodeljuguete", "rubro": "jugueteria", "escanear": True},
-    {"nombre": "Cebra", "url": "https://www.cebra.com.ar", "grupo": "cebra", "rubro": "jugueteria", "escanear": True},
+    {"nombre": "Frávega", "url": "[https://www.fravega.com](https://www.fravega.com)", "grupo": "fravega", "rubro": "electro", "escanear": True},
+    {"nombre": "Cetrogar", "url": "[https://www.cetrogar.com.ar](https://www.cetrogar.com.ar)", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
+    {"nombre": "Naldo", "url": "[https://www.naldo.com.ar](https://www.naldo.com.ar)", "grupo": "naldo", "rubro": "electro", "escanear": True},
+    {"nombre": "On City", "url": "[https://www.oncity.com](https://www.oncity.com)", "grupo": "oncity", "rubro": "electro", "escanear": True},
+    {"nombre": "Pardo", "url": "[https://www.pardo.com.ar](https://www.pardo.com.ar)", "grupo": "pardo", "rubro": "electro", "escanear": True},
+    {"nombre": "Castillo", "url": "[https://www.castillo.com.ar](https://www.castillo.com.ar)", "grupo": "castillo", "rubro": "electro", "escanear": True},
+    {"nombre": "Maxihogar", "url": "[https://www.maxihogar.com.ar](https://www.maxihogar.com.ar)", "grupo": "maxihogar", "rubro": "electro", "escanear": True},
+    {"nombre": "Coppel", "url": "[https://www.coppel.com.ar](https://www.coppel.com.ar)", "grupo": "coppel", "rubro": "electro", "escanear": True},
+    {"nombre": "Carrefour", "url": "[https://www.carrefour.com.ar](https://www.carrefour.com.ar)", "grupo": "carrefour", "rubro": "electro", "escanear": True},
+    {"nombre": "Easy", "url": "[https://www.easy.com.ar](https://www.easy.com.ar)", "grupo": "cencosud_easy", "rubro": "electro", "escanear": True},
+    {"nombre": "MasOnline", "url": "[https://www.masonline.com.ar](https://www.masonline.com.ar)", "grupo": "masonline", "rubro": "electro", "escanear": True},
+    {"nombre": "Jumbo", "url": "[https://www.jumbo.com.ar](https://www.jumbo.com.ar)", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
+    {"nombre": "Disco", "url": "[https://www.disco.com.ar](https://www.disco.com.ar)", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
+    {"nombre": "Vea", "url": "[https://www.vea.com.ar](https://www.vea.com.ar)", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
+    {"nombre": "Día", "url": "[https://diaonline.supermercadosdia.com.ar](https://diaonline.supermercadosdia.com.ar)", "grupo": "dia", "rubro": "electro", "escanear": True},
+    {"nombre": "Toledo", "url": "[https://www.toledodigital.com.ar](https://www.toledodigital.com.ar)", "grupo": "toledo", "rubro": "electro", "escanear": True},
+    {"nombre": "Samsung Store", "url": "[https://shop.samsung.com/ar](https://shop.samsung.com/ar)", "grupo": "samsung", "rubro": "electro", "escanear": True},
+    {"nombre": "Sony Store", "url": "[https://store.sony.com.ar](https://store.sony.com.ar)", "grupo": "sony", "rubro": "electro", "escanear": True},
+    {"nombre": "Tienda LG", "url": "[https://shop.lg.com.ar](https://shop.lg.com.ar)", "grupo": "lg", "rubro": "electro", "escanear": True},
+    {"nombre": "Motorola", "url": "[https://www.motorola.com.ar](https://www.motorola.com.ar)", "grupo": "motorola", "rubro": "electro", "escanear": True},
+    {"nombre": "Liliana", "url": "[https://www.liliana.com.ar](https://www.liliana.com.ar)", "grupo": "liliana", "rubro": "electro", "escanear": True},
+    {"nombre": "Oster", "url": "[https://www.osterargentina.com](https://www.osterargentina.com)", "grupo": "oster", "rubro": "electro", "escanear": True},
+    {"nombre": "Whirlpool", "url": "[https://www.whirlpool.com.ar](https://www.whirlpool.com.ar)", "grupo": "whirlpool", "rubro": "electro", "escanear": True},
+    {"nombre": "Arredo", "url": "[https://www.arredo.com.ar](https://www.arredo.com.ar)", "grupo": "arredo", "rubro": "electro", "escanear": True},
+    {"nombre": "BGH", "url": "[https://www.bgh.com.ar](https://www.bgh.com.ar)", "grupo": "bgh", "rubro": "electro", "escanear": True},
+    {"nombre": "Electrolux", "url": "[https://www.tienda.electrolux.com.ar](https://www.tienda.electrolux.com.ar)", "grupo": "electrolux", "rubro": "electro", "escanear": True},
+    {"nombre": "Sporting", "url": "[https://www.sporting.com.ar](https://www.sporting.com.ar)", "grupo": "sporting", "rubro": "deportes", "escanear": True},
+    {"nombre": "Woker", "url": "[https://www.wokerbysporting.com.ar](https://www.wokerbysporting.com.ar)", "grupo": "sporting", "rubro": "deportes", "escanear": True},
+    {"nombre": "Paco García", "url": "[https://www.pacogarcia.com.ar](https://www.pacogarcia.com.ar)", "grupo": "pacogarcia", "rubro": "deportes", "escanear": True},
+    {"nombre": "Sportotal", "url": "[https://www.sportotal.com.ar](https://www.sportotal.com.ar)", "grupo": "sportotal", "rubro": "deportes", "escanear": True},
+    {"nombre": "Dash", "url": "[https://www.tiendadash.com.ar](https://www.tiendadash.com.ar)", "grupo": "dash", "rubro": "deportes", "escanear": True},
+    {"nombre": "Grid", "url": "[https://www.grid.com.ar](https://www.grid.com.ar)", "grupo": "grid", "rubro": "deportes", "escanear": True},
+    {"nombre": "Newsport", "url": "[https://www.newsport.com.ar](https://www.newsport.com.ar)", "grupo": "newsport", "rubro": "deportes", "escanear": True},
+    {"nombre": "Vallejo Calzados", "url": "[https://www.vallejocalzados.com.ar](https://www.vallejocalzados.com.ar)", "grupo": "vallejo", "rubro": "deportes", "escanear": True},
+    {"nombre": "Sportline", "url": "[https://www.sportline.com.ar](https://www.sportline.com.ar)", "grupo": "sportline", "rubro": "deportes", "escanear": True},
+    {"nombre": "Seven Sport", "url": "[https://www.sevensport.com.ar](https://www.sevensport.com.ar)", "grupo": "sevensport", "rubro": "deportes", "escanear": True},
+    {"nombre": "ShowSport", "url": "[https://www.showsport.com.ar](https://www.showsport.com.ar)", "grupo": "showsport", "rubro": "deportes", "escanear": True},
+    {"nombre": "Under Armour", "url": "[https://www.underarmour.com.ar](https://www.underarmour.com.ar)", "grupo": "underarmour", "rubro": "deportes", "escanear": True},
+    {"nombre": "Fila", "url": "[https://www.fila.com.ar](https://www.fila.com.ar)", "grupo": "fila", "rubro": "deportes", "escanear": True},
+    {"nombre": "Topper", "url": "[https://www.topper.com.ar](https://www.topper.com.ar)", "grupo": "topper", "rubro": "deportes", "escanear": True},
+    {"nombre": "Levi's", "url": "[https://www.levi.com.ar](https://www.levi.com.ar)", "grupo": "levis", "rubro": "deportes", "escanear": True},
+    {"nombre": "La Martina", "url": "[https://www.lamartina.com.ar](https://www.lamartina.com.ar)", "grupo": "lamartina", "rubro": "deportes", "escanear": True},
+    {"nombre": "Batistella", "url": "[https://www.batistella.com.ar](https://www.batistella.com.ar)", "grupo": "batistella", "rubro": "deportes", "escanear": True},
+    {"nombre": "Juleriaque", "url": "[https://www.juleriaque.com.ar](https://www.juleriaque.com.ar)", "grupo": "juleriaque", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Perfumerías Rouge", "url": "[https://www.perfumeriasrouge.com](https://www.perfumeriasrouge.com)", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Beauty 24", "url": "[https://www.beauty24.com.ar](https://www.beauty24.com.ar)", "grupo": "beauty24", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Simplicity", "url": "[https://www.simplicity.com.ar](https://www.simplicity.com.ar)", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Get The Look", "url": "[https://www.getthelook.com.ar](https://www.getthelook.com.ar)", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Farmacity", "url": "[https://www.farmacity.com](https://www.farmacity.com)", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Farmaonline", "url": "[https://www.farmaonline.com](https://www.farmaonline.com)", "grupo": "farmaonline", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Farmaplus", "url": "[https://www.farmaplus.com.ar](https://www.farmaplus.com.ar)", "grupo": "farmaplus", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Farmalife", "url": "[https://www.farmalife.com.ar](https://www.farmalife.com.ar)", "grupo": "farmalife", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Farmacias del Pueblo", "url": "[https://www.farmaciasdelpueblo.com.ar](https://www.farmaciasdelpueblo.com.ar)", "grupo": "farmaciasdelpueblo", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Pigmento", "url": "[https://www.perfumeriaspigmento.com.ar](https://www.perfumeriaspigmento.com.ar)", "grupo": "pigmento", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Las Margaritas", "url": "[https://www.lasmargaritas.com.ar](https://www.lasmargaritas.com.ar)", "grupo": "lasmargaritas", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "El Mundo del Juguete", "url": "[https://www.elmundodeljuguete.com.ar](https://www.elmundodeljuguete.com.ar)", "grupo": "elmundodeljuguete", "rubro": "jugueteria", "escanear": True},
+    {"nombre": "Cebra", "url": "[https://www.cebra.com.ar](https://www.cebra.com.ar)", "grupo": "cebra", "rubro": "jugueteria", "escanear": True},
+
+    # --- NUEVAS: FILTRO ESTÁNDAR (HTTP 206) ---
+    {"nombre": "Shop Gallery", "url": "[https://www.shopgallery.com](https://www.shopgallery.com)", "grupo": "shopgallery", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Comodín", "url": "[https://www.comodinencasa.com.ar](https://www.comodinencasa.com.ar)", "grupo": "comodin", "rubro": "electro", "escanear": True},
+    {"nombre": "Puppis", "url": "[https://www.puppis.com.ar](https://www.puppis.com.ar)", "grupo": "puppis", "rubro": "electro", "escanear": True},
+    {"nombre": "Authogar", "url": "[https://www.authogar.com](https://www.authogar.com)", "grupo": "authogar", "rubro": "electro", "escanear": True},
+    {"nombre": "Saturno Hogar", "url": "[https://www.saturnohogar.com.ar](https://www.saturnohogar.com.ar)", "grupo": "saturnohogar", "rubro": "electro", "escanear": True},
+    {"nombre": "Gafa", "url": "[https://www.gafa.com.ar](https://www.gafa.com.ar)", "grupo": "gafa", "rubro": "electro", "escanear": True},
+    {"nombre": "Smartlife", "url": "[https://www.smartlife.com.ar](https://www.smartlife.com.ar)", "grupo": "smartlife", "rubro": "electro", "escanear": True},
+    {"nombre": "Exo", "url": "[https://www.tiendaexo.com](https://www.tiendaexo.com)", "grupo": "exo", "rubro": "electro", "escanear": True},
+    {"nombre": "Tramontina", "url": "[https://www.tramontina.com.ar](https://www.tramontina.com.ar)", "grupo": "tramontina", "rubro": "electro", "escanear": True},
+    {"nombre": "Asics", "url": "[https://www.asics.com.ar](https://www.asics.com.ar)", "grupo": "asics", "rubro": "deportes", "escanear": True},
+    {"nombre": "Redsport", "url": "[https://www.redsportonline.com.ar](https://www.redsportonline.com.ar)", "grupo": "redsport", "rubro": "deportes", "escanear": True},
+    {"nombre": "Ricky Sarkany", "url": "[https://www.rickysarkany.com](https://www.rickysarkany.com)", "grupo": "rickysarkany", "rubro": "deportes", "escanear": True},
+    {"nombre": "Viamo", "url": "[https://www.viamo.com](https://www.viamo.com)", "grupo": "viamo", "rubro": "deportes", "escanear": True},
+
+    # --- NUEVAS: FILTRO EXAGERADO (>=75% OFF / SOLO BUGS) ---
+    {"nombre": "47 Street", "url": "[https://www.47street.com.ar](https://www.47street.com.ar)", "grupo": "47street", "rubro": "deportes", "escanear": True},
+    {"nombre": "Mimo", "url": "[https://www.mimo.com.ar](https://www.mimo.com.ar)", "grupo": "mimo", "rubro": "deportes", "escanear": True},
+    {"nombre": "Portsaid", "url": "[https://www.portsaid.com.ar](https://www.portsaid.com.ar)", "grupo": "portsaid", "rubro": "deportes", "escanear": True},
+    {"nombre": "Ayres", "url": "[https://www.ayres.com.ar](https://www.ayres.com.ar)", "grupo": "ayres", "rubro": "deportes", "escanear": True},
+    {"nombre": "Cuesta Blanca", "url": "[https://www.cuestablanca.com](https://www.cuestablanca.com)", "grupo": "cuestablanca", "rubro": "deportes", "escanear": True},
+    {"nombre": "Tommy Hilfiger", "url": "[https://ar.tommy.com](https://ar.tommy.com)", "grupo": "tommy", "rubro": "deportes", "escanear": True},
+    {"nombre": "Legacy", "url": "[https://www.legacy.com.ar](https://www.legacy.com.ar)", "grupo": "legacy", "rubro": "deportes", "escanear": True},
+    {"nombre": "Tascani", "url": "[https://www.tascani.com.ar](https://www.tascani.com.ar)", "grupo": "tascani", "rubro": "deportes", "escanear": True},
+    {"nombre": "Equus", "url": "[https://www.equus.com.ar](https://www.equus.com.ar)", "grupo": "equus", "rubro": "deportes", "escanear": True},
+    {"nombre": "Desiderata", "url": "[https://www.desiderata.com.ar](https://www.desiderata.com.ar)", "grupo": "desiderata", "rubro": "deportes", "escanear": True},
+    {"nombre": "Volf", "url": "[https://www.volf.com.ar](https://www.volf.com.ar)", "grupo": "volf", "rubro": "electro", "escanear": True},
 ]
 
 RUBROS_FILTRO = {
@@ -1169,7 +1207,7 @@ def link_valido(session, base_url, url):
         return None
     if status in (403, 429, 503):
         return None
-    if status != 200 or "fravega.com/p/" in final_url:
+    if status != 200 or "[fravega.com/p/](https://fravega.com/p/)" in final_url:
         return False
     final_path = urllib.parse.unquote(urllib.parse.urlparse(final_url).path).rstrip("/").lower()
     return not any(err in final_path for err in ("/404", "/not-found", "/error", "/busca"))
@@ -1203,8 +1241,8 @@ def generar_links_comparacion(titulo):
     query = " ".join(palabras) if palabras else titulo[:40]
     q_url = urllib.parse.quote_plus(query)
     return (
-        f"https://listado.mercadolibre.com.ar/{q_url.replace('+', '-')}",
-        f"https://www.google.com.ar/search?tbm=shop&q={q_url}",
+        f"[https://listado.mercadolibre.com.ar/](https://listado.mercadolibre.com.ar/){q_url.replace('+', '-')}",
+        f"[https://www.google.com.ar/search?tbm=shop&q=](https://www.google.com.ar/search?tbm=shop&q=){q_url}",
     )
 
 
@@ -2199,7 +2237,7 @@ def _hg_coincide_categoria(query, t_low):
 
 
 def buscar_hardgamers(session, query, precio_tope):
-    url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
+    url = f"[https://www.hardgamers.com.ar/search?text=](https://www.hardgamers.com.ar/search?text=){urllib.parse.quote_plus(query)}"
     try:
         r = session.get(url, headers=HEADERS_WEB, timeout=10)
         if r.status_code != 200:
@@ -2241,7 +2279,7 @@ def buscar_hardgamers(session, query, precio_tope):
             continue
 
         href = link_el.get("href", "")
-        link = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
+        link = f"[https://www.hardgamers.com.ar](https://www.hardgamers.com.ar){href}" if href.startswith("/") else href
         if "/product/" in href:
             uid = f"HG_{href.split('/product/')[-1]}"
         else:
@@ -2347,7 +2385,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.25 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.26 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2412,7 +2450,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.25")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.26")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
