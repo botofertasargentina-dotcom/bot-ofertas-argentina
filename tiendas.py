@@ -27,37 +27,38 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.23 (ANTI-HUMO + COMP OK)
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.24 (ANTI-HUMO + COMP OK)
 # ==============================================================================
-DESCUENTO_MINIMO = 50               # Mínimo % sobre ListPrice (con comparación)
-DESCUENTO_MIN_SIN_COMP_GENERAL = 60 # Sin comparable: exige >=60% OFF real
-DESCUENTO_MIN_SIN_COMP_ELECTRO = 55 # Sin comparable en retail electro: exige >=55% OFF real
-DESCUENTO_MIN_LISTA_INFLADA = 65    # Marcas/tiendas con lista inflada (Liliana, etc.): >=65% OFF sin comp
-DESCUENTO_MAXIMO = 93               # Hasta 93% para errores reales de carga
-DESCUENTO_MIN_ACCESORIOS_ROPA = 65  # Gorras, medias, remeras, blusas, accesorios: mínimo 65% OFF
-DESCUENTO_MIN_CALZADO_BOTINES = 60  # Botines: mínimo 60% OFF
-DESCUENTO_MIN_CALZADO_SECUNDARIO = 65 # Botas y calzado de marca secundaria: mínimo 65% OFF
-DESCUENTO_MIN_SMARTWATCH = 60       # Smartwatches y relojes inteligentes: mínimo 60% OFF
-DESCUENTO_MIN_MAQUILLAJE_SET = 65   # Sets de maquillaje, brochas y cosmética no-skincare: mínimo 65% OFF
-DESCUENTO_MIN_JUGUETES_NO_TOP = 65  # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
-DESCUENTO_MIN_TIENDA_LUJO = 75      # La Martina / indumentaria cara: solo bugs o liquidación >=75% OFF
-DESCUENTO_MIN_SUPERMERCADO = 75     # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
-DESCUENTO_MIN_PANALES = 55          # Pañales (solo packs grandes >=48u): mínimo 55% OFF
-DESCUENTO_MIN_AUTOS_ESCALA = 55     # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
-DESCUENTO_MIN_PERFUME = 50          # Perfumes de marca top: mínimo 50% OFF
-DESCUENTO_MIN_SKINCARE = 55         # Skincare / dermocosmética facial de marca TOP: mínimo 55% OFF
-DESCUENTO_MIN_FARMACIA_RESTO = 65   # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
-PRECIO_MINIMO_ARS = 3500            # Permite gangas reales de ticket bajo
-PRECIO_TICKET_ALTO_MIN = 20000      # Debajo de $20.000 exige ganga extrema
-PRECIO_LISTA_MAXIMO = 40_000_000    # Ignora ListPrice absurdos
+DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
+DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
+DESCUENTO_MIN_SIN_COMP_ELECTRO = 55   # Sin comparable en retail electro: exige >=55% OFF real
+DESCUENTO_MIN_LISTA_INFLADA = 65      # Marcas/tiendas con lista inflada (Liliana, etc.): >=65% OFF sin comp
+DESCUENTO_MAXIMO = 93                 # Hasta 93% para errores reales de carga
+DESCUENTO_MIN_ACCESORIOS_ROPA = 65    # Gorras, medias, remeras, blusas, accesorios: mínimo 65% OFF
+DESCUENTO_MIN_CALZADO_BOTINES = 60    # Botines: mínimo 60% OFF
+DESCUENTO_MIN_CALZADO_SECUNDARIO = 72 # Botas, borcegos, zuecos y marcas raras: mínimo 72% OFF
+DESCUENTO_MIN_SKATE_PATIN = 72        # Skates, longboards, rollers y patines: mínimo 72% OFF
+DESCUENTO_MIN_SMARTWATCH = 60         # Smartwatches y relojes inteligentes: mínimo 60% OFF
+DESCUENTO_MIN_MAQUILLAJE_SET = 65     # Sets de maquillaje, brochas y cosmética no-skincare: mínimo 65% OFF
+DESCUENTO_MIN_JUGUETES_NO_TOP = 65    # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
+DESCUENTO_MIN_TIENDA_LUJO = 75        # La Martina / indumentaria cara: solo bugs o liquidación >=75% OFF
+DESCUENTO_MIN_SUPERMERCADO = 75       # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
+DESCUENTO_MIN_PANALES = 55            # Pañales (solo packs grandes >=48u): mínimo 55% OFF
+DESCUENTO_MIN_AUTOS_ESCALA = 55       # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
+DESCUENTO_MIN_PERFUME = 50            # Perfumes de marca top: mínimo 50% OFF
+DESCUENTO_MIN_SKINCARE = 55           # Skincare / dermocosmética facial de marca TOP: mínimo 55% OFF
+DESCUENTO_MIN_FARMACIA_RESTO = 65     # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
+PRECIO_MINIMO_ARS = 3500              # Permite gangas reales de ticket bajo
+PRECIO_TICKET_ALTO_MIN = 20000        # Debajo de $20.000 exige ganga extrema
+PRECIO_LISTA_MAXIMO = 40_000_000      # Ignora ListPrice absurdos
 
 FILTRAR_POR_RUBRO = False
 
 # Modo caída fuerte / error de precio / reaviso
 DETECTAR_BUGS_PRECIO = True
-CAIDA_HISTORIAL_BUG = 0.58          # Alerta si cayó >=42% vs último precio visto o mediana
-FACTOR_BUG_COMPETENCIA = 0.60       # Alerta si está >=40% abajo del MENOR precio afuera
-REAVISO_CAIDA_EXTRA = 0.80          # En el mismo día, solo reavisa si cae OTRO >=20% real
+CAIDA_HISTORIAL_BUG = 0.58            # Alerta si cayó >=42% vs último precio visto o mediana
+FACTOR_BUG_COMPETENCIA = 0.60         # Alerta si está >=40% abajo del MENOR precio afuera
+REAVISO_CAIDA_EXTRA = 0.80            # En el mismo día, solo reavisa si cae OTRO >=20% real
 
 # Sellers de marketplace con doble filtro
 SELLERS_ESCRUTINIO = ("ecomodico",)
@@ -185,6 +186,19 @@ def _get_fravega_json(url, params=None, timeout=10):
     except Exception as e:
         print(f"   ⚠️ Frávega curl_cffi error: {e}", flush=True)
     return None
+
+
+def enviar_telegram_seguro(mensaje, intentos=3):
+    for i in range(intentos):
+        try:
+            enviar_telegram(mensaje)
+            return True
+        except Exception as e:
+            if i == intentos - 1:
+                raise
+            print(f"   ⚠️ Retry Telegram ({i+1}/{intentos}): {e}", flush=True)
+            time.sleep(1.5 * (i + 1))
+    return False
 
 
 HEADERS_WEB = {
@@ -507,6 +521,7 @@ PALABRAS_EXCLUIDAS_GLOBAL = (
     "protector de pantalla", "film", "correa para", "estuche para",
     "repuesto", "accesorio para", "cable usb", "adaptador", "soporte para",
     "porta celular", "portacelular", "soporte celular",
+    "cuadro", "portarretrato", "vinilo decorativo", "adorno",
     "control remoto", "bolsa para", "filtro para", "cuchilla de repuesto",
     "anaquel", "estante", "burlete", "cajon para", "cajón para", "bandeja para",
     "cartucho", "toner", "tóner", "resma", "muestra", "sample", "vial",
@@ -997,26 +1012,28 @@ def detectar_precio_target(titulo, precio, categoria=""):
 
 
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=0):
-    if cant_grupos >= 2 and diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
-        return False
     t = normalizar_texto(titulo)
-    if "lavarropas" in t and "lavasecarropas" not in t and precio > 850_000:
-        return True
-    if "aire acondicionado" in t and "split" in t and precio > 1_300_000:
-        return True
-    if any(w in t for w in ("sommier", "colchon", "colchón")) and not any(
-        w in t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector")
-    ):
+    es_colchon_o_sommier = any(w in t for w in ("sommier", "colchon", "colchón")) and not any(
+        w in t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector", "cubresommier")
+    )
+    if es_colchon_o_sommier:
         es_1_plaza = any(
             w in t for w in (
                 "1 plaza", "una plaza", "1pl", "1 plaza y media", "plaza y media",
                 "80x190", "80 x 190", "90x190", "90 x 190", "100x190", "100 x 190",
             )
         )
-        if es_1_plaza and precio > 280_000:
-            return True
-        if precio > 480_000:
-            return True
+        solo_colchon = "sommier" not in t
+        if es_1_plaza:
+            return precio > (160_000 if solo_colchon else 220_000)
+        return precio > (300_000 if solo_colchon else 420_000)
+
+    if cant_grupos >= 2 and diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
+        return False
+    if "lavarropas" in t and "lavasecarropas" not in t and precio > 850_000:
+        return True
+    if "aire acondicionado" in t and "split" in t and precio > 1_300_000:
+        return True
     if any(w in t for w in ("notebook", "laptop", "netbook", "chromebook")):
         if "rtx" in t and precio <= 1_500_000:
             return False
@@ -1424,6 +1441,10 @@ def comparar_en_competencia_vtex(
             return False, "", 0, 0, 0
 
         if cant_grupos == 1:
+            if es_modo_bug and not es_caida_hist:
+                log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, 1, "BUG_requiere_2comp")
+                return False, "", 0, 1, 0
+
             nom_u, p_u, _ = ordenados[0]
             diff_u = max(0, round(((p_u - precio_oferta) / p_u) * 100))
             ahorro_u = max(0, round(p_u - precio_oferta))
@@ -1480,7 +1501,9 @@ def comparar_en_competencia_vtex(
             min_sin_comp = DESCUENTO_MIN_LISTA_INFLADA
         elif rubro_actual == "electro" and grupo_actual in GRUPOS_RETAIL_ELECTRO and not es_ropa_acc:
             min_sin_comp = DESCUENTO_MIN_SIN_COMP_ELECTRO
-        elif es_ropa_acc or es_calz_sec:
+        elif es_calz_sec:
+            min_sin_comp = DESCUENTO_MIN_CALZADO_SECUNDARIO
+        elif es_ropa_acc:
             min_sin_comp = DESCUENTO_MIN_ACCESORIOS_ROPA
         else:
             min_sin_comp = DESCUENTO_MIN_SIN_COMP_GENERAL
@@ -1742,7 +1765,7 @@ def enviar_alerta_telegram(alerta):
         f"🔗 <a href='{link_seguro}'>Ver en {html.escape(nombre_tienda)}</a>\n"
         f"🔎 Chequear afuera: <a href='{link_ml}'>Mercado Libre</a> · <a href='{link_google}'>Google Shopping</a>"
     )
-    enviar_telegram(mensaje)
+    enviar_telegram_seguro(mensaje)
 
 
 def enviar_resumen_2x1(vistos):
@@ -1770,7 +1793,7 @@ def enviar_resumen_2x1(vistos):
             + "\n\n⚠️ Confirmá condiciones en el carrito antes de pagar."
         )
         try:
-            enviar_telegram(mensaje)
+            enviar_telegram_seguro(mensaje)
             marcar_visto(vistos, clave, 24 * 3600)
             enviadas += 1
             time.sleep(PAUSA_ENTRE_ALERTAS)
@@ -1877,6 +1900,7 @@ def evaluar_lote_productos(
             es_botin = "botin" in tit_low or "botín" in tit_low
             es_smartwatch = any(w in tit_low for w in ("smartwatch", "reloj inteligente"))
             es_maquillaje_set = any(w in tit_low for w in ("makeup set", "make up set", "set de maquillaje", "brocha", "brush"))
+            es_skate = any(w in tit_low for w in ("skate", "skateboard", "longboard", "roller", "rollers", "patin", "patín"))
             es_juguete_no_top = rubro == "jugueteria" and not any(
                 m in f"{tit_low} {info['marca'].lower()}"
                 for m in (MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA)
@@ -1885,6 +1909,8 @@ def evaluar_lote_productos(
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_CALZADO_BOTINES)
             if es_calz_sec:
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_CALZADO_SECUNDARIO)
+            if es_skate:
+                desc_min_req = max(desc_min_req, DESCUENTO_MIN_SKATE_PATIN)
             if es_smartwatch:
                 desc_min_req = max(desc_min_req, DESCUENTO_MIN_SMARTWATCH)
             if es_maquillaje_set:
@@ -2059,7 +2085,9 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     fin_tienda = min(_deadline, time.time() + SEGUNDOS_POR_TIENDA)
     stats["fin"] = fin_tienda
 
-    for orden in ORDENES_GLOBALES:
+    turno = obtener_turno_tienda(turnos, base_url)
+    ordenes_rotadas = ORDENES_GLOBALES[turno % len(ORDENES_GLOBALES):] + ORDENES_GLOBALES[:turno % len(ORDENES_GLOBALES)]
+    for orden in ordenes_rotadas:
         for pagina in range(PAGINAS_GLOBALES):
             if time.time() > fin_tienda:
                 break
@@ -2078,7 +2106,6 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     palabras_r = RUBROS_FILTRO.get(rubro, ())
     subcats = obtener_subcategorias(session, base_url)
     subcats.sort(key=lambda c: any(r in c["name"].lower() for r in palabras_r), reverse=True)
-    turno = obtener_turno_tienda(turnos, base_url)
     bloque = rotar_lista(subcats, turno, MAX_SUBCATEGORIAS_POR_TIENDA)
     for cat in bloque:
         if time.time() > fin_tienda:
@@ -2283,7 +2310,7 @@ def ejecutar_hardgamers(vistos, historial):
                     f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en HardGamers</a>"
                 )
                 try:
-                    enviar_telegram(mensaje)
+                    enviar_telegram_seguro(mensaje)
                     marcar_visto(vistos, item["uid"], TTL_ENVIADO, precio=item["precio"])
                     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
                     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
@@ -2321,7 +2348,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.23 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.24 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2380,7 +2407,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.23")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.24")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
