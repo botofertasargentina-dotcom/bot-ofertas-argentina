@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.30
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.31
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -2423,10 +2423,21 @@ def _hg_familia_query(query):
 
 def _hg_coincide_categoria(query, t_low):
     t_norm = normalizar_texto(t_low)
-    if "nvme" in query:
-        return any(w in t_norm for w in ("nvme", "m.2", "m2")) and any(w in t_norm for w in ("ssd", "disco", "nvme", "500gb", "512gb", "1tb", "2tb"))
-    if "ssd" in query:
-        return "ssd" in t_norm and not any(w in t_norm for w in ("nvme", "m.2", "m2"))
+    if "nvme" in query or "ssd" in query:
+        if "nvme" in query:
+            if not any(w in t_norm for w in ("nvme", "m.2", "m2")):
+                return False
+        else:
+            if "ssd" not in t_norm or any(w in t_norm for w in ("nvme", "m.2", "m2")):
+                return False
+
+        if any(c in query for c in ("480gb", "512gb")):
+            return bool(re.search(r"\b(?:480|500|512)gb\b", t_norm)) and not re.search(r"\b(?:960gb|1tb|2tb|4tb)\b", t_norm)
+        if "1tb" in query:
+            return bool(re.search(r"\b(?:960gb|1000gb|1024gb|1tb)\b", t_norm)) and not re.search(r"\b(?:480|500|512)gb\b|\b(?:2tb|4tb)\b", t_norm)
+        if "2tb" in query:
+            return bool(re.search(r"\b(?:2000gb|2048gb|2tb)\b", t_norm)) and not re.search(r"\b(?:480|500|512|960)gb\b|\b(?:1tb|4tb)\b", t_norm)
+        return True
     if "ddr4" in query or "ddr5" in query:
         gen_ok = ("ddr4" in t_norm) if "ddr4" in query else ("ddr5" in t_norm)
         if not gen_ok:
@@ -2559,26 +2570,48 @@ def buscar_hardgamers(session, query, precio_tope):
 
 def obtener_link_final_hardgamers(session, hg_url):
     """Entra a la ficha de HardGamers y extrae el link directo a la tienda final."""
+    dominios_ignorar = (
+        "hardgamers.com.ar", "facebook.com", "instagram.com",
+        "twitter.com", "x.com", "youtube.com", "whatsapp.com",
+        "google.com", "googletagmanager.com", "mercadolibre.com",
+    )
     try:
         r = session.get(hg_url, headers=HEADERS_WEB, timeout=8)
         if r.status_code != 200:
             return hg_url
         soup = BeautifulSoup(r.text, "html.parser")
+
+        # 1) Buscar enlace por texto ("Ver producto en ...") o ruta de redirección interna
         for a in soup.select("a[href]"):
             texto = a.get_text(" ", strip=True).lower()
             href = a.get("href", "").strip()
-            if "ver producto en" in texto and href.startswith("http") and "hardgamers.com.ar" not in href:
-                return href
-            if "/redirect" in href or "out?" in href:
+            if not href or href.startswith("#") or href.startswith("javascript:"):
+                continue
+
+            if "ver producto en" in texto or "ir a la tienda" in texto or "comprar" in texto:
+                if href.startswith("http") and not any(d in href for d in dominios_ignorar):
+                    return href
                 url_redir = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
                 try:
-                    rr = session.get(url_redir, headers=HEADERS_WEB, allow_redirects=True, timeout=6, stream=True)
+                    rr = session.get(url_redir, headers=HEADERS_WEB, allow_redirects=True, timeout=7, stream=True)
                     final_url = rr.url
                     rr.close()
-                    if final_url and "hardgamers.com.ar" not in final_url:
+                    if final_url and not any(d in final_url for d in dominios_ignorar):
                         return final_url
                 except requests.RequestException:
                     pass
+
+        # 2) Buscar cualquier <a> externo (target="_blank" o rel="nofollow") dentro del detalle del producto
+        for a in soup.select("a[href^='http']"):
+            href = a.get("href", "").strip()
+            if not any(d in href for d in dominios_ignorar):
+                return href
+
+        # 3) Fallback por regex en atributos data-url / onclick / scripts inline
+        for m in re.finditer(r"https?://[^\s\"'<>]+", r.text):
+            cand = m.group(0).rstrip("\\/")
+            if not any(d in cand for d in dominios_ignorar) and not cand.endswith((".js", ".css", ".png", ".jpg", ".webp", ".svg")):
+                return cand
     except requests.RequestException:
         pass
     return hg_url
@@ -2698,7 +2731,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.30 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.31 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2769,7 +2802,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.30")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.31")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
