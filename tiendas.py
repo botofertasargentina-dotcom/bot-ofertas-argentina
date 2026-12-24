@@ -219,7 +219,7 @@ def _get_fravega_json(url, params=None, timeout=10):
 
 
 def formatear_para_x(mensaje_html: str) -> str:
-    """Arma un tuit corto, limpio y natural para @OfertasRealesAR (VTEX, Electro y HardGamers)."""
+    """Arma un tuit corto, limpio y natural para @OfertasRealesAR (soporta ambos formatos)."""
     # 1. Rescatar link si viene en <a href='...'>
     m_link = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>(?:Ver en|https?://)", mensaje_html, re.I)
     link_final = html.unescape(m_link.group(1)) if m_link else ""
@@ -234,12 +234,14 @@ def formatear_para_x(mensaje_html: str) -> str:
     cupon = ""
     talle = ""
 
+    lineas_utiles = []
+
     for l in texto.splitlines():
         ls = l.strip()
         if not ls:
             continue
 
-        # Rescatar link si viene suelto en texto plano (ej. HardGamers u otros)
+        # Rescatar link si viene suelto en texto plano
         if ls.startswith("🔗 "):
             posible_link = ls.replace("🔗 ", "", 1).strip()
             if not link_final and re.match(r"^https?://", posible_link):
@@ -266,7 +268,9 @@ def formatear_para_x(mensaje_html: str) -> str:
         )):
             continue
 
-        # Tienda (Electro, HardGamers y VTEX)
+        lineas_utiles.append(ls)
+
+        # --- Formato con emojis (tiendas_resto / electro / hardgamers) ---
         if not tienda:
             if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
                 m_t = re.search(r"\(([^()]+)\)\s*$", ls)
@@ -280,7 +284,6 @@ def formatear_para_x(mensaje_html: str) -> str:
                 if m_t:
                     tienda = re.sub(r"\s*\([^)]*\)\s*$", "", m_t.group(1)).strip()
 
-        # Campos del producto
         if ls.startswith("📦"):
             titulo = ls.replace("📦", "", 1).strip()
         elif ls.startswith("📏"):
@@ -303,8 +306,26 @@ def formatear_para_x(mensaje_html: str) -> str:
             if m_cp:
                 cupon = m_cp.group(1)
 
+    # --- Formato corto sin emojis (ej: "👟 [ZAPA TOPPER -45%] Sportotal") ---
     if not titulo or not precio:
-        return ""
+        for ls in lineas_utiles:
+            m_tag = re.search(r"\]\s+(.+?)\s*$", ls)
+            if not tienda and "[" in ls and m_tag:
+                tienda = m_tag.group(1).strip()
+            elif not precio and re.match(r"^\$[\d\.,]+", ls):
+                m_p = re.search(r"\$[\d\.,]+", ls)
+                if m_p:
+                    precio = m_p.group(0)
+            elif not talle and re.match(r"^Talles?:\s*", ls, re.I):
+                talle = re.sub(r"^Talles?:\s*", "", ls, flags=re.I).strip()
+            elif not titulo and "[" not in ls and not ls.startswith("$"):
+                titulo = ls
+
+    # Si aún así no se pudo armar, nunca devolver vacío
+    if not titulo or not precio:
+        cuerpo = "\n".join(lineas_utiles)
+        sufijo_link = f"\n\n{link_final}" if link_final else ""
+        return cuerpo + sufijo_link
 
     # Línea 1: Producto en Tienda (+ talle si aplica)
     linea1 = f"{titulo} en {tienda}" if tienda else titulo
