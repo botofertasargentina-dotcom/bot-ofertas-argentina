@@ -530,7 +530,7 @@ MARCAS_TABLET_TOP = (
 )
 
 TIENDAS_VTEX = [
-    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": False},
+    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
     {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
     {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
     {"nombre": "On City", "url": "https://www.oncity.com", "grupo": "oncity", "rubro": "electro", "escanear": True},
@@ -598,7 +598,7 @@ TIENDAS_VTEX = [
     {"nombre": "Smartlife", "url": "https://www.smartlife.com.ar", "grupo": "smartlife", "rubro": "electro", "escanear": True},
     {"nombre": "Exo", "url": "https://www.tiendaexo.com", "grupo": "exo", "rubro": "electro", "escanear": True},
     {"nombre": "Tramontina", "url": "https://www.tramontina.com.ar", "grupo": "tramontina", "rubro": "electro", "escanear": True},
-    {"nombre": "Asics", "url": "https://www.asics.com.ar", "grupo": "asics", "rubro": "deportes", "escanear": False},
+    {"nombre": "Asics", "url": "https://www.asics.com.ar", "grupo": "asics", "rubro": "deportes", "escanear": True},
     {"nombre": "Redsport", "url": "https://www.redsportonline.com.ar", "grupo": "redsport", "rubro": "deportes", "escanear": True},
     {"nombre": "Ricky Sarkany", "url": "https://www.rickysarkany.com", "grupo": "rickysarkany", "rubro": "deportes", "escanear": True},
     {"nombre": "Viamo", "url": "https://www.viamo.com", "grupo": "viamo", "rubro": "deportes", "escanear": True},
