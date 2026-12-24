@@ -69,6 +69,12 @@ def _normalizar(texto: str) -> str:
     return re.sub(r"\s+", " ", _limpiar_html(texto).lower()).strip()
 
 
+def _tiene_marca(texto: str, marcas) -> bool:
+    """Match por palabra exacta para que 'fila' no matchee 'filan'."""
+    t = (texto or "").lower()
+    return any(re.search(rf"\b{re.escape(m)}\b", t) for m in marcas)
+
+
 def _extraer_titulo_y_precio(txt: str):
     """Extrae título del producto y el menor precio encontrado (precio de oferta)."""
     lineas = [l.strip() for l in _limpiar_html(txt).splitlines() if l.strip()]
@@ -246,11 +252,12 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 if _es_solo_talles_ninos(talles_ordenados) and desc < DESC_MIN_KIDS:
                     continue
 
+                texto_marca = f"{n_low} {brand_low}"
                 es_botin = ("botin" in n_low or "botín" in n_low) and "botineta" not in n_low
-                es_nike = ("nike" in n_low or "nike" in brand_low)
-                es_marca_top = any(m in n_low or m in brand_low for m in MARCAS_TOP_DEPORTE)
-                es_topper = ("topper" in n_low or "topper" in brand_low)
-                es_marca_resto = any(m in n_low or m in brand_low for m in MARCAS_RESTO_DEPORTE)
+                es_nike = _tiene_marca(texto_marca, ("nike",))
+                es_marca_top = _tiene_marca(texto_marca, MARCAS_TOP_DEPORTE)
+                es_topper = _tiene_marca(texto_marca, ("topper",))
+                es_marca_resto = _tiene_marca(texto_marca, MARCAS_RESTO_DEPORTE)
 
                 motivo_ok = None
                 if es_botin:
