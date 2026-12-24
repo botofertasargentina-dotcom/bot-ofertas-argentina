@@ -152,6 +152,58 @@ def registrar_en_base_datos(registro):
         f.write(json.dumps(registro, ensure_ascii=False) + "\n")
 
 
+def extraer_imagen_vtex(producto):
+    """Obtiene la primera URL de imagen válida del producto en VTEX."""
+    for it in producto.get("items") or []:
+        for img in it.get("images") or []:
+            url = (img.get("imageUrl") or "").strip()
+            if url.startswith("http"):
+                return url
+    return None
+
+
+def enviar_alerta_telegram(mensaje_html, foto_url=None):
+    """
+    Envía por Telegram con foto (sendPhoto) si hay imagen disponible en VTEX.
+    Si falla la foto o no hay token directo en core, cae a core.enviar_telegram.
+    Incluye 1 reintento automático ante cortes de conexión (ej: ConnectionResetError 104).
+    """
+    token = getattr(core, "TELEGRAM_TOKEN", None) or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN", "")
+    chat_id = getattr(core, "CHAT_ID", None) or os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID", "")
+
+    if foto_url and token and chat_id:
+        url_photo = f"https://api.telegram.org/bot{token}/sendPhoto"
+        payload = {
+            "chat_id": chat_id,
+            "photo": foto_url,
+            "caption": mensaje_html[:1024],
+            "parse_mode": "HTML",
+        }
+        for intento in range(2):
+            try:
+                r = requests.post(url_photo, json=payload, timeout=15)
+                if r.status_code == 200:
+                    print("Alerta enviada a Telegram (con foto)!", flush=True)
+                    return
+                break  # si Telegram rechaza la URL de la foto, hacemos fallback a texto
+            except Exception as e:
+                if intento == 0:
+                    time.sleep(1.0)
+                    continue
+                print(f"   ⚠️ Fallback foto->texto por error: {e}", flush=True)
+
+    # Fallback a mensaje de texto normal con 1 reintento
+    for intento in range(2):
+        try:
+            core.enviar_telegram(mensaje_html)
+            return
+        except Exception:
+            if intento == 0:
+                time.sleep(1.0)
+                continue
+            raise
+
+
 def texto_completo_producto(p):
     """Combina nombre, marca, especificaciones VTEX y descripción limpia."""
     partes = [
@@ -528,11 +580,12 @@ def extraer_id_url(url_producto):
 def verificar_sku_vivo(sesion, tienda_url, sku_o_url):
     """
     Extrae el ID numérico final de la URL y lo valida con fq=skuId:{id} en VTEX.
-    Si no existe, se descarta para evitar páginas rotas.
+    Devuelve True si responde con resultados o si la tienda no usa -ID/p.
+    Devuelve False cuando fq=skuId no encuentra el ID (se deja pasar con aviso).
     """
     id_val = extraer_id_url(sku_o_url) if "http" in str(sku_o_url) else str(sku_o_url)
     if not id_val:
-        return True  # si la tienda no usa -ID/p en la URL, no la bloqueamos
+        return True
     base = tienda_url.rstrip("/")
     url = f"{base}/api/catalog_system/pub/products/search"
     try:
@@ -581,15 +634,15 @@ def resumir_motivos_corto(motivos, estado):
     env = motivos.get("ENVIADA", 0) + motivos.get("SIMULADA", 0)
     fuera_p = sum(v for k, v in motivos.items() if k.startswith("fuera_precio"))
     s_stock = motivos.get("sin_stock", 0)
-    sku_muerto = motivos.get("sku_inexistente", 0)
+    pág_aviso = motivos.get("posible_link_roto", 0)
     ya = motivos.get("ya_avisada", 0)
     desc = sum(
         v for k, v in motivos.items()
-        if k not in ("ENVIADA", "SIMULADA", "sin_stock", "sku_inexistente", "ya_avisada") and not k.startswith("fuera_precio")
+        if k not in ("ENVIADA", "SIMULADA", "sin_stock", "posible_link_roto", "ya_avisada") and not k.startswith("fuera_precio")
     )
     partes = [f"env {env}", f"fuera_p {fuera_p}", f"s/stock {s_stock}", f"desc {desc}"]
-    if sku_muerto:
-        partes.append(f"pág_rota {sku_muerto}")
+    if pág_aviso:
+        partes.append(f"pág_aviso {pág_aviso}")
     if ya:
         partes.append(f"ya {ya}")
     if estado:
@@ -658,9 +711,9 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     if modelo_key in modelos_enviados:
                         continue
 
-                    if not verificar_sku_vivo(sesion, tienda["url"], link):
-                        motivos["sku_inexistente"] += 1
-                        continue
+                    posible_roto = not verificar_sku_vivo(sesion, tienda["url"], link)
+                    if posible_roto:
+                        motivos["posible_link_roto"] += 1
 
                     if hasattr(core, "verificar_precio_y_stock_real"):
                         real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
@@ -674,11 +727,14 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
                     extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
                     vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
+                    aviso_roto = "\n⚠️ <b>POSIBLE LINK ROTO</b> <i>(chequear si no es falso positivo)</i>" if posible_roto else ""
+                    tag_roto_log = " [⚠️ POSIBLE LINK ROTO]" if posible_roto else ""
                     motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
+                    foto_url = extraer_imagen_vtex(p)
 
                     if dry_run:
                         print(
-                            f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
+                            f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']}{tag_roto_log} | "
                             f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
                             flush=True,
                         )
@@ -686,16 +742,18 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                         total += 1
                         continue
 
+                    mensaje = (
+                        f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
+                        f"{html.escape(nombre_p)}\n"
+                        f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
+                        f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}{aviso_roto}\n"
+                        f"🔗 {html.escape(link)}"
+                    )
+
                     try:
-                        core.enviar_telegram(
-                            f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
-                            f"{html.escape(nombre_p)}\n"
-                            f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
-                            f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
-                            f"🔗 {html.escape(link)}"
-                        )
+                        enviar_alerta_telegram(mensaje, foto_url=foto_url)
                         print(
-                            f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
+                            f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}){tag_roto_log}: "
                             f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
                             flush=True,
                         )
@@ -715,6 +773,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                         "precio": o["precio"],
                         "lista": o["lista"],
                         "descuento_pct": desc,
+                        "posible_link_roto": posible_roto,
                         "link": link,
                     })
 
