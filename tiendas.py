@@ -218,6 +218,63 @@ def _get_fravega_json(url, params=None, timeout=10):
     return None
 
 
+def formatear_para_x(mensaje_html: str) -> str:
+    """Convierte la alerta de Telegram en un texto limpio listo para copiar y pegar en @OfertasRealesAR."""
+    m_link = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>(?:Ver en|https?://)", mensaje_html, re.I)
+    link_final = html.unescape(m_link.group(1)) if m_link else ""
+
+    texto = re.sub(r"<[^>]+>", "", mensaje_html)
+    texto = html.unescape(texto)
+
+    lineas_limpias = []
+    for l in texto.splitlines():
+        ls = l.strip()
+        if not ls:
+            continue
+        if ls.startswith(("🔎 Chequear afuera:", "✅ Cumple:", "📈 Precio habitual", "🏆 El más bajo", "📂 ")):
+            continue
+        if ls.startswith("🔗 Ver en ") and link_final:
+            continue
+        if re.match(r"^https?://", ls) and not link_final:
+            link_final = ls
+            continue
+        lineas_limpias.append(ls)
+
+    cuerpo = "\n".join(lineas_limpias)
+    if link_final:
+        cuerpo += f"\n\n👉 {link_final}"
+
+    if len(cuerpo) > 275 and link_final:
+        margen = 275 - len(f"\n\n👉 {link_final}") - 3
+        if margen > 30:
+            cuerpo = "\n".join(lineas_limpias)[:margen].rstrip() + f"...\n\n👉 {link_final}"
+    return cuerpo
+
+
+def enviar_copia_x_telegram(mensaje_html: str):
+    """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
+    if not (token and chat_id):
+        return
+    texto_x = formatear_para_x(mensaje_html)
+    if not texto_x:
+        return
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            data={
+                "chat_id": chat_id,
+                "text": f"📋 <b>Listo para X:</b>\n<pre>{html.escape(texto_x)}</pre>",
+                "parse_mode": "HTML",
+                "disable_web_page_preview": True,
+            },
+            timeout=10,
+        )
+    except Exception:
+        pass
+
+
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
@@ -228,6 +285,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                 # 1) Intenta usando bot.enviar_telegram si acepta foto=
                 try:
                     enviar_telegram(mensaje, foto=foto)
+                    enviar_copia_x_telegram(mensaje)
                     return True
                 except TypeError:
                     pass
@@ -246,11 +304,13 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                     )
                     if r.status_code == 200:
                         print("Alerta enviada a Telegram (con foto)!", flush=True)
+                        enviar_copia_x_telegram(mensaje)
                         return True
                     print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
 
             # 3) Fallback sin foto
             enviar_telegram(mensaje)
+            enviar_copia_x_telegram(mensaje)
             return True
         except Exception as e:
             if i == intentos - 1:
