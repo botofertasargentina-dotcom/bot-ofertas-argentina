@@ -16,9 +16,17 @@ core.MINUTOS_MAXIMOS = 16
 core.MAX_COMP_POR_TIENDA = 60
 core.MAX_ALERTAS_POR_TIENDA = 10
 
-SEGUNDOS_RETAIL = 240   # 10 tiendas retail prioritarias
-SEGUNDOS_RESTO = 60     # supermercados y tiendas de marca
-HELADERA_MIN, HELADERA_MAX = 400_000, 1_000_000
+SEGUNDOS_RETAIL = 240
+SEGUNDOS_RESTO = 60
+
+# Reglas escalonadas de frío
+PRECIOS_FRIO = {
+    "nfi_300": {"label": "NO FROST INVERTER >=300L", "max": 1_000_000, "litros_min": 300},
+    "nfi_200": {"label": "NO FROST INVERTER >=200L", "max": 700_000, "litros_min": 200},
+    "comun_200": {"label": "HELADERA COMUN >=200L", "max": 500_000, "litros_min": 200},
+    "frigobar_40": {"label": "FRIGOBAR >=40L", "max": 200_000, "litros_min": 40},
+}
+
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
 TTL_HELADERA = 7 * 24 * 3600
@@ -54,10 +62,26 @@ def parchear_ticket_bajo():
     core.extraer_candidatos_oferta = filtrado
 
 
-def es_heladera_buscada(p):
+def extraer_litros(texto):
+    # Captura 2 o 3 dígitos seguidos de l / lt / lts / litros (ej. 45L, 90 lts, 340L)
+    m = re.search(r"\b([3-9]\d|[1-8]\d{2})\s*(?:l|lt|lts|litros)\b", texto)
+    return int(m.group(1)) if m else None
+
+
+def clasificar_frio(p):
+    """
+    Devuelve (categoria_key, litros) si el producto es elegible para alguna regla,
+    o (None, motivo_descarte).
+    """
     nombre = normalizar(p.get("productName", ""))
-    if "heladera" not in nombre or re.search(r"\b(cava|exhibidora|frigobar|repuesto|burlete|placa)\b", nombre):
-        return False
+    if re.search(r"\b(cava|exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda)\b", nombre):
+        return None, "no_coincide"
+
+    es_frigobar = "frigobar" in nombre or "mini bar" in nombre or "minibar" in nombre
+    es_heladera = "heladera" in nombre
+    if not es_frigobar and not es_heladera:
+        return None, "no_coincide"
+
     partes = [nombre]
     for clave in p.get("allSpecifications") or []:
         for valor in p.get(clave) or []:
@@ -67,7 +91,29 @@ def es_heladera_buscada(p):
             elif v.strip() != "no":
                 partes.append(f"{c} {v}" if "inverter" not in c else v)
     texto = " | ".join(partes)
-    return bool(re.search(r"no[\s-]?frost", texto)) and "inverter" in texto
+
+    litros = extraer_litros(nombre)
+    if litros is None:
+        litros = extraer_litros(texto)
+
+    if es_frigobar:
+        if litros is None or litros < PRECIOS_FRIO["frigobar_40"]["litros_min"]:
+            return None, "frigobar_chico_o_sin_litros"
+        return "frigobar_40", litros
+
+    # Es heladera
+    if litros is None or litros < 200:
+        return None, "heladera_chica_o_sin_litros"
+
+    es_no_frost = bool(re.search(r"no[\s-]?frost", texto))
+    es_inverter = "inverter" in texto
+
+    if es_no_frost and es_inverter:
+        if litros >= 300:
+            return "nfi_300", litros
+        return "nfi_200", litros
+
+    return "comun_200", litros
 
 
 def mejor_oferta(p):
@@ -89,86 +135,115 @@ def mejor_oferta(p):
     return mejor
 
 
-def traer_heladeras(tienda):
+def traer_frio(tienda):
     base = tienda["url"].rstrip("/")
     url = f"{base}/api/catalog_system/pub/products/search"
     productos, estado = [], []
+    vistos_ids = set()
+    busquedas = (("heladera", 300), ("frigobar", 100))
+
     with requests.Session() as s:
-        for filtro in (f"P:[{HELADERA_MIN} TO {HELADERA_MAX}]", None):
-            for desde in range(0, 500, 50):
-                params = {"ft": "heladera", "_from": desde, "_to": desde + 49}
-                if filtro:
-                    params["fq"] = filtro
+        for termino, tope in busquedas:
+            for desde in range(0, tope, 50):
+                params = {"ft": termino, "_from": desde, "_to": desde + 49}
                 try:
                     r = s.get(url, params=params, headers=HEADERS, timeout=10)
                     data = r.json() if r.status_code in (200, 206) else None
                 except (requests.RequestException, ValueError) as e:
-                    estado.append(type(e).__name__)
+                    estado.append(f"{termino}:{type(e).__name__}")
                     break
                 if not isinstance(data, list):
-                    estado.append(f"HTTP {r.status_code}")
+                    estado.append(f"{termino}:HTTP {r.status_code}")
                     break
-                productos += data
+                for p in data:
+                    pid = p.get("productId") or p.get("link")
+                    if pid not in vistos_ids:
+                        vistos_ids.add(pid)
+                        productos.append(p)
                 if len(data) < 50:
                     break
-            if productos:
-                break
     return tienda, productos, estado
 
 
 def escanear_heladeras_prioritarias(tiendas, vistos, dry_run=False):
-    print(f"\n🧊 === BARRIDO HELADERAS NO FROST INVERTER ({pesos(HELADERA_MIN)} - {pesos(HELADERA_MAX)}) ===", flush=True)
+    print(
+        "\n🧊 === BARRIDO FRIO "
+        "(NFI >=300L <=$1M | NFI >=200L <=$700k | Común >=200L <=$500k | Frigobar >=40L <=$200k) ===",
+        flush=True,
+    )
     total = 0
     with ThreadPoolExecutor(max_workers=8) as ex, requests.Session() as sesion:
-        for fut in as_completed([ex.submit(traer_heladeras, t) for t in tiendas]):
+        for fut in as_completed([ex.submit(traer_frio, t) for t in tiendas]):
             tienda, productos, estado = fut.result()
             motivos = Counter()
             for p in productos:
-                if not es_heladera_buscada(p):
-                    motivos["no_coincide"] += 1
+                cat, info = clasificar_frio(p)
+                if not cat:
+                    motivos[info] += 1
                     continue
+                litros = info
+                regla = PRECIOS_FRIO[cat]
+                precio_max = regla["max"]
+
                 o = mejor_oferta(p)
                 if not o:
                     motivos["sin_stock"] += 1
                     continue
-                if not HELADERA_MIN <= o["precio"] <= HELADERA_MAX:
-                    motivos["fuera_de_precio"] += 1
+                if o["precio"] > precio_max or o["precio"] <= 0:
+                    motivos[f"fuera_precio_{cat}"] += 1
                     continue
-                clave = f"heladera_directa::{p.get('link')}"
+
+                clave = f"frio_directo::{p.get('link')}"
                 previo = vistos.get(clave)
                 if isinstance(previo, dict) and o["precio"] > previo.get("precio", 0) * 0.97:
                     motivos["ya_avisada"] += 1
                     continue
+
                 if hasattr(core, "verificar_precio_y_stock_real"):
                     real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
-                    if not isinstance(real, (int, float)) or not (HELADERA_MIN <= real <= HELADERA_MAX):
+                    if not isinstance(real, (int, float)) or real <= 0 or real > precio_max:
                         motivos["checkout_no_confirma"] += 1
                         continue
                     o["precio"] = real
+
                 desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
                 extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
                 vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
+                nombre_p = p.get("productName", "")
+
                 if dry_run:
-                    print(f"   🧪 [DRY-RUN] {tienda['nombre']} | {pesos(o['precio'])}{extra} | {p.get('productName', '')[:60]}", flush=True)
+                    print(
+                        f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
+                        f"{litros}L | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
+                        flush=True,
+                    )
                     motivos["SIMULADA"] += 1
                     total += 1
                     continue
+
                 try:
                     core.enviar_telegram(
-                        f"🧊 <b>HELADERA TARGET ({html.escape(tienda['nombre'])})</b>\n"
-                        f"{html.escape(p.get('productName', ''))}\n"
+                        f"🧊 <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
+                        f"{html.escape(nombre_p)} ({litros}L)\n"
                         f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
                         f"🔗 {html.escape(p.get('link', ''))}"
+                    )
+                    print(
+                        f"   🧊 ENVIADA [{regla['label']}] ({tienda['nombre']}): "
+                        f"{nombre_p[:50]} | {litros}L | {pesos(o['precio'])}{extra}",
+                        flush=True,
                     )
                 except Exception as e:
                     motivos["error_telegram"] += 1
                     print(f"   ⚠️ Telegram: {e}", flush=True)
                     continue
+
                 vistos[clave] = {"exp": time.time() + TTL_HELADERA, "precio": o["precio"]}
                 motivos["ENVIADA"] += 1
                 total += 1
+
             print(f"   · {tienda['nombre']}: {len(productos)} prods | {dict(motivos)} {estado or ''}", flush=True)
-    print(f"🧊 === FIN: {total} enviadas ===\n", flush=True)
+    print(f"🧊 === FIN BARRIDO FRIO: {total} enviadas ===\n", flush=True)
     return total
 
 
@@ -197,7 +272,7 @@ def escanear_grupo(tiendas, segundos, c_exec, vistos, historial, turnos, resulta
 def main():
     parser = argparse.ArgumentParser(description="Scanner VTEX - Electro / Supermercados")
     parser.add_argument("--reset", action="store_true", help="Borra vistos e historial de Electro")
-    parser.add_argument("--dry-run", action="store_true", help="Simula heladeras sin enviar Telegram ni guardar archivos")
+    parser.add_argument("--dry-run", action="store_true", help="Simula barrido de frío sin enviar Telegram ni guardar archivos")
     args = parser.parse_args()
 
     parchear_ticket_bajo()
