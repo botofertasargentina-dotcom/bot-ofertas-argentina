@@ -1,30 +1,90 @@
 fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
-2026-12-24 23:48:17,CASTILLO_993,Castillo,electro,"Secarropa Drean QV 5.5  5,5 Kg",274821,0,0,sin_comparable
-2026-12-24 23:48:18,COPPEL_33832,Coppel,electro,Camisa Docha de Hotfix Negro Mujer,7999,0,0,sin_comparable
-2026-12-24 23:48:18,MAXIHOGAR_2002988,Maxihogar,electro,Cocina Escorial Candor s2 Black GL,392681,0,0,sin_comparable
-2026-12-24 23:48:19,CETROGAR_2266,Cetrogar,electro,Lavasecarropas Philco PHLS128-2TN 12/8kg 1400RPM CF plateado Inverter,1049999,1034999,3,caro_vs_min
-2026-12-24 23:48:19,NALDO_50202,Naldo,electro,Lavasecarropas Hisense 11/7Kg WD1I1141BW 1400RPM Blanco Inverter 11/7KG WD1I1141BW 14,899999,1506698,0,TARGET_sin_comp
-2026-12-24 23:48:20,CASTILLO_1616,Castillo,electro,Secarropa Koh-I-Noor C-765/2  6.5Kg Secarropa Koh-I-Noor C-765/2 - 6.5Kg,341044,0,0,sin_comparable
-2026-12-24 23:48:21,TOLEDO_17753,Toledo,electro,Cocina Eléctrica Kanji KJHEKB,629999,0,1,BUG_requiere_2comp
-2026-12-24 23:48:21,ONCITY_153055,On City,electro,Lavasecarropas Inverter Kanjihome 12Kg 8Kg Kjh-Wm12kd8wt01 Blanco,799999,1019999,0,TARGET_sin_comp
-2026-12-24 23:48:21,PARDO_103951,Pardo,electro,Lavasecarropas Philco PHLS128-2TN 12/8 Kg Inverter Titanium Grey Inox Philco PHLS128-,1009999,0,0,sin_comparable
-2026-12-24 23:48:21,MAXIHOGAR_2002490,Maxihogar,electro,Cocina ESCORIAL Candor s2 G.N.,392681,0,0,sin_comparable
-2026-12-24 23:48:22,COPPEL_33146,Coppel,electro,Morral Girls Attitude UK2545 Rosa Niña,5999,0,0,sin_comparable
-2026-12-24 23:48:23,CETROGAR_5609,Cetrogar,electro,Lavasecarropas Carga Frontal Ecoinverter 8 kg Gris Drean LSCDR0805SG0,1099999,0,0,sin_comparable
-2026-12-24 23:48:23,CASTILLO_4417,Castillo,electro,"LG Lavarropas carga frontal 6,5 KG WM65MVFS6 │ Negro │ Inverter Direct Drive │Steam",773049,0,0,sin_comparable
-2026-12-24 23:48:23,MAXIHOGAR_2003341,Maxihogar,electro,Cocina Escorial Master Negra 56 cm Gl,450406,0,0,sin_comparable
-2026-12-24 23:48:24,COPPEL_29475,Coppel,electro,Campera Refill 6219 Rosa Nena,9999,0,0,sin_comparable
-2026-12-24 23:48:25,NALDO_46528,Naldo,electro,Lavasecarropas Midea 8/6kg Mf200d80wb/W-A1 Blanco 1400rpm Inverter,949999,951539,2,caro_vs_min
-2026-12-24 23:48:25,PARDO_103958,Pardo,electro,Lavasecarropas Whirlpool Carga Frontal 11/8 Kg Inverter Dark Purple WNC11ASDNA,2260999,1719999,5,caro_vs_min
-2026-12-24 23:48:26,MAXIHOGAR_2004796,Maxihogar,electro,Cocina a Gas Escorial Master S2 BLlanca,450406,0,0,sin_comparable
-2026-12-24 23:48:26,CETROGAR_4110,Cetrogar,electro,Lavasecarropas Electrolux LSC11 10.5 kg/7 kg Inverter Gris,1146542,1146542,2,caro_vs_min
-2026-12-24 23:48:27,COPPEL_25329,Coppel,electro,Short de Baño Topper Super Slim Negro Hombre,8799,0,0,sin_comparable
-2026-12-24 23:48:27,CASTILLO_7496,Castillo,electro,Lavarropas TCL P111FL Inverter 11Kg  Gris,879578,0,0,sin_comparable
-2026-12-24 23:48:29,ONCITY_156845,On City,electro,Lavasecarropas Inverter Beko 8Kg 5Kg Bm5dft48437wbar Blanco,899999,1199999,0,TARGET_sin_comp
-2026-12-24 23:48:30,COPPEL_34238,Coppel,electro,Pañalera Baby Colors con Cambiador Verde bebé,5999,0,0,sin_comparable
-2026-12-24 23:48:30,CETROGAR_5753,Cetrogar,electro,Lavasecarropas Electrolux LSC11 10.5kg 7kg 1200RPM,1199999,1145860,3,caro_vs_min
-2026-12-24 23:48:31,MAXIHOGAR_2004439,Maxihogar,electro,Cocina Escorial Master Style MASST56N Multigas 56CM Negro,613462,0,0,sin_comparable
-2026-12-24 23:48:31,TOLEDO_26777,Toledo,electro,Parlante Aiwa Bluetooth 6500W AW-T604F,164799,0,1,BUG_requiere_2comp
-2026-12-24 23:48:32,NALDO_50508,Naldo,electro,Lavasecarropas Midea 8/6kg Mf200d80wb/Ta1 Titanio 1400rpm Inverter,989999,0,1,BUG_requiere_2comp
-2026-12-24 23:48:32,CASTILLO_7136,Castillo,electro,Lavarropas Midea MF200W80WB/T-A1 Inverter 8 Kg Titan,898523,0,0,sin_comparable
-2026-12-24 23:48:32,COPPEL_27662,Coppel,electro,Remera Nexport Amarillo Infanti,3999,0,0,sin_comparable
+2026-12-24 23:54:45,SPORTOTAL_9936,Sportotal,deportes,Zapatilla Reef Darren Hombre,29999,119990,0,SIN_COMP_FUERTE_75pct
+2026-12-24 23:54:46,PACOGARCÍA_123821,Paco García,deportes,Zapatillas Topper Tyler Moda Hombre,38700,19999,3,caro_vs_min
+2026-12-24 23:54:46,WOKER_51231,Woker,deportes,Zapatillas Asics Ex89 de Hombre,82999,19999,2,caro_vs_min
+2026-12-24 23:54:46,VALLEJOCALZADOS_4005,Vallejo Calzados,deportes,Zapatillas Avura Unisex Awesome Negra,19999,0,0,sin_comparable
+2026-12-24 23:54:47,NEWSPORT_38404,Newsport,deportes,Zapatillas John Foos 183 Relevance White Unisex,38639,19999,2,caro_vs_min
+2026-12-24 23:54:49,WOKER_51236,Woker,deportes,Zapatillas Asics Ex89 de Hombre,82999,19999,3,caro_vs_min
+2026-12-24 23:54:49,GRID_53563,Grid,deportes,ZAPATILLAS PUMA LA FRANCE RNR HOMBRE,124999,19999,1,caro_vs_1comp
+2026-12-24 23:54:49,VALLEJOCALZADOS_8647,Vallejo Calzados,deportes,Zapatillas Tres Corazones Mujer Urbana,19999,0,0,sin_comparable
+2026-12-24 23:54:49,SPORTING_72288,Sporting,deportes,Zapatillas Urbanas Asics Japan S U Unisex,73999,19999,1,caro_vs_1comp
+2026-12-24 23:54:50,PACOGARCÍA_127024,Paco García,deportes,Zapatillas Topper Enforcer Moda Ngo Unisex,45999,0,1,BUG_requiere_2comp
+2026-12-24 23:54:51,SPORTOTAL_15607,Sportotal,deportes,Zapatillas Dc Hombre Versatile Rs Negra,79999,0,0,sin_comparable
+2026-12-24 23:54:51,NEWSPORT_56018,Newsport,deportes,Zapatillas Under Armour Running Velociti Elite 2 Unisex,139999,32999,1,caro_vs_1comp
+2026-12-24 23:54:52,WOKER_49474,Woker,deportes,Zapatillas Hush Puppies Sira De Mujer,81599,0,0,sin_comparable
+2026-12-24 23:54:52,VALLEJOCALZADOS_8105,Vallejo Calzados,deportes,Zapatillas South 1 Mujer Mody Negra,29999,0,0,sin_comparable
+2026-12-24 23:54:53,SPORTOTAL_21386,Sportotal,deportes,Zapatillas 47 Street Grubby,29999,0,0,sin_comparable
+2026-12-24 23:54:53,PACOGARCÍA_129532,Paco García,deportes,Zapatillas Topper Hyde 2 Max Plataform Moda Rjo/Bco Mujer,42300,19999,2,caro_vs_min
+2026-12-24 23:54:53,GRID_55837,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR AIR FORCE 1 RETRO HOMBRE,149999,0,1,BUG_requiere_2comp
+2026-12-24 23:54:55,VALLEJOCALZADOS_8104,Vallejo Calzados,deportes,Zapatillas South 1 Mujer Mody Blanca,29999,0,0,sin_comparable
+2026-12-24 23:54:55,SPORTING_72405,Sporting,deportes,Zapatillas Urbanas Asics Japan S Unisex,73999,19999,1,caro_vs_1comp
+2026-12-24 23:54:55,WOKER_51245,Woker,deportes,Zapatillas Asics Japan S U Unisex,73999,19999,1,caro_vs_1comp
+2026-12-24 23:54:56,SPORTOTAL_25570,Sportotal,deportes,Zapatillas Dc Hombre Ascend,79999,0,0,sin_comparable
+2026-12-24 23:54:56,NEWSPORT_52749,Newsport,deportes,Zapatillas Under Armour Running Velociti Elite 2 Unisex,139999,32999,1,caro_vs_1comp
+2026-12-24 23:54:57,PACOGARCÍA_129763,Paco García,deportes,Zapatillas Topper Rail Hi Pesqueira Rsa/Bge Moda Nena,32400,19999,2,caro_vs_min
+2026-12-24 23:54:58,VALLEJOCALZADOS_8367,Vallejo Calzados,deportes,Zapatillas Hombre Bola Uno Trekking,24999,0,0,sin_comparable
+2026-12-24 23:54:58,SPORTOTAL_25572,Sportotal,deportes,Zapatillas Dc Hombre Ascend,79999,0,0,sin_comparable
+2026-12-24 23:54:59,GRID_52764,Grid,deportes,ZAPATILLAS AIR JORDAN 1 RETRO LOW HOMBRE,179999,0,1,BUG_requiere_2comp
+2026-12-24 23:54:59,WOKER_51235,Woker,deportes,Zapatillas Asics Japan S Unisex,73999,19999,1,caro_vs_1comp
+2026-12-24 23:54:59,SPORTLINE_2089815,Sportline,deportes,Zapatillas Topper Akron 2Mil Unisex,40000,19999,2,caro_vs_min
+2026-12-24 23:54:59,PACOGARCÍA_129762,Paco García,deportes,Zapatillas Topper Rail Hi X Pesqueira Moda Nena,32400,19999,2,caro_vs_min
+2026-12-24 23:55:00,SPORTING_72411,Sporting,deportes,Zapatillas Hockey Asics Gel-Peake 2 Unisex,92999,19999,1,caro_vs_1comp
+2026-12-24 23:55:00,NEWSPORT_43686,Newsport,deportes,Zapatillas Adidas Originals Stan Smith B-side Mujer,74499,19999,1,caro_vs_1comp
+2026-12-24 23:55:00,SPORTOTAL_24825,Sportotal,deportes,Zapatillas Dc Ascend,79999,0,0,sin_comparable
+2026-12-24 23:55:01,VALLEJOCALZADOS_5394,Vallejo Calzados,deportes,Zapatillas Savage Mujer Arno Plataforma,19999,0,0,sin_comparable
+2026-12-24 23:55:03,SPORTING_59480,Sporting,deportes,Zapatillas Hockey adidas Fabela Zone de Mujer,124999,19999,2,caro_vs_min
+2026-12-24 23:55:03,GRID_49870,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR AIR FORCE 1 '07 LV8 HOMBRE,159999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:04,SPORTOTAL_19960,Sportotal,deportes,Zapatillas Dc Hombre Versatile Rs Negra,79999,0,0,sin_comparable
+2026-12-24 23:55:04,WOKER_51237,Woker,deportes,Zapatillas Asics Skyhand OG Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:04,VALLEJOCALZADOS_1092,Vallejo Calzados,deportes,Zapatillas Lorena Bs As Mujer,19999,0,0,sin_comparable
+2026-12-24 23:55:04,SPORTLINE_2083316,Sportline,deportes,Zapatillas Topper Neural Run Hombre,40000,0,1,BUG_requiere_2comp
+2026-12-24 23:55:04,PACOGARCÍA_131690,Paco García,deportes,Zapatillas Nike Interact Run Running Hombre,90900,19999,1,caro_vs_1comp
+2026-12-24 23:55:06,NEWSPORT_52582,Newsport,deportes,Zapatillas Joma Voley Impulse 2402 Hombre,79949,0,1,BUG_requiere_2comp
+2026-12-24 23:55:06,SPORTLINE_2072838,Sportline,deportes,Zapatillas Topper Temple Unisex,40000,0,0,sin_comparable
+2026-12-24 23:55:06,SPORTING_72398,Sporting,deportes,Zapatillas Urbanas Asics Skyhand Og U Unisex,110999,19999,2,caro_vs_min
+2026-12-24 23:55:07,SPORTOTAL_18990,Sportotal,deportes,Zapatillas Dc Hombre Versatile Rs Verde,79999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:07,WOKER_51233,Woker,deportes,Zapatillas Asics Skyhand Og Unisex,110999,19999,2,caro_vs_min
+2026-12-24 23:55:07,VALLEJOCALZADOS_14147,Vallejo Calzados,deportes,Zapatillas Dc Hombre Versatile Rs Verde,79999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:08,PACOGARCÍA_125277,Paco García,deportes,Zapatillas Under Armour Spawn 3 Lam Fca Básquet Hombre,96300,0,0,sin_comparable
+2026-12-24 23:55:09,SPORTLINE_2074186,Sportline,deportes,Zapatillas Topper Rug Hombre,40000,0,0,sin_comparable
+2026-12-24 23:55:09,GRID_48322,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR AIR FORCE 1 '07 MUJER,159999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:10,VALLEJOCALZADOS_9100,Vallejo Calzados,deportes,Zapatilla Gummi Mujer Fly,29999,0,0,sin_comparable
+2026-12-24 23:55:10,SPORTOTAL_17915,Sportotal,deportes,Zapatillas Dc Hombre Versatile Rs Negra,79999,0,0,sin_comparable
+2026-12-24 23:55:10,WOKER_51238,Woker,deportes,Zapatillas Asics Skyhand Og U Unisex,110999,19999,2,caro_vs_min
+2026-12-24 23:55:12,SPORTLINE_2075553,Sportline,deportes,Zapatillas Topper Vr Speed 2 Mujer,40000,0,0,sin_comparable
+2026-12-24 23:55:12,NEWSPORT_58439,Newsport,deportes,Zapatillas Under Armour Running Infinite Pro Anywhere Hombre,94999,19999,1,caro_vs_1comp
+2026-12-24 23:55:12,SPORTING_72275,Sporting,deportes,Zapatillas Urbanas Asics Skyhand Og U Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:13,SPORTOTAL_12062,Sportotal,deportes,Zapatillas Reef Mujer Bhaus Negras Con Plataforma,44999,0,0,sin_comparable
+2026-12-24 23:55:13,VALLEJOCALZADOS_4887,Vallejo Calzados,deportes,Zapatillas Ringo Hombre Extreme Negra,69999,0,0,sin_comparable
+2026-12-24 23:55:13,PACOGARCÍA_132639,Paco García,deportes,Zapatillas Topper Bangle Moda Hombre,49999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:13,GRID_53772,Grid,deportes,ZAPATILLAS PUMA LA FRANC HOMBRE,139999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:15,NEWSPORT_52002,Newsport,deportes,Zapatillas Under Armour Running Infinite Pro Mujer,94999,19999,2,caro_vs_min
+2026-12-24 23:55:15,WOKER_51243,Woker,deportes,Zapatillas Asics Skyhand Og U Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:16,VALLEJOCALZADOS_3548,Vallejo Calzados,deportes,Zapatillas Botitas John Foos 183 Every Black,40999,0,0,sin_comparable
+2026-12-24 23:55:16,SPORTOTAL_17341,Sportotal,deportes,Zapatillas Dc Hombre Stag Rs Negra,79999,0,0,sin_comparable
+2026-12-24 23:55:16,PACOGARCÍA_127932,Paco García,deportes,Zapatillas Topper Profesional Moda Unisex,36000,19999,3,caro_vs_min
+2026-12-24 23:55:16,SPORTING_72265,Sporting,deportes,Zapatillas Urbanas Asics Skyhand OG Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:17,SPORTLINE_2081587,Sportline,deportes,Zapatillas Topper Temple Plataforma Mujer,40000,0,1,BUG_requiere_2comp
+2026-12-24 23:55:19,SPORTLINE_2077354,Sportline,deportes,Zapatillas Topper Temple Cs Unisex,40000,0,0,sin_comparable
+2026-12-24 23:55:20,VALLEJOCALZADOS_13450,Vallejo Calzados,deportes,Zapatillas Dc Hombre Syntax Rs Blanca,79999,0,0,sin_comparable
+2026-12-24 23:55:20,GRID_53251,Grid,deportes,ZAPATILLAS PUMA ALL-PRO NITRO 2 SHOWTIME UNISEX,149999,0,1,BUG_requiere_2comp
+2026-12-24 23:55:21,PACOGARCÍA_133954,Paco García,deportes,Zapatillas Topper Akron Moda Bge/Nja Hombre,45999,19999,2,caro_vs_min
+2026-12-24 23:55:21,SPORTOTAL_18325,Sportotal,deportes,Zapatillas Dc Hombre Syntax Rs Negra,79999,0,0,sin_comparable
+2026-12-24 23:55:21,NEWSPORT_64396,Newsport,deportes,Zapatillas Under Armour Sola Unisex,99999,19999,1,caro_vs_1comp
+2026-12-24 23:55:21,WOKER_51240,Woker,deportes,Zapatillas Asics Skyhand Og U Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:22,SPORTING_72264,Sporting,deportes,Zapatillas Urbanas Asics Skyhand OG Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:24,VALLEJOCALZADOS_5807,Vallejo Calzados,deportes,Zapatillas Topper Unisex Rail Stone Grise,24999,0,0,sin_comparable
+2026-12-24 23:55:24,PACOGARCÍA_85837,Paco García,deportes,Zapatillas Topper Profesional Moda Hombre,40500,19999,3,caro_vs_min
+2026-12-24 23:55:24,SPORTOTAL_16047,Sportotal,deportes,Zapatillas Dc Hombre Stag Rs Gri,79999,0,0,sin_comparable
+2026-12-24 23:55:24,SPORTLINE_2088048,Sportline,deportes,Zapatillas Topper Bangle Mujer,40000,0,1,BUG_requiere_2comp
+2026-12-24 23:55:24,NEWSPORT_65213,Newsport,deportes,Zapatillas Under Armour Running Infinite Pro Cool Down Mujer,104999,19999,2,caro_vs_min
+2026-12-24 23:55:26,VALLEJOCALZADOS_9571,Vallejo Calzados,deportes,Zapatillas Popys Mujer Urbana,19999,0,0,sin_comparable
+2026-12-24 23:55:29,WOKER_51239,Woker,deportes,Zapatillas Asics Skyhand Og U Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:29,PACOGARCÍA_129491,Paco García,deportes,Zapatillas Topper Temple Cs Moda Ngo Unisex,45000,19999,3,caro_vs_min
+2026-12-24 23:55:29,SPORTOTAL_15071,Sportotal,deportes,Zapatillas Dc Hombre Stag Rs Negra,79999,0,0,sin_comparable
+2026-12-24 23:55:29,SPORTING_72407,Sporting,deportes,Zapatillas Urbanas Asics Skyhand Og U Unisex,110999,19999,1,caro_vs_1comp
+2026-12-24 23:55:30,SPORTLINE_2086556,Sportline,deportes,Zapatillas Topper Angle Mujer,40000,0,1,BUG_requiere_2comp
+2026-12-24 23:55:30,VALLEJOCALZADOS_6603,Vallejo Calzados,deportes,Zapatillas Popy's Mujer Urbanas Blancas Con Plataforma,19999,0,0,sin_comparable
+2026-12-24 23:55:31,NEWSPORT_70751,Newsport,deportes,Zapatillas Under Armour Basquet Curry 4 Low Flotro Unisex,114999,19999,1,caro_vs_1comp
+2026-12-24 23:55:32,SPORTOTAL_22388,Sportotal,deportes,Zapatillas Dc Hombre Pensford Ss Le,79999,0,0,sin_comparable
+2026-12-24 23:55:32,PACOGARCÍA_134000,Paco García,deportes,Zapatillas Nike Gamma Force Moda Mujer,105300,19999,2,caro_vs_min
