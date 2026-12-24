@@ -32,7 +32,7 @@ except Exception:
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
 DESCUENTO_MIN_SIN_COMP_ELECTRO = 55   # Sin comparable en retail electro: exige >=55% OFF real
-DESCUENTO_MIN_LISTA_INFLADA = 65      # Marcas/tiendas con lista inflada (Liliana, Las Margaritas, etc.): >=65% OFF sin comp
+DESCUENTO_MIN_LISTA_INFLADA = 75      # Marcas/tiendas con lista inflada (Liliana, Las Margaritas, etc.): >=75% OFF sin comp
 DESCUENTO_MAXIMO = 93                 # Hasta 93% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 65    # Gorras, medias, remeras, blusas, accesorios: mínimo 65% OFF
 DESCUENTO_MIN_CALZADO_BOTINES = 60    # Botines: mínimo 60% OFF
@@ -219,15 +219,38 @@ def _get_fravega_json(url, params=None, timeout=10):
 
 
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
+    token = os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
+
     for i in range(intentos):
         try:
             if foto:
+                # 1) Intenta usando bot.enviar_telegram si acepta foto=
                 try:
                     enviar_telegram(mensaje, foto=foto)
+                    return True
                 except TypeError:
-                    enviar_telegram(mensaje)
-            else:
-                enviar_telegram(mensaje)
+                    pass
+
+                # 2) Fallback directo a Telegram API (sendPhoto) igual que tiendas_electro.py
+                if token and chat_id:
+                    r = requests.post(
+                        f"https://api.telegram.org/bot{token}/sendPhoto",
+                        data={
+                            "chat_id": chat_id,
+                            "photo": foto,
+                            "caption": mensaje,
+                            "parse_mode": "HTML",
+                        },
+                        timeout=15,
+                    )
+                    if r.status_code == 200:
+                        print("Alerta enviada a Telegram (con foto)!", flush=True)
+                        return True
+                    print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
+
+            # 3) Fallback sin foto
+            enviar_telegram(mensaje)
             return True
         except Exception as e:
             if i == intentos - 1:
