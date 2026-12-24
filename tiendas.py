@@ -530,7 +530,7 @@ MARCAS_TABLET_TOP = (
 )
 
 TIENDAS_VTEX = [
-    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": True},
+    {"nombre": "Frávega", "url": "https://www.fravega.com", "grupo": "fravega", "rubro": "electro", "escanear": False},
     {"nombre": "Cetrogar", "url": "https://www.cetrogar.com.ar", "grupo": "cetrogar", "rubro": "electro", "escanear": True},
     {"nombre": "Naldo", "url": "https://www.naldo.com.ar", "grupo": "naldo", "rubro": "electro", "escanear": True},
     {"nombre": "On City", "url": "https://www.oncity.com", "grupo": "oncity", "rubro": "electro", "escanear": True},
