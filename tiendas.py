@@ -268,7 +268,10 @@ def formatear_para_x(mensaje_html: str) -> str:
                 ls = f"🔥 Oferta en {m_tienda.group(1).strip()}"
             else:
                 continue
-        # 2. Encabezados de VTEX / HardGamers -> "🔥 Oferta en <Tienda>"
+        # 2. Encabezado de tiendas_resto.py: "👟 [ZAPA TOP -60%] Under Armour" -> "🔥 Oferta en Under Armour"
+        elif re.match(r"^(?:👟|👕|🧥|🩳|🎒|⚽|🏃)\s+\[[^\]]+\]\s+", ls):
+            ls = re.sub(r"^(?:👟|👕|🧥|🩳|🎒|⚽|🏃)\s+\[[^\]]+\]\s+", "🔥 Oferta en ", ls).strip()
+        # 3. Encabezados de VTEX / HardGamers -> "🔥 Oferta en <Tienda>"
         elif ls.startswith("🎯 Precio objetivo en "):
             ls = re.sub(r"^🎯 Precio objetivo en\s+", "🔥 Oferta en ", ls)
             ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
@@ -279,35 +282,37 @@ def formatear_para_x(mensaje_html: str) -> str:
             else:
                 continue
 
-        # Guardar lista tienda para juntarla con 💰 Precio (igual que electro)
+        # Guardar lista tienda para juntarla con 💰 Precio
         if ls.startswith("💸 Lista tienda:"):
             m_lp = re.search(r"\$[\d\.,]+", ls)
             if m_lp:
                 lista_precio = m_lp.group(0)
             continue
 
-        # Guardar talle para pegarlo al título
-        if ls.startswith("📏"):
-            talle = re.sub(r"^📏\s*Talles?\s+en\s+stock:\s*", "", ls, flags=re.I)
+        # Guardar talle (soporta "📏 Talles en stock: ..." y "Talles: ...")
+        if ls.startswith("📏") or re.match(r"^Talles?:\s*", ls, re.I):
+            talle = re.sub(r"^(?:📏\s*)?Talles?(?:\s+en\s+stock)?:\s*", "", ls, flags=re.I)
             talle = re.sub(r"\s*\(único talle\)", "", talle, flags=re.I).strip()
             continue
 
-        # Limpiar prefijos de VTEX para dejarlos igual que electro
+        # Limpiar prefijos y unificar 💰
         if ls.startswith("📦 "):
             ls = ls.replace("📦 ", "", 1).strip()
         elif ls.startswith("💰 Precio:"):
             ls = ls.replace("💰 Precio:", "💰", 1).strip()
+        elif re.match(r"^\$[\d\.,]+", ls):
+            ls = f"💰 {ls}"
         elif ls.startswith("💳 Financiación: hasta "):
             ls = ls.replace("💳 Financiación: hasta ", "💳 Hasta ", 1).strip()
 
         lineas_limpias.append(ls)
 
-    # Pegar talle al título si existía (en VTEX el título es la línea 1, justo después de 🔥 Oferta en ...)
+    # Pegar talle al título si existía
     if talle and len(lineas_limpias) >= 2:
         suf = f" (talle {talle})" if "," not in talle else f" (talles {talle})"
         lineas_limpias[1] = lineas_limpias[1] + suf
 
-    # Si había lista_precio en VTEX, agregar "(lista $X, -Y%)" a la línea de 💰
+    # Si había lista_precio aparte, agregar "(lista $X, -Y%)" a la línea de 💰
     if lista_precio:
         for i, ls in enumerate(lineas_limpias):
             if ls.startswith("💰") and "(lista " not in ls:
