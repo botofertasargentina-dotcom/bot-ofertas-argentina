@@ -219,7 +219,7 @@ def _get_fravega_json(url, params=None, timeout=10):
 
 
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
-    token = os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
+    token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
 
     for i in range(intentos):
