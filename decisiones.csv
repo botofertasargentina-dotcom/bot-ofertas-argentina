@@ -1,93 +1,52 @@
 fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
-2026-12-24 23:43:37,CASTILLO_993,Castillo,electro,"Secarropa Drean QV 5.5  5,5 Kg",274821,0,0,sin_comparable
-2026-12-24 23:43:37,COPPEL_33832,Coppel,electro,Camisa Docha de Hotfix Negro Mujer,7999,0,0,sin_comparable
-2026-12-24 23:43:37,MAXIHOGAR_2002988,Maxihogar,electro,Cocina Escorial Candor s2 Black GL,392681,0,0,sin_comparable
-2026-12-24 23:43:38,NALDO_50202,Naldo,electro,Lavasecarropas Hisense 11/7Kg WD1I1141BW 1400RPM Blanco Inverter 11/7KG WD1I1141BW 14,899999,1506698,0,TARGET_sin_comp
-2026-12-24 23:43:38,CETROGAR_2266,Cetrogar,electro,Lavasecarropas Philco PHLS128-2TN 12/8kg 1400RPM CF plateado Inverter,1049999,1034999,3,caro_vs_min
-2026-12-24 23:43:39,CASTILLO_1616,Castillo,electro,Secarropa Koh-I-Noor C-765/2  6.5Kg Secarropa Koh-I-Noor C-765/2 - 6.5Kg,341044,0,0,sin_comparable
-2026-12-24 23:43:40,TOLEDO_17753,Toledo,electro,Cocina Eléctrica Kanji KJHEKB,629999,0,1,BUG_requiere_2comp
-2026-12-24 23:43:40,COPPEL_33146,Coppel,electro,Morral Girls Attitude UK2545 Rosa Niña,5999,0,0,sin_comparable
-2026-12-24 23:43:41,ONCITY_153055,On City,electro,Lavasecarropas Inverter Kanjihome 12Kg 8Kg Kjh-Wm12kd8wt01 Blanco,799999,1019999,0,TARGET_sin_comp
-2026-12-24 23:43:42,MAXIHOGAR_2002490,Maxihogar,electro,Cocina ESCORIAL Candor s2 G.N.,392681,0,0,sin_comparable
-2026-12-24 23:43:42,CETROGAR_5609,Cetrogar,electro,Lavasecarropas Carga Frontal Ecoinverter 8 kg Gris Drean LSCDR0805SG0,1099999,0,0,sin_comparable
-2026-12-24 23:43:42,PARDO_103951,Pardo,electro,Lavasecarropas Philco PHLS128-2TN 12/8 Kg Inverter Titanium Grey Inox Philco PHLS128-,1009999,0,0,sin_comparable
-2026-12-24 23:43:43,COPPEL_29475,Coppel,electro,Campera Refill 6219 Rosa Nena,9999,0,0,sin_comparable
-2026-12-24 23:43:43,MAXIHOGAR_2003341,Maxihogar,electro,Cocina Escorial Master Negra 56 cm Gl,450406,0,0,sin_comparable
-2026-12-24 23:43:44,NALDO_46528,Naldo,electro,Lavasecarropas Midea 8/6kg Mf200d80wb/W-A1 Blanco 1400rpm Inverter,949999,951539,2,caro_vs_min
-2026-12-24 23:43:44,CASTILLO_4417,Castillo,electro,"LG Lavarropas carga frontal 6,5 KG WM65MVFS6 │ Negro │ Inverter Direct Drive │Steam",773049,0,0,sin_comparable
-2026-12-24 23:43:45,COPPEL_25329,Coppel,electro,Short de Baño Topper Super Slim Negro Hombre,8799,0,0,sin_comparable
-2026-12-24 23:43:46,CETROGAR_4110,Cetrogar,electro,Lavasecarropas Electrolux LSC11 10.5 kg/7 kg Inverter Gris,1146542,1146542,2,caro_vs_min
-2026-12-24 23:43:46,PARDO_103958,Pardo,electro,Lavasecarropas Whirlpool Carga Frontal 11/8 Kg Inverter Dark Purple WNC11ASDNA,2260999,1719999,5,caro_vs_min
-2026-12-24 23:43:47,MAXIHOGAR_2004796,Maxihogar,electro,Cocina a Gas Escorial Master S2 BLlanca,450406,0,0,sin_comparable
-2026-12-24 23:43:48,CASTILLO_7496,Castillo,electro,Lavarropas TCL P111FL Inverter 11Kg  Gris,879578,0,0,sin_comparable
-2026-12-24 23:43:48,ONCITY_156845,On City,electro,Lavasecarropas Inverter Beko 8Kg 5Kg Bm5dft48437wbar Blanco,899999,1199999,0,TARGET_sin_comp
-2026-12-24 23:43:48,COPPEL_34238,Coppel,electro,Pañalera Baby Colors con Cambiador Verde bebé,5999,0,0,sin_comparable
-2026-12-24 23:43:49,CETROGAR_5753,Cetrogar,electro,Lavasecarropas Electrolux LSC11 10.5kg 7kg 1200RPM,1199999,1145860,3,caro_vs_min
-2026-12-24 23:43:49,NALDO_50508,Naldo,electro,Lavasecarropas Midea 8/6kg Mf200d80wb/Ta1 Titanio 1400rpm Inverter,989999,0,1,BUG_requiere_2comp
-2026-12-24 23:43:50,MAXIHOGAR_2004439,Maxihogar,electro,Cocina Escorial Master Style MASST56N Multigas 56CM Negro,613462,0,0,sin_comparable
-2026-12-24 23:43:50,COPPEL_27662,Coppel,electro,Remera Nexport Amarillo Infanti,3999,0,0,sin_comparable
-2026-12-24 23:43:51,TOLEDO_26777,Toledo,electro,Parlante Aiwa Bluetooth 6500W AW-T604F,164799,0,1,BUG_requiere_2comp
-2026-12-24 23:43:52,PARDO_102227,Pardo,electro,"Lavasecarropas Samsung 9,5kg con Ecobubble WD4000T Blanco",2999999,0,1,BUG_requiere_2comp
-2026-12-24 23:43:52,CASTILLO_7136,Castillo,electro,Lavarropas Midea MF200W80WB/T-A1 Inverter 8 Kg Titan,898523,0,0,sin_comparable
-2026-12-24 23:43:52,CETROGAR_1317,Cetrogar,electro,Lavasecarropas Drean LSCDR0805SG0 8/5kg 1400RPM Inverter,1199999,1169999,2,caro_vs_min
-2026-12-24 23:43:54,MAXIHOGAR_2005069,Maxihogar,electro,Cocina A Gas Volcan 87665Vm Grafito Inoxidable C/Encendido C/Luz Horno 550Mm,642186,0,0,sin_comparable
-2026-12-24 23:43:54,COPPEL_36106,Coppel,electro,Pantalón Docha Sastrero Checo Mujer,9999,0,0,sin_comparable
-2026-12-24 23:43:54,NALDO_45810,Naldo,electro,Lavasecarropas TCL 10kg/6kg C2210wdg 1200rpm Gris Inverter,1034999,1049999,3,caro_vs_min
-2026-12-24 23:43:56,CASTILLO_5332,Castillo,electro,"LG Lavarropas carga superior 10,5 KG │ WT11MVTB│ Negro │ Smart Inverter Motor │ Smart",1129099,0,0,sin_comparable
-2026-12-24 23:43:56,MAXIHOGAR_2004201,Maxihogar,electro,Campana de Cocina Ecoclima Cristal Recto 600,664123,0,0,sin_comparable
-2026-12-24 23:43:56,ONCITY_77655,On City,electro,Lavasecarropas Smartlife SL-WDI11581400W Inverter 11.5KG,1112649,0,1,BUG_requiere_2comp
-2026-12-24 23:43:57,CETROGAR_3476,Cetrogar,electro,Lavasecarropas Codini BIAFB10014B 10/7 kg 1400 RPM Blanco,1199999,0,0,sin_comparable
-2026-12-24 23:43:57,TOLEDO_25880,Toledo,electro,Auricular Vincha Aiwa Bluetooth AVA-BT301N Negro,47990,0,1,BUG_requiere_2comp
-2026-12-24 23:43:57,COPPEL_25328,Coppel,electro,Short de Baño Topper Super Slim Rosa Hombre,9899,0,0,sin_comparable
-2026-12-24 23:43:59,PARDO_104977,Pardo,electro,"Cuchillo de Cocina Polywood de Acero Inoxidable y Mango Rojo de 7"" Cuchillo de cocina",20179,0,1,BUG_requiere_2comp
-2026-12-24 23:44:00,COPPEL_27653,Coppel,electro,Top Atomik Bend Bordo Mujer,12999,0,0,sin_comparable
-2026-12-24 23:44:01,CASTILLO_6963,Castillo,electro,Lavasecarropas Candy ROW41494DWMRT-12 14 /9 kg Inverter Gris,1352094,0,0,sin_comparable
-2026-12-24 23:44:01,CETROGAR_3045,Cetrogar,electro,Lavasecarropas Frontal Electrolux EWD08B Inverter 8 kg Lavasecarropas Frontal Electro,1204574,1204574,2,caro_vs_min
-2026-12-24 23:44:01,NALDO_42532,Naldo,electro,Lavasecarropas Midea 12/8kg Mf-200d120b Silver 1400rpm Inverter,1099999,0,1,BUG_requiere_2comp
-2026-12-24 23:44:01,MAXIHOGAR_2003832,Maxihogar,electro,Cocina Escorial Master Style MASST56I Multigas 56CM Inoxidable,692346,0,0,sin_comparable
-2026-12-24 23:44:03,ONCITY_54748,On City,electro,Lavasecarropas Inverter Midea 8Kg 6Kg Mf200d80wb/T-A1 Titanium,1116999,0,1,BUG_requiere_2comp
-2026-12-24 23:44:04,TOLEDO_21955,Toledo,electro,"TV Smart Samsung 43"" Crystal UHD",719200,0,1,BUG_requiere_2comp
-2026-12-24 23:44:05,CASTILLO_4766,Castillo,electro,Lavasecarropas Drean LSCDR1208SG0 12/8kg  Inverter Gris,1512303,0,0,sin_comparable
-2026-12-24 23:44:05,COPPEL_29479,Coppel,electro,Gorro Girls Attitude AW24TB Rosa Nena,3599,0,0,sin_comparable
-2026-12-24 23:44:06,PARDO_103646,Pardo,electro,"Cuchillo de Cocina Polywood de Acero Inoxidable y Mango Rojo de 8"" Cuchillo de cocina",21549,0,1,BUG_requiere_2comp
-2026-12-24 23:44:06,CETROGAR_2090,Cetrogar,electro,Lavasecarropas TCL C2210WDG 10/6K 1200RPM PL Inverter,1219999,1034999,3,caro_vs_min
-2026-12-24 23:44:06,NALDO_51059,Naldo,electro,Lavasecarropas Smartlife 11.5kg/8kg Sl-Wdi11581400g 1400rpm Inv G,1204999,1161099,2,caro_vs_min
-2026-12-24 23:44:06,MAXIHOGAR_2006964,Maxihogar,electro,Cocina múltiple Danda Siena C872C 4 hornallas plancha y carlitera,768038,0,0,sin_comparable
-2026-12-24 23:44:07,ONCITY_148631,On City,electro,"Lavasecarropas Frontal Electrolux 10,5kg/7kg Gris Inverter Lavado Inteligente LSC11",1146542,1146542,2,caro_vs_min
-2026-12-24 23:44:09,COPPEL_36104,Coppel,electro,Pantalón Docha Símil Lino Cargo Tostado Mujer,11999,0,0,sin_comparable
-2026-12-24 23:44:10,PARDO_113591,Pardo,electro,Mandolina Cocina Profesional Cortador Rayador Verduras,21779,0,0,sin_comparable
-2026-12-24 23:44:10,CASTILLO_4993,Castillo,electro,LG Lavasecarropas carga frontal 13/8 kg  WD13BVC2S6C │ Inverter Direct Drive │ AI DD ,1825899,0,0,sin_comparable
-2026-12-24 23:44:10,CETROGAR_9413,Cetrogar,electro,Lavasecarropas Carga Frontal BGH Inverter Direct Drive 11 kg Lavado y 8 kg Secado Sil,1309999,1199999,2,caro_vs_min
-2026-12-24 23:44:10,TOLEDO_17552,Toledo,electro,Parlante Bluetooth Portátil Aiwa T600DSN Negro,279990,0,1,BUG_requiere_2comp
-2026-12-24 23:44:11,NALDO_44163,Naldo,electro,Lavasecarropas Drean 8/5kg Lscdr08005sg0 1400rpm Gris,1249999,1169999,2,caro_vs_min
-2026-12-24 23:44:11,ONCITY_77671,On City,electro,Lavasecarropas Smartlife SL-WDI11581400G Inverter 11.5Kg Gri,1161099,1204999,2,caro_vs_min
-2026-12-24 23:44:11,MAXIHOGAR_2006328,Maxihogar,electro,Cocina Orbis 948AC4M Acero Inoxidable,796311,0,0,sin_comparable
-2026-12-24 23:44:12,COPPEL_28141,Coppel,electro,Short Atomik Biker Sprint Gris Oscuro Hombre,15999,0,0,sin_comparable
-2026-12-24 23:44:14,CASTILLO_4984,Castillo,electro,LG Lavasecarropas 15/8KG│WD15EGNTSPG │AIDD™│Inverter Direct Drive™│Steam,1899999,0,0,sin_comparable
-2026-12-24 23:44:15,COPPEL_32257,Coppel,electro,Short De Baño Nexport Rojo Hombre,6499,0,0,sin_comparable
-2026-12-24 23:44:15,CETROGAR_4539,Cetrogar,electro,Lavasecarropas LG WD15EGNTSPG 15/8K 900RPM con Wifi Inverter,1999999,1799999,2,caro_vs_min
-2026-12-24 23:44:16,MAXIHOGAR_2007058,Maxihogar,electro,Cocina Danda C870C Siena 6 hornallas acero inoxidable 87 cm,798644,0,0,sin_comparable
-2026-12-24 23:44:16,ONCITY_155649,On City,electro,Lavasecarropas Inverter Electrolux 10.5Kg 7Kg Lsc11 Gris Onix,1199999,1145860,3,caro_vs_min
-2026-12-24 23:44:16,PARDO_103735,Pardo,electro,Asadera para Pizza Service de Acero Inoxidable 35cm,32909,0,1,BUG_requiere_2comp
-2026-12-24 23:44:17,TOLEDO_17543,Toledo,electro,Parlante Portátil Aiwa Torre Bluetooth AW-T451D-SN,199900,0,1,BUG_requiere_2comp
-2026-12-24 23:44:17,NALDO_49368,Naldo,electro,Lavasecarropas Drean 10/6KG LSCDR1006SG0 1400RPM GRIS,1324999,0,0,sin_comparable
-2026-12-24 23:44:19,COPPEL_24362,Coppel,electro,Conjunto Deportivo Nexport Camiseta Crop Top Calza Mujer,17999,0,0,sin_comparable
-2026-12-24 23:44:19,CASTILLO_4767,Castillo,electro,Lavasecarropas LG carga frontal 20/10 KG │ WD20EGNTSPG│ Gris mate │ Inverter Direct D,2299999,0,0,sin_comparable
-2026-12-24 23:44:19,ONCITY_161751,On City,electro,Lavasecarropas BGH Inverter Direct Drive Silver 11 Kg / 8 Kg,1199999,1199999,2,caro_vs_min
-2026-12-24 23:44:19,CETROGAR_1467,Cetrogar,electro,Lavasecarropas LG WD20EGNTSPG 20/10K 900RPM con Wifi Inverter,2599999,2199999,3,caro_vs_min
-2026-12-24 23:44:20,MAXIHOGAR_2004591,Maxihogar,electro,Cocina A Gas Orbis 938gp4m 55cm 4h Acero Inoxidable,835607,0,0,sin_comparable
-2026-12-24 23:44:21,PARDO_103775,Pardo,electro,"Olla París Texture Antiadherente Grafito con Tapa de Vidrio 18 cm 2,1",34869,19999,2,caro_vs_min
-2026-12-24 23:44:22,NALDO_49377,Naldo,electro,Lavasecarropas Whirlpool Carga Frontal 11/8 Kg Inverter Dark Purple WNC11ASDNA,1719999,1819999,5,caro_vs_min
-2026-12-24 23:44:22,COPPEL_36444,Coppel,electro,Calza Nexport Deportiva Larga Rojo Mujer,9999,0,0,sin_comparable
-2026-12-24 23:44:23,TOLEDO_15228,Toledo,electro,Galaxy Z 512GB,1699900,0,0,sin_comparable
-2026-12-24 23:44:23,CASTILLO_7141,Castillo,electro,Exprimidor Eléctrico Daewoo DJE-5567 0.7Lts Bidirecciona,33139,0,0,sin_comparable
-2026-12-24 23:44:23,ONCITY_148443,On City,electro,Lavasecarropas Frontal Electrolux EWD08B Inverter 8kg,1204574,1204574,2,caro_vs_min
-2026-12-24 23:44:24,CETROGAR_2380,Cetrogar,electro,Torre de Lavado y Secado Philco PHLFT157GT 15/7K 1400RPM INOX Inverter,3099999,3092249,2,caro_vs_min
-2026-12-24 23:44:25,MAXIHOGAR_2004593,Maxihogar,electro,Cocina A Gas Orbis 958gp4m 55cm Grafito958gp4m,939369,0,0,sin_comparable
-2026-12-24 23:44:25,PARDO_107888,Pardo,electro,Lavadora De Frutas Y Verduras Portátil Inalámbrica Usb,36469,0,0,sin_comparable
-2026-12-24 23:44:28,CASTILLO_4243,Castillo,electro,Sandwichera Eléctrica Liliana Sandcook AS989 Negra 850W  Antiadherente,40419,0,0,sin_comparable
-2026-12-24 23:44:28,COPPEL_30957,Coppel,electro,Zapatillas Puma Carina 3.0 Pearl Mujer,49999,94999,0,TARGET_sin_comp
-2026-12-24 23:44:28,TOLEDO_15188,Toledo,electro,Galaxy A14 128GB,479990,0,1,BUG_requiere_2comp
-2026-12-24 23:44:28,CETROGAR_5359,Cetrogar,electro,"Torre de Lavado y Secado Whirlpool WNT14AS, 14kg lavado 12kg secado",4459999,3899999,3,caro_vs_min
-2026-12-24 23:44:28,NALDO_3749,Naldo,electro,Lavasecarropas Whirlpool Blanco Inverter WNC95AB 1400RPM,1729999,0,1,BUG_requiere_2comp
-2026-12-24 23:44:30,PARDO_110892,Pardo,electro,Grifería monocomando de cocina C0030 con pico flexible,37759,0,0,sin_comparable
+2026-12-24 23:46:33,CASTILLO_993,Castillo,electro,"Secarropa Drean QV 5.5  5,5 Kg",274821,0,0,sin_comparable
+2026-12-24 23:46:34,MAXIHOGAR_2002988,Maxihogar,electro,Cocina Escorial Candor s2 Black GL,392681,0,0,sin_comparable
+2026-12-24 23:46:34,NALDO_50202,Naldo,electro,Lavasecarropas Hisense 11/7Kg WD1I1141BW 1400RPM Blanco Inverter 11/7KG WD1I1141BW 14,899999,1506698,0,TARGET_sin_comp
+2026-12-24 23:46:35,COPPEL_33832,Coppel,electro,Camisa Docha de Hotfix Negro Mujer,7999,0,0,sin_comparable
+2026-12-24 23:46:36,PARDO_103951,Pardo,electro,Lavasecarropas Philco PHLS128-2TN 12/8 Kg Inverter Titanium Grey Inox Philco PHLS128-,1009999,0,0,sin_comparable
+2026-12-24 23:46:36,CASTILLO_1616,Castillo,electro,Secarropa Koh-I-Noor C-765/2  6.5Kg Secarropa Koh-I-Noor C-765/2 - 6.5Kg,341044,0,0,sin_comparable
+2026-12-24 23:46:36,ONCITY_153055,On City,electro,Lavasecarropas Inverter Kanjihome 12Kg 8Kg Kjh-Wm12kd8wt01 Blanco,799999,1019999,0,TARGET_sin_comp
+2026-12-24 23:46:37,MAXIHOGAR_2002490,Maxihogar,electro,Cocina ESCORIAL Candor s2 G.N.,392681,0,0,sin_comparable
+2026-12-24 23:46:37,CETROGAR_2266,Cetrogar,electro,Lavasecarropas Philco PHLS128-2TN 12/8kg 1400RPM CF plateado Inverter,1049999,1034999,3,caro_vs_min
+2026-12-24 23:46:37,TOLEDO_17753,Toledo,electro,Cocina Eléctrica Kanji KJHEKB,629999,0,1,BUG_requiere_2comp
+2026-12-24 23:46:38,MAXIHOGAR_2003341,Maxihogar,electro,Cocina Escorial Master Negra 56 cm Gl,450406,0,0,sin_comparable
+2026-12-24 23:46:39,COPPEL_33146,Coppel,electro,Morral Girls Attitude UK2545 Rosa Niña,5999,0,0,sin_comparable
+2026-12-24 23:46:39,CASTILLO_4417,Castillo,electro,"LG Lavarropas carga frontal 6,5 KG WM65MVFS6 │ Negro │ Inverter Direct Drive │Steam",773049,0,0,sin_comparable
+2026-12-24 23:46:39,PARDO_103958,Pardo,electro,Lavasecarropas Whirlpool Carga Frontal 11/8 Kg Inverter Dark Purple WNC11ASDNA,2260999,1719999,5,caro_vs_min
+2026-12-24 23:46:39,NALDO_46528,Naldo,electro,Lavasecarropas Midea 8/6kg Mf200d80wb/W-A1 Blanco 1400rpm Inverter,949999,951539,2,caro_vs_min
+2026-12-24 23:46:40,CETROGAR_5609,Cetrogar,electro,Lavasecarropas Carga Frontal Ecoinverter 8 kg Gris Drean LSCDR0805SG0,1099999,0,0,sin_comparable
+2026-12-24 23:46:42,MAXIHOGAR_2004796,Maxihogar,electro,Cocina a Gas Escorial Master S2 BLlanca,450406,0,0,sin_comparable
+2026-12-24 23:46:42,COPPEL_29475,Coppel,electro,Campera Refill 6219 Rosa Nena,9999,0,0,sin_comparable
+2026-12-24 23:46:43,ONCITY_156845,On City,electro,Lavasecarropas Inverter Beko 8Kg 5Kg Bm5dft48437wbar Blanco,899999,1199999,0,TARGET_sin_comp
+2026-12-24 23:46:43,CASTILLO_7496,Castillo,electro,Lavarropas TCL P111FL Inverter 11Kg  Gris,879578,0,0,sin_comparable
+2026-12-24 23:46:44,PARDO_102227,Pardo,electro,"Lavasecarropas Samsung 9,5kg con Ecobubble WD4000T Blanco",2999999,0,1,BUG_requiere_2comp
+2026-12-24 23:46:44,CETROGAR_4110,Cetrogar,electro,Lavasecarropas Electrolux LSC11 10.5 kg/7 kg Inverter Gris,1146542,1146542,2,caro_vs_min
+2026-12-24 23:46:44,COPPEL_25329,Coppel,electro,Short de Baño Topper Super Slim Negro Hombre,8799,0,0,sin_comparable
+2026-12-24 23:46:44,NALDO_50508,Naldo,electro,Lavasecarropas Midea 8/6kg Mf200d80wb/Ta1 Titanio 1400rpm Inverter,989999,0,1,BUG_requiere_2comp
+2026-12-24 23:46:45,MAXIHOGAR_2004439,Maxihogar,electro,Cocina Escorial Master Style MASST56N Multigas 56CM Negro,613462,0,0,sin_comparable
+2026-12-24 23:46:45,CASTILLO_7136,Castillo,electro,Lavarropas Midea MF200W80WB/T-A1 Inverter 8 Kg Titan,898523,0,0,sin_comparable
+2026-12-24 23:46:47,COPPEL_34238,Coppel,electro,Pañalera Baby Colors con Cambiador Verde bebé,5999,0,0,sin_comparable
+2026-12-24 23:46:48,CETROGAR_5753,Cetrogar,electro,Lavasecarropas Electrolux LSC11 10.5kg 7kg 1200RPM,1199999,1145860,3,caro_vs_min
+2026-12-24 23:46:48,NALDO_45810,Naldo,electro,Lavasecarropas TCL 10kg/6kg C2210wdg 1200rpm Gris Inverter,1034999,1049999,3,caro_vs_min
+2026-12-24 23:46:48,CASTILLO_5332,Castillo,electro,"LG Lavarropas carga superior 10,5 KG │ WT11MVTB│ Negro │ Smart Inverter Motor │ Smart",1129099,0,0,sin_comparable
+2026-12-24 23:46:49,MAXIHOGAR_2005069,Maxihogar,electro,Cocina A Gas Volcan 87665Vm Grafito Inoxidable C/Encendido C/Luz Horno 550Mm,642186,0,0,sin_comparable
+2026-12-24 23:46:49,COPPEL_27662,Coppel,electro,Remera Nexport Amarillo Infanti,3999,0,0,sin_comparable
+2026-12-24 23:46:49,PARDO_104977,Pardo,electro,"Cuchillo de Cocina Polywood de Acero Inoxidable y Mango Rojo de 7"" Cuchillo de cocina",20179,0,1,BUG_requiere_2comp
+2026-12-24 23:46:50,ONCITY_77655,On City,electro,Lavasecarropas Smartlife SL-WDI11581400W Inverter 11.5KG,1112649,0,1,BUG_requiere_2comp
+2026-12-24 23:46:51,MAXIHOGAR_2004201,Maxihogar,electro,Campana de Cocina Ecoclima Cristal Recto 600,664123,0,0,sin_comparable
+2026-12-24 23:46:52,CETROGAR_1317,Cetrogar,electro,Lavasecarropas Drean LSCDR0805SG0 8/5kg 1400RPM Inverter,1199999,1169999,2,caro_vs_min
+2026-12-24 23:46:53,CASTILLO_6963,Castillo,electro,Lavasecarropas Candy ROW41494DWMRT-12 14 /9 kg Inverter Gris,1352094,0,0,sin_comparable
+2026-12-24 23:46:53,COPPEL_36106,Coppel,electro,Pantalón Docha Sastrero Checo Mujer,9999,0,0,sin_comparable
+2026-12-24 23:46:54,NALDO_42532,Naldo,electro,Lavasecarropas Midea 12/8kg Mf-200d120b Silver 1400rpm Inverter,1099999,0,1,BUG_requiere_2comp
+2026-12-24 23:46:54,ONCITY_54748,On City,electro,Lavasecarropas Inverter Midea 8Kg 6Kg Mf200d80wb/T-A1 Titanium,1116999,0,1,BUG_requiere_2comp
+2026-12-24 23:46:55,PARDO_103646,Pardo,electro,"Cuchillo de Cocina Polywood de Acero Inoxidable y Mango Rojo de 8"" Cuchillo de cocina",21549,0,1,BUG_requiere_2comp
+2026-12-24 23:46:55,MAXIHOGAR_2003832,Maxihogar,electro,Cocina Escorial Master Style MASST56I Multigas 56CM Inoxidable,692346,0,0,sin_comparable
+2026-12-24 23:46:56,COPPEL_25328,Coppel,electro,Short de Baño Topper Super Slim Rosa Hombre,9899,0,0,sin_comparable
+2026-12-24 23:46:56,CETROGAR_3476,Cetrogar,electro,Lavasecarropas Codini BIAFB10014B 10/7 kg 1400 RPM Blanco,1199999,0,0,sin_comparable
+2026-12-24 23:46:56,CASTILLO_4766,Castillo,electro,Lavasecarropas Drean LSCDR1208SG0 12/8kg  Inverter Gris,1512303,0,0,sin_comparable
+2026-12-24 23:46:58,NALDO_51059,Naldo,electro,Lavasecarropas Smartlife 11.5kg/8kg Sl-Wdi11581400g 1400rpm Inv G,1204999,1161099,2,caro_vs_min
+2026-12-24 23:46:58,PARDO_113591,Pardo,electro,Mandolina Cocina Profesional Cortador Rayador Verduras,21779,0,0,sin_comparable
+2026-12-24 23:46:58,ONCITY_148631,On City,electro,"Lavasecarropas Frontal Electrolux 10,5kg/7kg Gris Inverter Lavado Inteligente LSC11",1146542,1146542,2,caro_vs_min
+2026-12-24 23:46:59,COPPEL_27653,Coppel,electro,Top Atomik Bend Bordo Mujer,12999,0,0,sin_comparable
+2026-12-24 23:46:59,MAXIHOGAR_2006964,Maxihogar,electro,Cocina múltiple Danda Siena C872C 4 hornallas plancha y carlitera,768038,0,0,sin_comparable
+2026-12-24 23:46:59,CETROGAR_3045,Cetrogar,electro,Lavasecarropas Frontal Electrolux EWD08B Inverter 8 kg Lavasecarropas Frontal Electro,1204574,1204574,2,caro_vs_min
