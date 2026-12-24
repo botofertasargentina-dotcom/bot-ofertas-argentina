@@ -28,6 +28,7 @@ PRECIOS_FRIO = {
     "frigobar_40": {"label": "FRIGOBAR >=40L", "min": 70_000, "max": 200_000, "litros_min": 40},
     "freezer_inv_cuotas": {"label": "FREEZER INVERTER >=200L (CUOTAS)", "min": 200_000, "max": 600_000, "litros_min": 200},
     "freezer_inv_contado": {"label": "FREEZER INVERTER >=200L", "min": 200_000, "max": 550_000, "litros_min": 200},
+    "cava_electrica": {"label": "CAVA DE VINOS ELECTRICA", "min": 50_000, "max": 150_000},
 }
 
 MARCAS_TOP_FRIO_RE = re.compile(
@@ -65,16 +66,18 @@ PRECIOS_PEQUENOS = {
     "microondas_20l": {"label": "MICROONDAS >20L", "min": 45_000, "max": 100_000},
 }
 
-# Celulares y Tablets (piso de specs reales)
+# Celulares y Tablets (piso de specs reales; tablets 90Hz separadas de 120Hz)
 PRECIOS_MOVILES = {
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR GAMA MEDIA/BUEN SPEC", "min": 150_000, "max": 400_000},
-    "tablet_90_120hz": {"label": "TABLET 90/120Hz BUENA", "min": 120_000, "max": 450_000},
+    "tablet_120hz": {"label": "TABLET 120Hz BUENA", "min": 150_000, "max": 450_000},
+    "tablet_90hz": {"label": "TABLET 90Hz", "min": 100_000, "max": 300_000},
 }
 
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
 CUBIERTA_MAX_PRECIO = 100_000
+INFLADOR_MAX_PRECIO = 30_000
 TTL_DIRECTO = 7 * 24 * 3600
 
 # Solo se estira un 10% si es un descuentazo >= 45% (evita colar TVs de $1.15M con -39%)
@@ -152,7 +155,7 @@ def solo_envio_internacional(producto):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar en core: basura, envío internacional, heladeras no-top >900k, cubiertas y ticket bajo."""
+    """Descarta antes de comparar en core: basura, envío internacional, heladeras no-top >900k, infladores >30k, cubiertas y ticket bajo."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -179,6 +182,10 @@ def parchear_filtros_electro():
             marca = normalizar(producto.get("brand", ""))
             if not MARCAS_TOP_FRIO_RE.search(f"{nombre} {marca}"):
                 return None
+
+        # Freno para infladores / compresores de auto > $30.000
+        if re.search(r"\b(inflador|compresor\s+auto|compresor\s+12v)\b", nombre) and info["precio"] > INFLADOR_MAX_PRECIO:
+            return None
 
         if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and info["precio"] > CUBIERTA_MAX_PRECIO:
             return None
@@ -214,20 +221,43 @@ def tiene_buenas_cuotas(producto):
 def clasificar_frio(p):
     nombre = normalizar(p.get("productName", ""))
     if re.search(
-        r"\b(cava|exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda|"
+        r"\b(exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda|"
         r"anaquel|huevera|fabrica de hielo|tapa|bandeja|tanque|dispenser|filtro|bisagra|"
         r"bolsa|bolsas|helado|helado casero|antiguo estilo|cuartos de galon)\b",
         nombre,
     ):
         return None, "no_coincide"
 
+    es_cava = "cava" in nombre
     es_freezer = "freezer" in nombre and "heladera" not in nombre and "top freezer" not in nombre
     es_frigobar = "frigobar" in nombre or "mini bar" in nombre or "minibar" in nombre
     es_heladera = "heladera" in nombre
-    if not es_freezer and not es_frigobar and not es_heladera:
+    if not es_cava and not es_freezer and not es_frigobar and not es_heladera:
         return None, "no_coincide"
 
     texto = texto_completo_producto(p)
+
+    # Cava de vinos eléctrica <= $150k (bloquea madera, muebles, botelleros y accesorios)
+    if es_cava:
+        if re.search(
+            r"\b(madera|pino|melamina|mueble|botellero|rack|soporte|repisa|estante|"
+            r"sacacorchos|accesorio|decantador|copa|copas|funda|vidrio|puerta)\b",
+            nombre,
+        ):
+            return None, "cava_no_electrica"
+        es_elec = bool(
+            re.search(
+                r"\b(electrica|termoelectrica|compresor|display|digital|led|220v|watts|"
+                r"temperatura|panel tactil|vondom|peabody|wine|\d+\s*botellas)\b",
+                texto,
+            )
+        )
+        if not es_elec:
+            return None, "cava_sin_indicio_electrico"
+        m_bot = re.search(r"\b(\d{1,2})\s*botellas?\b", texto)
+        det_bot = f"{m_bot.group(1)} bot | " if m_bot else ""
+        return "cava_electrica", f"{det_bot}Cava eléctrica <=$150k"
+
     if re.search(r"\b(helado casero|cuartos de galon|hacer helado|maquina de helado)\b", texto):
         return None, "no_coincide"
 
@@ -367,15 +397,28 @@ def clasificar_moviles(p):
 
     texto = texto_completo_producto(p)
 
-    # Bloquear 4GB / 64GB
+    # Bloquear RAM física de 4GB (incluyendo trampas tipo "256/4GB" o "4 + 8 GB" expandible)
+    if re.search(
+        r"\b4\s*/\s*(64|128|256)\b|"
+        r"\b(64|128|256)\s*(?:gb)?\s*/\s*4\s*(?:gb)?\b|"
+        r"\b4\s*\+\s*(4|6|8)\s*gb\b|"
+        r"\b4\s*gb\s+256\s*gb\b|"
+        r"\b256\s*gb\s+4\s*gb\b",
+        nombre,
+    ):
+        return None, "4gb_fisica_bloqueada"
+
     if re.search(r"\b4\s*/\s*64\b|\b4\s*gb\b.{0,20}\b64\s*gb\b|\b64\s*gb\b.{0,20}\b4\s*gb\b", texto):
         return None, "4_64_bloqueado"
 
+    # En celulares exigimos 8GB+ reales en el título/spec sin caer en "expandible a 8GB"
+    texto_sin_expandible = re.sub(r"(expandible|virtual|fusion|extendida|dinamica).{0,25}\b\d+\s*gb\b", "", texto)
+
     tiene_8_256 = bool(
-        re.search(r"\b(8|12|16)\s*/\s*(256|512)\b|\b(256|512)\s*\+\s*(8|12|16)\s*gb\b", texto)
-        or (re.search(r"\b(8|12|16)\s*gb\b", texto) and re.search(r"\b(256|512)\s*gb\b", texto))
+        re.search(r"\b(8|12|16)\s*/\s*(256|512)\b|\b(256|512)\s*\+\s*(8|12|16)\s*gb\b", texto_sin_expandible)
+        or (re.search(r"\b(8|12|16)\s*gb\b", texto_sin_expandible) and re.search(r"\b(256|512)\s*gb\b", texto_sin_expandible))
     )
-    tiene_90_120hz = bool(re.search(r"\b(90|120|144)\s*hz\b", texto))
+    tiene_90hz = bool(re.search(r"\b90\s*hz\b", texto))
     tiene_120hz = bool(re.search(r"\b(120|144)\s*hz\b", texto))
     tiene_buen_chip = bool(
         re.search(
@@ -386,8 +429,12 @@ def clasificar_moviles(p):
     )
 
     if es_tablet:
-        if tiene_90_120hz and (tiene_8_256 or tiene_buen_chip or re.search(r"\b(6|8|12)\s*gb\b", texto)):
-            return "tablet_90_120hz", "Pantalla 90/120Hz + RAM/Chip"
+        if tiene_120hz and (tiene_8_256 or tiene_buen_chip or re.search(r"\b(6|8|12)\s*gb\b", texto_sin_expandible)):
+            return "tablet_120hz", "Tablet 120Hz + RAM/Chip"
+        if tiene_90hz:
+            if re.search(r"\b64\s*gb\b", nombre):
+                return None, "tablet_90hz_64gb_descartada"
+            return "tablet_90hz", "Tablet 90Hz <=$300k"
         return None, "tablet_sin_hz_o_ram"
 
     if es_celu:
@@ -598,7 +645,7 @@ def main():
     alertas = 0
     alertas += escanear_categoria_directa(
         activas, vistos, "FRIO", "🧊",
-        (("heladera", 300), ("freezer", 150), ("frigobar", 100)),
+        (("heladera", 300), ("freezer", 150), ("frigobar", 100), ("cava", 100)),
         clasificar_frio, PRECIOS_FRIO, "frio_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
