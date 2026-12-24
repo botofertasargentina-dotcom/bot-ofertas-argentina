@@ -24,7 +24,7 @@ PRECIOS_FRIO = {
     "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
     "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
     "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 650_000, "litros_min": 200},
-    "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 500_000, "litros_min": 200},
+    "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 480_000, "litros_min": 200},
     "freezer_inv_cuotas": {"label": "FREEZER INVERTER >=200L (CUOTAS)", "min": 200_000, "max": 600_000},
     "freezer_inv": {"label": "FREEZER INVERTER >=200L", "min": 200_000, "max": 550_000},
     "cava_vino": {"label": "CAVA DE VINOS ELECTRICA", "min": 60_000, "max": 150_000},
@@ -72,18 +72,16 @@ MARCAS_TABLET_TOP = (
     "ipad", "apple", "motorola", "moto tab", "tcl", "huawei",
 )
 
-# Filtros más estrictos: fuera tablets 4/64 caras y gama baja inflada
 PRECIOS_TABLET_CELU = {
-    "tablet_top": {"label": "TABLET TOP/CHIP", "min": 90_000, "max": 320_000},
-    "tablet_pro": {"label": "TABLET CHIP PRO", "min": 180_000, "max": 580_000},
+    "tablet_top": {"label": "TABLET TOP/CHIP", "min": 90_000, "max": 280_000},
+    "tablet_pro": {"label": "TABLET CHIP PRO", "min": 180_000, "max": 550_000},
     "celu_8_256": {"label": "CELU 8GB/256GB+", "min": 120_000, "max": 330_000},
-    "celu_chip": {"label": "CELULAR CHIP BUENO", "min": 120_000, "max": 350_000},
+    "celu_chip": {"label": "CELULAR CHIP BUENO", "min": 120_000, "max": 360_000},
 }
 
-TOPE_MICROONDAS_ARS = 180_000
 PRECIOS_PEQUENOS = {
-    "air_fryer_6l": {"label": "AIR FRYER >=6L", "min": 45_000, "max": 95_000},
-    "microondas": {"label": "MICROONDAS", "min": 70_000, "max": TOPE_MICROONDAS_ARS},
+    "air_fryer_6l": {"label": "AIR FRYER >=6L", "min": 35_000, "max": 90_000},
+    "microondas": {"label": "MICROONDAS", "min": 40_000, "max": 100_000},
 }
 
 SUPERMERCADOS_NOMBRES = {
@@ -97,9 +95,10 @@ TTL_DIRECTO = 7 * 24 * 3600
 DESCUENTO_MIN_SUPER_DIRECTO = 20
 
 MUEBLE_ACCESORIO_RE = re.compile(
-    r"\b(mueble|repisa|porta\s*botellas|botellero|nichos|melamina|madera|rack|estante|"
-    r"porta\s*microondas|esterilizador|taper|contenedor|hermetic[oa]|molde|silicona|"
-    r"bandeja|accesorio|set\s+x?\d+|pack\s+x?\d+|recipiente|antiadherente|funda|cobertor)\b",
+    r"\b(muebles?|repisas?|porta\s*botellas|botelleros?|nichos?|melamina|madera|racks?|estantes?|"
+    r"porta\s*microondas|esterilizadores?|tapers?|contenedores?|hermetic[oa]s?|moldes?|silicona|"
+    r"bandejas?|accesorios?|set\s+x?\d+|pack\s+x?\d+|recipientes?|antiadherente|fundas?|cobertores?|"
+    r"soportes?|platos?)\b",
     re.IGNORECASE,
 )
 
@@ -192,7 +191,7 @@ def parchear_filtros_electro():
 
     def filtrado(producto, base_url):
         nombre = normalizar(producto.get("productName", ""))
-        if es_basura_super(nombre):
+        if es_basura_super(nombre) or MUEBLE_ACCESORIO_RE.search(nombre):
             return None
         if "envio internacional" in nombre or solo_envio_internacional(producto):
             return None
@@ -204,10 +203,25 @@ def parchear_filtros_electro():
         vendedor = normalizar(info.get("vendedor") or info.get("seller") or info.get("sellerName") or "")
         if "internacional" in vendedor:
             return None
-        if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and info["precio"] > CUBIERTA_MAX_PRECIO:
+
+        precio = info["precio"]
+        if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and precio > CUBIERTA_MAX_PRECIO:
             return None
-        if info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
+        if precio < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
             return None
+
+        # Candados de techo también para el escáner general de core
+        if "heladera" in nombre:
+            es_nfi = bool(re.search(r"no[\s-]?frost", nombre)) and "inverter" in nombre
+            if not es_nfi and precio > 480_000:
+                return None
+            if es_nfi and precio > 1_000_000:
+                return None
+        if "microondas" in nombre and precio > 100_000:
+            return None
+        if re.search(r"\b(air\s*fryer|airfryer|freidora\s+de\s+aire)\b", nombre) and precio > 90_000:
+            return None
+
         return info
 
     core.extraer_candidatos_oferta = filtrado
@@ -252,9 +266,7 @@ def clasificar_frio(p):
         return None, "no_coincide"
 
     if re.search(r"\b(cava|vinoteca)\b", nombre):
-        if not re.search(r"\b(botellas|botella|compresor|termoelectrica|electrica|climatizada|enfriadora|l|lts|litros)\b", nombre):
-            return None, "cava_mueble"
-        if re.search(r"\b(porta\s*botellas|nichos|repisa)\b", nombre):
+        if not re.search(r"\b(compresor|termoelectrica|electrica|climatizada|enfriadora|digital|led|display|\d+\s*w)\b", nombre):
             return None, "cava_mueble"
         litros = extraer_litros(nombre)
         return "cava_vino", litros or "CAVA"
@@ -378,7 +390,7 @@ def clasificar_pequenos(p):
         if litros is not None and litros >= 6:
             return "air_fryer_6l", litros
         return None, "air_fryer_chica_o_sin_L"
-    if re.search(r"\b(horno\s+microondas|microondas)\b", nombre) and not re.search(r"\b(plato|soporte|repuesto|funda|bandeja)\b", nombre):
+    if re.search(r"\b(horno\s+microondas|microondas)\b", nombre):
         litros = extraer_litros(nombre)
         return "microondas", f"{litros}L" if litros else "MW"
     return None, "no_coincide"
@@ -468,6 +480,9 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                 desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
                 if es_super and desc < DESCUENTO_MIN_SUPER_DIRECTO and o["cuotas_si"] < 12:
                     motivos["sin_ganga_super"] += 1
+                    continue
+                if cat in ("celu_chip", "tablet_top") and desc < 20 and o["cuotas_si"] < 12:
+                    motivos["sin_descuento_tc"] += 1
                     continue
 
                 clave = f"{prefijo_clave}::{p.get('link')}"
