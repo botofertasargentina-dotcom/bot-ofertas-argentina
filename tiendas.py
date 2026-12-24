@@ -220,6 +220,7 @@ def _get_fravega_json(url, params=None, timeout=10):
 
 def formatear_para_x(mensaje_html: str) -> str:
     """Convierte la alerta de Telegram en un texto limpio listo para copiar y pegar en @OfertasRealesAR."""
+    # Rescatar link si viene en <a href='...'>
     m_link = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>(?:Ver en|https?://)", mensaje_html, re.I)
     link_final = html.unescape(m_link.group(1)) if m_link else ""
 
@@ -231,24 +232,55 @@ def formatear_para_x(mensaje_html: str) -> str:
         ls = l.strip()
         if not ls:
             continue
-        if ls.startswith(("🔎 Chequear afuera:", "✅ Cumple:", "📈 Precio habitual", "🏆 El más bajo", "📂 ")):
+
+        # Ignorar líneas internas de Telegram que no van en X
+        if ls.startswith((
+            "🔎 Chequear afuera:",
+            "✅ Cumple:",
+            "📈 Precio habitual",
+            "🏆 El más bajo",
+            "📂 ",
+            "🎯 Precio objetivo (",
+            "🔎 Sin comparables",
+            "🏷️ ",
+        )):
             continue
         if ls.startswith("🔗 Ver en ") and link_final:
             continue
-        if re.match(r"^https?://", ls) and not link_final:
-            link_final = ls
+        if ls.startswith("🔗 "):
+            ls = ls.replace("🔗 ", "", 1).strip()
+        if re.match(r"^https?://", ls):
+            if not link_final:
+                link_final = ls
             continue
+
+        # Limpiar encabezado de tiendas_electro.py: "🧊 NO FROST INVERTER >=300L (MARCA TOP) (Carrefour)" -> "🔥 Oferta en Carrefour"
+        if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
+            m_tienda = re.search(r"\(([^()]+)\)\s*$", ls)
+            if m_tienda:
+                ls = f"🔥 Oferta en {m_tienda.group(1).strip()}"
+            else:
+                continue
+        # Limpiar encabezado de HardGamers / VTEX: "🎯 Precio objetivo en Gaming Point (RAM DIMM...)" -> "🔥 Oferta en Gaming Point"
+        elif ls.startswith("🎯 Precio objetivo en "):
+            ls = re.sub(r"^🎯 Precio objetivo en\s+", "🔥 Oferta en ", ls)
+            ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
+        elif ls.startswith(("🔥 Baja fuerte", "📉 Nuevo mínimo", "🏷️ Oferta verificada")):
+            ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
+
         lineas_limpias.append(ls)
 
     cuerpo = "\n".join(lineas_limpias)
-    if link_final:
-        cuerpo += f"\n\n👉 {link_final}"
+    sufijo_link = f"\n\n👉 {link_final}" if link_final else ""
 
-    if len(cuerpo) > 275 and link_final:
-        margen = 275 - len(f"\n\n👉 {link_final}") - 3
+    # En X cualquier link cuenta como 23 caracteres, sin importar el largo real de la URL
+    largo_en_x = len(cuerpo) + (len("\n\n👉 ") + 23 if link_final else 0)
+    if largo_en_x > 275 and link_final:
+        margen = 275 - (len("\n\n👉 ") + 23) - 3
         if margen > 30:
-            cuerpo = "\n".join(lineas_limpias)[:margen].rstrip() + f"...\n\n👉 {link_final}"
-    return cuerpo
+            cuerpo = cuerpo[:margen].rstrip() + "..."
+
+    return cuerpo + sufijo_link
 
 
 def enviar_copia_x_telegram(mensaje_html: str):
