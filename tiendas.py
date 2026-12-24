@@ -243,6 +243,8 @@ def formatear_para_x(mensaje_html: str) -> str:
             "🎯 Precio objetivo (",
             "🔎 Sin comparables",
             "🏷️ ",
+            "🏪 Vende:",
+            "⚠️ Seller externo:",
         )):
             continue
         if ls.startswith("🔗 Ver en ") and link_final:
