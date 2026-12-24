@@ -473,3 +473,53 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-24 15:21:07,TRAMONTINA_66985004,Tramontina,electro,Juego de Cubiertos Oslo Acero Inoxidable 24 pzas.,103989,109319,2,caro_vs_min
 2026-12-24 15:21:09,TRAMONTINA_66906420,Tramontina,electro,Juego de Cubiertos Laguna de Acero Inoxidable con Cuchillos para Asado 16 Piezas,32719,33849,2,caro_vs_min
 2026-12-24 15:21:12,TRAMONTINA_66906410,Tramontina,electro,Juego de Cubiertos Laguna Tramontina de Acero Inoxidable con Cuchillos para Asado 24 ,49579,0,1,BUG_requiere_2comp
+2026-12-24 15:32:16,PACOGARCÍA_134216,Paco García,deportes,Zapatillas Salomon Aero Glide 4 Outdoor Mujer,153000,0,1,BUG_requiere_2comp
+2026-12-24 15:32:26,SPORTOTAL_20670,Sportotal,deportes,Whey Protein BSN Syntha-6 Edge 4 Lbs Vainilla,328320,49999,2,caro_vs_min
+2026-12-24 15:32:27,VALLEJOCALZADOS_5944,Vallejo Calzados,deportes,Cartera Ianjo Emma Marron,29999,0,0,sin_comparable
+2026-12-24 15:32:30,SPORTOTAL_20663,Sportotal,deportes,Isopure Collagen Lemonade x 364 Grs Lemonade,82367,0,0,sin_comparable
+2026-12-24 15:32:31,VALLEJOCALZADOS_5943,Vallejo Calzados,deportes,Cartera Ianjo Emma Negra,29999,0,0,sin_comparable
+2026-12-24 15:32:34,VALLEJOCALZADOS_4988,Vallejo Calzados,deportes,Zapatos Hombre Blengio Gales Azule,49999,0,0,sin_comparable
+2026-12-24 15:32:35,SPORTOTAL_20641,Sportotal,deportes,Amino Energy ON - Aminoácidos 270 Grs Fruit Fusion,78768,19999,2,caro_vs_min
+2026-12-24 15:32:37,NEWSPORT_35520,Newsport,deportes,Antiparras Montagne Outdoor Flex Print,94099,0,0,sin_comparable
+2026-12-24 15:32:40,VALLEJOCALZADOS_6823,Vallejo Calzados,deportes,Zuecos Mujer Mujer Siris 789 Blanco,29999,0,0,sin_comparable
+2026-12-24 15:32:42,SPORTOTAL_20639,Sportotal,deportes,Ganador de masa BSN True Mass 1200 10.38 Lbs Vainilla,342848,54999,2,caro_vs_min
+2026-12-24 15:32:43,SPORTING_23378,Sporting,deportes,Chinelas adidas Adilette Aqua de Niño,44999,19999,2,caro_vs_min
+2026-12-24 15:32:43,NEWSPORT_35535,Newsport,deportes,Antiparras Montagne Outdoor Cordier,112249,0,0,sin_comparable
+2026-12-24 15:32:47,VALLEJOCALZADOS_5580,Vallejo Calzados,deportes,Zuecos Mujer Siris 789 Charol Negro Con Taco,29999,0,0,sin_comparable
+2026-12-24 15:32:50,SPORTING_18092,Sporting,deportes,Chinelas adidas Adilette Aqua Unisex,54999,19999,5,caro_vs_min
+2026-12-24 15:32:50,WOKER_50794,Woker,deportes,Zapatillas Fila New Retro De Hombre,119999,19999,5,caro_vs_min
+2026-12-24 15:32:51,PACOGARCÍA_131817,Paco García,deportes,Zapatillas Puma Shuffle Downtown Moda Unisex,109800,19999,4,caro_vs_min
+2026-12-24 15:32:51,SPORTOTAL_20635,Sportotal,deportes,Ganador de masa BSN True Mass 1200 10.38 Lbs Strawberry,342848,54999,2,caro_vs_min
+2026-12-24 15:32:53,VALLEJOCALZADOS_2547,Vallejo Calzados,deportes,Zuecos Mujer Siris 789 Con Taco,29999,0,0,sin_comparable
+2026-12-24 15:32:59,WOKER_50793,Woker,deportes,Zapatillas Fila New Retro De Hombre,101999,19999,2,caro_vs_min
+2026-12-24 15:33:00,VALLEJOCALZADOS_2408,Vallejo Calzados,deportes,Zuecos Mujer Siris 789 Con Taco,29999,0,0,sin_comparable
+2026-12-24 15:33:00,SPORTOTAL_20632,Sportotal,deportes,Whey Protein BSN Syntha-6 5 Lbs Strawberry,328320,49999,2,caro_vs_min
+2026-12-24 15:33:01,SPORTING_72957,Sporting,deportes,Zapatillas Training adidas Dropset 4 de Mujer,249999,0,1,BUG_requiere_2comp
+2026-12-24 15:33:02,PACOGARCÍA_131419,Paco García,deportes,Crocs Classic Moda Pink Milk Mujer,60300,0,1,BUG_requiere_2comp
+2026-12-24 15:33:07,NEWSPORT_75705,Newsport,deportes,Zapatillas Under Armour Running Charged Aurora 2 Mujer,69912,0,1,BUG_requiere_2comp
+2026-12-24 15:33:08,VALLEJOCALZADOS_7620,Vallejo Calzados,deportes,Zapatos Mujer Piccadilly Laura Con Taco Negro,38999,0,0,sin_comparable
+2026-12-24 15:33:10,PACOGARCÍA_130834,Paco García,deportes,Zapatillas Adidas Vl Court 3.0 Moda Mujer,129999,0,0,sin_comparable
+2026-12-24 15:33:13,SPORTOTAL_20629,Sportotal,deportes,Whey Protein BSN Syntha-6 Edge 2 Lbs Vainilla,206283,32999,2,caro_vs_min
+2026-12-24 15:33:14,WOKER_50789,Woker,deportes,Zapatillas Fila Wavy Block De Mujer,101999,0,1,BUG_requiere_2comp
+2026-12-24 15:33:15,SPORTING_72899,Sporting,deportes,Zapatillas Running Puma Skyrocket Lite 2 Alt ADP De Mujer,99999,0,1,BUG_requiere_2comp
+2026-12-24 15:33:17,SPORTLINE_2097019,Sportline,deportes,Zapatillas Fila Uproot  Mujer,159900,32999,4,caro_vs_min
+2026-12-24 15:33:18,VALLEJOCALZADOS_5161,Vallejo Calzados,deportes,Texanas Mujer Lorena Ba 325 Blanca,64999,0,0,sin_comparable
+2026-12-24 15:33:19,NEWSPORT_74184,Newsport,deportes,Chinelas Adidas Purechill Hombre,109999,19999,2,caro_vs_min
+2026-12-24 15:33:20,PACOGARCÍA_103026,Paco García,deportes,Mocasines Crocs Santa Cruz Clean Cut Smoke-Light Moda Hombre,90000,19999,4,caro_vs_min
+2026-12-24 15:33:22,WOKER_50756,Woker,deportes,Boxer Lacoste Estampado Pack X3 De Hombre,78999,19999,2,caro_vs_min
+2026-12-24 15:33:25,SPORTOTAL_20622,Sportotal,deportes,Whey Protein BSN Syntha-6 Edge 2 Lbs Strawberry,206283,32999,2,caro_vs_min
+2026-12-24 15:33:26,VALLEJOCALZADOS_6665,Vallejo Calzados,deportes,Cartera Ianjo Mini,24999,0,0,sin_comparable
+2026-12-24 15:33:27,NEWSPORT_73288,Newsport,deportes,Top Adidas Training Essentials Boxy Workout Mujer,39999,19999,2,caro_vs_min
+2026-12-24 15:33:30,SPORTING_72725,Sporting,deportes,Zapatillas Urbanas Nike Initiator de Hombre,209999,0,1,BUG_requiere_2comp
+2026-12-24 15:33:30,PACOGARCÍA_81141,Paco García,deportes,Mocasines Crocs Santa Cruz Light Grey Moda Hombre,90000,19999,2,caro_vs_min
+2026-12-24 15:33:31,SPORTLINE_2096914,Sportline,deportes,Zapatillas adidas Duramo Sl2 W Mujer,139999,32999,3,caro_vs_min
+2026-12-24 15:33:32,SEVENSPORT_19027,Seven Sport,deportes,Ojotas Mujer adidas Adilette Aqua,54999,54999,2,caro_vs_min
+2026-12-24 15:33:33,WOKER_50737,Woker,deportes,Zapatillas adidas Samba OG Unisex,209999,32999,2,caro_vs_min
+2026-12-24 15:33:37,VALLEJOCALZADOS_4481,Vallejo Calzados,deportes,Zapatos Hombre Blengio Columbus Negros De Cuero,49999,0,0,sin_comparable
+2026-12-24 15:33:37,PACOGARCÍA_78826,Paco García,deportes,Crocs Classic Navy Unisex,60300,19999,5,caro_vs_min
+2026-12-24 15:33:37,SPORTLINE_2096908,Sportline,deportes,Zapatillas Topper Basstrain Mujer,75999,19999,2,caro_vs_min
+2026-12-24 15:33:38,NEWSPORT_72057,Newsport,deportes,Zapatillas Adidas Running Runfalcon 6 Hombre,129999,19999,6,caro_vs_min
+2026-12-24 15:33:39,SPORTOTAL_20617,Sportotal,deportes,Amino Energy ON - Aminoácidos 270 Grs Concord Grape,78768,19999,2,caro_vs_min
+2026-12-24 15:33:39,SPORTING_72708,Sporting,deportes,Zapatillas Running Puma Softride Enzo 5 Adp de Hombre,80299,19999,3,caro_vs_min
+2026-12-24 15:33:41,SEVENSPORT_16514,Seven Sport,deportes,Zapatillas Mujer 47 Street Wind,79999,0,0,sin_comparable
+2026-12-24 15:33:43,WOKER_50591,Woker,deportes,Zapatillas Puma Ca Pro Classic II De Mujer,159999,0,0,sin_comparable
