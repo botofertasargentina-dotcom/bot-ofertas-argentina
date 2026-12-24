@@ -2,8 +2,8 @@ import argparse
 import os
 import re
 import sys
+import threading
 import time
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 import tiendas as base
@@ -15,7 +15,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# TIENDAS_ELECTRO.PY — MÓDULO DEDICADO A RETAIL, LÍNEA BLANCA Y TECH (BLINDADO)
+# TIENDAS_ELECTRO.PY — MÓDULO DEDICADO A RETAIL, LÍNEA BLANCA Y TECH
 # ==============================================================================
 MINUTOS_MAXIMOS_ELECTRO = float(os.environ.get("MINUTOS_MAXIMOS_ELECTRO", "16"))
 MAX_WORKERS_TIENDAS_ELECTRO = 6
@@ -39,8 +39,7 @@ REGLAS_NOTEBOOK_MAX = {
 
 BUENOS_PROCESADORES_CELU_TABLET = (
     "snapdragon", "dimensity", "exynos", "tensor", "bionic",
-    "a14", "a15", "a16", "a17", "a18", "m1", "m2", "m3", "m4",
-    "helio g99", "helio g100", "g100",
+    "a14", "a15", "a16", "a17", "a18", "m1", "m2", "m3", "m4", "helio g99",
 )
 
 MARCAS_TABLET_TOP = (
@@ -48,11 +47,7 @@ MARCAS_TABLET_TOP = (
     "ipad", "apple", "motorola", "moto tab", "tcl", "huawei",
 )
 
-MARCAS_TOP_FRIO_RE = re.compile(
-    r"\b(samsung|lg|whirlpool|electrolux|bosch|general electric|ge|ariston)\b",
-    re.I,
-)
-
+# Variantes de escritura para CPUs de notebooks (ordenadas de más específicas a más cortas)
 PATRONES_CPU_NOTEBOOK = [
     ("core i7", r"\b(?:intel\s+)?(?:core\s+)?i7(?:-[0-9a-z]+|\s+[0-9a-z]+|\b)"),
     ("i7-", r"\bi7-"),
@@ -74,43 +69,45 @@ PATRONES_CPU_NOTEBOOK = [
     ("athlon", r"\b(?:amd\s+)?athlon\b"),
 ]
 
+# Sub-grupos de retail electro priorizados
 GRUPOS_ELECTRO_PRIORITARIOS = set(base.GRUPOS_RETAIL_ELECTRO) | {
     "samsung", "lg", "motorola", "whirlpool", "oster", "bgh", "electrolux",
     "liliana", "gafa", "smartlife", "exo", "tramontina", "masonline",
     "cencosud_easy", "cencosud_super", "carrefour", "dia", "comodin",
 }
 
+# Categorías y búsquedas directas específicas de electro/tech
 CATEGORIAS_ELECTRO_DIRECTAS = [
     ("Heladeras / No Frost / Inverter", "heladera inverter", "OrderByPriceASC"),
     ("Heladeras General", "heladera", "OrderByBestDiscountDESC"),
     ("Freezers y Cavas", "freezer", "OrderByPriceASC"),
-    ("Lavasecarropas", "lavasecarropas", "OrderByPriceASC"),
-    ("Lavaseca", "lavaseca", "OrderByPriceASC"),
     ("Lavarropas y Lavasecarropas", "lavarropas", "OrderByPriceASC"),
+    ("Lavasecarropas", "lavasecarropas", "OrderByPriceASC"),
     ("Cocinas y Hornos", "cocina", "OrderByPriceASC"),
     ("Microondas", "microondas", "OrderByPriceASC"),
     ("Aires Split Inverter", "aire inverter", "OrderByPriceASC"),
     ("Smart TV / QLED / 4K", "smart tv", "OrderByBestDiscountDESC"),
-    ("Freidoras de Aire", "airfryer", "OrderByPriceASC"),
+    ("Freidoras de Aire", "air fryer", "OrderByPriceASC"),
     ("Notebooks", "notebook", "OrderByBestDiscountDESC"),
     ("Tablets", "tablet", "OrderByBestDiscountDESC"),
     ("Celulares / Smartphones", "smartphone", "OrderByBestDiscountDESC"),
 ]
 
+# Topes de precio objetivo para electro/tech (en ARS)
 REGLAS_PRECIO_ELECTRO = [
     {
         "tag": "Heladera Inverter <= $750k",
         "max": 750_000,
         "req": ("heladera",),
         "necesita": ("inverter",),
-        "excluir": ("juguete", "infantil", "repuesto", "anaquel", "estante", "burlete", "cava", "vinoteca"),
+        "excluir": ("juguete", "infantil", "repuesto", "anaquel", "estante", "burlete"),
     },
     {
         "tag": "Heladera No Frost <= $950k",
         "max": 950_000,
         "req": ("heladera",),
         "necesita": ("no frost",),
-        "excluir": ("juguete", "infantil", "repuesto", "anaquel", "estante", "burlete", "cava", "vinoteca"),
+        "excluir": ("juguete", "infantil", "repuesto", "anaquel", "estante", "burlete"),
     },
     {
         "tag": "Lavarropas Carga Sup <= $420k",
@@ -122,9 +119,9 @@ REGLAS_PRECIO_ELECTRO = [
     {
         "tag": "Lavasecarropas <= $950k",
         "max": 950_000,
-        "req": ("lavasecarropas", "lavaseca"),
+        "req": ("lavasecarropas",),
         "necesita": (),
-        "excluir": ("juguete", "infantil", "repuesto", "manguera", "filtro", "bomba"),
+        "excluir": ("juguete", "infantil", "repuesto"),
     },
     {
         "tag": "Cocina <= $360k",
@@ -148,54 +145,18 @@ REGLAS_PRECIO_ELECTRO = [
         "excluir": ("soporte", "control", "rack", "monitor"),
     },
     {
-        "tag": "Microondas <= $100k",
-        "max": 100_000,
-        "req": ("microondas",),
-        "necesita": (),
-        "excluir": ("esterilizador", "biberon", "biberones", "mamadera", "vapor", "mueble", "porta", "repisa", "taper", "plato"),
-    },
-    {
-        "tag": "Air Fryer <= $90k",
-        "max": 90_000,
+        "tag": "Air Fryer <= $110k",
+        "max": 110_000,
         "req": ("air fryer", "airfryer", "freidora"),
         "necesita": (),
-        "excluir": ("repuesto", "papel", "silicona", "molde", "bandeja", "accesorio", "set", "pack"),
+        "excluir": ("repuesto", "papel", "silicona"),
     },
 ]
 
-MUEBLE_ACCESORIO_RE = re.compile(
-    r"\b(muebles?|repisas?|porta\s*botellas|botelleros?|nichos?|melamina|madera|racks?|estantes?|"
-    r"porta\s*microondas|esterilizadores?|biberones?|mamaderas?|tapers?|contenedores?|hermetic[oa]s?|"
-    r"moldes?|silicona|bandejas?|accesorios?|set\s+x?\d+|pack\s+x?\d+|recipientes?|antiadherente|"
-    r"fundas?|cobertores?|soportes?|platos?)\b",
-    re.I,
-)
-
+# Basura general (SIN "calefactor" para no pisar combos/descripciones válidas)
 BASURA_GENERAL_RE = re.compile(
     r"\b(funda|protector|vidrio templado|film|cable|adaptador|soporte|repuesto|"
-    r"cartucho|toner|tóner|resma|juguete|infantil|peluche|muneca|muñeca|"
-    r"aerocamara|aero\s*camara|boquilla|acople|espatula|rattan|cajonera|organizador|calendario|"
-    r"anaquel|huevera|burlete|termostato|bisagra|tanque|dispenser|posa\s*ollas|basurero|cesto)\b",
-    re.I,
-)
-
-COMESTIBLE_CONSUMO_RE = re.compile(
-    r"\b(galleta|galletitas|bizcocho|alfajor|chocolate|snack|papas\s+fritas|mani|maní|"
-    r"premezcla|harina|fideos|arroz|aceite|vinagre|aceto|sal|azucar|azúcar|yerba|cafe|café|"
-    r"te|té|mate\s+cocido|leche|yogur|queso|manteca|crema|fiambre|jamon|jamón|salame|queso\s+rallado|"
-    r"helado|postre|flan|gelatina|mermelada|dulce\s+de\s+leche|salsa|ketchup|mayonesa|mostaza|"
-    r"caldo|sopa|conserva|atun|atún|arvejas|choclo|duraznos\s+en\s+almibar|gaseosa|agua\s+mineral|"
-    r"jugo|cerveza|vino|fernet|licor|whisky|gin|aperitivo|sidra|energetica|energética|"
-    r"shampoo|acondicionador|jabon|jabón|desodorante|pasta\s+dental|cepillo\s+de\s+dientes|"
-    r"panal|pañal|toallitas\s+humedas|papel\s+higienico|rollo\s+de\s+cocina|servilleta|"
-    r"lavandina|detergente|suavizante|limpiavidrios|insecticida)\b",
-    re.I,
-)
-
-TECH_ELECTRO_GUARD_RE = re.compile(
-    r"\b(notebook|laptop|netbook|tablet|ipad|galaxy\s+tab|smartphone|celular|iphone|"
-    r"tv|smart\s+tv|televisor|qled|oled|heladera|freezer|frigobar|cava|vinoteca|"
-    r"microondas|air\s*fryer|airfryer|freidora|lavarropas|lavasecarropas|cocina)\b",
+    r"cartucho|toner|tóner|resma|juguete|infantil|peluche|muneca|muñeca)\b",
     re.I,
 )
 
@@ -208,18 +169,8 @@ EXCLUIR_NOTEBOOK_RE = re.compile(
 _electro_deadline = float("inf")
 
 
-def _normalizar(texto):
-    t = unicodedata.normalize("NFKD", str(texto or "").lower())
-    t = "".join(c for c in t if not unicodedata.combining(c))
-    return re.sub(r"\s+", " ", t).strip()
-
-
-def _es_basura_dura(texto_norm):
-    if MUEBLE_ACCESORIO_RE.search(texto_norm) or BASURA_GENERAL_RE.search(texto_norm):
-        return True
-    if COMESTIBLE_CONSUMO_RE.search(texto_norm) and not TECH_ELECTRO_GUARD_RE.search(texto_norm):
-        return True
-    return False
+def _normalizar_espacios(texto):
+    return re.sub(r"\s+", " ", str(texto or "").strip()).lower()
 
 
 def _precio_efectivo_1pago(info):
@@ -231,11 +182,13 @@ def _precio_efectivo_1pago(info):
 
 
 def _detectar_cpu_notebook(texto_norm):
+    """Devuelve (clave_canonica, tope_ars) o (None, None) reconociendo variantes Intel/AMD."""
     for clave, patron in PATRONES_CPU_NOTEBOOK:
         if re.search(patron, texto_norm, re.I):
             tope = REGLAS_NOTEBOOK_MAX.get(clave)
             if tope is not None:
                 return clave, tope
+    # Fallback para formas sueltas tipo 'i5 ', 'r5 ', 'i7 ', 'r7 ', 'i3 ', 'r3 '
     for short, clave in (
         ("i7", "core i7"), ("r7", "ryzen 7"),
         ("i5", "core i5"), ("r5", "ryzen 5"),
@@ -247,10 +200,10 @@ def _detectar_cpu_notebook(texto_norm):
 
 
 def _evaluar_notebook_target(info):
-    t = _normalizar(f"{info.get('titulo', '')} {info.get('categoria', '')}")
-    if _es_basura_dura(t) or EXCLUIR_NOTEBOOK_RE.search(t):
-        return None
+    t = _normalizar_espacios(f"{info.get('titulo', '')} {info.get('categoria', '')}")
     if not re.search(r"\b(notebook|laptop|netbook)\b", t):
+        return None
+    if EXCLUIR_NOTEBOOK_RE.search(t):
         return None
 
     precio_ef, es_1pago = _precio_efectivo_1pago(info)
@@ -265,46 +218,32 @@ def _evaluar_notebook_target(info):
 
 
 def _evaluar_tablet_celu_target(info):
-    t = _normalizar(f"{info.get('titulo', '')} {info.get('categoria', '')}")
-    if _es_basura_dura(t):
+    t = _normalizar_espacios(f"{info.get('titulo', '')} {info.get('categoria', '')}")
+    if BASURA_GENERAL_RE.search(t):
         return None
 
     precio_ef, es_1pago = _precio_efectivo_1pago(info)
-    desc = info.get("descuento") or 0
     if precio_ef <= 0:
         return None
 
     tiene_chip_bueno = any(re.search(rf"\b{re.escape(p)}\b", t) for p in BUENOS_PROCESADORES_CELU_TABLET)
     es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|moto tab)\b", t))
-    es_celu = bool(re.search(r"\b(celular|smartphone|iphone|galaxy s\d+|galaxy a\d+|moto g\d+|motorola edge|redmi note|poco|camon)\b", t))
-    es_4_64 = bool(re.search(r"\b4\s*/\s*64\b|\b4gb\b.*\b64gb\b", t))
+    es_celu = bool(re.search(r"\b(celular|smartphone|iphone|galaxy s\d+|galaxy a\d+|moto g\d+|motorola edge|redmi note|poco)\b", t))
 
     if es_tablet:
-        if es_4_64 and desc < 35:
-            return None
         es_marca_top = any(m in t for m in MARCAS_TABLET_TOP)
-        if (es_marca_top or tiene_chip_bueno) and precio_ef <= 320_000 and desc >= 20:
-            return f"Tablet Top/Chip <= $320k{' (1 pago)' if es_1pago else ''}"
-        if tiene_chip_bueno and precio_ef <= 550_000 and desc >= 20:
-            return f"Tablet Chip Bueno <= $550k{' (1 pago)' if es_1pago else ''}"
+        if (es_marca_top or tiene_chip_bueno) and precio_ef <= 420_000:
+            return f"Tablet Top/Chip <= $420k{' (1 pago)' if es_1pago else ''}"
+        if tiene_chip_bueno and precio_ef <= 650_000:
+            return f"Tablet Chip Bueno <= $650k{' (1 pago)' if es_1pago else ''}"
 
-    if es_celu:
-        tiene_8_256 = bool(re.search(r"\b(8|12|16)\s*gb\b", t) and re.search(r"\b(256|512)\s*gb\b", t))
-        if tiene_8_256 and precio_ef <= 330_000:
-            return f"Celular 8/256+ <= $330k{' (1 pago)' if es_1pago else ''}"
-        if tiene_chip_bueno and precio_ef <= 360_000 and desc >= 20:
-            return f"Celular Chip Bueno <= $360k{' (1 pago)' if es_1pago else ''}"
+    if es_celu and tiene_chip_bueno and precio_ef <= 450_000:
+        return f"Celular Chip Bueno <= $450k{' (1 pago)' if es_1pago else ''}"
 
     return None
 
 
 def _evaluar_regla_electro(info):
-    t = _normalizar(f"{info.get('titulo', '')} {info.get('categoria', '')}")
-    if _es_basura_dura(t):
-        return None
-    if "envio internacional" in t or "internacional" in _normalizar(info.get("seller_name", "")):
-        return None
-
     tag_nb = _evaluar_notebook_target(info)
     if tag_nb:
         return tag_nb
@@ -313,22 +252,12 @@ def _evaluar_regla_electro(info):
     if tag_tc:
         return tag_tc
 
+    t = _normalizar_espacios(f"{info.get('titulo', '')} {info.get('categoria', '')}")
+    if BASURA_GENERAL_RE.search(t):
+        return None
     precio_ef, es_1pago = _precio_efectivo_1pago(info)
     if precio_ef <= 0:
         return None
-
-    # Candados específicos de frío
-    if "heladera" in t:
-        if re.search(r"\b(cava|vinoteca)\b", t):
-            return None
-        es_nfi = bool(re.search(r"no[\s-]?frost", t)) and "inverter" in t
-        es_top = bool(MARCAS_TOP_FRIO_RE.search(t))
-        if not es_nfi and precio_ef > 480_000:
-            return None
-        if es_nfi and not es_top and precio_ef > 900_000:
-            return None
-        if es_nfi and es_top and precio_ef > 1_000_000:
-            return None
 
     for regla in REGLAS_PRECIO_ELECTRO:
         if not any(re.search(rf"\b{re.escape(k)}\b", t) for k in regla["req"]):
@@ -380,11 +309,6 @@ def _procesar_lote_electro(
         if time.time() > _electro_deadline or enviadas_tienda[0] >= MAX_ALERTAS_POR_TIENDA_ELECTRO:
             break
 
-        prod_nombre = _normalizar(prod.get("productName", ""))
-        if _es_basura_dura(prod_nombre):
-            stats["excl_basura"] += 1
-            continue
-
         info = base.extraer_candidatos_oferta(prod, base_url)
         if not info:
             continue
@@ -410,11 +334,6 @@ def _procesar_lote_electro(
         try:
             tag_regla = _evaluar_regla_electro(info)
             precio_ef, es_1pago = _precio_efectivo_1pago(info)
-
-            # Si es basura dura por título final, cortar antes de competencia
-            if _es_basura_dura(_normalizar(info.get("titulo", ""))):
-                stats["excl_basura"] += 1
-                continue
 
             ref_hist = max(previo_ult or 0, mediana or 0)
             es_caida_hist = bool(ref_hist > 0 and precio_ef <= ref_hist * base.CAIDA_HISTORIAL_BUG)
@@ -539,7 +458,7 @@ def escanear_tienda_electro(tienda_info, comp_executor, vistos, historial):
     stats = {
         "revisados": 0, "ya_vistos": 0, "desc_bajo": 0, "sin_stock": 0,
         "precio_cambio": 0, "falso_desc": 0, "link_roto": 0, "err_temp": 0,
-        "comp_chequeadas": 0, "excl_basura": 0, "procesados": set(),
+        "comp_chequeadas": 0, "procesados": set(),
     }
 
     if time.time() > _electro_deadline:
@@ -574,7 +493,7 @@ def escanear_tienda_electro(tienda_info, comp_executor, vistos, historial):
 
     print(
         f"   -> {nombre}: {enviadas[0]} enviadas | rev {stats['revisados']} | "
-        f"excl {stats['excl_basura']} | comp {stats['comp_chequeadas']} | err_temp {stats['err_temp']}",
+        f"comp {stats['comp_chequeadas']} | err_temp {stats['err_temp']}",
         flush=True,
     )
     return enviadas[0], nombre, stats["revisados"], stats
