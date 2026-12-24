@@ -21,11 +21,17 @@ SEGUNDOS_RESTO = 60
 
 # Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos)
 PRECIOS_FRIO = {
-    "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 1_000_000, "litros_min": 300},
-    "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 700_000, "litros_min": 200},
+    "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
+    "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
+    "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 650_000, "litros_min": 200},
     "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 500_000, "litros_min": 200},
     "frigobar_40": {"label": "FRIGOBAR >=40L", "min": 70_000, "max": 200_000, "litros_min": 40},
 }
+
+MARCAS_TOP_FRIO_RE = re.compile(
+    r"\b(samsung|lg|whirlpool|electrolux|bosch|general electric|ge|ariston)\b",
+    re.IGNORECASE,
+)
 
 # Reglas escalonadas de TV (QLED/MiniLED y LED común)
 PRECIOS_TV = {
@@ -40,9 +46,9 @@ PRECIOS_TV = {
 
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
+CUBIERTA_MAX_PRECIO = 100_000
 TTL_DIRECTO = 7 * 24 * 3600
 
-# Palabras basura para excluir en el escáner general (antes de gastar comparaciones)
 BASURA_GENERAL_RE = re.compile(
     r"\b(aerocamara|aero\s*camara|boquilla|acople|espatula|rattan|cajonera|organizador|calendario|"
     r"anaquel|huevera|burlete|termostato|bisagra|bandeja|tanque|dispenser|repuesto)\b",
@@ -65,7 +71,7 @@ def normalizar(texto):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar: envío internacional, basura puntual y ticket bajo sin descuento extremo."""
+    """Descarta antes de comparar: envío internacional, basura, cubiertas caras y ticket bajo sin descuento extremo."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -76,15 +82,17 @@ def parchear_filtros_electro():
         if BASURA_GENERAL_RE.search(nombre):
             return None
 
-        # Excluir Envío Internacional en sellers
         info = original(producto, base_url)
         if not info:
             return None
+
         vendedor = normalizar(info.get("vendedor") or info.get("seller") or "")
         if "internacional" in vendedor or "envio internacional" in nombre:
             return None
 
-        # Ticket bajo (< $20.000): solo pasa si tiene >= 70% OFF
+        if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and info["precio"] > CUBIERTA_MAX_PRECIO:
+            return None
+
         if info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
             return None
 
@@ -138,13 +146,17 @@ def clasificar_frio(p):
     es_inverter = "inverter" in texto
 
     if es_no_frost and es_inverter:
-        return ("nfi_300" if litros >= 300 else "nfi_200"), litros
+        if litros >= 300:
+            marca = normalizar(p.get("brand", ""))
+            es_top = bool(MARCAS_TOP_FRIO_RE.search(f"{nombre} {marca}"))
+            return ("nfi_300_top" if es_top else "nfi_300"), litros
+        return "nfi_200", litros
     return "comun_200", litros
 
 
 def clasificar_tv(p):
     nombre = normalizar(p.get("productName", ""))
-    if not re.search(r"\b(tv|smart tv|televisor)\b", nombre):
+    if not re.search(r"\b(tv|smart tv|televisor|qled)\b", nombre):
         return None, "no_coincide"
     if re.search(r"\b(soporte|control|remoto|cable|antena|funda|barra de sonido|soundbar|rack|mesa|tv box|stick)\b", nombre):
         return None, "no_coincide"
@@ -350,7 +362,7 @@ def main():
     )
     alertas += escanear_categoria_directa(
         activas, vistos, "TV (QLED / MINI LED / LED)", "📺",
-        (("smart tv", 200), ("tv qled", 100), ("tv mini led", 50)),
+        (("televisor", 200), ("qled", 100), ("smart", 150)),
         clasificar_tv, PRECIOS_TV, "tv_directo", '"', dry_run=args.dry_run,
     )
 
