@@ -19,7 +19,7 @@ core.MAX_ALERTAS_POR_TIENDA = 10
 SEGUNDOS_RETAIL = 240
 SEGUNDOS_RESTO = 60
 
-# Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos y máquinas de helado)
+# Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos, muebles y máquinas de helado)
 PRECIOS_FRIO = {
     "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
     "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
@@ -78,9 +78,11 @@ UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
 CUBIERTA_MAX_PRECIO = 100_000
 INFLADOR_MAX_PRECIO = 30_000
+DESCUENTO_MIN_COPPEL_NO_CALZADO = 70
+DESCUENTO_MIN_LILIANA = 55
 TTL_DIRECTO = 7 * 24 * 3600
 
-# Solo se estira un 10% si es un descuentazo >= 45% (evita colar TVs de $1.15M con -39%)
+# Solo se estira un 10% si es un descuentazo >= 45%
 DESC_OFERTON_FLEXIBLE = 45
 MULT_TOLERANCIA_OFERTON = 1.10
 
@@ -100,6 +102,11 @@ EXCLUIR_NOTEBOOK_RE = re.compile(
     r"\b(cargador|fuente|bateria|mochila|base|cooler|pad|funda|estuche|"
     r"repuesto|teclado|pantalla|display|combo|kit|dock|hub|chromebook|"
     r"refurbished|reacondicionado|cable|adaptador|soporte)\b",
+    re.IGNORECASE,
+)
+
+CALZADO_RE = re.compile(
+    r"\b(zapatillas?|botas?|botines?|zapatos?|sandalias?|ojotas?|borcegos?|mocasines?)\b",
     re.IGNORECASE,
 )
 
@@ -155,7 +162,7 @@ def solo_envio_internacional(producto):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar en core: basura, envío internacional, heladeras no-top >900k, infladores >30k, cubiertas y ticket bajo."""
+    """Descarta antes de comparar en core: basura, envío internacional, heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <55%."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -175,6 +182,17 @@ def parchear_filtros_electro():
 
         vendedor = normalizar(info.get("vendedor") or info.get("seller") or info.get("sellerName") or "")
         if "internacional" in vendedor:
+            return None
+
+        base_norm = normalizar(base_url)
+
+        # Coppel: indumentaria y cosas varias solo si tienen >= 70% OFF (salvo calzado que pasa normal)
+        if "coppel" in base_norm and not CALZADO_RE.search(nombre):
+            if info["descuento"] < DESCUENTO_MIN_COPPEL_NO_CALZADO:
+                return None
+
+        # Liliana: descuento mínimo 55%
+        if "liliana" in base_norm and info["descuento"] < DESCUENTO_MIN_LILIANA:
             return None
 
         # Freno para el barrido general de core: heladeras >900k solo si son marca top
@@ -411,7 +429,7 @@ def clasificar_moviles(p):
     if re.search(r"\b4\s*/\s*64\b|\b4\s*gb\b.{0,20}\b64\s*gb\b|\b64\s*gb\b.{0,20}\b4\s*gb\b", texto):
         return None, "4_64_bloqueado"
 
-    # En celulares exigimos 8GB+ reales en el título/spec sin caer en "expandible a 8GB"
+    # En celulares exigimos 8GB+ reales sin caer en "expandible a 8GB"
     texto_sin_expandible = re.sub(r"(expandible|virtual|fusion|extendida|dinamica).{0,25}\b\d+\s*gb\b", "", texto)
 
     tiene_8_256 = bool(
