@@ -219,40 +219,21 @@ def _get_fravega_json(url, params=None, timeout=10):
 
 
 def formatear_para_x(mensaje_html: str) -> str:
-    """Arma un tuit corto, limpio y natural para @OfertasRealesAR (soporta ambos formatos)."""
-    # 1. Rescatar link si viene en <a href='...'>
+    """Convierte la alerta de Telegram en un texto limpio listo para copiar y pegar en @OfertasRealesAR."""
+    # Rescatar link si viene en <a href='...'>
     m_link = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>(?:Ver en|https?://)", mensaje_html, re.I)
     link_final = html.unescape(m_link.group(1)) if m_link else ""
 
-    texto = html.unescape(re.sub(r"<[^>]+>", "", mensaje_html))
+    texto = re.sub(r"<[^>]+>", "", mensaje_html)
+    texto = html.unescape(texto)
 
-    tienda = ""
-    titulo = ""
-    precio = ""
-    precio_1pago = ""
-    cuotas = ""
-    cupon = ""
-    talle = ""
-
-    lineas_utiles = []
-
+    lineas_limpias = []
     for l in texto.splitlines():
         ls = l.strip()
         if not ls:
             continue
 
-        # Rescatar link si viene suelto en texto plano
-        if ls.startswith("🔗 "):
-            posible_link = ls.replace("🔗 ", "", 1).strip()
-            if not link_final and re.match(r"^https?://", posible_link):
-                link_final = posible_link
-            continue
-        if re.match(r"^https?://", ls):
-            if not link_final:
-                link_final = ls
-            continue
-
-        # Ignorar líneas internas de Telegram
+        # Ignorar líneas internas de Telegram que no van en X
         if ls.startswith((
             "🔎 Chequear afuera:",
             "✅ Cumple:",
@@ -264,97 +245,40 @@ def formatear_para_x(mensaje_html: str) -> str:
             "🏷️ ",
             "🏪 Vende:",
             "⚠️ Seller externo:",
-            "💸 Lista tienda:",
         )):
             continue
+        if ls.startswith("🔗 Ver en ") and link_final:
+            continue
+        if ls.startswith("🔗 "):
+            ls = ls.replace("🔗 ", "", 1).strip()
+        if re.match(r"^https?://", ls):
+            if not link_final:
+                link_final = ls
+            continue
 
-        lineas_utiles.append(ls)
+        # Limpiar encabezado de tiendas_electro.py: "🧊 NO FROST INVERTER >=300L (MARCA TOP) (Carrefour)" -> "🔥 Oferta en Carrefour"
+        if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
+            m_tienda = re.search(r"\(([^()]+)\)\s*$", ls)
+            if m_tienda:
+                ls = f"🔥 Oferta en {m_tienda.group(1).strip()}"
+            else:
+                continue
+        # Limpiar encabezado de HardGamers / VTEX: "🎯 Precio objetivo en Gaming Point (RAM DIMM...)" -> "🔥 Oferta en Gaming Point"
+        elif ls.startswith("🎯 Precio objetivo en "):
+            ls = re.sub(r"^🎯 Precio objetivo en\s+", "🔥 Oferta en ", ls)
+            ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
+        elif ls.startswith(("🔥 Baja fuerte", "📉 Nuevo mínimo", "🏷️ Oferta verificada")):
+            ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
 
-        # --- Formato con emojis (tiendas_resto / electro / hardgamers) ---
-        if not tienda:
-            if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
-                m_t = re.search(r"\(([^()]+)\)\s*$", ls)
-                if m_t:
-                    tienda = m_t.group(1).strip()
-            elif ls.startswith("🎯 Precio objetivo en "):
-                tmp = re.sub(r"^🎯 Precio objetivo en\s+", "", ls)
-                tienda = re.sub(r"\s*\([^)]*\)\s*$", "", tmp).strip()
-            elif ls.startswith(("🔥 Baja fuerte", "📉 Nuevo mínimo", "🏷️ Oferta verificada")):
-                m_t = re.search(r"\s+en\s+(.+?)\s*$", ls, re.I)
-                if m_t:
-                    tienda = re.sub(r"\s*\([^)]*\)\s*$", "", m_t.group(1)).strip()
+        lineas_limpias.append(ls)
 
-        if ls.startswith("📦"):
-            titulo = ls.replace("📦", "", 1).strip()
-        elif ls.startswith("📏"):
-            talle = re.sub(r"^📏\s*Talles?\s+en\s+stock:\s*", "", ls, flags=re.I)
-            talle = re.sub(r"\s*\(único talle\)", "", talle, flags=re.I).strip()
-        elif ls.startswith("💰"):
-            m_p = re.search(r"\$[\d\.,]+", ls)
-            if m_p:
-                precio = m_p.group(0)
-        elif ls.startswith("💵"):
-            m_1 = re.search(r"\$[\d\.,]+", ls)
-            if m_1:
-                precio_1pago = m_1.group(0)
-        elif ls.startswith("💳"):
-            m_c = re.search(r"(\d+)\s*cuotas\s*s/inter[eé]s", ls, flags=re.I)
-            if m_c:
-                cuotas = f"hasta {m_c.group(1)} cuotas s/int"
-        elif ls.startswith("🎟️"):
-            m_cp = re.search(r":\s*([A-Z0-9]+)", ls)
-            if m_cp:
-                cupon = m_cp.group(1)
-
-    # --- Formato corto sin emojis (ej: "👟 [ZAPA TOPPER -45%] Sportotal") ---
-    if not titulo or not precio:
-        for ls in lineas_utiles:
-            m_tag = re.search(r"\]\s+(.+?)\s*$", ls)
-            if not tienda and "[" in ls and m_tag:
-                tienda = m_tag.group(1).strip()
-            elif not precio and re.match(r"^\$[\d\.,]+", ls):
-                m_p = re.search(r"\$[\d\.,]+", ls)
-                if m_p:
-                    precio = m_p.group(0)
-            elif not talle and re.match(r"^Talles?:\s*", ls, re.I):
-                talle = re.sub(r"^Talles?:\s*", "", ls, flags=re.I).strip()
-            elif not titulo and "[" not in ls and not ls.startswith("$"):
-                titulo = ls
-
-    # Si aún así no se pudo armar, nunca devolver vacío
-    if not titulo or not precio:
-        cuerpo = "\n".join(lineas_utiles)
-        sufijo_link = f"\n\n{link_final}" if link_final else ""
-        return cuerpo + sufijo_link
-
-    # Línea 1: Producto en Tienda (+ talle si aplica)
-    linea1 = f"{titulo} en {tienda}" if tienda else titulo
-    if talle:
-        linea1 += f" (talle {talle})" if "," not in talle else f" (talles {talle})"
-
-    # Línea 2: Precio + detalles sin repetir monto
-    detalles = []
-    if cuotas:
-        detalles.append(cuotas)
-    if cupon:
-        detalles.append(f"cupón {cupon}")
-
-    if precio_1pago and precio_1pago == precio:
-        base_precio = f"{precio} en 1 pago"
-    else:
-        base_precio = precio
-        if precio_1pago:
-            detalles.append(f"{precio_1pago} en 1 pago")
-
-    linea2 = f"{base_precio} ({' · '.join(detalles)})" if detalles else base_precio
-
-    cuerpo = f"{linea1}\n{linea2}"
-    sufijo_link = f"\n\n{link_final}" if link_final else ""
+    cuerpo = "\n".join(lineas_limpias)
+    sufijo_link = f"\n\n👉 {link_final}" if link_final else ""
 
     # En X cualquier link cuenta como 23 caracteres, sin importar el largo real de la URL
-    largo_en_x = len(cuerpo) + (len("\n\n") + 23 if link_final else 0)
+    largo_en_x = len(cuerpo) + (len("\n\n👉 ") + 23 if link_final else 0)
     if largo_en_x > 275 and link_final:
-        margen = 275 - (len("\n\n") + 23) - 3
+        margen = 275 - (len("\n\n👉 ") + 23) - 3
         if margen > 30:
             cuerpo = cuerpo[:margen].rstrip() + "..."
 
