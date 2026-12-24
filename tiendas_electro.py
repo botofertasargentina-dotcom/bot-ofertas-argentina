@@ -553,7 +553,7 @@ def clasificar_moviles(p):
 
 
 def mejor_oferta(p):
-    """Devuelve el seller local más barato con stock (ignora Envío Internacional)."""
+    """Devuelve el seller local más barato con stock (ignora Envío Internacional), con cuotas y 1 pago."""
     mejor = None
     for it in p.get("items") or []:
         for s in it.get("sellers") or []:
@@ -564,12 +564,21 @@ def mejor_oferta(p):
             precio = of.get("Price") or 0
             if (of.get("AvailableQuantity") or 0) > 0 and precio > 0:
                 if mejor is None or precio < mejor["precio"]:
+                    cuotas_csi = core.extraer_cuotas_sin_interes(of) if hasattr(core, "extraer_cuotas_sin_interes") else 0
+                    p_1pago, pct_1pago = (
+                        core.extraer_precio_un_pago(of, precio)
+                        if hasattr(core, "extraer_precio_un_pago")
+                        else (None, 0)
+                    )
                     mejor = {
                         "precio": precio,
                         "lista": of.get("ListPrice") or precio,
                         "sku": it.get("itemId"),
                         "seller": s.get("sellerId"),
                         "vende": vende,
+                        "cuotas_csi": cuotas_csi,
+                        "precio_1pago": p_1pago,
+                        "pct_1pago": pct_1pago,
                     }
     return mejor
 
@@ -696,6 +705,17 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
                     foto_url = extraer_imagen_vtex(p)
 
+                    linea_1pago = (
+                        f"\n💵 En 1 pago: <b>{pesos(o['precio_1pago'])}</b> (-{o['pct_1pago']}% extra)"
+                        if o.get("precio_1pago") and o.get("pct_1pago", 0) >= 3
+                        else ""
+                    )
+                    linea_cuotas = (
+                        f"\n💳 Hasta {o['cuotas_csi']} cuotas s/interés (según banco/tarjeta)"
+                        if o.get("cuotas_csi", 0) >= 3
+                        else ""
+                    )
+
                     if dry_run:
                         print(
                             f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
@@ -710,7 +730,10 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                         f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
                         f"{html.escape(nombre_p)}\n"
                         f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
-                        f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
+                        f"💰 <b>{pesos(o['precio'])}</b>{extra}"
+                        f"{linea_1pago}"
+                        f"{linea_cuotas}"
+                        f"{vende}\n"
                         f"🔗 {html.escape(link)}"
                     )
 
