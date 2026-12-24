@@ -184,6 +184,7 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                 r = requests.post(url_photo, json=payload, timeout=15)
                 if r.status_code == 200:
                     print("Alerta enviada a Telegram (con foto)!", flush=True)
+                    core.enviar_copia_x_telegram(mensaje_html)
                     return
                 break  # si Telegram rechaza la URL de la foto, hacemos fallback a texto
             except Exception as e:
@@ -196,6 +197,7 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
     for intento in range(2):
         try:
             core.enviar_telegram(mensaje_html)
+            core.enviar_copia_x_telegram(mensaje_html)
             return
         except Exception:
             if intento == 0:
