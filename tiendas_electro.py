@@ -85,7 +85,7 @@ DESCUENTO_GALACTICO_DECO = 85  # Lámparas, láminas, cojines, mantas, bazar bar
 CUBIERTA_MAX_PRECIO = 100_000
 INFLADOR_MAX_PRECIO = 30_000
 DESCUENTO_MIN_COPPEL_NO_CALZADO = 70
-DESCUENTO_MIN_LILIANA = 55
+DESCUENTO_MIN_LILIANA = 75
 TTL_DIRECTO = 7 * 24 * 3600
 
 # Solo se estira un 10% si es un descuentazo >= 45%
@@ -241,7 +241,7 @@ def solo_envio_internacional(producto):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar en core: basura, deco/bazar sin ganga galáctica (>=85%), envío internacional, heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <55%."""
+    """Descarta antes de comparar en core: basura, deco/bazar sin ganga galáctica (>=85%), envío internacional, heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <75%."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -275,7 +275,7 @@ def parchear_filtros_electro():
             if info["descuento"] < DESCUENTO_MIN_COPPEL_NO_CALZADO:
                 return None
 
-        # Liliana: descuento mínimo 55%
+        # Liliana: descuento mínimo 75%
         if "liliana" in base_norm and info["descuento"] < DESCUENTO_MIN_LILIANA:
             return None
 
@@ -572,35 +572,6 @@ def mejor_oferta(p):
     return mejor
 
 
-def extraer_id_url(url_producto):
-    m = re.search(r"-(\d+)/p/?$", str(url_producto))
-    return m.group(1) if m else None
-
-
-def verificar_sku_vivo(sesion, tienda_url, sku_o_url):
-    """
-    Extrae el ID numérico final de la URL y lo valida con fq=skuId:{id} en VTEX.
-    Devuelve True si responde con resultados o si la tienda no usa -ID/p.
-    Devuelve False cuando fq=skuId no encuentra el ID (se deja pasar con aviso).
-    """
-    id_val = extraer_id_url(sku_o_url) if "http" in str(sku_o_url) else str(sku_o_url)
-    if not id_val:
-        return True
-    base = tienda_url.rstrip("/")
-    url = f"{base}/api/catalog_system/pub/products/search"
-    try:
-        r = sesion.get(url, params={"fq": f"skuId:{id_val}"}, headers=HEADERS, timeout=10)
-    except requests.RequestException:
-        return True
-    if r.status_code not in (200, 206):
-        return True
-    try:
-        data = r.json()
-    except ValueError:
-        return True
-    return isinstance(data, list) and len(data) > 0
-
-
 def traer_busquedas(tienda, busquedas):
     base = tienda["url"].rstrip("/")
     url = f"{base}/api/catalog_system/pub/products/search"
@@ -634,15 +605,12 @@ def resumir_motivos_corto(motivos, estado):
     env = motivos.get("ENVIADA", 0) + motivos.get("SIMULADA", 0)
     fuera_p = sum(v for k, v in motivos.items() if k.startswith("fuera_precio"))
     s_stock = motivos.get("sin_stock", 0)
-    pág_aviso = motivos.get("posible_link_roto", 0)
     ya = motivos.get("ya_avisada", 0)
     desc = sum(
         v for k, v in motivos.items()
-        if k not in ("ENVIADA", "SIMULADA", "sin_stock", "posible_link_roto", "ya_avisada") and not k.startswith("fuera_precio")
+        if k not in ("ENVIADA", "SIMULADA", "sin_stock", "ya_avisada") and not k.startswith("fuera_precio")
     )
     partes = [f"env {env}", f"fuera_p {fuera_p}", f"s/stock {s_stock}", f"desc {desc}"]
-    if pág_aviso:
-        partes.append(f"pág_aviso {pág_aviso}")
     if ya:
         partes.append(f"ya {ya}")
     if estado:
@@ -711,10 +679,6 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     if modelo_key in modelos_enviados:
                         continue
 
-                    posible_roto = not verificar_sku_vivo(sesion, tienda["url"], link)
-                    if posible_roto:
-                        motivos["posible_link_roto"] += 1
-
                     if hasattr(core, "verificar_precio_y_stock_real"):
                         real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
                         if not isinstance(real, (int, float)) or not (regla["min"] <= real <= item["tope_max"]):
@@ -727,14 +691,12 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
                     extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
                     vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
-                    aviso_roto = "\n⚠️ <b>POSIBLE LINK ROTO</b> <i>(chequear si no es falso positivo)</i>" if posible_roto else ""
-                    tag_roto_log = " [⚠️ POSIBLE LINK ROTO]" if posible_roto else ""
                     motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
                     foto_url = extraer_imagen_vtex(p)
 
                     if dry_run:
                         print(
-                            f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']}{tag_roto_log} | "
+                            f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
                             f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
                             flush=True,
                         )
@@ -746,14 +708,14 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                         f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
                         f"{html.escape(nombre_p)}\n"
                         f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
-                        f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}{aviso_roto}\n"
+                        f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
                         f"🔗 {html.escape(link)}"
                     )
 
                     try:
                         enviar_alerta_telegram(mensaje, foto_url=foto_url)
                         print(
-                            f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}){tag_roto_log}: "
+                            f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
                             f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
                             flush=True,
                         )
@@ -773,7 +735,6 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                         "precio": o["precio"],
                         "lista": o["lista"],
                         "descuento_pct": desc,
-                        "posible_link_roto": posible_roto,
                         "link": link,
                     })
 
