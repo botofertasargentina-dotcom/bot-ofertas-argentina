@@ -228,6 +228,11 @@ def formatear_para_x(mensaje_html: str) -> str:
     texto = html.unescape(texto)
 
     lineas_limpias = []
+    talle = ""
+    cuotas = ""
+    cupon = ""
+    precio_1pago = ""
+
     for l in texto.splitlines():
         ls = l.strip()
         if not ls:
@@ -245,6 +250,7 @@ def formatear_para_x(mensaje_html: str) -> str:
             "🏷️ ",
             "🏪 Vende:",
             "⚠️ Seller externo:",
+            "💸 Lista tienda:",
         )):
             continue
         if ls.startswith("🔗 Ver en ") and link_final:
@@ -256,29 +262,70 @@ def formatear_para_x(mensaje_html: str) -> str:
                 link_final = ls
             continue
 
-        # Limpiar encabezado de tiendas_electro.py: "🧊 NO FROST INVERTER >=300L (MARCA TOP) (Carrefour)" -> "🔥 Oferta en Carrefour"
+        # Encabezados de electro / VTEX / HardGamers -> se omiten para no poner "en <tienda>"
         if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
-            m_tienda = re.search(r"\(([^()]+)\)\s*$", ls)
-            if m_tienda:
-                ls = f"🔥 Oferta en {m_tienda.group(1).strip()}"
-            else:
-                continue
-        # Limpiar encabezado de HardGamers / VTEX: "🎯 Precio objetivo en Gaming Point (RAM DIMM...)" -> "🔥 Oferta en Gaming Point"
-        elif ls.startswith("🎯 Precio objetivo en "):
-            ls = re.sub(r"^🎯 Precio objetivo en\s+", "🔥 Oferta en ", ls)
-            ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
-        elif ls.startswith(("🔥 Baja fuerte", "📉 Nuevo mínimo", "🏷️ Oferta verificada")):
-            ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
+            continue
+        if ls.startswith(("🎯 Precio objetivo en ", "🔥 Baja fuerte", "📉 Nuevo mínimo", "🏷️ Oferta verificada")):
+            continue
+
+        # Extraer talle, cuotas, cupón y 1 pago para compactarlos (no-electro)
+        if ls.startswith("📏"):
+            talle = re.sub(r"^📏\s*Talles?\s+en\s+stock:\s*", "", ls, flags=re.I)
+            talle = re.sub(r"\s*\(único talle\)", "", talle, flags=re.I).strip()
+            continue
+        if ls.startswith("💳"):
+            m_c = re.search(r"(\d+)\s*cuotas\s*(?:s/inter[eé]s|sin\s*inter[eé]s|s/int|csi)", ls, flags=re.I)
+            if m_c:
+                cuotas = f"hasta {m_c.group(1)} cuotas s/int"
+            continue
+        if ls.startswith("🎟️"):
+            m_cp = re.search(r":\s*([A-Z0-9]+)", ls)
+            if m_cp:
+                cupon = m_cp.group(1)
+            continue
+        if ls.startswith("💵"):
+            m_1 = re.search(r"\$[\d\.,]+", ls)
+            if m_1:
+                precio_1pago = m_1.group(0)
+            continue
+
+        # Limpiar emojis de título/precio en el resto de formatos
+        if ls.startswith("📦"):
+            ls = ls.replace("📦", "", 1).strip()
+        elif ls.startswith("💰"):
+            m_p = re.search(r"\$[\d\.,]+", ls)
+            if m_p:
+                ls = m_p.group(0)
 
         lineas_limpias.append(ls)
 
+    # Sumar talle al título si vino en línea separada
+    if talle and lineas_limpias:
+        suf = f" (talle {talle})" if "," not in talle else f" (talles {talle})"
+        lineas_limpias[0] = lineas_limpias[0] + suf
+
+    # Sumar detalles (cuotas / cupón / 1 pago) a la línea del precio
+    detalles = []
+    if cuotas:
+        detalles.append(cuotas)
+    if cupon:
+        detalles.append(f"cupón {cupon}")
+    if precio_1pago:
+        detalles.append(f"{precio_1pago} en 1 pago")
+
+    if detalles:
+        for i, ls in enumerate(lineas_limpias):
+            if re.match(r"^\$[\d\.,]+", ls):
+                lineas_limpias[i] = f"{ls} ({' · '.join(detalles)})"
+                break
+
     cuerpo = "\n".join(lineas_limpias)
-    sufijo_link = f"\n\n👉 {link_final}" if link_final else ""
+    sufijo_link = f"\n\n{link_final}" if link_final else ""
 
     # En X cualquier link cuenta como 23 caracteres, sin importar el largo real de la URL
-    largo_en_x = len(cuerpo) + (len("\n\n👉 ") + 23 if link_final else 0)
+    largo_en_x = len(cuerpo) + (len("\n\n") + 23 if link_final else 0)
     if largo_en_x > 275 and link_final:
-        margen = 275 - (len("\n\n👉 ") + 23) - 3
+        margen = 275 - (len("\n\n") + 23) - 3
         if margen > 30:
             cuerpo = cuerpo[:margen].rstrip() + "..."
 
