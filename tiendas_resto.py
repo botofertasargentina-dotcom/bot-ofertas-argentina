@@ -10,52 +10,226 @@ core.ARCHIVO_HISTORIAL = "historial_resto.json"
 core.ARCHIVO_TURNOS = "turnos_resto.json"
 core.MINUTOS_MAXIMOS = 16
 
-EXCLUSIONES_RESTO = [
-    "lunchera",
-    "cartuchera",
-    "pistola de agua",
-    "water gun",
-]
+# ── Config cazador de gangas Resto ────────────────────────────────────────────
+PRECIO_MAX_ZAPA_TOP = 50_000
+PRECIO_MAX_ZAPA_RESTO = 35_000
+DESC_MIN_BOTIN = 65
+DESC_MIN_ACCESORIO = 80
+
+EXCLUSIONES_SIEMPRE = (
+    "lunchera", "cartuchera", "pistola de agua", "water gun",
+)
+
+ACCESORIOS_RUIDO = (
+    "gorra", "visera", "piluso", "medias ", "soquete", "muñequera",
+    "vincha", "cordon", "cordones", "plantilla", "llavero", "botella",
+)
+
+NO_ES_ZAPATILLA = (
+    "chancleta", "ojota", "sandalia", "alpargata", "pantufla", "chinela",
+    "zueco", "slide", "mula", "botin", "botín", "bota ", "borcego",
+)
+
+ES_KIDS = (
+    "kids", "kid ", "niño", "niña", "nino", "nina", "infantil", "bebe",
+    "bebé", "toddler", "junior", " jr", "youth", "crianca", "criança",
+)
+
+MARCAS_TOP_DEPORTE = (
+    "adidas", "nike", "puma", "under armour", "vans", "salomon",
+)
+
+MARCAS_RESTO_DEPORTE = (
+    "asics", "reebok", "new balance", "fila", "topper", "converse",
+    "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro",
+    "diadora", "jordan", "skechers", "dc shoes", "lotto",
+)
 
 _dedup_lock = threading.Lock()
 _enviados_resto = set()
 
 
-def _normalizar_titulo(texto: str) -> str:
-    return re.sub(r"\s+", " ", (texto or "").lower()).strip()
+def _limpiar_html(texto: str) -> str:
+    return re.sub(r"<[^>]+>", " ", texto or "").strip()
+
+
+def _normalizar(texto: str) -> str:
+    return re.sub(r"\s+", " ", _limpiar_html(texto).lower()).strip()
+
+
+def _extraer_titulo_y_precio(txt: str):
+    """Extrae título del producto y precio actual (no el de lista) para dedup y filtros."""
+    lineas = [l.strip() for l in _limpiar_html(txt).splitlines() if l.strip()]
+    titulo = ""
+    for l in lineas[1:5]:
+        if "$" not in l and "http" not in l and len(l) >= 6:
+            titulo = l
+            break
+    if not titulo and lineas:
+        titulo = lineas[0]
+
+    precios = re.findall(r"\$([\d\.]+)", txt)
+    precio_actual = int(precios[0].replace(".", "")) if precios else 0
+    m_desc = re.search(r"-(\d{1,2})%", txt)
+    descuento = int(m_desc.group(1)) if m_desc else 0
+    return titulo, precio_actual, descuento
+
+
+def _pasa_filtros_resto(txt: str):
+    t_norm = _normalizar(txt)
+    titulo, precio, desc = _extraer_titulo_y_precio(txt)
+    tit_norm = _normalizar(titulo)
+
+    # 1) Exclusiones directas de juguetería
+    if any(p in t_norm for p in EXCLUSIONES_SIEMPRE):
+        return False, "excluido_jugueteria"
+
+    # 2) Accesorios de ruido (gorras, medias, etc.): solo si es ganga absurda (>=80%)
+    if any(p in tit_norm for p in ACCESORIOS_RUIDO) and desc and desc < DESC_MIN_ACCESORIO:
+        return False, f"accesorio_desc_bajo({desc}%)"
+
+    # 3) Botines: recién a partir de 65%
+    if ("botin" in tit_norm or "botín" in tit_norm) and desc and desc < DESC_MIN_BOTIN:
+        return False, f"botin_desc_bajo({desc}%)"
+
+    return True, "ok"
 
 
 def parchear_filtros_resto():
-    # 1) Exclusiones puntuales de ruido (juguetería) sin tocar sets/combos de perfumería
-    if hasattr(core, "PALABRAS_EXCLUIDAS") and isinstance(core.PALABRAS_EXCLUIDAS, (list, set)):
-        if isinstance(core.PALABRAS_EXCLUIDAS, set):
-            core.PALABRAS_EXCLUIDAS.update(EXCLUSIONES_RESTO)
-        else:
-            existentes = {x.lower() for x in core.PALABRAS_EXCLUIDAS}
-            for palabra in EXCLUSIONES_RESTO:
-                if palabra not in existentes:
-                    core.PALABRAS_EXCLUIDAS.append(palabra)
-
-    # 2) Deduplicación thread-safe por (título, precio) en la misma corrida (ej. Equus)
     orig_enviar = core.enviar_telegram_seguro
 
-    def enviar_sin_duplicados(mensaje, *args, **kwargs):
+    def enviar_filtrado(mensaje, *args, **kwargs):
         txt = mensaje if isinstance(mensaje, str) else str(mensaje)
-        m_precio = re.search(r"\$[\d\.]+", txt)
-        precio = m_precio.group(0) if m_precio else ""
-        primera_linea = txt.split("\n")[0]
-        clave = (_normalizar_titulo(primera_linea), precio)
 
-        if precio:
+        ok, motivo = _pasa_filtros_resto(txt)
+        if not ok:
+            titulo, precio, _ = _extraer_titulo_y_precio(txt)
+            print(f"   🚫 Filtrado Resto [{motivo}]: {titulo[:55]} | ${precio}", flush=True)
+            return False
+
+        titulo, precio, _ = _extraer_titulo_y_precio(txt)
+        clave = (_normalizar(titulo), precio)
+        if titulo and precio:
             with _dedup_lock:
                 if clave in _enviados_resto:
-                    print(f"   ⏭️ Duplicado omitido: {primera_linea[:60]} | {precio}", flush=True)
+                    print(f"   ⏭️ Duplicado omitido: {titulo[:55]} | ${precio}", flush=True)
                     return False
                 _enviados_resto.add(clave)
 
         return orig_enviar(mensaje, *args, **kwargs)
 
-    core.enviar_telegram_seguro = enviar_sin_duplicados
+    core.enviar_telegram_seguro = enviar_filtrado
+
+
+def escanear_gangas_deportes(tiendas_deporte, vistos):
+    """Barrido directo VTEX: zapatillas adultas marca top < $50k, resto < $35k y botines >= 65%."""
+    if not hasattr(core, "session") and not hasattr(core, "requests"):
+        return 0
+    import requests
+
+    sess = requests.Session()
+    sess.headers.update({"User-Agent": "Mozilla/5.0"})
+    enviadas = 0
+
+    print("\n👟 === BARRIDO DIRECTO ZAPATILLAS / BOTINES ===", flush=True)
+    for t in tiendas_deporte:
+        base = (t.get("url") or "").rstrip("/")
+        nom = t["nombre"]
+        if not base:
+            continue
+        env_t = 0
+        prods_t = 0
+        for q in ("zapatilla", "botin"):
+            try:
+                url = f"{base}/api/catalog_system/pub/products/search/?ft={q}&O=OrderByPriceASC&_from=0&_to=49"
+                r = sess.get(url, timeout=12)
+                if r.status_code not in (200, 206):
+                    continue
+                items = r.json() if r.text.strip().startswith("[") else []
+            except Exception:
+                continue
+
+            for p in items:
+                prods_t += 1
+                nombre_prod = (p.get("productName") or "").strip()
+                link = p.get("link") or ""
+                n_low = nombre_prod.lower()
+                brand_low = (p.get("brand") or "").lower()
+                if not nombre_prod or not link:
+                    continue
+
+                if any(k in n_low for k in ES_KIDS):
+                    continue
+
+                # Mejor SKU disponible con stock
+                mejor = None
+                for sku in p.get("items") or []:
+                    for seller in sku.get("sellers") or []:
+                        co = seller.get("commertialOffer") or {}
+                        stock = co.get("AvailableQuantity") or 0
+                        price = float(co.get("Price") or 0)
+                        list_price = float(co.get("ListPrice") or 0)
+                        if stock > 0 and price > 0:
+                            if mejor is None or price < mejor[0]:
+                                img = ""
+                                imgs = sku.get("images") or []
+                                if imgs:
+                                    img = imgs[0].get("imageUrl") or ""
+                                mejor = (price, list_price, img)
+                if not mejor:
+                    continue
+
+                price, list_price, img = mejor
+                desc = int(round((1 - price / list_price) * 100)) if list_price > price else 0
+
+                es_botin = ("botin" in n_low or "botín" in n_low)
+                es_marca_top = any(m in n_low or m in brand_low for m in MARCAS_TOP_DEPORTE)
+
+                motivo_ok = None
+                if es_botin:
+                    if desc >= DESC_MIN_BOTIN:
+                        motivo_ok = f"BOTÍN -{desc}%"
+                else:
+                    es_zapa_valida = (
+                        "zapatilla" in n_low
+                        and not any(x in n_low for x in NO_ES_ZAPATILLA)
+                    )
+                    if es_zapa_valida:
+                        if es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
+                            motivo_ok = f"ZAPA TOP <$50k (-{desc}%)" if desc > 0 else "ZAPA TOP <$50k"
+                        elif (not es_marca_top) and price < PRECIO_MAX_ZAPA_RESTO:
+                            motivo_ok = f"ZAPA <$35k (-{desc}%)" if desc > 0 else "ZAPA <$35k"
+
+                if not motivo_ok:
+                    continue
+
+                clave_visto = f"deporte_directo:{link}"
+                if clave_visto in vistos:
+                    continue
+                vistos[clave_visto] = time.time()
+
+                lista_txt = f" (lista ${list_price:,.0f})".replace(",", ".") if list_price > price else ""
+                precio_txt = f"${price:,.0f}".replace(",", ".")
+                msg = (
+                    f"👟 <b>[{motivo_ok}] {nom}</b>\n"
+                    f"{nombre_prod}\n"
+                    f"<b>{precio_txt}</b>{lista_txt}\n"
+                    f"{link}"
+                )
+                try:
+                    ok = core.enviar_telegram_seguro(msg, img) if img else core.enviar_telegram_seguro(msg)
+                    if ok:
+                        env_t += 1
+                        enviadas += 1
+                        print(f"   👟 ENVIADA [{motivo_ok}] ({nom}): {nombre_prod[:50]} | {precio_txt}{lista_txt}", flush=True)
+                except Exception as e:
+                    print(f"   ⚠️ Error enviando {nombre_prod[:35]}: {e}", flush=True)
+
+        if prods_t > 0:
+            print(f"   · {nom}: {prods_t} prods | env {env_t}", flush=True)
+
+    print(f"👟 === FIN BARRIDO DIRECTO DEPORTES: {enviadas} enviadas ===\n", flush=True)
+    return enviadas
 
 
 def main():
@@ -73,6 +247,7 @@ def main():
         t for t in core.TIENDAS_VTEX
         if t.get("escanear", True) and t["rubro"] != "electro"
     ]
+    tiendas_deporte = [t for t in tiendas_activas if t.get("rubro") == "deportes"]
     print(f"🛍️ Resto Scanner ({len(tiendas_activas)} tiendas activas)", flush=True)
 
     vistos = core.limpiar_vistos_expirados(core.cargar_json(core.ARCHIVO_VISTOS, {}))
@@ -86,6 +261,10 @@ def main():
     _enviados_resto.clear()
 
     alertas_totales = 0
+    # 1) Barrido directo de zapatillas marca top < $50k, resto < $35k y botines >= 65%
+    alertas_totales += escanear_gangas_deportes(tiendas_deporte, vistos)
+
+    # 2) Barrido general VTEX
     resultados = []
     with ThreadPoolExecutor(max_workers=core.MAX_WORKERS_TIENDAS) as t_exec, \
          ThreadPoolExecutor(max_workers=core.MAX_WORKERS_COMPETENCIA) as c_exec:
