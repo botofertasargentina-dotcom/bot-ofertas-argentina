@@ -1906,15 +1906,36 @@ def comparar_en_competencia_vtex(
 
 
 def extraer_cuotas_sin_interes(oferta):
-    cuotas = oferta.get("Installments") or []
     max_csi = 0
-    for c in cuotas:
+    precio_base = oferta.get("Price") or 0
+
+    # 1) Buscar en Installments (InterestRate == 0 o total == precio base)
+    for c in (oferta.get("Installments") or []):
         if not isinstance(c, dict):
             continue
+        n = int(c.get("NumberOfInstallments") or 0)
+        if n < 3:
+            continue
         tasa = c.get("InterestRate")
-        n = c.get("NumberOfInstallments") or 0
-        if (tasa == 0 or tasa == 0.0) and n > max_csi:
+        total = c.get("TotalValuePlusInterestRate") or 0
+        sin_int_tasa = (tasa == 0 or tasa == 0.0)
+        sin_int_total = (precio_base > 0 and total > 0 and total <= precio_base * 1.01)
+        if (sin_int_tasa or sin_int_total) and n > max_csi:
             max_csi = n
+
+    # 2) Fallback: buscar texto de cuotas en Teasers / PromotionTeasers / RatesAndBenefitsIdentifiers
+    if max_csi == 0:
+        bloques = [
+            oferta.get("Teasers") or [],
+            oferta.get("PromotionTeasers") or [],
+            oferta.get("RatesAndBenefitsIdentifiers") or [],
+        ]
+        texto = json.dumps(bloques, ensure_ascii=False)
+        for m in re.finditer(r"\b(3|6|9|12|18|24)\s*(?:cuotas?|ctas?)\s*(?:sin\s*inter[eé]s|s/int|s/inter[eé]s|csi)", texto, re.I):
+            n = int(m.group(1))
+            if n > max_csi:
+                max_csi = n
+
     return max_csi
 
 
