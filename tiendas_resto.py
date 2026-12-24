@@ -11,9 +11,12 @@ core.ARCHIVO_TURNOS = "turnos_resto.json"
 core.MINUTOS_MAXIMOS = 16
 
 # ── Config cazador de gangas Resto ────────────────────────────────────────────
+PRECIO_MAX_ZAPA_NIKE = 65_000
 PRECIO_MAX_ZAPA_TOP = 50_000
 PRECIO_MAX_ZAPA_RESTO = 30_000
 PRECIO_MAX_ZAPA_TOPPER = 25_000
+
+DESC_MIN_ZAPA_TOP = 60     # Ej: Adidas $200k -> $65k, Nike $300k -> $80k
 DESC_MIN_BOTIN = 65
 DESC_MIN_ACCESORIO = 80
 DESC_MIN_KIDS = 75
@@ -65,26 +68,32 @@ def _normalizar(texto: str) -> str:
 
 
 def _extraer_titulo_y_precio(txt: str):
-    """Extrae título del producto y precio actual (salteando tags como [$35k] o precios de lista)."""
+    """Extrae título del producto y el menor precio encontrado (precio de oferta)."""
     lineas = [l.strip() for l in _limpiar_html(txt).splitlines() if l.strip()]
     titulo = ""
-    precio_actual = 0
-    for l in lineas[1:6]:
-        if not titulo and "$" not in l and "http" not in l and not l.lower().startswith("talles") and len(l) >= 6:
+    precios = []
+    for l in lineas[1:8]:
+        if (
+            not titulo
+            and "$" not in l
+            and "http" not in l
+            and not l.lower().startswith(("talles", "📂"))
+            and len(l) >= 6
+        ):
             titulo = l
-        if not precio_actual and "$" in l:
-            m = re.search(r"\$([\d\.]+)", l)
-            if m:
-                precio_actual = int(m.group(1).replace(".", ""))
+        for m in re.findall(r"\$([\d\.]+)", l):
+            val = int(m.replace(".", ""))
+            if val >= 1000:
+                precios.append(val)
     if not titulo and lineas:
         titulo = lineas[0]
+    precio_actual = min(precios) if precios else 0
     m_desc = re.search(r"-(\d{1,2})%", txt)
     descuento = int(m_desc.group(1)) if m_desc else 0
     return titulo, precio_actual, descuento
 
 
 def _extraer_talle_sku(sku: dict) -> str:
-    """Intenta obtener el talle (ej: 40, 41.5, M, L) de un SKU VTEX."""
     for clave in ("Talle", "talle", "Tamaño", "Size", "size"):
         vals = sku.get(clave)
         if isinstance(vals, list) and vals:
@@ -97,7 +106,6 @@ def _extraer_talle_sku(sku: dict) -> str:
 
 
 def _es_solo_talles_ninos(talles: list[str]) -> bool:
-    """Si hay talles numéricos de calzado y todos son <= 34, es infantil."""
     nums = []
     for t in talles:
         m = re.match(r"^(\d{2})(?:\.\d)?$", t.strip())
@@ -157,7 +165,7 @@ def parchear_filtros_resto():
 
 
 def escanear_gangas_deportes(tiendas_deporte, vistos):
-    """Barrido directo VTEX: TOP < $50k, resto listadas < $30k, Topper < $25k y botines >= 65%."""
+    """Barrido directo VTEX: Nike <$65k, TOP <$50k o >=60% OFF, Topper <$25k, resto listadas <$30k, botines >=65%."""
     import requests
 
     sess = requests.Session()
@@ -220,11 +228,11 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 desc = int(round((1 - price / list_price) * 100)) if list_price > price else 0
                 talles_ordenados = sorted(talles_disp)
 
-                # Si todos los talles disponibles son <= 34 (niños), exigir >= 75%
                 if _es_solo_talles_ninos(talles_ordenados) and desc < DESC_MIN_KIDS:
                     continue
 
                 es_botin = ("botin" in n_low or "botín" in n_low) and "botineta" not in n_low
+                es_nike = ("nike" in n_low or "nike" in brand_low)
                 es_marca_top = any(m in n_low or m in brand_low for m in MARCAS_TOP_DEPORTE)
                 es_topper = ("topper" in n_low or "topper" in brand_low)
                 es_marca_resto = any(m in n_low or m in brand_low for m in MARCAS_RESTO_DEPORTE)
@@ -239,8 +247,12 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                         and not any(x in n_low for x in NO_ES_ZAPATILLA)
                     )
                     if es_zapa_valida:
-                        if es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
+                        if es_nike and price < PRECIO_MAX_ZAPA_NIKE:
+                            motivo_ok = f"NIKE -{desc}%" if desc > 0 else "NIKE"
+                        elif es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
                             motivo_ok = f"ZAPA TOP -{desc}%" if desc > 0 else "ZAPA TOP"
+                        elif es_marca_top and desc >= DESC_MIN_ZAPA_TOP:
+                            motivo_ok = f"ZAPA TOP -{desc}%"
                         elif es_topper and price < PRECIO_MAX_ZAPA_TOPPER:
                             motivo_ok = f"ZAPA TOPPER -{desc}%" if desc > 0 else "ZAPA TOPPER"
                         elif es_marca_resto and price < PRECIO_MAX_ZAPA_RESTO:
