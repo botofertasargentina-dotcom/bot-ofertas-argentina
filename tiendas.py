@@ -312,23 +312,41 @@ def formatear_para_x(mensaje_html: str) -> str:
         suf = f" (talle {talle})" if "," not in talle else f" (talles {talle})"
         lineas_limpias[1] = lineas_limpias[1] + suf
 
-    # Si había lista_precio aparte, agregar "(lista $X, -Y%)" a la línea de 💰
-    if lista_precio:
-        for i, ls in enumerate(lineas_limpias):
-            if ls.startswith("💰") and "(lista " not in ls:
-                m_act = re.search(r"\$([\d\.,]+)", ls)
-                if m_act:
-                    try:
-                        p_act = float(m_act.group(1).replace(".", "").replace(",", "."))
-                        p_lst = float(lista_precio.replace("$", "").replace(".", "").replace(",", "."))
-                        if p_lst > p_act > 0:
-                            pct = round((1 - p_act / p_lst) * 100)
-                            lineas_limpias[i] = f"{ls} (lista {lista_precio}, -{pct}%)"
-                        else:
-                            lineas_limpias[i] = f"{ls} (lista {lista_precio})"
-                    except ValueError:
+    # Agregar "(lista $X, -Y%)" o sumar ", -Y%" si ya venía "(lista $X)" sin porcentaje
+    for i, ls in enumerate(lineas_limpias):
+        if not ls.startswith("💰"):
+            continue
+        if lista_precio and "(lista " not in ls:
+            m_act = re.search(r"\$([\d\.,]+)", ls)
+            if m_act:
+                try:
+                    p_act = float(m_act.group(1).replace(".", "").replace(",", "."))
+                    p_lst = float(lista_precio.replace("$", "").replace(".", "").replace(",", "."))
+                    if p_lst > p_act > 0:
+                        pct = round((1 - p_act / p_lst) * 100)
+                        lineas_limpias[i] = f"{ls} (lista {lista_precio}, -{pct}%)"
+                    else:
                         lineas_limpias[i] = f"{ls} (lista {lista_precio})"
-                break
+                except ValueError:
+                    lineas_limpias[i] = f"{ls} (lista {lista_precio})"
+            break
+        m_ya = re.search(r"\$([\d\.,]+)\s*\(lista\s*\$([\d\.,]+)\)", ls, re.I)
+        if m_ya:
+            try:
+                p_act = float(m_ya.group(1).replace(".", "").replace(",", "."))
+                p_lst = float(m_ya.group(2).replace(".", "").replace(",", "."))
+                if p_lst > p_act > 0:
+                    pct = round((1 - p_act / p_lst) * 100)
+                    lineas_limpias[i] = re.sub(
+                        r"\(lista\s*\$([\d\.,]+)\)",
+                        rf"(lista $\1, -{pct}%)",
+                        ls,
+                        count=1,
+                        flags=re.I,
+                    )
+            except ValueError:
+                pass
+            break
 
     cuerpo = "\n".join(lineas_limpias)
     sufijo_link = f"\n\n👉 {link_final}" if link_final else ""
@@ -341,7 +359,6 @@ def formatear_para_x(mensaje_html: str) -> str:
             cuerpo = cuerpo[:margen].rstrip() + "..."
 
     return cuerpo + sufijo_link
-
 
 def enviar_copia_x_telegram(mensaje_html: str):
     """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic."""
