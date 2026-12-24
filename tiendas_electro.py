@@ -51,7 +51,8 @@ TTL_DIRECTO = 7 * 24 * 3600
 
 BASURA_GENERAL_RE = re.compile(
     r"\b(aerocamara|aero\s*camara|boquilla|acople|espatula|rattan|cajonera|organizador|calendario|"
-    r"anaquel|huevera|burlete|termostato|bisagra|bandeja|tanque|dispenser|repuesto)\b",
+    r"anaquel|huevera|burlete|termostato|bisagra|bandeja|tanque|dispenser|repuesto|"
+    r"posa\s*ollas|basurero|cesto|almohadon|oximetro)\b",
     re.IGNORECASE,
 )
 
@@ -70,6 +71,23 @@ def normalizar(texto):
     return "".join(c for c in t if not unicodedata.combining(c))
 
 
+def solo_envio_internacional(producto):
+    """True si todos los sellers con stock del producto son envío internacional."""
+    hay_local = False
+    hay_inter = False
+    for it in producto.get("items") or []:
+        for s in it.get("sellers") or []:
+            of = s.get("commertialOffer") or {}
+            if (of.get("AvailableQuantity") or 0) <= 0 or (of.get("Price") or 0) <= 0:
+                continue
+            vende = normalizar(s.get("sellerName") or "")
+            if "internacional" in vende:
+                hay_inter = True
+            else:
+                hay_local = True
+    return hay_inter and not hay_local
+
+
 def parchear_filtros_electro():
     """Descarta antes de comparar: envío internacional, basura, cubiertas caras y ticket bajo sin descuento extremo."""
     original = getattr(core, "extraer_candidatos_oferta", None)
@@ -82,12 +100,15 @@ def parchear_filtros_electro():
         if BASURA_GENERAL_RE.search(nombre):
             return None
 
+        if "envio internacional" in nombre or solo_envio_internacional(producto):
+            return None
+
         info = original(producto, base_url)
         if not info:
             return None
 
-        vendedor = normalizar(info.get("vendedor") or info.get("seller") or "")
-        if "internacional" in vendedor or "envio internacional" in nombre:
+        vendedor = normalizar(info.get("vendedor") or info.get("seller") or info.get("sellerName") or "")
+        if "internacional" in vendedor:
             return None
 
         if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and info["precio"] > CUBIERTA_MAX_PRECIO:
@@ -158,7 +179,11 @@ def clasificar_tv(p):
     nombre = normalizar(p.get("productName", ""))
     if not re.search(r"\b(tv|smart tv|televisor|qled)\b", nombre):
         return None, "no_coincide"
-    if re.search(r"\b(soporte|control|remoto|cable|antena|funda|barra de sonido|soundbar|rack|mesa|tv box|stick)\b", nombre):
+    if re.search(
+        r"\b(soporte|control|remoto|cable|antena|funda|barra de sonido|soundbar|rack|mesa|tv box|stick|"
+        r"tira led|tiras led|hue play|gradient|retroiluminacion|luces|kit led|proyector)\b",
+        nombre,
+    ):
         return None, "no_coincide"
 
     m = re.search(r"\b(50|55|60|65)\s*(?:\"|''|pulg|pulgadas)?\b", nombre)
