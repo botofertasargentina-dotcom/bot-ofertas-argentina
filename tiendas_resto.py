@@ -28,11 +28,15 @@ ACCESORIOS_RUIDO = (
 NO_ES_ZAPATILLA = (
     "chancleta", "ojota", "sandalia", "alpargata", "pantufla", "chinela",
     "zueco", "slide", "mula", "botin", "botín", "bota ", "borcego",
+    "bolso", "mochila", "limpiador", "cleaner", "spray", "cepillo",
+    "impermeabilizante", "desodorante", "plantilla", "cordon", "cordones",
+    "media ", "medias ", "soquete", "funda",
 )
 
 ES_KIDS = (
-    "kids", "kid ", "niño", "niña", "nino", "nina", "infantil", "bebe",
-    "bebé", "toddler", "junior", " jr", "youth", "crianca", "criança",
+    "kids", "kid ", "niño", "niña", "nino", "nina", "nene", "nena",
+    "infantil", "bebe", "bebé", "toddler", "junior", " jr", "youth",
+    "crianca", "criança", "preescolar", "colegial",
 )
 
 MARCAS_TOP_DEPORTE = (
@@ -196,9 +200,9 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     )
                     if es_zapa_valida:
                         if es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
-                            motivo_ok = f"ZAPA TOP <$50k (-{desc}%)" if desc > 0 else "ZAPA TOP <$50k"
+                            motivo_ok = f"ZAPA TOP -$50k (-{desc}%)" if desc > 0 else "ZAPA TOP -$50k"
                         elif (not es_marca_top) and price < PRECIO_MAX_ZAPA_RESTO:
-                            motivo_ok = f"ZAPA <$35k (-{desc}%)" if desc > 0 else "ZAPA <$35k"
+                            motivo_ok = f"ZAPA -$35k (-{desc}%)" if desc > 0 else "ZAPA -$35k"
 
                 if not motivo_ok:
                     continue
