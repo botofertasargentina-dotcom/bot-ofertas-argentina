@@ -245,6 +245,7 @@ def formatear_para_x(mensaje_html: str) -> str:
             "🏷️ ",
             "🏪 Vende:",
             "⚠️ Seller externo:",
+            "💸 Lista tienda:",
         )):
             continue
         if ls.startswith("🔗 Ver en ") and link_final:
@@ -255,6 +256,11 @@ def formatear_para_x(mensaje_html: str) -> str:
             if not link_final:
                 link_final = ls
             continue
+
+        # Quitar "lista $X, " dejando solo el porcentaje (ej: "(-40%)")
+        ls = re.sub(r"\(\s*lista\s+\$[\d\.,]+\s*,\s*", "(", ls, flags=re.IGNORECASE)
+        # Si quedó "(lista $X)" sin porcentaje, lo borra completo
+        ls = re.sub(r"\s*\(\s*lista\s+\$[\d\.,]+\s*\)", "", ls, flags=re.IGNORECASE)
 
         # Limpiar encabezado de tiendas_electro.py: "🧊 NO FROST INVERTER >=300L (MARCA TOP) (Carrefour)" -> "🔥 Oferta en Carrefour"
         if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
