@@ -27,7 +27,7 @@ except Exception:
     pass
 
 # ==============================================================================
-# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.32
+# CONFIGURACIÓN PRINCIPAL - VTEX PRO + HARDGAMERS v4.33
 # ==============================================================================
 DESCUENTO_MINIMO = 50                 # Mínimo % sobre ListPrice (con comparación)
 DESCUENTO_MIN_SIN_COMP_GENERAL = 60   # Sin comparable: exige >=60% OFF real
@@ -1005,8 +1005,12 @@ def detectar_2x1(producto):
 
 
 def extraer_cupon_teaser(oferta):
-    teasers = oferta.get("Teasers") or oferta.get("PromotionTeasers") or []
-    texto = json.dumps(teasers, ensure_ascii=False)
+    bloques = [
+        oferta.get("Teasers") or [],
+        oferta.get("PromotionTeasers") or [],
+        oferta.get("RatesAndBenefitsIdentifiers") or [],
+    ]
+    texto = json.dumps(bloques, ensure_ascii=False)
     m = re.search(r"(?:cup[oó]n|c[oó]digo)\s*[:\-]?\s*([A-Z0-9]{4,18})", texto, re.I)
     return m.group(1).upper() if m else None
 
@@ -1762,10 +1766,14 @@ def extraer_precio_un_pago(oferta, precio_base):
         pct = round(((precio_base - mejor_1pago) / precio_base) * 100)
         return mejor_1pago, pct
 
-    teasers = oferta.get("Teasers") or oferta.get("PromotionTeasers") or []
-    for t in teasers:
-        texto = json.dumps(t, ensure_ascii=False).lower()
-        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado")):
+    bloques = [
+        oferta.get("Teasers") or [],
+        oferta.get("PromotionTeasers") or [],
+        oferta.get("RatesAndBenefitsIdentifiers") or [],
+    ]
+    for bloque in bloques:
+        texto = json.dumps(bloque, ensure_ascii=False).lower()
+        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado", "extra")):
             m = re.search(r"(\d{1,2})\s*%", texto)
             if m:
                 pct = int(m.group(1))
@@ -1907,7 +1915,6 @@ def enviar_alerta_telegram(alerta):
     cant_dias = alerta.get("cant_dias", 0)
     tag_target = alerta.get("tag_target")
 
-    # Candado antiduplicado en la misma vuelta (tienda + título normalizado + precio)
     clave_dup = (
         nombre_tienda.lower().strip(),
         re.sub(r"\s+", " ", info["titulo"].lower().strip()),
@@ -2587,7 +2594,6 @@ def buscar_hardgamers(session, query, precio_tope):
 
 
 def obtener_link_final_hardgamers(session, hg_url):
-    """Entra a la ficha de HardGamers y extrae el link directo a la tienda final."""
     dominios_ignorar = (
         "hardgamers.com.ar", "facebook.com", "instagram.com",
         "twitter.com", "x.com", "youtube.com", "whatsapp.com",
@@ -2756,7 +2762,7 @@ def probar_tiendas():
 def ejecutar_tiendas():
     tiendas_activas = [t for t in TIENDAS_VTEX if t.get("escanear", True)]
     print(
-        f"\n🚀 Bot VTEX PRO + HardGamers v4.32 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
+        f"\n🚀 Bot VTEX PRO + HardGamers v4.33 ({len(tiendas_activas)} activas / {len(TIENDAS_VTEX)} comparables | "
         f"min {DESCUENTO_MINIMO}% OFF | sin comp {DESCUENTO_MIN_SIN_COMP_GENERAL}% | electro {DESCUENTO_MIN_SIN_COMP_ELECTRO}% | comp -{round((1-FACTOR_COMPETENCIA)*100)}% | super {DESCUENTO_MIN_SUPERMERCADO}% OFF | min {pesos(PRECIO_MINIMO_ARS)})",
         flush=True,
     )
@@ -2776,7 +2782,6 @@ def ejecutar_tiendas():
     _fallos_dominio.clear()
     _enviados_titulo_precio.clear()
 
-    # Priorizar siempre retail electro primero
     tiendas_retail_electro = [t for t in tiendas_activas if t["grupo"] in GRUPOS_RETAIL_ELECTRO]
     tiendas_resto = [t for t in tiendas_activas if t["grupo"] not in GRUPOS_RETAIL_ELECTRO]
     if tiendas_resto:
@@ -2828,7 +2833,7 @@ def ejecutar_tiendas():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.32")
+    parser = argparse.ArgumentParser(description="Bot VTEX PRO + HardGamers v4.33")
     parser.add_argument("--test-tiendas", action="store_true", help="Verifica qué tiendas responden OK")
     parser.add_argument("--reset", action="store_true", help="Vacía vistos, historial, turnos y decisiones.csv antes de correr")
     parser.add_argument("--loop", action="store_true", help="Ejecuta en bucle continuo")
