@@ -49,6 +49,7 @@ def main():
                 resultados.append((nom, cnt, rev))
             except Exception as e:
                 print(f"   ⚠️ Error en {nom_t}: {e}", flush=True)
+                resultados.append((nom_t, 0, 0))
             core.checkpoint(vistos, historial)
 
     core.guardar_json_atomico(core.ARCHIVO_VISTOS, vistos)
@@ -56,8 +57,11 @@ def main():
     core.guardar_json_atomico(core.ARCHIVO_TURNOS, turnos)
 
     sin_alertas = sorted(n for n, cnt, rev in resultados if cnt == 0 and rev > 0)
+    sin_lectura = sorted(n for n, cnt, rev in resultados if rev == 0)
     if sin_alertas:
         print(f"\n📋 Resto sin alertas: {', '.join(sin_alertas)}", flush=True)
+    if sin_lectura:
+        print(f"🚫 0 productos revisados (403, error o sin tiempo): {', '.join(sin_lectura)}", flush=True)
     print(f"\n✅ Resto finalizado en {round(time.time() - inicio, 1)}s. Alertas: {alertas_totales}", flush=True)
 
 
