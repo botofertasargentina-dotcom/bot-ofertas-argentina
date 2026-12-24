@@ -26,6 +26,8 @@ PRECIOS_FRIO = {
     "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 650_000, "litros_min": 200},
     "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 500_000, "litros_min": 200},
     "frigobar_40": {"label": "FRIGOBAR >=40L", "min": 70_000, "max": 200_000, "litros_min": 40},
+    "freezer_inv_cuotas": {"label": "FREEZER INVERTER >=200L (CUOTAS)", "min": 200_000, "max": 600_000, "litros_min": 200},
+    "freezer_inv_contado": {"label": "FREEZER INVERTER >=200L", "min": 200_000, "max": 550_000, "litros_min": 200},
 }
 
 MARCAS_TOP_FRIO_RE = re.compile(
@@ -44,15 +46,55 @@ PRECIOS_TV = {
     "led_60_65": {"label": "TV LED 60\"/65\"", "min": 280_000, "max": 850_000},
 }
 
+# Reglas de Notebooks (topes flexibles de referencia; i5 == Ryzen 5 <= $900k)
+PRECIOS_NOTEBOOKS = {
+    "basica": {"label": "NOTEBOOK BASICA", "min": 150_000, "max": 300_000},
+    "entrada": {"label": "NOTEBOOK i3 / RYZEN 3", "min": 250_000, "max": 650_000},
+    "media": {"label": "NOTEBOOK i5 / RYZEN 5", "min": 350_000, "max": 900_000},
+    "alta": {"label": "NOTEBOOK i7 / RYZEN 7", "min": 500_000, "max": 1_200_000},
+}
+
+# Lavasecarropas (mantiene vivo On City $799k y similares)
+PRECIOS_LAVASECA = {
+    "lavaseca": {"label": "LAVASECARROPAS", "min": 350_000, "max": 950_000},
+}
+
+# Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
+PRECIOS_PEQUENOS = {
+    "airfryer_6l": {"label": "AIR FRYER >=6L", "min": 30_000, "max": 80_000},
+    "microondas_20l": {"label": "MICROONDAS >20L", "min": 45_000, "max": 100_000},
+}
+
+# Celulares y Tablets (piso de specs reales)
+PRECIOS_MOVILES = {
+    "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
+    "celu_bueno": {"label": "CELULAR GAMA MEDIA/BUEN SPEC", "min": 150_000, "max": 400_000},
+    "tablet_90_120hz": {"label": "TABLET 90/120Hz BUENA", "min": 120_000, "max": 450_000},
+}
+
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
 CUBIERTA_MAX_PRECIO = 100_000
 TTL_DIRECTO = 7 * 24 * 3600
 
+# Descuento mínimo para dejar pasar un "ofertón" aunque supere un poco el tope de referencia
+DESC_OFERTON_FLEXIBLE = 35
+MULT_TOLERANCIA_OFERTON = 1.15
+
 BASURA_GENERAL_RE = re.compile(
     r"\b(aerocamara|aero\s*camara|boquilla|acople|espatula|rattan|cajonera|organizador|calendario|"
     r"anaquel|huevera|burlete|termostato|bisagra|bandeja|tanque|dispenser|repuesto|"
-    r"posa\s*ollas|basurero|cesto|almohadon|oximetro)\b",
+    r"posa\s*ollas|basurero|cesto|almohadon|oximetro|"
+    r"esterilizadores?|biberones?|mamaderas?|tapers?|contenedores?|hermetic[oa]s?|"
+    r"moldes?|silicona|muebles?|repisas?|porta\s*microondas|botelleros?|nichos?|"
+    r"papel\s+parchment|rollo\s+de\s+cocina|bolsas?\s+para\s+freezer|mesada|gabinete)\b",
+    re.IGNORECASE,
+)
+
+EXCLUIR_NOTEBOOK_RE = re.compile(
+    r"\b(cargador|fuente|bateria|mochila|base|cooler|pad|funda|estuche|"
+    r"repuesto|teclado|pantalla|display|combo|kit|dock|hub|chromebook|"
+    r"refurbished|reacondicionado|cable|adaptador|soporte)\b",
     re.IGNORECASE,
 )
 
@@ -123,22 +165,38 @@ def parchear_filtros_electro():
 
 
 def extraer_litros(texto):
-    m = re.search(r"\b([3-9]\d|[1-8]\d{2})\s*(?:l|lt|lts|litros)\b", texto)
+    m = re.search(r"\b([1-9]\d{1,2})\s*(?:l|lt|lts|litros)\b", texto)
     return int(m.group(1)) if m else None
+
+
+def tiene_buenas_cuotas(producto):
+    """Detecta si algún seller local con stock ofrece >= 9 cuotas sin interés."""
+    for it in producto.get("items") or []:
+        for s in it.get("sellers") or []:
+            of = s.get("commertialOffer") or {}
+            if (of.get("AvailableQuantity") or 0) <= 0 or (of.get("Price") or 0) <= 0:
+                continue
+            for inst in of.get("Installments") or []:
+                n = inst.get("NumberOfInstallments") or 0
+                tasa = inst.get("InterestRate") or 0
+                if n >= 9 and tasa == 0:
+                    return True
+    return False
 
 
 def clasificar_frio(p):
     nombre = normalizar(p.get("productName", ""))
     if re.search(
         r"\b(cava|exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda|"
-        r"anaquel|huevera|fabrica de hielo|tapa|bandeja|tanque|dispenser|filtro|bisagra)\b",
+        r"anaquel|huevera|fabrica de hielo|tapa|bandeja|tanque|dispenser|filtro|bisagra|bolsa|bolsas)\b",
         nombre,
     ):
         return None, "no_coincide"
 
+    es_freezer = "freezer" in nombre and "heladera" not in nombre and "top freezer" not in nombre
     es_frigobar = "frigobar" in nombre or "mini bar" in nombre or "minibar" in nombre
     es_heladera = "heladera" in nombre
-    if not es_frigobar and not es_heladera:
+    if not es_freezer and not es_frigobar and not es_heladera:
         return None, "no_coincide"
 
     partes = [nombre]
@@ -154,6 +212,13 @@ def clasificar_frio(p):
     litros = extraer_litros(nombre)
     if litros is None:
         litros = extraer_litros(texto)
+
+    if es_freezer:
+        if "inverter" not in texto:
+            return None, "freezer_no_inverter"
+        if litros is None or litros < 200:
+            return None, "freezer_chico_o_sin_litros"
+        return ("freezer_inv_cuotas" if tiene_buenas_cuotas(p) else "freezer_inv_contado"), litros
 
     if es_frigobar:
         if litros is None or litros < PRECIOS_FRIO["frigobar_40"]["litros_min"]:
@@ -203,6 +268,109 @@ def clasificar_tv(p):
     if pulg in (50, 55):
         return f"led_{pulg}", pulg
     return "led_60_65", pulg
+
+
+def clasificar_notebook(p):
+    nombre = normalizar(p.get("productName", ""))
+    if not re.search(r"\b(notebook|laptop|netbook)\b", nombre):
+        return None, "no_coincide"
+    if EXCLUIR_NOTEBOOK_RE.search(nombre):
+        return None, "accesorio_o_excluida"
+
+    partes = [nombre]
+    for clave in p.get("allSpecifications") or []:
+        for valor in p.get(clave) or []:
+            partes.append(f"{normalizar(clave)} {normalizar(valor)}")
+    texto = " | ".join(partes)
+
+    # Todas las variantes: core i7, i7, i7-xxxx, ryzen 7, ryzen7, r7, r7-xxxx, etc.
+    if re.search(r"\b(core\s*i7|i7[\s\-]?[0-9a-z]*|ryzen\s*7|ryzen7|r7[\s\-][0-9a-z]+|\br7\b)\b", texto):
+        return "alta", "i7/R7"
+    if re.search(r"\b(core\s*i5|i5[\s\-]?[0-9a-z]*|ryzen\s*5|ryzen5|r5[\s\-][0-9a-z]+|\br5\b)\b", texto):
+        return "media", "i5/R5"
+    if re.search(r"\b(core\s*i3|i3[\s\-]?[0-9a-z]*|ryzen\s*3|ryzen3|r3[\s\-][0-9a-z]+|\br3\b)\b", texto):
+        return "entrada", "i3/R3"
+    if re.search(r"\b(celeron|pentium|athlon|n4020|n4500|n100)\b", texto):
+        return "basica", "BASICA"
+    return None, "cpu_no_detectado"
+
+
+def clasificar_lavaseca(p):
+    nombre = normalizar(p.get("productName", ""))
+    if "lavasecarropas" not in nombre and "lavaseca" not in nombre:
+        return None, "no_coincide"
+    if re.search(r"\b(manguera|filtro|bomba|repuesto|funda|cobertor|juguete)\b", nombre):
+        return None, "repuesto_o_accesorio"
+    return "lavaseca", "L/S"
+
+
+def clasificar_pequenos(p):
+    nombre = normalizar(p.get("productName", ""))
+    if BASURA_GENERAL_RE.search(nombre):
+        return None, "basura_o_accesorio"
+
+    # Air fryer / freidora de aire >= 6L
+    if re.search(r"\b(air\s*fryer|airfryer|freidora\s+de\s+aire|freidora\s+sin\s+aceite)\b", nombre):
+        if re.search(r"\b(molde|papel|silicona|bandeja|accesorio|canasta|repuesto|set|pack|combo)\b", nombre):
+            return None, "accesorio_airfryer"
+        litros = extraer_litros(nombre)
+        if litros is None or litros < 6:
+            return None, "airfryer_chica_o_sin_litros"
+        return "airfryer_6l", f"{litros}L"
+
+    # Microondas > 20L (nunca esterilizador ni "para microondas")
+    if re.search(r"\b(horno\s+microondas|microondas)\b", nombre):
+        if re.search(r"\b(para\s+microondas|esterilizador|biberon|biberones|mamadera|vapor|tapa|mueble|porta|repisa)\b", nombre):
+            return None, "no_es_microondas"
+        litros = extraer_litros(nombre)
+        if litros is None or litros <= 20:
+            return None, "microondas_chico_o_sin_litros"
+        return "microondas_20l", f"{litros}L"
+
+    return None, "no_coincide"
+
+
+def clasificar_moviles(p):
+    nombre = normalizar(p.get("productName", ""))
+    if BASURA_GENERAL_RE.search(nombre) or re.search(r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte)\b", nombre):
+        return None, "accesorio"
+
+    es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|moto tab)\b", nombre))
+    es_celu = bool(re.search(r"\b(celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|motorola edge|redmi note|poco|camon|tcl|bgh)\b", nombre))
+    if not es_tablet and not es_celu:
+        return None, "no_coincide"
+
+    partes = [nombre]
+    for clave in p.get("allSpecifications") or []:
+        for valor in p.get(clave) or []:
+            partes.append(f"{normalizar(clave)} {normalizar(valor)}")
+    texto = " | ".join(partes)
+
+    # Bloquear 4GB / 64GB
+    if re.search(r"\b4\s*/\s*64\b|\b4\s*gb\b.{0,20}\b64\s*gb\b|\b64\s*gb\b.{0,20}\b4\s*gb\b", texto):
+        return None, "4_64_bloqueado"
+
+    tiene_8_256 = bool(
+        re.search(r"\b(8|12|16)\s*/\s*(256|512)\b|\b(256|512)\s*\+\s*(8|12|16)\s*gb\b", texto)
+        or (re.search(r"\b(8|12|16)\s*gb\b", texto) and re.search(r"\b(256|512)\s*gb\b", texto))
+    )
+    tiene_90_120hz = bool(re.search(r"\b(90|120|144)\s*hz\b", texto))
+    tiene_120hz = bool(re.search(r"\b(120|144)\s*hz\b", texto))
+    tiene_buen_chip = bool(re.search(r"\b(snapdragon|dimensity|exynos|tensor|bionic|helio g99|helio g100|g100|2\.2\s*ghz|2\.4\s*ghz|2\.5\s*ghz|2\.6\s*ghz|3\.0\s*ghz)\b", texto))
+
+    if es_tablet:
+        if tiene_90_120hz and (tiene_8_256 or tiene_buen_chip or re.search(r"\b(6|8|12)\s*gb\b", texto)):
+            return "tablet_90_120hz", "90/120Hz"
+        return None, "tablet_sin_hz_o_ram"
+
+    if es_celu:
+        if tiene_8_256 and tiene_120hz:
+            return "celu_8_256_120hz", "8/256 120Hz"
+        if tiene_8_256 and tiene_buen_chip:
+            return "celu_bueno", "8/256+"
+        return None, "celu_sin_specs_minimas"
+
+    return None, "no_coincide"
 
 
 def mejor_oferta(p):
@@ -256,7 +424,7 @@ def traer_busquedas(tienda, busquedas):
     return tienda, productos, estado
 
 
-def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasificador, reglas, prefijo_clave, sufijo_unidad, dry_run=False):
+def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasificador, reglas, prefijo_clave, sufijo_unidad, dry_run=False, flexible_oferton=False):
     print(f"\n{emoji} === BARRIDO {titulo} ===", flush=True)
     total = 0
     with ThreadPoolExecutor(max_workers=8) as ex, requests.Session() as sesion:
@@ -274,7 +442,10 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                 if not o:
                     motivos["sin_stock"] += 1
                     continue
-                if not (regla["min"] <= o["precio"] <= regla["max"]):
+
+                desc_lista = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
+                tope_max = regla["max"] * MULT_TOLERANCIA_OFERTON if (flexible_oferton and desc_lista >= DESC_OFERTON_FLEXIBLE) else regla["max"]
+                if not (regla["min"] <= o["precio"] <= tope_max):
                     motivos[f"fuera_precio_{cat}"] += 1
                     continue
 
@@ -286,7 +457,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
 
                 if hasattr(core, "verificar_precio_y_stock_real"):
                     real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
-                    if not isinstance(real, (int, float)) or not (regla["min"] <= real <= regla["max"]):
+                    if not isinstance(real, (int, float)) or not (regla["min"] <= real <= tope_max):
                         motivos["checkout_no_confirma"] += 1
                         continue
                     o["precio"] = real
@@ -382,13 +553,33 @@ def main():
     alertas = 0
     alertas += escanear_categoria_directa(
         activas, vistos, "FRIO", "🧊",
-        (("heladera", 300), ("frigobar", 100)),
-        clasificar_frio, PRECIOS_FRIO, "frio_directo", "L", dry_run=args.dry_run,
+        (("heladera", 300), ("freezer", 150), ("frigobar", 100)),
+        clasificar_frio, PRECIOS_FRIO, "frio_directo", "L", dry_run=args.dry_run, flexible_oferton=True,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "LAVASECARROPAS", "🧺",
+        (("lavasecarropas", 120), ("lavaseca", 100)),
+        clasificar_lavaseca, PRECIOS_LAVASECA, "ls_directo", "", dry_run=args.dry_run, flexible_oferton=True,
     )
     alertas += escanear_categoria_directa(
         activas, vistos, "TV (QLED / MINI LED / LED)", "📺",
         (("televisor", 200), ("qled", 100), ("smart", 150)),
-        clasificar_tv, PRECIOS_TV, "tv_directo", '"', dry_run=args.dry_run,
+        clasificar_tv, PRECIOS_TV, "tv_directo", '"', dry_run=args.dry_run, flexible_oferton=True,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "NOTEBOOKS", "💻",
+        (("notebook", 200),),
+        clasificar_notebook, PRECIOS_NOTEBOOKS, "nb_directo", "", dry_run=args.dry_run, flexible_oferton=True,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "PEQUEÑOS ELECTRO (AIR FRYER / MW)", "🍳",
+        (("air fryer", 120), ("freidora de aire", 120), ("microondas", 150)),
+        clasificar_pequenos, PRECIOS_PEQUENOS, "peq_directo", "", dry_run=args.dry_run, flexible_oferton=True,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "CELULARES / TABLETS", "📱",
+        (("celular", 200), ("smartphone", 150), ("tablet", 150)),
+        clasificar_moviles, PRECIOS_MOVILES, "mov_directo", "", dry_run=args.dry_run, flexible_oferton=True,
     )
 
     if args.dry_run:
