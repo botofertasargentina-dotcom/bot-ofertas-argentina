@@ -1,10 +1,13 @@
 import argparse
 import html
+import json
+import os
 import re
 import time
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 
 import requests
 import tiendas as core
@@ -15,6 +18,8 @@ core.ARCHIVO_TURNOS = "turnos_electro.json"
 core.MINUTOS_MAXIMOS = 16
 core.MAX_COMP_POR_TIENDA = 60
 core.MAX_ALERTAS_POR_TIENDA = 10
+
+ARCHIVO_BASE_DATOS = "base_electro.jsonl"  # Registro histórico append-only
 
 SEGUNDOS_RETAIL = 240
 SEGUNDOS_RESTO = 60
@@ -36,15 +41,15 @@ MARCAS_TOP_FRIO_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Reglas escalonadas de TV (QLED/MiniLED y LED común)
+# Reglas escalonadas de TV (QLED/MiniLED y LED 4K)
 PRECIOS_TV = {
-    "qled_50": {"label": "TV QLED/MINI LED 50\"", "min": 200_000, "max": 550_000},
-    "qled_55": {"label": "TV QLED/MINI LED 55\"", "min": 250_000, "max": 700_000},
-    "qled_60": {"label": "TV QLED/MINI LED 60\"", "min": 300_000, "max": 1_000_000},
-    "qled_65": {"label": "TV QLED/MINI LED 65\"", "min": 350_000, "max": 1_200_000},
-    "led_50": {"label": "TV LED 50\"", "min": 180_000, "max": 480_000},
-    "led_55": {"label": "TV LED 55\"", "min": 220_000, "max": 600_000},
-    "led_60_65": {"label": "TV LED 60\"/65\"", "min": 280_000, "max": 850_000},
+    "qled_50": {"label": "TV QLED/MINI LED 50\" 4K", "min": 200_000, "max": 550_000},
+    "qled_55": {"label": "TV QLED/MINI LED 55\" 4K", "min": 250_000, "max": 700_000},
+    "qled_60": {"label": "TV QLED/MINI LED 60\" 4K", "min": 300_000, "max": 1_000_000},
+    "qled_65": {"label": "TV QLED/MINI LED 65\" 4K", "min": 350_000, "max": 1_200_000},
+    "led_50": {"label": "TV LED 50\" 4K", "min": 180_000, "max": 480_000},
+    "led_55": {"label": "TV LED 55\" 4K", "min": 220_000, "max": 600_000},
+    "led_60_65": {"label": "TV LED 60\"/65\" 4K", "min": 280_000, "max": 850_000},
 }
 
 # Reglas de Notebooks (i5 == Ryzen 5 <= $900k)
@@ -55,9 +60,9 @@ PRECIOS_NOTEBOOKS = {
     "alta": {"label": "NOTEBOOK i7 / RYZEN 7", "min": 500_000, "max": 1_200_000},
 }
 
-# Lavasecarropas (mantiene vivo On City $799k y similares)
+# Lavasecarropas >8kg
 PRECIOS_LAVASECA = {
-    "lavaseca": {"label": "LAVASECARROPAS", "min": 350_000, "max": 950_000},
+    "lavaseca": {"label": "LAVASECARROPAS >8KG", "min": 350_000, "max": 950_000},
 }
 
 # Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
@@ -76,6 +81,7 @@ PRECIOS_MOVILES = {
 
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
+DESCUENTO_GALACTICO_DECO = 85  # Lámparas, láminas, cojines, mantas, bazar barato o Easy <$20k
 CUBIERTA_MAX_PRECIO = 100_000
 INFLADOR_MAX_PRECIO = 30_000
 DESCUENTO_MIN_COPPEL_NO_CALZADO = 70
@@ -95,6 +101,13 @@ BASURA_GENERAL_RE = re.compile(
     r"papel\s+parchment|rollo\s+de\s+cocina|bolsas?\s+para\s+freezer|mesada|gabinete|"
     r"bateria\s+de\s+cocina|juego\s+de\s+ollas|sartenes?|cacerolas?|juguete|arrastre|"
     r"plato\s+microondas|plato\s+giratorio)\b",
+    re.IGNORECASE,
+)
+
+DECO_BAZAR_RE = re.compile(
+    r"\b(lamparas?|velador|plafon|aplique|laminas?|cuadros?|poster|cojin|cojines|"
+    r"almohada|almohadon|mantas?|frazada|alfombra|cortina|florero|maceta|adorno|"
+    r"espejo\s+deco|portarretrato|camino\s+de\s+mesa|individual|punta\s+hexagonal|mecha|broca)\b",
     re.IGNORECASE,
 )
 
@@ -123,6 +136,20 @@ def pesos(x):
 def normalizar(texto):
     t = unicodedata.normalize("NFKD", str(texto).lower())
     return "".join(c for c in t if not unicodedata.combining(c))
+
+
+def clave_modelo_dedup(nombre):
+    """Genera una clave limpia para evitar mandar el mismo modelo varias veces por distintos sellers."""
+    t = normalizar(nombre)
+    t = re.sub(r"\b(blanco|blanca|negro|negra|gris|silver|inox|acero inoxidable|dorado|azul|verde)\b", "", t)
+    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
+    return " ".join(t.split()[:6])
+
+
+def registrar_en_base_datos(registro):
+    """Guarda cada oferta enviada en base_electro.jsonl sin bloquear futuras corridas."""
+    with open(ARCHIVO_BASE_DATOS, "a", encoding="utf-8") as f:
+        f.write(json.dumps(registro, ensure_ascii=False) + "\n")
 
 
 def texto_completo_producto(p):
@@ -162,7 +189,7 @@ def solo_envio_internacional(producto):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar en core: basura, envío internacional, heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <55%."""
+    """Descarta antes de comparar en core: basura, deco/bazar sin ganga galáctica (>=85%), envío internacional, heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <55%."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -185,6 +212,11 @@ def parchear_filtros_electro():
             return None
 
         base_norm = normalizar(base_url)
+
+        # Lámparas, láminas, cojines, mantas, accesorios de herramienta o Easy <$20k: solo ganga galáctica (>=85% OFF)
+        if DECO_BAZAR_RE.search(nombre) or ("easy" in base_norm and info["precio"] < UMBRAL_TICKET_BAJO):
+            if info["descuento"] < DESCUENTO_GALACTICO_DECO:
+                return None
 
         # Coppel: indumentaria y cosas varias solo si tienen >= 70% OFF (salvo calzado que pasa normal)
         if "coppel" in base_norm and not CALZADO_RE.search(nombre):
@@ -319,23 +351,26 @@ def clasificar_tv(p):
         return None, "no_coincide"
     if re.search(
         r"\b(soporte|control|remoto|cable|antena|funda|barra de sonido|soundbar|rack|mesa|tv box|stick|"
-        r"tira led|tiras led|hue play|gradient|retroiluminacion|luces|kit led|proyector)\b",
+        r"tira led|tiras led|hue play|gradient|retroiluminacion|luces|kit led|proyector|fhd|full\s*hd|hd\s*720)\b",
         nombre,
     ):
         return None, "no_coincide"
 
-    m = re.search(r"\b(50|55|60|65)\s*(?:\"|''|pulg|pulgadas)?\b", nombre)
+    m = re.search(r"\b(50|55|60|65)\s*(?:\"|''|pulg|pulgadas)(?!\s*hz)", nombre)
     if not m:
         return None, "otra_pulgada"
     pulg = int(m.group(1))
 
     texto = texto_completo_producto(p)
+    if not re.search(r"\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160)\b", texto):
+        return None, "no_es_4k"
+
     es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", texto))
     if es_qled_mini:
-        return f"qled_{pulg}", f'{pulg}" | Panel QLED/MiniLED'
+        return f"qled_{pulg}", f'{pulg}" | Panel QLED/MiniLED 4K'
     if pulg in (50, 55):
-        return f"led_{pulg}", f'{pulg}" | Panel LED'
-    return "led_60_65", f'{pulg}" | Panel LED'
+        return f"led_{pulg}", f'{pulg}" | Panel LED 4K'
+    return "led_60_65", f'{pulg}" | Panel LED 4K'
 
 
 def clasificar_notebook(p):
@@ -352,7 +387,6 @@ def clasificar_notebook(p):
     es_outlet = bool(re.search(r"\b(outlet|pixel quemado)\b", texto))
     tag_outlet = " · ⚠️ OUTLET" if es_outlet else ""
 
-    # Todas las variantes: core i7, i7, i7-xxxx, ryzen 7, ryzen7, r7, r7-xxxx, etc.
     if re.search(r"\b(core\s*i7|i7[\s\-]?[0-9a-z]*|ryzen\s*7|ryzen7|r7[\s\-][0-9a-z]+|\br7\b)\b", texto):
         return "alta", f"CPU i7 / Ryzen 7{tag_outlet}"
     if re.search(r"\b(core\s*i5|i5[\s\-]?[0-9a-z]*|ryzen\s*5|ryzen5|r5[\s\-][0-9a-z]+|\br5\b)\b", texto):
@@ -368,9 +402,12 @@ def clasificar_lavaseca(p):
     nombre = normalizar(p.get("productName", ""))
     if "lavasecarropas" not in nombre and "lavaseca" not in nombre:
         return None, "no_coincide"
-    if re.search(r"\b(manguera|filtro|bomba|repuesto|funda|cobertor|juguete)\b", nombre):
-        return None, "repuesto_o_accesorio"
-    return "lavaseca", "Lavasecarropas"
+    if re.search(r"\b(manguera|filtro|bomba|repuesto|funda|cobertor|juguete|por calor)\b", nombre):
+        return None, "repuesto_o_calor"
+    m_kg = re.search(r"\b(\d{1,2})\s*(?:kg|k\b|/\d)", nombre)
+    if m_kg and int(m_kg.group(1)) <= 8:
+        return None, "lavaseca_8kg_o_menos"
+    return "lavaseca", "Lavasecarropas >8kg"
 
 
 def clasificar_pequenos(p):
@@ -378,7 +415,6 @@ def clasificar_pequenos(p):
     if BASURA_GENERAL_RE.search(nombre):
         return None, "basura_o_accesorio"
 
-    # Air fryer / freidora de aire >= 6L
     if re.search(r"\b(air\s*fryer|airfryer|freidora\s+de\s+aire|freidora\s+sin\s+aceite)\b", nombre):
         if re.search(r"\b(molde|papel|silicona|bandeja|accesorio|canasta|repuesto|set|pack|combo)\b", nombre):
             return None, "accesorio_airfryer"
@@ -387,7 +423,6 @@ def clasificar_pequenos(p):
             return None, "airfryer_chica_o_sin_litros"
         return "airfryer_6l", f"{litros}L | Air Fryer >=6L"
 
-    # Microondas > 20L (nunca plato giratorio, esterilizador ni "para microondas")
     if re.search(r"\b(horno\s+microondas|microondas)\b", nombre):
         if re.search(
             r"\b(para\s+microondas|plato|giratorio|puerta|panel|mica|magnetron|"
@@ -415,7 +450,6 @@ def clasificar_moviles(p):
 
     texto = texto_completo_producto(p)
 
-    # Bloquear RAM física de 4GB (incluyendo trampas tipo "256/4GB" o "4 + 8 GB" expandible)
     if re.search(
         r"\b4\s*/\s*(64|128|256)\b|"
         r"\b(64|128|256)\s*(?:gb)?\s*/\s*4\s*(?:gb)?\b|"
@@ -429,7 +463,6 @@ def clasificar_moviles(p):
     if re.search(r"\b4\s*/\s*64\b|\b4\s*gb\b.{0,20}\b64\s*gb\b|\b64\s*gb\b.{0,20}\b4\s*gb\b", texto):
         return None, "4_64_bloqueado"
 
-    # En celulares exigimos 8GB+ reales sin caer en "expandible a 8GB"
     texto_sin_expandible = re.sub(r"(expandible|virtual|fusion|extendida|dinamica).{0,25}\b\d+\s*gb\b", "", texto)
 
     tiene_8_256 = bool(
@@ -487,6 +520,34 @@ def mejor_oferta(p):
     return mejor
 
 
+def extraer_id_url(url_producto):
+    m = re.search(r"-(\d+)/p/?$", str(url_producto))
+    return m.group(1) if m else None
+
+
+def verificar_sku_vivo(sesion, tienda_url, sku_o_url):
+    """
+    Extrae el ID numérico final de la URL y lo valida con fq=skuId:{id} en VTEX.
+    Si no existe, se descarta para evitar páginas rotas.
+    """
+    id_val = extraer_id_url(sku_o_url) if "http" in str(sku_o_url) else str(sku_o_url)
+    if not id_val:
+        return True  # si la tienda no usa -ID/p en la URL, no la bloqueamos
+    base = tienda_url.rstrip("/")
+    url = f"{base}/api/catalog_system/pub/products/search"
+    try:
+        r = sesion.get(url, params={"fq": f"skuId:{id_val}"}, headers=HEADERS, timeout=10)
+    except requests.RequestException:
+        return True
+    if r.status_code not in (200, 206):
+        return True
+    try:
+        data = r.json()
+    except ValueError:
+        return True
+    return isinstance(data, list) and len(data) > 0
+
+
 def traer_busquedas(tienda, busquedas):
     base = tienda["url"].rstrip("/")
     url = f"{base}/api/catalog_system/pub/products/search"
@@ -520,12 +581,15 @@ def resumir_motivos_corto(motivos, estado):
     env = motivos.get("ENVIADA", 0) + motivos.get("SIMULADA", 0)
     fuera_p = sum(v for k, v in motivos.items() if k.startswith("fuera_precio"))
     s_stock = motivos.get("sin_stock", 0)
+    sku_muerto = motivos.get("sku_inexistente", 0)
     ya = motivos.get("ya_avisada", 0)
     desc = sum(
         v for k, v in motivos.items()
-        if k not in ("ENVIADA", "SIMULADA", "sin_stock", "ya_avisada") and not k.startswith("fuera_precio")
+        if k not in ("ENVIADA", "SIMULADA", "sin_stock", "sku_inexistente", "ya_avisada") and not k.startswith("fuera_precio")
     )
     partes = [f"env {env}", f"fuera_p {fuera_p}", f"s/stock {s_stock}", f"desc {desc}"]
+    if sku_muerto:
+        partes.append(f"pág_rota {sku_muerto}")
     if ya:
         partes.append(f"ya {ya}")
     if estado:
@@ -540,6 +604,8 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
         for fut in as_completed([ex.submit(traer_busquedas, t, busquedas) for t in tiendas]):
             tienda, productos, estado = fut.result()
             motivos = Counter()
+            candidatos_por_subcat = defaultdict(list)
+
             for p in productos:
                 cat, detalle = clasificador(p)
                 if not cat:
@@ -563,50 +629,98 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     motivos["ya_avisada"] += 1
                     continue
 
-                if hasattr(core, "verificar_precio_y_stock_real"):
-                    real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
-                    if not isinstance(real, (int, float)) or not (regla["min"] <= real <= tope_max):
-                        motivos["checkout_no_confirma"] += 1
+                candidatos_por_subcat[cat].append({
+                    "prod": p,
+                    "cat": cat,
+                    "detalle": detalle,
+                    "regla": regla,
+                    "oferta": o,
+                    "clave": clave,
+                    "tope_max": tope_max,
+                })
+
+            for cat, lista in candidatos_por_subcat.items():
+                lista.sort(
+                    key=lambda x: (
+                        x["oferta"]["precio"],
+                        -(round((1 - x["oferta"]["precio"] / x["oferta"]["lista"]) * 100) if x["oferta"]["lista"] > x["oferta"]["precio"] else 0),
+                    )
+                )
+                modelos_enviados = set()
+                for item in lista:
+                    p = item["prod"]
+                    o = item["oferta"]
+                    regla = item["regla"]
+                    link = p.get("link", "")
+                    nombre_p = p.get("productName", "")
+
+                    modelo_key = clave_modelo_dedup(nombre_p)
+                    if modelo_key in modelos_enviados:
                         continue
-                    o["precio"] = real
 
-                desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
-                extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
-                vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
-                nombre_p = p.get("productName", "")
-                motivo_cumple = f"{detalle} · tope {pesos(regla['max'])}"
+                    if not verificar_sku_vivo(sesion, tienda["url"], link):
+                        motivos["sku_inexistente"] += 1
+                        continue
 
-                if dry_run:
-                    print(
-                        f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
-                        f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
-                        flush=True,
-                    )
-                    motivos["SIMULADA"] += 1
+                    if hasattr(core, "verificar_precio_y_stock_real"):
+                        real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
+                        if not isinstance(real, (int, float)) or not (regla["min"] <= real <= item["tope_max"]):
+                            motivos["checkout_no_confirma"] += 1
+                            continue
+                        o["precio"] = real
+
+                    modelos_enviados.add(modelo_key)
+
+                    desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
+                    extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
+                    vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
+                    motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
+
+                    if dry_run:
+                        print(
+                            f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
+                            f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
+                            flush=True,
+                        )
+                        motivos["SIMULADA"] += 1
+                        total += 1
+                        continue
+
+                    try:
+                        core.enviar_telegram(
+                            f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
+                            f"{html.escape(nombre_p)}\n"
+                            f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
+                            f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
+                            f"🔗 {html.escape(link)}"
+                        )
+                        print(
+                            f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
+                            f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
+                            flush=True,
+                        )
+                    except Exception as e:
+                        motivos["error_telegram"] += 1
+                        print(f"   ⚠️ Telegram: {e}", flush=True)
+                        continue
+
+                    registrar_en_base_datos({
+                        "fecha": datetime.now().isoformat(timespec="seconds"),
+                        "tienda": tienda["nombre"],
+                        "categoria": titulo,
+                        "subcategoria": regla["label"],
+                        "nombre": nombre_p,
+                        "sku": o["sku"],
+                        "seller": o["vende"],
+                        "precio": o["precio"],
+                        "lista": o["lista"],
+                        "descuento_pct": desc,
+                        "link": link,
+                    })
+
+                    vistos[item["clave"]] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
+                    motivos["ENVIADA"] += 1
                     total += 1
-                    continue
-
-                try:
-                    core.enviar_telegram(
-                        f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
-                        f"{html.escape(nombre_p)}\n"
-                        f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
-                        f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
-                        f"🔗 {html.escape(p.get('link', ''))}"
-                    )
-                    print(
-                        f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
-                        f"{nombre_p[:50]} | {detalle} | {pesos(o['precio'])}{extra}",
-                        flush=True,
-                    )
-                except Exception as e:
-                    motivos["error_telegram"] += 1
-                    print(f"   ⚠️ Telegram: {e}", flush=True)
-                    continue
-
-                vistos[clave] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
-                motivos["ENVIADA"] += 1
-                total += 1
 
             print(f"   · {tienda['nombre']}: {len(productos)} prods | {resumir_motivos_corto(motivos, estado)}", flush=True)
     print(f"{emoji} === FIN BARRIDO {titulo}: {total} enviadas ===\n", flush=True)
@@ -672,7 +786,7 @@ def main():
         clasificar_lavaseca, PRECIOS_LAVASECA, "ls_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "TV (QLED / MINI LED / LED)", "📺",
+        activas, vistos, "TV (QLED / MINI LED / LED 4K)", "📺",
         (("televisor", 200), ("qled", 100), ("smart", 150)),
         clasificar_tv, PRECIOS_TV, "tv_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
