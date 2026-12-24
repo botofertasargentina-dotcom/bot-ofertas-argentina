@@ -19,17 +19,35 @@ core.MAX_ALERTAS_POR_TIENDA = 10
 SEGUNDOS_RETAIL = 240
 SEGUNDOS_RESTO = 60
 
-# Reglas escalonadas de frío
+# Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos)
 PRECIOS_FRIO = {
-    "nfi_300": {"label": "NO FROST INVERTER >=300L", "max": 1_000_000, "litros_min": 300},
-    "nfi_200": {"label": "NO FROST INVERTER >=200L", "max": 700_000, "litros_min": 200},
-    "comun_200": {"label": "HELADERA COMUN >=200L", "max": 500_000, "litros_min": 200},
-    "frigobar_40": {"label": "FRIGOBAR >=40L", "max": 200_000, "litros_min": 40},
+    "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 1_000_000, "litros_min": 300},
+    "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 700_000, "litros_min": 200},
+    "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 500_000, "litros_min": 200},
+    "frigobar_40": {"label": "FRIGOBAR >=40L", "min": 70_000, "max": 200_000, "litros_min": 40},
+}
+
+# Reglas escalonadas de TV (QLED/MiniLED y LED común)
+PRECIOS_TV = {
+    "qled_50": {"label": "TV QLED/MINI LED 50\"", "min": 200_000, "max": 550_000},
+    "qled_55": {"label": "TV QLED/MINI LED 55\"", "min": 250_000, "max": 700_000},
+    "qled_60": {"label": "TV QLED/MINI LED 60\"", "min": 300_000, "max": 1_000_000},
+    "qled_65": {"label": "TV QLED/MINI LED 65\"", "min": 350_000, "max": 1_200_000},
+    "led_50": {"label": "TV LED 50\"", "min": 180_000, "max": 480_000},
+    "led_55": {"label": "TV LED 55\"", "min": 220_000, "max": 600_000},
+    "led_60_65": {"label": "TV LED 60\"/65\"", "min": 280_000, "max": 850_000},
 }
 
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
-TTL_HELADERA = 7 * 24 * 3600
+TTL_DIRECTO = 7 * 24 * 3600
+
+# Palabras basura para excluir en el escáner general (antes de gastar comparaciones)
+BASURA_GENERAL_RE = re.compile(
+    r"\b(aerocamara|aero\s*camara|boquilla|acople|espatula|rattan|cajonera|organizador|calendario|"
+    r"anaquel|huevera|burlete|termostato|bisagra|bandeja|tanque|dispenser|repuesto)\b",
+    re.IGNORECASE,
+)
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
@@ -46,35 +64,47 @@ def normalizar(texto):
     return "".join(c for c in t if not unicodedata.combining(c))
 
 
-def parchear_ticket_bajo():
-    """Descarta antes de comparar (sin gastar HTTP) el ticket bajo (< $20k) con menos de 70% OFF."""
+def parchear_filtros_electro():
+    """Descarta antes de comparar: envío internacional, basura puntual y ticket bajo sin descuento extremo."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
-        print("⚠️ core.extraer_candidatos_oferta no existe: filtro de ticket bajo INACTIVO", flush=True)
+        print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
         return
 
     def filtrado(producto, base_url):
-        info = original(producto, base_url)
-        if info and info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
+        nombre = normalizar(producto.get("productName", ""))
+        if BASURA_GENERAL_RE.search(nombre):
             return None
+
+        # Excluir Envío Internacional en sellers
+        info = original(producto, base_url)
+        if not info:
+            return None
+        vendedor = normalizar(info.get("vendedor") or info.get("seller") or "")
+        if "internacional" in vendedor or "envio internacional" in nombre:
+            return None
+
+        # Ticket bajo (< $20.000): solo pasa si tiene >= 70% OFF
+        if info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
+            return None
+
         return info
 
     core.extraer_candidatos_oferta = filtrado
 
 
 def extraer_litros(texto):
-    # Captura 2 o 3 dígitos seguidos de l / lt / lts / litros (ej. 45L, 90 lts, 340L)
     m = re.search(r"\b([3-9]\d|[1-8]\d{2})\s*(?:l|lt|lts|litros)\b", texto)
     return int(m.group(1)) if m else None
 
 
 def clasificar_frio(p):
-    """
-    Devuelve (categoria_key, litros) si el producto es elegible para alguna regla,
-    o (None, motivo_descarte).
-    """
     nombre = normalizar(p.get("productName", ""))
-    if re.search(r"\b(cava|exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda)\b", nombre):
+    if re.search(
+        r"\b(cava|exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda|"
+        r"anaquel|huevera|fabrica de hielo|tapa|bandeja|tanque|dispenser|filtro|bisagra)\b",
+        nombre,
+    ):
         return None, "no_coincide"
 
     es_frigobar = "frigobar" in nombre or "mini bar" in nombre or "minibar" in nombre
@@ -101,7 +131,6 @@ def clasificar_frio(p):
             return None, "frigobar_chico_o_sin_litros"
         return "frigobar_40", litros
 
-    # Es heladera
     if litros is None or litros < 200:
         return None, "heladera_chica_o_sin_litros"
 
@@ -109,18 +138,44 @@ def clasificar_frio(p):
     es_inverter = "inverter" in texto
 
     if es_no_frost and es_inverter:
-        if litros >= 300:
-            return "nfi_300", litros
-        return "nfi_200", litros
-
+        return ("nfi_300" if litros >= 300 else "nfi_200"), litros
     return "comun_200", litros
 
 
+def clasificar_tv(p):
+    nombre = normalizar(p.get("productName", ""))
+    if not re.search(r"\b(tv|smart tv|televisor)\b", nombre):
+        return None, "no_coincide"
+    if re.search(r"\b(soporte|control|remoto|cable|antena|funda|barra de sonido|soundbar|rack|mesa|tv box|stick)\b", nombre):
+        return None, "no_coincide"
+
+    m = re.search(r"\b(50|55|60|65)\s*(?:\"|''|pulg|pulgadas)?\b", nombre)
+    if not m:
+        return None, "otra_pulgada"
+    pulg = int(m.group(1))
+
+    partes = [nombre]
+    for clave in p.get("allSpecifications") or []:
+        for valor in p.get(clave) or []:
+            partes.append(f"{normalizar(clave)} {normalizar(valor)}")
+    texto = " | ".join(partes)
+
+    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", texto))
+    if es_qled_mini:
+        return f"qled_{pulg}", pulg
+    if pulg in (50, 55):
+        return f"led_{pulg}", pulg
+    return "led_60_65", pulg
+
+
 def mejor_oferta(p):
-    """Devuelve el seller más barato con stock entre todos los SKUs (incluye marketplace)."""
+    """Devuelve el seller local más barato con stock (ignora Envío Internacional)."""
     mejor = None
     for it in p.get("items") or []:
         for s in it.get("sellers") or []:
+            vende = s.get("sellerName") or ""
+            if "internacional" in normalizar(vende):
+                continue
             of = s.get("commertialOffer") or {}
             precio = of.get("Price") or 0
             if (of.get("AvailableQuantity") or 0) > 0 and precio > 0:
@@ -130,17 +185,16 @@ def mejor_oferta(p):
                         "lista": of.get("ListPrice") or precio,
                         "sku": it.get("itemId"),
                         "seller": s.get("sellerId"),
-                        "vende": s.get("sellerName") or "",
+                        "vende": vende,
                     }
     return mejor
 
 
-def traer_frio(tienda):
+def traer_busquedas(tienda, busquedas):
     base = tienda["url"].rstrip("/")
     url = f"{base}/api/catalog_system/pub/products/search"
     productos, estado = [], []
     vistos_ids = set()
-    busquedas = (("heladera", 300), ("frigobar", 100))
 
     with requests.Session() as s:
         for termino, tope in busquedas:
@@ -165,35 +219,29 @@ def traer_frio(tienda):
     return tienda, productos, estado
 
 
-def escanear_heladeras_prioritarias(tiendas, vistos, dry_run=False):
-    print(
-        "\n🧊 === BARRIDO FRIO "
-        "(NFI >=300L <=$1M | NFI >=200L <=$700k | Común >=200L <=$500k | Frigobar >=40L <=$200k) ===",
-        flush=True,
-    )
+def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasificador, reglas, prefijo_clave, sufijo_unidad, dry_run=False):
+    print(f"\n{emoji} === BARRIDO {titulo} ===", flush=True)
     total = 0
     with ThreadPoolExecutor(max_workers=8) as ex, requests.Session() as sesion:
-        for fut in as_completed([ex.submit(traer_frio, t) for t in tiendas]):
+        for fut in as_completed([ex.submit(traer_busquedas, t, busquedas) for t in tiendas]):
             tienda, productos, estado = fut.result()
             motivos = Counter()
             for p in productos:
-                cat, info = clasificar_frio(p)
+                cat, info = clasificador(p)
                 if not cat:
                     motivos[info] += 1
                     continue
-                litros = info
-                regla = PRECIOS_FRIO[cat]
-                precio_max = regla["max"]
-
+                medida = info
+                regla = reglas[cat]
                 o = mejor_oferta(p)
                 if not o:
                     motivos["sin_stock"] += 1
                     continue
-                if o["precio"] > precio_max or o["precio"] <= 0:
+                if not (regla["min"] <= o["precio"] <= regla["max"]):
                     motivos[f"fuera_precio_{cat}"] += 1
                     continue
 
-                clave = f"frio_directo::{p.get('link')}"
+                clave = f"{prefijo_clave}::{p.get('link')}"
                 previo = vistos.get(clave)
                 if isinstance(previo, dict) and o["precio"] > previo.get("precio", 0) * 0.97:
                     motivos["ya_avisada"] += 1
@@ -201,7 +249,7 @@ def escanear_heladeras_prioritarias(tiendas, vistos, dry_run=False):
 
                 if hasattr(core, "verificar_precio_y_stock_real"):
                     real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
-                    if not isinstance(real, (int, float)) or real <= 0 or real > precio_max:
+                    if not isinstance(real, (int, float)) or not (regla["min"] <= real <= regla["max"]):
                         motivos["checkout_no_confirma"] += 1
                         continue
                     o["precio"] = real
@@ -214,7 +262,7 @@ def escanear_heladeras_prioritarias(tiendas, vistos, dry_run=False):
                 if dry_run:
                     print(
                         f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
-                        f"{litros}L | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
+                        f"{medida}{sufijo_unidad} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
                         flush=True,
                     )
                     motivos["SIMULADA"] += 1
@@ -223,14 +271,14 @@ def escanear_heladeras_prioritarias(tiendas, vistos, dry_run=False):
 
                 try:
                     core.enviar_telegram(
-                        f"🧊 <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
-                        f"{html.escape(nombre_p)} ({litros}L)\n"
+                        f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
+                        f"{html.escape(nombre_p)} ({medida}{sufijo_unidad})\n"
                         f"💰 <b>{pesos(o['precio'])}</b>{extra}{vende}\n"
                         f"🔗 {html.escape(p.get('link', ''))}"
                     )
                     print(
-                        f"   🧊 ENVIADA [{regla['label']}] ({tienda['nombre']}): "
-                        f"{nombre_p[:50]} | {litros}L | {pesos(o['precio'])}{extra}",
+                        f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
+                        f"{nombre_p[:50]} | {medida}{sufijo_unidad} | {pesos(o['precio'])}{extra}",
                         flush=True,
                     )
                 except Exception as e:
@@ -238,12 +286,12 @@ def escanear_heladeras_prioritarias(tiendas, vistos, dry_run=False):
                     print(f"   ⚠️ Telegram: {e}", flush=True)
                     continue
 
-                vistos[clave] = {"exp": time.time() + TTL_HELADERA, "precio": o["precio"]}
+                vistos[clave] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
                 motivos["ENVIADA"] += 1
                 total += 1
 
             print(f"   · {tienda['nombre']}: {len(productos)} prods | {dict(motivos)} {estado or ''}", flush=True)
-    print(f"🧊 === FIN BARRIDO FRIO: {total} enviadas ===\n", flush=True)
+    print(f"{emoji} === FIN BARRIDO {titulo}: {total} enviadas ===\n", flush=True)
     return total
 
 
@@ -272,10 +320,10 @@ def escanear_grupo(tiendas, segundos, c_exec, vistos, historial, turnos, resulta
 def main():
     parser = argparse.ArgumentParser(description="Scanner VTEX - Electro / Supermercados")
     parser.add_argument("--reset", action="store_true", help="Borra vistos e historial de Electro")
-    parser.add_argument("--dry-run", action="store_true", help="Simula barrido de frío sin enviar Telegram ni guardar archivos")
+    parser.add_argument("--dry-run", action="store_true", help="Simula barridos directos sin enviar Telegram ni guardar archivos")
     args = parser.parse_args()
 
-    parchear_ticket_bajo()
+    parchear_filtros_electro()
     if args.reset and not args.dry_run:
         core.resetear_archivos_estado()
         print("🧹 Estado de Electro reiniciado.", flush=True)
@@ -294,7 +342,18 @@ def main():
     core._fallos_dominio.clear()
     core._enviados_titulo_precio.clear()
 
-    alertas = escanear_heladeras_prioritarias(activas, vistos, dry_run=args.dry_run)
+    alertas = 0
+    alertas += escanear_categoria_directa(
+        activas, vistos, "FRIO", "🧊",
+        (("heladera", 300), ("frigobar", 100)),
+        clasificar_frio, PRECIOS_FRIO, "frio_directo", "L", dry_run=args.dry_run,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "TV (QLED / MINI LED / LED)", "📺",
+        (("smart tv", 200), ("tv qled", 100), ("tv mini led", 50)),
+        clasificar_tv, PRECIOS_TV, "tv_directo", '"', dry_run=args.dry_run,
+    )
+
     if args.dry_run:
         print(f"🧪 DRY-RUN finalizado en {round(time.time() - inicio)}s (no se enviaron mensajes ni se guardó estado).", flush=True)
         return
