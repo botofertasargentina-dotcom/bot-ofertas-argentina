@@ -12,9 +12,11 @@ core.MINUTOS_MAXIMOS = 16
 
 # ── Config cazador de gangas Resto ────────────────────────────────────────────
 PRECIO_MAX_ZAPA_TOP = 50_000
-PRECIO_MAX_ZAPA_RESTO = 35_000
+PRECIO_MAX_ZAPA_RESTO = 30_000
+PRECIO_MAX_ZAPA_TOPPER = 25_000
 DESC_MIN_BOTIN = 65
 DESC_MIN_ACCESORIO = 80
+DESC_MIN_KIDS = 75
 
 EXCLUSIONES_SIEMPRE = (
     "lunchera", "cartuchera", "pistola de agua", "water gun",
@@ -27,15 +29,15 @@ ACCESORIOS_RUIDO = (
 
 NO_ES_ZAPATILLA = (
     "chancleta", "ojota", "sandalia", "alpargata", "pantufla", "chinela",
-    "zueco", "slide", "mula", "botin", "botín", "bota ", "borcego",
+    "zueco", "slide", "mula", "botin", "botín", "botineta", "bota ", "borcego",
     "bolso", "mochila", "limpiador", "cleaner", "spray", "cepillo",
     "impermeabilizante", "desodorante", "plantilla", "cordon", "cordones",
     "media ", "medias ", "soquete", "funda",
 )
 
 ES_KIDS = (
-    "kids", "kid ", "niño", "niña", "nino", "nina", "nene", "nena",
-    "infantil", "bebe", "bebé", "toddler", "junior", " jr", "youth",
+    "kids", "kid ", "kid-", "niño", "niña", "nino", "nina", "nene", "nena",
+    "infantil", "bebe", "bebé", "toddler", "junior", "-jr", " jr", "youth",
     "crianca", "criança", "preescolar", "colegial",
 )
 
@@ -43,8 +45,9 @@ MARCAS_TOP_DEPORTE = (
     "adidas", "nike", "puma", "under armour", "vans", "salomon",
 )
 
+# Sin Topper (tiene su propio límite de $25k)
 MARCAS_RESTO_DEPORTE = (
-    "asics", "reebok", "new balance", "fila", "topper", "converse",
+    "asics", "reebok", "new balance", "fila", "converse",
     "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro",
     "diadora", "jordan", "skechers", "dc shoes", "lotto",
 )
@@ -62,21 +65,45 @@ def _normalizar(texto: str) -> str:
 
 
 def _extraer_titulo_y_precio(txt: str):
-    """Extrae título del producto y precio actual (no el de lista) para dedup y filtros."""
+    """Extrae título del producto y precio actual (salteando tags como [$35k] o precios de lista)."""
     lineas = [l.strip() for l in _limpiar_html(txt).splitlines() if l.strip()]
     titulo = ""
-    for l in lineas[1:5]:
-        if "$" not in l and "http" not in l and len(l) >= 6:
+    precio_actual = 0
+    for l in lineas[1:6]:
+        if not titulo and "$" not in l and "http" not in l and not l.lower().startswith("talles") and len(l) >= 6:
             titulo = l
-            break
+        if not precio_actual and "$" in l:
+            m = re.search(r"\$([\d\.]+)", l)
+            if m:
+                precio_actual = int(m.group(1).replace(".", ""))
     if not titulo and lineas:
         titulo = lineas[0]
-
-    precios = re.findall(r"\$([\d\.]+)", txt)
-    precio_actual = int(precios[0].replace(".", "")) if precios else 0
     m_desc = re.search(r"-(\d{1,2})%", txt)
     descuento = int(m_desc.group(1)) if m_desc else 0
     return titulo, precio_actual, descuento
+
+
+def _extraer_talle_sku(sku: dict) -> str:
+    """Intenta obtener el talle (ej: 40, 41.5, M, L) de un SKU VTEX."""
+    for clave in ("Talle", "talle", "Tamaño", "Size", "size"):
+        vals = sku.get(clave)
+        if isinstance(vals, list) and vals:
+            return str(vals[0]).strip()
+        if isinstance(vals, str) and vals.strip():
+            return vals.strip()
+    name = (sku.get("name") or sku.get("nameComplete") or "").strip()
+    m = re.search(r"\b(\d{2}(?:[.,]5)?)\b", name)
+    return m.group(1).replace(",", ".") if m else ""
+
+
+def _es_solo_talles_ninos(talles: list[str]) -> bool:
+    """Si hay talles numéricos de calzado y todos son <= 34, es infantil."""
+    nums = []
+    for t in talles:
+        m = re.match(r"^(\d{2})(?:\.\d)?$", t.strip())
+        if m:
+            nums.append(int(m.group(1)))
+    return bool(nums) and max(nums) <= 34
 
 
 def _pasa_filtros_resto(txt: str):
@@ -92,9 +119,13 @@ def _pasa_filtros_resto(txt: str):
     if any(p in tit_norm for p in ACCESORIOS_RUIDO) and desc and desc < DESC_MIN_ACCESORIO:
         return False, f"accesorio_desc_bajo({desc}%)"
 
-    # 3) Botines: recién a partir de 65%
-    if ("botin" in tit_norm or "botín" in tit_norm) and desc and desc < DESC_MIN_BOTIN:
+    # 3) Botines (no botinetas): recién a partir de 65%
+    if ("botin" in tit_norm or "botín" in tit_norm) and "botineta" not in tit_norm and desc and desc < DESC_MIN_BOTIN:
         return False, f"botin_desc_bajo({desc}%)"
+
+    # 4) Si es explícitamente infantil, exigir descuento mucho más alto
+    if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
+        return False, f"kids_desc_bajo({desc}%)"
 
     return True, "ok"
 
@@ -126,9 +157,7 @@ def parchear_filtros_resto():
 
 
 def escanear_gangas_deportes(tiendas_deporte, vistos):
-    """Barrido directo VTEX: zapatillas adultas marca top < $50k, resto < $35k y botines >= 65%."""
-    if not hasattr(core, "session") and not hasattr(core, "requests"):
-        return 0
+    """Barrido directo VTEX: TOP < $50k, resto listadas < $30k, Topper < $25k y botines >= 65%."""
     import requests
 
     sess = requests.Session()
@@ -158,22 +187,26 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 nombre_prod = (p.get("productName") or "").strip()
                 link = p.get("link") or ""
                 n_low = nombre_prod.lower()
+                link_low = link.lower()
                 brand_low = (p.get("brand") or "").lower()
                 if not nombre_prod or not link:
                     continue
 
-                if any(k in n_low for k in ES_KIDS):
+                if any(k in n_low or k in link_low for k in ES_KIDS):
                     continue
 
-                # Mejor SKU disponible con stock
                 mejor = None
+                talles_disp = set()
                 for sku in p.get("items") or []:
+                    talle = _extraer_talle_sku(sku)
                     for seller in sku.get("sellers") or []:
                         co = seller.get("commertialOffer") or {}
                         stock = co.get("AvailableQuantity") or 0
                         price = float(co.get("Price") or 0)
                         list_price = float(co.get("ListPrice") or 0)
                         if stock > 0 and price > 0:
+                            if talle:
+                                talles_disp.add(talle)
                             if mejor is None or price < mejor[0]:
                                 img = ""
                                 imgs = sku.get("images") or []
@@ -185,9 +218,16 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
 
                 price, list_price, img = mejor
                 desc = int(round((1 - price / list_price) * 100)) if list_price > price else 0
+                talles_ordenados = sorted(talles_disp)
 
-                es_botin = ("botin" in n_low or "botín" in n_low)
+                # Si todos los talles disponibles son <= 34 (niños), exigir >= 75%
+                if _es_solo_talles_ninos(talles_ordenados) and desc < DESC_MIN_KIDS:
+                    continue
+
+                es_botin = ("botin" in n_low or "botín" in n_low) and "botineta" not in n_low
                 es_marca_top = any(m in n_low or m in brand_low for m in MARCAS_TOP_DEPORTE)
+                es_topper = ("topper" in n_low or "topper" in brand_low)
+                es_marca_resto = any(m in n_low or m in brand_low for m in MARCAS_RESTO_DEPORTE)
 
                 motivo_ok = None
                 if es_botin:
@@ -200,9 +240,11 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     )
                     if es_zapa_valida:
                         if es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
-                            motivo_ok = f"ZAPA TOP -$50k (-{desc}%)" if desc > 0 else "ZAPA TOP -$50k"
-                        elif (not es_marca_top) and price < PRECIO_MAX_ZAPA_RESTO:
-                            motivo_ok = f"ZAPA -$35k (-{desc}%)" if desc > 0 else "ZAPA -$35k"
+                            motivo_ok = f"ZAPA TOP -{desc}%" if desc > 0 else "ZAPA TOP"
+                        elif es_topper and price < PRECIO_MAX_ZAPA_TOPPER:
+                            motivo_ok = f"ZAPA TOPPER -{desc}%" if desc > 0 else "ZAPA TOPPER"
+                        elif es_marca_resto and price < PRECIO_MAX_ZAPA_RESTO:
+                            motivo_ok = f"ZAPA -{desc}%" if desc > 0 else "ZAPA"
 
                 if not motivo_ok:
                     continue
@@ -214,10 +256,11 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
 
                 lista_txt = f" (lista ${list_price:,.0f})".replace(",", ".") if list_price > price else ""
                 precio_txt = f"${price:,.0f}".replace(",", ".")
+                talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if talles_ordenados else ""
                 msg = (
                     f"👟 <b>[{motivo_ok}] {nom}</b>\n"
                     f"{nombre_prod}\n"
-                    f"<b>{precio_txt}</b>{lista_txt}\n"
+                    f"<b>{precio_txt}</b>{lista_txt}{talles_txt}\n"
                     f"{link}"
                 )
                 try:
@@ -265,10 +308,8 @@ def main():
     _enviados_resto.clear()
 
     alertas_totales = 0
-    # 1) Barrido directo de zapatillas marca top < $50k, resto < $35k y botines >= 65%
     alertas_totales += escanear_gangas_deportes(tiendas_deporte, vistos)
 
-    # 2) Barrido general VTEX
     resultados = []
     with ThreadPoolExecutor(max_workers=core.MAX_WORKERS_TIENDAS) as t_exec, \
          ThreadPoolExecutor(max_workers=core.MAX_WORKERS_COMPETENCIA) as c_exec:
