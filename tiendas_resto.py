@@ -16,7 +16,9 @@ PRECIO_MAX_ZAPA_TOP = 50_000
 PRECIO_MAX_ZAPA_RESTO = 30_000
 PRECIO_MAX_ZAPA_TOPPER = 25_000
 
-DESC_MIN_ZAPA_TOP = 60     # Ej: Adidas $200k -> $65k, Nike $300k -> $80k
+DESC_MIN_ZAPA_TOP = 60     # adidas, nike, puma, under armour, vans, salomon
+DESC_MIN_ZAPA_RESTO = 60   # asics, new balance, reebok, mizuno, saucony, fila, etc. (sin tope de $)
+DESC_MIN_ZAPA_TOPPER = 65
 DESC_MIN_BOTIN = 65
 DESC_MIN_ACCESORIO = 80
 DESC_MIN_KIDS = 75
@@ -48,7 +50,7 @@ MARCAS_TOP_DEPORTE = (
     "adidas", "nike", "puma", "under armour", "vans", "salomon",
 )
 
-# Sin Topper (tiene su propio límite de $25k)
+# Sin Topper (tiene su propio límite de $25k / 65% OFF)
 MARCAS_RESTO_DEPORTE = (
     "asics", "reebok", "new balance", "fila", "converse",
     "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro",
@@ -165,12 +167,18 @@ def parchear_filtros_resto():
 
 
 def escanear_gangas_deportes(tiendas_deporte, vistos):
-    """Barrido directo VTEX: Nike <$65k, TOP <$50k o >=60% OFF, Topper <$25k, resto listadas <$30k, botines >=65%."""
+    """Barrido directo VTEX por menor precio y mayor descuento."""
     import requests
 
     sess = requests.Session()
     sess.headers.update({"User-Agent": "Mozilla/5.0"})
     enviadas = 0
+
+    consultas = [
+        ("zapatilla", "OrderByPriceASC"),
+        ("zapatilla", "OrderByBestDiscountDESC"),
+        ("botin", "OrderByBestDiscountDESC"),
+    ]
 
     print("\n👟 === BARRIDO DIRECTO ZAPATILLAS / BOTINES ===", flush=True)
     for t in tiendas_deporte:
@@ -180,9 +188,11 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
             continue
         env_t = 0
         prods_t = 0
-        for q in ("zapatilla", "botin"):
+        vistos_prod = set()
+
+        for q, orden in consultas:
             try:
-                url = f"{base}/api/catalog_system/pub/products/search/?ft={q}&O=OrderByPriceASC&_from=0&_to=49"
+                url = f"{base}/api/catalog_system/pub/products/search/?ft={q}&O={orden}&_from=0&_to=49"
                 r = sess.get(url, timeout=12)
                 if r.status_code not in (200, 206):
                     continue
@@ -191,13 +201,18 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 continue
 
             for p in items:
+                link_check = p.get("link") or ""
+                if not link_check or link_check in vistos_prod:
+                    continue
+                vistos_prod.add(link_check)
                 prods_t += 1
+
                 nombre_prod = (p.get("productName") or "").strip()
-                link = p.get("link") or ""
+                link = link_check
                 n_low = nombre_prod.lower()
                 link_low = link.lower()
                 brand_low = (p.get("brand") or "").lower()
-                if not nombre_prod or not link:
+                if not nombre_prod:
                     continue
 
                 if any(k in n_low or k in link_low for k in ES_KIDS):
@@ -253,10 +268,10 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                             motivo_ok = f"ZAPA TOP -{desc}%" if desc > 0 else "ZAPA TOP"
                         elif es_marca_top and desc >= DESC_MIN_ZAPA_TOP:
                             motivo_ok = f"ZAPA TOP -{desc}%"
-                        elif es_topper and price < PRECIO_MAX_ZAPA_TOPPER:
-                            motivo_ok = f"ZAPA TOPPER -{desc}%" if desc > 0 else "ZAPA TOPPER"
-                        elif es_marca_resto and price < PRECIO_MAX_ZAPA_RESTO:
+                        elif es_marca_resto and (price < PRECIO_MAX_ZAPA_RESTO or desc >= DESC_MIN_ZAPA_RESTO):
                             motivo_ok = f"ZAPA -{desc}%" if desc > 0 else "ZAPA"
+                        elif es_topper and (price < PRECIO_MAX_ZAPA_TOPPER or desc >= DESC_MIN_ZAPA_TOPPER):
+                            motivo_ok = f"ZAPA TOPPER -{desc}%" if desc > 0 else "ZAPA TOPPER"
 
                 if not motivo_ok:
                     continue
