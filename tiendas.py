@@ -103,6 +103,13 @@ QUERIES_DIRECTAS_ELECTRO = (
     ("lavasecarropas", "OrderByPriceASC"),
     ("cocina", "OrderByPriceASC"),
     ("aire inverter", "OrderByPriceASC"),
+    ("frigobar", "OrderByPriceASC"),
+    ("bajo mesada", "OrderByPriceASC"),
+    ("caloventor 2000", "OrderByPriceASC"),
+    ("bicicleta rodado 29", "OrderByPriceASC"),
+    ("impresora 3d", "OrderByPriceASC"),
+    ("ps5", "OrderByPriceASC"),
+    ("xbox series", "OrderByPriceASC"),
 )
 QUERIES_DIRECTAS_DEPORTES = (
     ("zapatilla", "OrderByBestDiscountDESC"),
@@ -509,9 +516,12 @@ HG_BUSQUEDAS = [
     ("rtx 4070 super", 990_000, "GPU GeForce RTX 4070 Super <= $990k"),
     ("rtx 5070", 1_500_000, "GPU GeForce RTX 5070 <= $1.5M"),
     ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
-    ("monitor qhd", 300_000, "Monitor QHD <= $300k"),
+    ("monitor qhd", 299_999, "Monitor QHD/2K < $300k"),
+    ("monitor 2k", 299_999, "Monitor QHD/2K < $300k"),
     ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
-    ("monitor 240hz", 300_000, "Monitor 240Hz-300Hz+ <= $300k"),
+    ("monitor 240hz", 300_000, "Monitor 240Hz <= $300k"),
+    ("monitor 300hz", 399_999, "Monitor >=300Hz < $400k"),
+    ("monitor 360hz", 399_999, "Monitor >=360Hz < $400k"),
     ("fuente 80 plus white", 55_000, "Fuente 80 Plus White <= $55k"),
     ("fuente 80 plus bronze", 60_000, "Fuente 80 Plus Bronze <= $60k"),
     ("fuente 500w 80", 55_000, "Fuente 500W+ 80 Plus <= $55k"),
@@ -1311,10 +1321,14 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")) and precio <= 300_000:
             return "Sommier 2+ plazas <= $300k"
 
-    # 7. Aire Split Inverter
-    if "aire acondicionado" in tc and "inverter" in tc:
+    # 7. Aire Split Inverter (sin controles/soportes/ménsulas)
+    if "aire acondicionado" in tc and "inverter" in tc and not any(
+        w in tc for w in ("control remoto", "soporte", "mensula", "ménsula", "kit instalacion", "caño", "funda", "repuesto")
+    ):
         m_fg = re.search(r"\b(\d{4})fg\b", t)
         fg = int(m_fg.group(1)) if m_fg else 0
+        if fg >= 4000 and precio <= 900_000:
+            return f"Aire Split Inverter {fg}fg <= $900k"
         if fg >= 3000 and precio <= 750_000:
             return f"Aire Split Inverter {fg}fg <= $750k"
         if precio <= 680_000:
@@ -1337,15 +1351,25 @@ def detectar_precio_target(titulo, precio, categoria=""):
     if "zapatilla" in t and not es_calzado_o_ropa_ninos(titulo, categoria) and any(m in t for m in MARCAS_CALZADO_TOP) and precio <= 50_000:
         return "Zapatillas marca top <= $50k"
 
-    # 11. Bicicletas SOLO Rodado 29
-    if "bicicleta" in tc:
+    # 11. Bicicletas (sin accesorios/repuestos)
+    if "bicicleta" in tc and not any(
+        w in tc for w in (
+            "casco", "inflador", "pedal", "pedales", "asiento", "cubierta", "camara", "cámara",
+            "cadena", "luz", "luces", "candado", "porta", "soporte", "guante", "funda",
+            "canasto", "guardabarro", "rueditas", "bolso", "mochila", "caramañola",
+            "horquilla", "stem", "manubrio", "freno solo", "repuesto",
+        )
+    ):
+        es_carbono = any(w in tc for w in ("fibra de carbono", "cuadro de carbono", "cuadro carbono", "carbono"))
+        if es_carbono and precio <= 1_300_000:
+            return "Bicicleta cuadro fibra de carbono <= $1.3M"
         es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b", t))
         if es_r29:
             es_hidraulica = any(w in tc for w in ("hidraulico", "hidráulico", "hidraulicos", "hidráulicos"))
             if es_hidraulica and precio <= 350_000:
                 return "Bicicleta R29 frenos hidráulicos <= $350k"
-            if precio <= 220_000:
-                return "Bicicleta R29 <= $220k"
+            if precio <= 200_000:
+                return "Bicicleta R29 <= $200k"
 
     # 12. Tablets
     if "tablet" in tc or "ipad" in tc:
@@ -1364,7 +1388,69 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if tiene_4gb and precio <= 130_000:
                 return "Tablet 4GB RAM <= $130k"
 
+    # 13. Caloventor 2000W <= $18.000 (sin accesorios/repuestos)
+    if "caloventor" in t and ("2000w" in t or "2000 w" in t) and precio <= 18_000 and not any(
+        w in tc for w in ("repuesto", "soporte", "funda", "resistencia", "motor")
+    ):
+        return "Caloventor 2000W <= $18k"
+
+    # 14. Celulares 8GB+ RAM y 256GB+ <= $300.000 (ej. Tecno Camon 30S Pro)
+    if (
+        any(w in tc for w in ("celular", "smartphone", "tecno", "motorola", "samsung", "xiaomi", "redmi", "poco", "infinix"))
+        and not any(w in tc for w in ("funda", "templado", "vidrio", "protector", "carcasa", "cable", "cargador", "auricular", "soporte", "reacondicionado", "usado"))
+        and bool(re.search(r"\b(?:8|12|16)gb\b", t))
+        and bool(re.search(r"\b(?:256|512)gb\b", t))
+        and precio <= 300_000
+    ):
+        return "Celular 8GB+ / 256GB+ <= $300k"
+
+    # 15. Impresora 3D de marca <= $250.000 (sin EXO, filamentos ni accesorios)
+    if (
+        "impresora 3d" in tc
+        and "exo" not in tc
+        and not any(
+            w in tc for w in (
+                "filamento", "pla", "petg", "abs", "resina", "boquilla", "nozzle",
+                "cama caliente", "repuesto", "extrusor", "kit", "sensor", "soporte",
+                "base", "funda", "herramienta", "espatula", "espátula", "bolsa",
+            )
+        )
+        and any(
+            m in tc for m in (
+                "bambu", "creality", "ender", "anycubic", "elegoo", "prusa",
+                "artillery", "flashforge", "qidi", "sovol", "voron", "two trees", "kingroon",
+            )
+        )
+        and precio <= 250_000
+    ):
+        return "Impresora 3D de marca <= $250k"
+
+    # 16. Consolas PS5 / Xbox Series X / Xbox Series S (solo consola, sin joysticks ni accesorios)
+    if not any(
+        w in tc for w in (
+            "joystick", "control", "dualsense", "mando", "juego", "game", "fc24", "fc25", "fc26",
+            "fifa", "gta", "gift card", "tarjeta", "suscripcion", "suscripción", "plus", "game pass",
+            "auricular", "headset", "cargador", "dock", "base", "soporte", "funda", "skin",
+            "volante", "cable", "camara", "cámara", "vr2", "portal", "lector", "tapa", "faceplate",
+            "cooler", "ventilador", "repuesto", "caja vacia",
+        )
+    ):
+        if any(w in tc for w in ("ps5", "playstation 5")) and "consola" in tc and precio <= 1_500_000:
+            return "Consola PS5 <= $1.5M"
+        if "xbox series x" in tc and "consola" in tc and precio <= 1_500_000:
+            return "Consola Xbox Series X <= $1.5M"
+        if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
+            return "Consola Xbox Series S <= $850k"
+
+    # 17. Monitores >=300Hz / 360Hz < $400k y QHD/2K < $300k (sin soportes/brazos)
+    if "monitor" in t and not any(w in tc for w in ("soporte", "brazo", "base", "cable", "adaptador", "funda", "protector")):
+        if any(w in t for w in ("300hz", "360hz", "380hz", "480hz", "500hz", "540hz")) and precio <= 399_999:
+            return "Monitor >=300Hz < $400k"
+        if any(w in t for w in ("qhd", "2k", "1440p", "2560x1440")) and precio <= 299_999:
+            return "Monitor QHD/2K < $300k"
+
     return None
+
 
 
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=0):
@@ -1965,7 +2051,7 @@ def extraer_cuotas_sin_interes(oferta):
     return max_csi
 
 
-def extraer_precio_un_pago(oferta, precio_base):
+def extraer_precio_un_pago(oferta, precio_base, producto=None):
     if not precio_base or precio_base <= 0:
         return None, 0
 
@@ -1988,9 +2074,15 @@ def extraer_precio_un_pago(oferta, precio_base):
         oferta.get("PromotionTeasers") or [],
         oferta.get("RatesAndBenefitsIdentifiers") or [],
     ]
+    if isinstance(producto, dict):
+        bloques.extend([
+            producto.get("clusterHighlights") or {},
+            producto.get("productClusters") or {},
+        ])
+
     for bloque in bloques:
         texto = json.dumps(bloque, ensure_ascii=False).lower()
-        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado", "extra")):
+        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado", "extra", "debito", "débito")):
             m = re.search(r"(\d{1,2})\s*%", texto)
             if m:
                 pct = int(m.group(1))
@@ -2091,7 +2183,7 @@ def extraer_candidatos_oferta(producto, base_url):
 
         descuento = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
         cuotas_csi = extraer_cuotas_sin_interes(oferta)
-        precio_1pago, pct_1pago = extraer_precio_un_pago(oferta, precio)
+        precio_1pago, pct_1pago = extraer_precio_un_pago(oferta, precio, producto)
         cupon = extraer_cupon_teaser(oferta)
 
         link_sku = f"{link}?skuId={sku_id}" if (sku_id and "skuId=" not in link) else link
