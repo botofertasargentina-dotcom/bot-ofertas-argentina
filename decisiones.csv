@@ -2043,3 +2043,576 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-25 12:33:07,TRAMONTINA_94528031,Tramontina,electro,Cesta Alambrada de Acero Inoxidable para Bacha de Empotrar Morgana 60 FX,84169,19999,2,caro_vs_min
 2026-12-25 12:33:09,TRAMONTINA_94520027,Tramontina,electro,Grifería Monocomando Versa Tramontina de Acero Inoxidable con Pico Articulado,511639,109999,2,caro_vs_min
 2026-12-25 12:33:12,TRAMONTINA_94405117,Tramontina,electro,Lavadero de Empotrar Doble Hera Duo Plus 2C 30 + 30L Tramontina de Acero Inoxidable S,767579,0,1,BUG_requiere_2comp
+2026-12-25 13:07:54,SPORTOTAL_12294,Sportotal,deportes,Zapatillas Botitas John Foos Unisex Legend 184 Blanca,49999,0,1,BUG_requiere_2comp
+2026-12-25 13:07:54,VALLEJOCALZADOS_9004,Vallejo Calzados,deportes,Zapatillas Mujer Lady Comfort Urbana,39999,0,0,sin_comparable
+2026-12-25 13:07:55,NEWSPORT_15543,Newsport,deportes,Zapatillas Hombre Tyler,36179,0,1,BUG_requiere_2comp
+2026-12-25 13:07:58,SPORTOTAL_22396,Sportotal,deportes,Zapatillas Kappa Nene Logo Linate,19999,0,0,sin_comparable
+2026-12-25 13:07:58,VALLEJOCALZADOS_8911,Vallejo Calzados,deportes,Zapatillas Mujer Lady Comfort Urbana,39999,0,0,sin_comparable
+2026-12-25 13:08:01,SPORTOTAL_22394,Sportotal,deportes,Zapatillas Kappa Nene Logo Linate,19999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:01,VALLEJOCALZADOS_8281,Vallejo Calzados,deportes,Zapatillas Mujer Lady Comfort Urbana,39999,0,0,sin_comparable
+2026-12-25 13:08:04,SPORTOTAL_22514,Sportotal,deportes,Zapatillas Kappa Nene Logo Linate V,19999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:04,VALLEJOCALZADOS_8280,Vallejo Calzados,deportes,Zapatillas Mujer Lady Comfort Urbana,39999,0,0,sin_comparable
+2026-12-25 13:08:06,SPORTOTAL_22395,Sportotal,deportes,Zapatillas Kappa Nene Logo Linate,19999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:10,NEWSPORT_67643,Newsport,deportes,Malla Rush Town Boardshort Solid Cargo Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:11,SPORTING_72130,Sporting,deportes,Botines De Rugby Asics Lethal Flash LT 2 De Hombre,92999,19999,1,caro_vs_1comp
+2026-12-25 13:08:11,SPORTOTAL_22393,Sportotal,deportes,Zapatillas Kappa Nena Logo Linate,19999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:15,NEWSPORT_67642,Newsport,deportes,Malla Rush Town Boardshort Solid Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:15,PACOGARCÍA_137602,Paco García,deportes,Chinela Adidas Adilette Shower Moda Unisex,59999,19999,5,caro_vs_min
+2026-12-25 13:08:19,VALLEJOCALZADOS_7779,Vallejo Calzados,deportes,Borcegos Hombre Mocassino Hume,49999,199999,0,SIN_COMP_FUERTE_75pct
+2026-12-25 13:08:20,SPORTING_72127,Sporting,deportes,Botines De Rugby Asics Lethal Flash IT FF 3 De Hombre,92999,19999,1,caro_vs_1comp
+2026-12-25 13:08:23,NEWSPORT_67641,Newsport,deportes,Malla Rush Town Boardshort Solid Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:25,PACOGARCÍA_131145,Paco García,deportes,Zapatillas Puma Flyer Lite 3 Adp Running Unisex,70200,0,1,BUG_requiere_2comp
+2026-12-25 13:08:26,GRID_51742,Grid,deportes,ZAPATILLAS NIKE SPORTSWEAR AIR FORCE 1 LOW RETRO HOMBRE,289999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:29,WOKER_47410,Woker,deportes,Zapatillas New Balance R530 De Mujer,184999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:30,SPORTING_71954,Sporting,deportes,Top Asics Core De Mujer,31999,19999,1,caro_vs_1comp
+2026-12-25 13:08:30,VALLEJOCALZADOS_1863,Vallejo Calzados,deportes,Zuecos Mujer Savage Con Plataforma,19999,0,0,sin_comparable
+2026-12-25 13:08:31,NEWSPORT_67638,Newsport,deportes,Malla Rush Town Boardshort Solid Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:34,PACOGARCÍA_130806,Paco García,deportes,Zapatillas Adidas Barreda Moda Unisex,119999,19999,6,caro_vs_min
+2026-12-25 13:08:36,VALLEJOCALZADOS_6377,Vallejo Calzados,deportes,Zapatos Mocassino Hombre Slack,49999,159999,0,SIN_COMP_FUERTE_69pct
+2026-12-25 13:08:39,SPORTLINE_2074958,Sportline,deportes,Calza adidas A Stella Mccartney Mujer,58463,19999,1,caro_vs_1comp
+2026-12-25 13:08:39,SPORTOTAL_27705,Sportotal,deportes,Barras Proteicas Best Whey 62grs - Caja 12 uni Atlhetica Nutrition Caramelo Crocante,46914,19999,2,caro_vs_min
+2026-12-25 13:08:40,NEWSPORT_67267,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:41,GRID_48989,Grid,deportes,OJOTAS NIKE SPORTSWEAR OFFCOURT ADJUST HOMBRE,109999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:41,SPORTING_71951,Sporting,deportes,Top Asics Core De Mujer,31999,19999,1,caro_vs_1comp
+2026-12-25 13:08:42,PACOGARCÍA_126563,Paco García,deportes,Zapatillas Salomon Relax Slide 6.0 Moda Hombre,150300,0,0,sin_comparable
+2026-12-25 13:08:43,WOKER_46310,Woker,deportes,Zapatillas adidas Superstar II De Hombre,236999,0,1,BUG_requiere_2comp
+2026-12-25 13:08:45,VALLEJOCALZADOS_6080,Vallejo Calzados,deportes,Zapatos Mocassino Hombre Jameszap,49999,159999,0,SIN_COMP_FUERTE_69pct
+2026-12-25 13:08:46,SPORTLINE_2071130,Sportline,deportes,Top adidas Impact Luxe Mujer 42B,45599,19999,2,caro_vs_min
+2026-12-25 13:08:48,NEWSPORT_66664,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:49,PACOGARCÍA_116659,Paco García,deportes,Zapatillas Salomon Speedcross 6 Outdoor Hombre,240300,37999,2,caro_vs_min
+2026-12-25 13:08:51,WOKER_2590,Woker,deportes,Chinelas adidas Adilette Lite de Unisex,69999,19999,2,caro_vs_min
+2026-12-25 13:08:53,GRID_41443,Grid,deportes,ZAPATILLAS ADIDAS ORIGINALS FORUM LOW CL HOMBRE,179999,37999,2,caro_vs_min
+2026-12-25 13:08:53,SPORTOTAL_27704,Sportotal,deportes,Barras Proteicas Best Whey 49grs - Caja X 12 uni Atlhetica Nutrition Torta de Limon,39292,19999,2,caro_vs_min
+2026-12-25 13:08:54,VALLEJOCALZADOS_1722,Vallejo Calzados,deportes,Zapato Mocassino Hombre Slack,49999,159999,0,SIN_COMP_FUERTE_69pct
+2026-12-25 13:08:55,SPORTING_71956,Sporting,deportes,Morral Asics Crossbody Pouch Unisex,31999,19999,1,caro_vs_1comp
+2026-12-25 13:08:56,NEWSPORT_70860,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:08:57,PACOGARCÍA_116657,Paco García,deportes,Zapatillas Salomon Speedcross 6 Outdoor Mujer,240300,37999,2,caro_vs_min
+2026-12-25 13:09:02,VALLEJOCALZADOS_1286,Vallejo Calzados,deportes,Zapatos Hombre Mocassino Slack Negro,49999,159999,0,SIN_COMP_FUERTE_69pct
+2026-12-25 13:09:03,SPORTLINE_2088667,Sportline,deportes,Canillera adidas Messi Match J Niño,20250,19999,1,caro_vs_1comp
+2026-12-25 13:09:03,NEWSPORT_67640,Newsport,deportes,Malla Rush Town Boardshort Solid Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:04,WOKER_51204,Woker,deportes,Chinelas Nike Offcourt Slide de Hombre,89999,0,1,BUG_requiere_2comp
+2026-12-25 13:09:04,SPORTING_71955,Sporting,deportes,Top Asics Essential De Mujer,31999,19999,1,caro_vs_1comp
+2026-12-25 13:09:04,SPORTOTAL_27703,Sportotal,deportes,Barras Proteicas Best Whey 49grs - Caja X 12 uni Atlhetica Nutrition Cheescake de Mar,39292,19999,2,caro_vs_min
+2026-12-25 13:09:09,PACOGARCÍA_85858,Paco García,deportes,Mocasines Crocs Santa Cruz Clean Cut Moda Hombre,90000,0,1,BUG_requiere_2comp
+2026-12-25 13:09:09,SPORTLINE_2087618,Sportline,deportes,Top Puma 4Keeps  Mujer,44999,19999,2,caro_vs_min
+2026-12-25 13:09:09,NEWSPORT_67637,Newsport,deportes,Malla Rush Town Boardshort Solid Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:14,SPORTING_71940,Sporting,deportes,Top Asics Road Combinat De Mujer,31999,19999,1,caro_vs_1comp
+2026-12-25 13:09:15,WOKER_50883,Woker,deportes,Zapatillas Puma Fade LS Y2K Unisex,209999,0,1,BUG_requiere_2comp
+2026-12-25 13:09:15,PACOGARCÍA_79199,Paco García,deportes,Mocasines Crocs Santa Cruz Moda Hombre,90000,19999,2,caro_vs_min
+2026-12-25 13:09:16,NEWSPORT_65870,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:17,SPORTOTAL_27702,Sportotal,deportes,Barras Proteicas Best Whey 49grs - Caja X 12 uni Atlhetica Nutrition Pan de Miel,39292,19999,2,caro_vs_min
+2026-12-25 13:09:18,SPORTLINE_2093598,Sportline,deportes,Chaleco Puma Essential Hombre,69999,19999,1,caro_vs_1comp
+2026-12-25 13:09:21,WOKER_50840,Woker,deportes,Zapatillas DC Shoes Stag De Hombre,135999,0,0,sin_comparable
+2026-12-25 13:09:22,PACOGARCÍA_77063,Paco García,deportes,Crocs Crocband Navy Moda Unisex,74700,19999,4,caro_vs_min
+2026-12-25 13:09:22,NEWSPORT_32710,Newsport,deportes,Malla Rush Town Flowers Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:22,SPORTING_72082,Sporting,deportes,Visera Asics Graphic Unisex,20999,19999,1,caro_vs_1comp
+2026-12-25 13:09:27,WOKER_50659,Woker,deportes,Zapatillas Puma Rickie Classic Unisex,94999,19999,2,caro_vs_min
+2026-12-25 13:09:27,SPORTOTAL_27700,Sportotal,deportes,Barras Proteicas Best Whey 49grs - Caja X 12 uni Atlhetica Nutrition Dadinho,39292,19999,2,caro_vs_min
+2026-12-25 13:09:28,NEWSPORT_32693,Newsport,deportes,Malla Rush Town Natacion Huella NiÑo/a,22499,0,0,sin_comparable
+2026-12-25 13:09:29,SPORTING_72419,Sporting,deportes,Visera Asics Perform Unisex,20999,19999,1,caro_vs_1comp
+2026-12-25 13:09:30,WOKER_50538,Woker,deportes,Zapatillas Puma Suede XL Unisex,179999,0,0,sin_comparable
+2026-12-25 13:09:32,PACOGARCÍA_116660458,Paco García,deportes,Zapatillas Salomon Speedcross 6 Outdoor Hombre,240300,0,1,BUG_requiere_2comp
+2026-12-25 13:09:32,SPORTING_71934,Sporting,deportes,Top Asics Road De Mujer,29999,19999,2,caro_vs_min
+2026-12-25 13:09:33,NEWSPORT_67269,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:37,WOKER_50287,Woker,deportes,Zapatillas Puma Bella Donna De Mujer,101999,19999,2,caro_vs_min
+2026-12-25 13:09:37,SPORTOTAL_27699,Sportotal,deportes,Optimum Nutrition GS Protein Shake - Pack x 4 unidades de 325ml Frutilla,42284,12055,2,caro_vs_min
+2026-12-25 13:09:38,PACOGARCÍA_140024,Paco García,deportes,Paleta Adidas Match Black 3.4 Páde,151199,0,0,sin_comparable
+2026-12-25 13:09:39,SPORTING_72078,Sporting,deportes,Top Asics Training Active De Mujer,36999,19999,2,caro_vs_min
+2026-12-25 13:09:40,SPORTLINE_2093717,Sportline,deportes,Zapatillas Puma Rebound V6 Low Wns Adp Mujer,79999,0,0,sin_comparable
+2026-12-25 13:09:40,NEWSPORT_67268,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:41,WOKER_49969,Woker,deportes,Zapatillas Fila Uproot De Hombre,135999,37999,2,caro_vs_min
+2026-12-25 13:09:45,SHOWSPORT_54017,ShowSport,deportes,Zapatillas Puma Karmen II Idol Plataforma Mujer Blanca,157000,37999,3,caro_vs_min
+2026-12-25 13:09:46,PACOGARCÍA_139634,Paco García,deportes,Ojotas Rider R1 Fem Moda Mujer,15300,14999,2,caro_vs_min
+2026-12-25 13:09:48,SEVENSPORT_19027,Seven Sport,deportes,Ojotas Mujer adidas Adilette Aqua,54999,54999,2,caro_vs_min
+2026-12-25 13:09:48,SPORTLINE_2092520,Sportline,deportes,Zapatillas Puma Rebound V6 Low Wns Adp Mujer,79999,19999,2,caro_vs_min
+2026-12-25 13:09:49,NEWSPORT_66666,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:09:50,SPORTOTAL_27693,Sportotal,deportes,Barras Proteicas Best Whey 49grs - Caja X 12 uni Atlhetica Nutrition Frutilla Perfect,39292,19999,2,caro_vs_min
+2026-12-25 13:09:50,WOKER_48422,Woker,deportes,Chinelas adidas Campus 00s De Mujer,89999,19999,2,caro_vs_min
+2026-12-25 13:09:53,SHOWSPORT_53997,ShowSport,deportes,Zapatillas adidas Galaxy 8 Running Negras y Plateadas Mujer,146500,37999,5,caro_vs_min
+2026-12-25 13:09:54,SEVENSPORT_18925,Seven Sport,deportes,Ojotas Mujer Puma Leadcat 2.0,59999,0,1,BUG_requiere_2comp
+2026-12-25 13:09:55,PACOGARCÍA_139378,Paco García,deportes,Zapatillas Nike Air Max Bia Moda Hombre,180000,37999,3,caro_vs_min
+2026-12-25 13:09:56,SPORTLINE_2088146,Sportline,deportes,Zapatillas Puma Rebound V6 Low Adp Unisex,79999,19999,5,caro_vs_min
+2026-12-25 13:09:57,SPORTING_20419,Sporting,deportes,Mesa Waterdog Plegable TBS8,164999,37999,1,caro_vs_1comp
+2026-12-25 13:09:58,NEWSPORT_66663,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:10:02,SHOWSPORT_53987,ShowSport,deportes,Zapatillas adidas Courtwave Lifestyle Blanco Azu,124000,19999,2,caro_vs_min
+2026-12-25 13:10:02,SEVENSPORT_16514,Seven Sport,deportes,Zapatillas Mujer 47 Street Wind,79999,0,0,sin_comparable
+2026-12-25 13:10:03,PACOGARCÍA_139005,Paco García,deportes,Zapatillas Topper Wind 5 Running Mujer,79200,19999,3,caro_vs_min
+2026-12-25 13:10:03,WOKER_48421,Woker,deportes,Chinelas adidas Campus 00s De Mujer,92999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:04,SPORTLINE_2065170,Sportline,deportes,Ojotas adidas Adilette Shower Unisex,59999,19999,2,caro_vs_min
+2026-12-25 13:10:05,SPORTOTAL_27692,Sportotal,deportes,Barras Proteicas Best Whey 62grs - Caja 12 uni Atlhetica Nutrition Cheescake de Fruti,46914,19999,2,caro_vs_min
+2026-12-25 13:10:05,NEWSPORT_66104,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:10:09,SPORTLINE_2054482,Sportline,deportes,Ojotas adidas Adissage Unisex,59999,19999,2,caro_vs_min
+2026-12-25 13:10:10,SEVENSPORT_15459,Seven Sport,deportes,Ojotas Hombre Nike Victori One Slide,69999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:11,PACOGARCÍA_138704,Paco García,deportes,Botines Adidas F50 Hyperfast Club Fg/Mg Fútbol Hombre,129999,19999,3,caro_vs_min
+2026-12-25 13:10:11,SPORTING_72324,Sporting,deportes,Top Asics Road 3.5in de Mujer,34999,19999,1,caro_vs_1comp
+2026-12-25 13:10:12,WOKER_46576,Woker,deportes,Zapatillas adidas Superstar II Unisex,236999,37999,4,caro_vs_min
+2026-12-25 13:10:13,NEWSPORT_66103,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:10:17,SPORTLINE_2047790,Sportline,deportes,Ojotas adidas Adilette Aqua        Unisex,54999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:17,SEVENSPORT_15126,Seven Sport,deportes,Zapatillas Hombre adidas Duramo Rc2,109999,109999,2,caro_vs_min
+2026-12-25 13:10:18,SPORTOTAL_27688,Sportotal,deportes,Whey Protein BSN Syntha-6 1.4lbs Strawberry Milkshake,124724,19999,2,caro_vs_min
+2026-12-25 13:10:18,PACOGARCÍA_138656,Paco García,deportes,Botines Adidas F50 Hyperfast Club Tf Fútbo,129999,19999,4,caro_vs_min
+2026-12-25 13:10:18,WOKER_45711,Woker,deportes,Zapatillas adidas SL 72 RS Unisex,174999,37999,2,caro_vs_min
+2026-12-25 13:10:20,NEWSPORT_66102,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:10:21,SPORTLINE_2024612,Sportline,deportes,Sandalias Crocs Crocband Unisex,74999,19999,4,caro_vs_min
+2026-12-25 13:10:24,SEVENSPORT_19672,Seven Sport,deportes,Zapatillas Hombre adidas Adizero Dropset Pro,289999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:25,WOKER_13823,Woker,deportes,Chinelas adidas Adilette Unisex,54999,19999,6,caro_vs_min
+2026-12-25 13:10:25,PACOGARCÍA_138654,Paco García,deportes,Botines Adidas Predator Club Ft Fútbol Hombre,129999,19999,2,caro_vs_min
+2026-12-25 13:10:26,NEWSPORT_65869,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:10:28,SPORTLINE_2096956,Sportline,deportes,Zapatillas adidas Duramo Rc2 M Hombre,109999,19999,3,caro_vs_min
+2026-12-25 13:10:28,SPORTOTAL_27684,Sportotal,deportes,Optimum Nutrition Superior Amino 2222 - 160 Tabletas Sin Sabor,74073,19999,2,caro_vs_min
+2026-12-25 13:10:31,SEVENSPORT_19666,Seven Sport,deportes,Ojotas Mujer adidas Adilette Lumia,69999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:32,WOKER_12808,Woker,deportes,Zapatillas adidas Forum Bold De Mujer,179999,37999,2,caro_vs_min
+2026-12-25 13:10:32,PACOGARCÍA_138652,Paco García,deportes,Botines Adidas Predator Club Fg/Mg Fútbol Hombre,129999,19999,4,caro_vs_min
+2026-12-25 13:10:34,NEWSPORT_65868,Newsport,deportes,Malla Rush Town Solid Liso Hombre,22499,0,0,sin_comparable
+2026-12-25 13:10:37,SPORTING_70500,Sporting,deportes,Zapatillas Running adidas Response Runner 2 Unisex,99999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:38,SPORTLINE_2096718,Sportline,deportes,Zapatillas Topper Umpire Unisex,69999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:39,SEVENSPORT_19664,Seven Sport,deportes,Zapatillas Mujer adidas Technochaos 20,159999,0,0,sin_comparable
+2026-12-25 13:10:40,WOKER_12005,Woker,deportes,Zapatillas adidas VL Court 3.0 Skateboarding De Mujer,129999,19999,3,caro_vs_min
+2026-12-25 13:10:41,PACOGARCÍA_138561,Paco García,deportes,Zapatillas Adidas Terrex Tracefinder 2 Outdoor Hombre,139999,37999,3,caro_vs_min
+2026-12-25 13:10:41,SPORTOTAL_27680,Sportotal,deportes,Optimum Nutrition GS Protein Shake - Pack x 4 unidades de 325ml Vainilla,42284,12055,2,caro_vs_min
+2026-12-25 13:10:43,NEWSPORT_32702,Newsport,deportes,Malla Rush Town Flowers NiÑo/a,22499,0,0,sin_comparable
+2026-12-25 13:10:45,SPORTING_70499,Sporting,deportes,Zapatillas Running adidas Adizero Pacer de Hombre,199999,37999,2,caro_vs_min
+2026-12-25 13:10:46,SEVENSPORT_19637,Seven Sport,deportes,Ojotas Unisex Puma Popcat,54999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:46,SPORTLINE_2096603,Sportline,deportes,Zapatillas Puma Rebound Retro Sd Adp Hombre,89999,19999,2,caro_vs_min
+2026-12-25 13:10:47,SHOWSPORT_15560,ShowSport,deportes,Zapatillas Fila Disruptor II Premium Mujer Blancas Moda,180000,0,1,BUG_requiere_2comp
+2026-12-25 13:10:50,PACOGARCÍA_137613,Paco García,deportes,Zapatillas Adidas Duramo Sl2 Running Mujer,139999,37999,4,caro_vs_min
+2026-12-25 13:10:51,NEWSPORT_32696,Newsport,deportes,Malla Rush Town Palmeras NiÑo/a,22499,0,0,sin_comparable
+2026-12-25 13:10:51,SEVENSPORT_19636,Seven Sport,deportes,Ojotas Unisex Puma Popcat,54999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:54,SPORTING_70124,Sporting,deportes,Chinelas adidas Adilette Shower De Niño,49999,19999,2,caro_vs_min
+2026-12-25 13:10:54,SPORTOTAL_27677,Sportotal,deportes,Optimum Nutrition Bcaa 1000 Aminoácidos - 60 Cápsulas Sin Sabor,35732,19999,2,caro_vs_min
+2026-12-25 13:10:54,WOKER_51353,Woker,deportes,Zapatillas Urbanas Nike Uplift SC de Hombre,114999,0,1,BUG_requiere_2comp
+2026-12-25 13:10:55,SPORTLINE_2096409,Sportline,deportes,Zapatillas Puma Flyer Lite 4 Adp Hombre,89999,19999,4,caro_vs_min
+2026-12-25 13:10:58,NEWSPORT_32695,Newsport,deportes,Malla Rush Town Huella NiÑo/a,22499,0,0,sin_comparable
+2026-12-25 13:10:58,SEVENSPORT_19634,Seven Sport,deportes,Zapatillas Mujer Puma Court Lally,89999,0,0,sin_comparable
+2026-12-25 13:11:01,SPORTING_69943,Sporting,deportes,Zapatillas Running adidas Supernova Glide de Mujer,179999,37999,4,caro_vs_min
+2026-12-25 13:11:02,SHOWSPORT_53635,ShowSport,deportes,Botella Térmica Atomik Chiller Blanca,37500,0,0,sin_comparable
+2026-12-25 13:11:02,SPORTLINE_2096267,Sportline,deportes,Zapatillas Puma Rebound Retro Sd Adp Hombre,89999,19999,2,caro_vs_min
+2026-12-25 13:11:02,WOKER_51344,Woker,deportes,Zapatillas Urbanas Nike Dunk Low Retro de Hombre,259999,39999,2,caro_vs_min
+2026-12-25 13:11:02,SEVENSPORT_19631,Seven Sport,deportes,Zapatillas Mujer Puma Verse F,119999,0,0,sin_comparable
+2026-12-25 13:11:05,SPORTOTAL_27676,Sportotal,deportes,Optimun Nutrition HMB 1000MG 90 Caps Importado Unflavored,85054,19999,2,caro_vs_min
+2026-12-25 13:11:07,SPORTING_69379,Sporting,deportes,Zapatillas Running adidas Duramo RC2 de Hombre,79999,19999,4,caro_vs_min
+2026-12-25 13:11:08,SHOWSPORT_50164,ShowSport,deportes,Rodillera Voley Proyec Soft Ng,16000,0,0,sin_comparable
+2026-12-25 13:11:09,SPORTLINE_2094993,Sportline,deportes,Zapatillas adidas Runfalcon 6 W Mujer,129999,19999,5,caro_vs_min
+2026-12-25 13:11:09,WOKER_51214,Woker,deportes,Zapatillas Nike Air Force 1 '07 Lv8 Sport de Hombre,289999,49999,2,caro_vs_min
+2026-12-25 13:11:10,SEVENSPORT_19574,Seven Sport,deportes,Zapatillas Hombre Nike Air Max Excee,229999,0,0,sin_comparable
+2026-12-25 13:11:13,SPORTOTAL_25077,Sportotal,deportes,Best Whey Bar Caja x12 Atlhetica Nutrition,29808,0,0,sin_comparable
+2026-12-25 13:11:13,SPORTLINE_2094992,Sportline,deportes,Zapatillas adidas Runfalcon 6 Hombre,129999,19999,6,caro_vs_min
+2026-12-25 13:11:14,SPORTING_68806,Sporting,deportes,Zapatillas Urbanas adidas Courtwave de Hombre,84999,0,0,sin_comparable
+2026-12-25 13:11:15,SHOWSPORT_45647,ShowSport,deportes,Toalla Training Pro One Micro Fibra Tq,20000,0,0,sin_comparable
+2026-12-25 13:11:18,UNDERARMOUR_71,Under Armour,deportes,Zapatilla de Golf UA Halo Hybrid Spikeless de Hombre,249999,0,1,BUG_requiere_2comp
+2026-12-25 13:11:19,SEVENSPORT_19557,Seven Sport,deportes,Zapatillas Hombre Nike V5 Rnr,209999,0,0,sin_comparable
+2026-12-25 13:11:19,SPORTOTAL_25065,Sportotal,deportes,Best Whey Bar Caja x12 Atlhetica Nutrition,29808,0,0,sin_comparable
+2026-12-25 13:11:20,SPORTLINE_2094746,Sportline,deportes,Zapatillas Puma Rebound V6 Low Adp Hombre,79999,19999,4,caro_vs_min
+2026-12-25 13:11:20,SPORTING_68480,Sporting,deportes,Zapatillas Training Nike Flex Train de Hombre,121999,0,0,sin_comparable
+2026-12-25 13:11:25,UNDERARMOUR_635,Under Armour,deportes,Zapatilla de Golf UA Drive Medal para Hombre,179999,37999,2,caro_vs_min
+2026-12-25 13:11:26,SPORTOTAL_23132,Sportotal,deportes,Myprotein Clear Whey Isolate Peach Tea,90821,0,0,sin_comparable
+2026-12-25 13:11:27,SEVENSPORT_19556,Seven Sport,deportes,Ojotas Hombre Nike Victori One,69999,0,0,sin_comparable
+2026-12-25 13:11:27,SPORTLINE_2093722,Sportline,deportes,Ojotas adidas Adilette Cmft Afa Unisex,99999,19999,3,caro_vs_min
+2026-12-25 13:11:27,SPORTING_67901,Sporting,deportes,Zapatillas Training adidas Dropset Base de Hombre,99999,0,0,sin_comparable
+2026-12-25 13:11:28,SHOWSPORT_38994,ShowSport,deportes,Inflador Kossok NUL999 azu,8500,0,1,BUG_requiere_2comp
+2026-12-25 13:11:31,SEVENSPORT_19456,Seven Sport,deportes,Ojotas Mujer Nike Offcourt,89999,0,1,BUG_requiere_2comp
+2026-12-25 13:11:34,SPORTOTAL_23118,Sportotal,deportes,Myprotein Clear Whey Isolate,90821,19999,2,caro_vs_min
+2026-12-25 13:11:34,UNDERARMOUR_167,Under Armour,deportes,Zapatillas de Entrenamiento Dynamic para Mujer,174999,0,1,BUG_requiere_2comp
+2026-12-25 13:11:37,SEVENSPORT_19419,Seven Sport,deportes,Zapatillas Mujer Asics Gt-2000,119999,0,0,sin_comparable
+2026-12-25 13:11:37,SHOWSPORT_54371,ShowSport,deportes,Top Deportivo Un Hombro Pro One Negro,31000,0,0,sin_comparable
+2026-12-25 13:11:37,SPORTING_63049,Sporting,deportes,Zapatillas Urbanas adidas Run 70s 2.0 de Mujer,101999,0,1,BUG_requiere_2comp
+2026-12-25 13:11:38,SPORTLINE_2093571,Sportline,deportes,Ojotas Bagunza Arg10 Cuerpo Tecnico Hombre,49900,0,1,BUG_requiere_2comp
+2026-12-25 13:11:41,SEVENSPORT_19273,Seven Sport,deportes,Ojotas Mujer Pony Oasi,29999,0,0,sin_comparable
+2026-12-25 13:11:42,SPORTOTAL_21812,Sportotal,deportes,Whey Protein ON 100 % Whey Gold 5 Lbs Cookies & Cream,471771,109999,2,caro_vs_min
+2026-12-25 13:11:44,SHOWSPORT_53392,ShowSport,deportes,Top Deportivo adidas Essentials Negro,79000,19999,2,caro_vs_min
+2026-12-25 13:11:44,SPORTING_62733,Sporting,deportes,Zapatillas Running Puma Skyrocket Lite 2 Adp de Hombre,71999,19999,6,caro_vs_min
+2026-12-25 13:11:45,UNDERARMOUR_80,Under Armour,deportes,Zapatillas UA Aura Ripstop Unisex,189999,0,1,BUG_requiere_2comp
+2026-12-25 13:11:45,TOPPER_9598,Topper,deportes,ZAPATILLAS HERA,59900,0,1,BUG_requiere_2comp
+2026-12-25 13:11:45,SPORTLINE_2092530,Sportline,deportes,Zapatillas adidas Duramo Sl2 M Hombre,99999,19999,2,caro_vs_min
+2026-12-25 13:11:46,SEVENSPORT_19248,Seven Sport,deportes,Ojotas Mujer Nike Offcourt,89999,0,1,BUG_requiere_2comp
+2026-12-25 13:11:49,SPORTING_62724,Sporting,deportes,Zapatillas Urbanas Puma Rebound V6 Low de Hombre,78999,19999,4,caro_vs_min
+2026-12-25 13:11:51,SPORTOTAL_21807,Sportotal,deportes,Whey Protein BSN Syntha-6 Edge 4 Lbs Strawberry,328320,49999,2,caro_vs_min
+2026-12-25 13:11:51,UNDERARMOUR_634,Under Armour,deportes,Zapatillas de Entrenamiento UA Aurora 3 para Mujer,94999,19999,2,caro_vs_min
+2026-12-25 13:11:52,SPORTLINE_2089203,Sportline,deportes,Zapatillas adidas Duramo Rc2 M Hombre,109999,19999,6,caro_vs_min
+2026-12-25 13:11:52,SEVENSPORT_19225,Seven Sport,deportes,Zapatillas Mujer Nike Court Vision Low,149999,0,0,sin_comparable
+2026-12-25 13:11:55,SPORTLINE_2088798,Sportline,deportes,Zapatillas adidas Duramo Sl2 W Mujer,139999,37999,4,caro_vs_min
+2026-12-25 13:11:56,SHOWSPORT_53495,ShowSport,deportes,Rollers Kossok Glide Quad Negro,129000,0,1,BUG_requiere_2comp
+2026-12-25 13:11:58,SHOWSPORT_53445,ShowSport,deportes,Cintas para el pelo Nike Flex Classic Pack de 6,40000,19999,2,caro_vs_min
+2026-12-25 13:11:59,UNDERARMOUR_157,Under Armour,deportes,Zapatillas Forge 96 Unisex,199999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:01,SHOWSPORT_49152,ShowSport,deportes,Rollers Extensibles Kossok Onyx 734 Ng Rj,110500,0,0,sin_comparable
+2026-12-25 13:12:04,SHOWSPORT_49148,ShowSport,deportes,Rollers Kossok Kryon 114 KRM 448 Ng A,160000,0,0,sin_comparable
+2026-12-25 13:12:04,UNDERARMOUR_108,Under Armour,deportes,Zapatillas de running Halo Runner para Mujer,179999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:06,SHOWSPORT_48477,ShowSport,deportes,Funda Hockey Simbra Porta Stick Vt Bn,18500,14199,4,caro_vs_min
+2026-12-25 13:12:08,SHOWSPORT_47314,ShowSport,deportes,Roller Kossok Onyx 453 Ng Vt R,110500,0,0,sin_comparable
+2026-12-25 13:12:15,SHOWSPORT_53582,ShowSport,deportes,Toalla de Entrenamiento adidas Pequeña Negra,67500,19999,3,caro_vs_min
+2026-12-25 13:12:18,SHOWSPORT_53032,ShowSport,deportes,Rollers KOSSOK Glide 301 Niña Rosa Violeta,124000,0,1,BUG_requiere_2comp
+2026-12-25 13:12:20,TOPPER_8001,Topper,deportes,ZAPATILLAS WIND 5,79999,55999,2,caro_vs_min
+2026-12-25 13:12:23,TOPPER_11175,Topper,deportes,ZAPATILLAS TYLER II,42900,0,0,sin_comparable
+2026-12-25 13:12:23,SHOWSPORT_53031,ShowSport,deportes,Rollers KOSSOK Glide 202 con Glitter Negro y Fucsia,129000,0,1,BUG_requiere_2comp
+2026-12-25 13:12:25,TOPPER_10739,Topper,deportes,ZAPATILLAS VINTAGE KICK DX,79999,0,0,sin_comparable
+2026-12-25 13:12:26,SHOWSPORT_53023,ShowSport,deportes,Botella Con Pico y Asa Footy Team Fútbo,22500,0,0,sin_comparable
+2026-12-25 13:12:26,TOPPER_10680,Topper,deportes,ZAPATILLAS SEGOVIA,74999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:27,TOPPER_10644,Topper,deportes,ZAPATILLAS FLUX,76999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:32,TOPPER_274,Topper,deportes,ZAPATILLAS X FORCER III,99999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:33,TOPPER_10746,Topper,deportes,ZAPATILLAS WIND 5,79999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:33,TOPPER_10727,Topper,deportes,ZAPATILLAS VALLARTA,92999,0,0,sin_comparable
+2026-12-25 13:12:35,TOPPER_10724,Topper,deportes,ZAPATILLAS TWEENER,75999,0,0,sin_comparable
+2026-12-25 13:12:36,TOPPER_10716,Topper,deportes,ZAPATILLAS TARSH,82999,0,0,sin_comparable
+2026-12-25 13:12:38,TOPPER_10715,Topper,deportes,ZAPATILLAS TARSH,82999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:38,LEVI'S_6218,Levi's,deportes,Poster Logo Slide,89000,0,0,sin_comparable
+2026-12-25 13:12:39,PERFUMERÍASROUGE_6800,Perfumerías Rouge,perfumeria,Clean Reserve Sueded Oud EDP,71050,71050,1,caro_vs_1comp
+2026-12-25 13:12:40,LEVI'S_5331,Levi's,deportes,Worker Wallet,59000,0,1,BUG_requiere_2comp
+2026-12-25 13:12:40,JULERIAQUE_5337,Juleriaque,perfumeria,CK IN2U Woman,163350,0,0,sin_comparable
+2026-12-25 13:12:42,PERFUMERÍASROUGE_6799,Perfumerías Rouge,perfumeria,Clean Reserve Radiant Nectar EDP,71050,71050,1,caro_vs_1comp
+2026-12-25 13:12:43,LEVI'S_3586,Levi's,deportes,Basic Pull-Up,99000,0,1,BUG_requiere_2comp
+2026-12-25 13:12:43,TOPPER_10663,Topper,deportes,ZAPATILLAS NEBRASKA,73999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:43,JULERIAQUE_1566,Juleriaque,perfumeria,Cool Water Man Parfum 100 ml,130350,130350,6,caro_vs_min
+2026-12-25 13:12:45,PERFUMERÍASROUGE_6789,Perfumerías Rouge,perfumeria,Clean Reserve Rain Blend EDP,71050,71050,1,caro_vs_1comp
+2026-12-25 13:12:45,TOPPER_10661,Topper,deportes,ZAPATILLAS KICK RUN,79999,79999,2,caro_vs_min
+2026-12-25 13:12:47,TOPPER_10646,Topper,deportes,ZAPATILLAS GONDOR II,89999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:48,TOPPER_10645,Topper,deportes,ZAPATILLAS FLUX,76999,0,0,sin_comparable
+2026-12-25 13:12:49,JULERIAQUE_822,Juleriaque,perfumeria,Boss The Scent For Her,183960,367920,2,OK_50pct
+2026-12-25 13:12:49,PERFUMERÍASROUGE_6787,Perfumerías Rouge,perfumeria,Clean Reserve Citron Fig EDP,71050,71050,1,caro_vs_1comp
+2026-12-25 13:12:50,TOPPER_10615,Topper,deportes,ZAPATILLAS BACK 1,79999,0,0,sin_comparable
+2026-12-25 13:12:51,LEVI'S_3509,Levi's,deportes,New basic Tab Wallet,119000,0,1,BUG_requiere_2comp
+2026-12-25 13:12:51,TOPPER_10614,Topper,deportes,ZAPATILLAS BACK 1,79999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:52,BEAUTY24_18142,Beauty 24,perfumeria,Shaheen EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:12:53,TOPPER_10613,Topper,deportes,ZAPATILLAS BACK 1,79999,0,1,BUG_requiere_2comp
+2026-12-25 13:12:53,PERFUMERÍASROUGE_6786,Perfumerías Rouge,perfumeria,Clean Reserve Sel Santal EDP,71050,203000,0,SIN_COMP_FUERTE_65pct
+2026-12-25 13:12:55,TOPPER_10140,Topper,deportes,ZAPATILLAS ARAKA KOTK,124999,0,0,sin_comparable
+2026-12-25 13:12:55,LEVI'S_3368,Levi's,deportes,Basic Pull-Up,99000,0,1,BUG_requiere_2comp
+2026-12-25 13:12:56,BEAUTY24_15454,Beauty 24,perfumeria,Be Extra Delicious EDP Promo 100 m,79500,79500,1,caro_vs_1comp
+2026-12-25 13:12:57,JULERIAQUE_549,Juleriaque,perfumeria,Boss The Scent,157485,314970,2,OK_50pct
+2026-12-25 13:12:59,LEVI'S_6687,Levi's,deportes,One side Leather Belt,119000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:00,BEAUTY24_3932,Beauty 24,perfumeria,So Real Cheap & Chic EDT,70000,70000,1,caro_vs_1comp
+2026-12-25 13:13:01,PERFUMERÍASROUGE_3923,Perfumerías Rouge,perfumeria,Green Wood Pour Homme EDT,44765,127900,0,SIN_COMP_FUERTE_65pct
+2026-12-25 13:13:03,LEVI'S_6685,Levi's,deportes,Basic PU Belt,99000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:03,BEAUTY24_25056,Beauty 24,perfumeria,Boss Bottled Beyond EDP 100 ml + Shower Gel Set,173250,173250,2,caro_vs_min
+2026-12-25 13:13:04,JULERIAQUE_19793,Juleriaque,perfumeria,HUGO EXTREME FOR HER,121694,0,0,sin_comparable
+2026-12-25 13:13:05,BEAUTY24_24675,Beauty 24,perfumeria,Fame Intense EDP,105825,105825,1,caro_vs_1comp
+2026-12-25 13:13:07,LEVI'S_3598,Levi's,deportes,New basic Tab Wallet,119000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:08,BEAUTY24_24055,Beauty 24,perfumeria,CK One EDT 200 ml Set,173030,173030,2,caro_vs_min
+2026-12-25 13:13:09,JULERIAQUE_5336,Juleriaque,perfumeria,CK IN2U Men,163350,0,1,sin_comparable
+2026-12-25 13:13:10,PERFUMERÍASROUGE_14496,Perfumerías Rouge,perfumeria,Electric Sky EDP,111300,318000,0,SIN_COMP_FUERTE_65pct
+2026-12-25 13:13:10,LEVI'S_6928,Levi's,deportes,Baseball Cap The Original Two Horse,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:11,BEAUTY24_23635,Beauty 24,perfumeria,Seductive Blue For Women EDT,47450,47450,1,caro_vs_1comp
+2026-12-25 13:13:12,JULERIAQUE_1185,Juleriaque,perfumeria,CK Everyone,127050,127050,5,caro_vs_min
+2026-12-25 13:13:13,BEAUTY24_18123,Beauty 24,perfumeria,Admire EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:14,LEVI'S_6927,Levi's,deportes,Baseball Cap The Original Two Horse,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:15,BEAUTY24_18122,Beauty 24,perfumeria,Addiction EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:16,JULERIAQUE_17517,Juleriaque,perfumeria,Red Wood EDT 100 ml + Travel pouch kit,100500,0,0,sin_comparable
+2026-12-25 13:13:17,BEAUTY24_18118,Beauty 24,perfumeria,Status EDP,56950,56950,1,caro_vs_1comp
+2026-12-25 13:13:18,LEVI'S_6926,Levi's,deportes,Baseball Cap Levi Strauss Script,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:18,PERFUMERÍASROUGE_3922,Perfumerías Rouge,perfumeria,Red Wood Pour Femme EDT,44765,44765,1,caro_vs_1comp
+2026-12-25 13:13:20,SIMPLICITY_244417,Simplicity,perfumeria,Sérum Dermaglós Ectoína x 30ml Sérum Dermaglos Ectoina x 30 ml,29911,27695,4,caro_vs_min
+2026-12-25 13:13:22,BEAUTY24_15662,Beauty 24,perfumeria,L'Eau d'Issey Pour Homme Solar Lavender EDT Intense,112500,112500,1,caro_vs_1comp
+2026-12-25 13:13:22,JULERIAQUE_1268,Juleriaque,perfumeria,Red Wood EDT 100 ml + Body Lotion DM21,100500,0,0,sin_comparable
+2026-12-25 13:13:23,LEVI'S_6925,Levi's,deportes,Baseball Cap Levi Strauss Script,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:23,PERFUMERÍASROUGE_3920,Perfumerías Rouge,perfumeria,Wood Pour Femme EDT,44765,127900,0,SIN_COMP_FUERTE_65pct
+2026-12-25 13:13:23,SIMPLICITY_246653,Simplicity,perfumeria,Sérum Facial Dermaglós Autobronceante x 25 ml,30754,28476,3,caro_vs_min
+2026-12-25 13:13:24,BEAUTY24_7527,Beauty 24,perfumeria,L'Eau d'Issey Pour Homme Vétiver EDT Intense,112500,112500,2,caro_vs_min
+2026-12-25 13:13:26,SIMPLICITY_247066,Simplicity,perfumeria,Combo Dermaglós Sérum + Protector Solar Facial,53802,0,0,sin_comparable
+2026-12-25 13:13:26,LEVI'S_6923,Levi's,deportes,Baseball Cap Levi Straus,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:26,BEAUTY24_5666,Beauty 24,perfumeria,Dalissime EDT,63990,63990,1,caro_vs_1comp
+2026-12-25 13:13:29,BEAUTY24_24673,Beauty 24,perfumeria,Olympea Absolu Parfum Intense,168125,0,0,sin_comparable
+2026-12-25 13:13:29,PERFUMERÍASROUGE_19547,Perfumerías Rouge,perfumeria,Cool Water Man EDT 200 m,142200,142200,1,caro_vs_1comp
+2026-12-25 13:13:30,LEVI'S_6922,Levi's,deportes,Baseball Cap Levi Straus,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:30,SIMPLICITY_247081,Simplicity,perfumeria,Combo Dermaglós Sérum Facial Autobronceante x 25 ml + Autobronceante Crema Gel Hidrat,47301,0,0,sin_comparable
+2026-12-25 13:13:32,BEAUTY24_18144,Beauty 24,perfumeria,Rose Rush EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:34,LEVI'S_6921,Levi's,deportes,Baseball Cap Levi's Stripe,89000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:34,SIMPLICITY_214511,Simplicity,perfumeria,Emulsión Corporal Dermaglós Piel del Diabético x 300 ml,29147,26988,3,caro_vs_min
+2026-12-25 13:13:34,PERFUMERÍASROUGE_24436,Perfumerías Rouge,perfumeria,ANR Synchronized Multi-Recovery Complex 50 ml + Blockbuster,628414,0,0,sin_comparable
+2026-12-25 13:13:34,GETTHELOOK_223927,Get The Look,perfumeria,Crema Corporal Neutrogena Body Care Intensive Hidrata-Revitaliza x 400 ml,14390,12164,4,caro_vs_min
+2026-12-25 13:13:35,BEAUTY24_18140,Beauty 24,perfumeria,Oud Admire EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:36,LEVI'S_6695,Levi's,deportes,Worker Wallet,69000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:36,SIMPLICITY_208564,Simplicity,perfumeria,Emulsión Corporal Dermaglós Regeneración intensiva x 300 ml,23442,18570,4,caro_vs_min
+2026-12-25 13:13:37,GETTHELOOK_219191,Get The Look,perfumeria,Gel Hidratante Corporal Neutrogena Hydroboost x 200 ml,10505,10500,4,caro_vs_min
+2026-12-25 13:13:38,BEAUTY24_18138,Beauty 24,perfumeria,Faris EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:38,PERFUMERÍASROUGE_4419,Perfumerías Rouge,perfumeria,The Dreamer EDT,118860,118860,1,caro_vs_1comp
+2026-12-25 13:13:39,LEVI'S_6690,Levi's,deportes,Card Holder,49000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:39,SIMPLICITY_214510,Simplicity,perfumeria,Crema Corporal Dermaglós Hidratación Inmediata x 300 gr,23442,21705,3,caro_vs_min
+2026-12-25 13:13:40,JULERIAQUE_11864,Juleriaque,perfumeria,VERY GOOD GIRL ELIXIR,330650,261900,3,caro_vs_min
+2026-12-25 13:13:40,GETTHELOOK_208579,Get The Look,perfumeria,Exfoliante Facial Neutrogena Purified Skin x 100 g,14240,14026,4,caro_vs_min
+2026-12-25 13:13:40,BEAUTY24_18135,Beauty 24,perfumeria,Alyssa EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:40,PERFUMERÍASROUGE_24434,Perfumerías Rouge,perfumeria,Revitalizing Supreme Sculpting Serum 50 ml + Blockbuster,675015,0,0,sin_comparable
+2026-12-25 13:13:42,SIMPLICITY_239125,Simplicity,perfumeria,Gel Dermaglós para Manos Ultra Hidratación x 50 g,12940,11981,4,caro_vs_min
+2026-12-25 13:13:42,JULERIAQUE_10448,Juleriaque,perfumeria,ELIXIR ULTIME L'HUILE ORIGINAL REFIL,130183,130183,2,caro_vs_min
+2026-12-25 13:13:42,BEAUTY24_18130,Beauty 24,perfumeria,Enchanted EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:43,GETTHELOOK_201246,Get The Look,perfumeria,Exfoliante Neutrogena Acne Proofing x 100 g,16028,15786,5,caro_vs_min
+2026-12-25 13:13:44,PERFUMERÍASROUGE_12833,Perfumerías Rouge,perfumeria,Yellow Diamond Intense EDP Ed. Limitada,147600,147600,1,caro_vs_1comp
+2026-12-25 13:13:44,LEVI'S_5706,Levi's,deportes,Viana Vest Dres,295000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:45,SIMPLICITY_26274,Simplicity,perfumeria,Emulsión Corporal Dermaglós Hidratación Profunda x 300 ml,19641,19641,3,caro_vs_min
+2026-12-25 13:13:45,JULERIAQUE_6471,Juleriaque,perfumeria,Gaultier Divine,309250,240750,2,caro_vs_min
+2026-12-25 13:13:46,BEAUTY24_12898,Beauty 24,perfumeria,All of Me EDP,102000,102000,1,caro_vs_1comp
+2026-12-25 13:13:47,LEVI'S_5564,Levi's,deportes,Utility Shortal,295000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:47,FARMAONLINE_8036140,Farmaonline,perfumeria,Protector solar fps 50 niños emulsion 180 ml,22472,17835,4,caro_vs_min
+2026-12-25 13:13:48,GETTHELOOK_229095,Get The Look,perfumeria,Crema Facial Dermaglós Hidratante de Día Ultra Estructura x 50 g,40326,37153,5,caro_vs_min
+2026-12-25 13:13:48,SIMPLICITY_26280,Simplicity,perfumeria,Crema para Manos Dermaglós Hidratación Esencial x 100 g,17739,16153,5,caro_vs_min
+2026-12-25 13:13:48,PERFUMERÍASROUGE_6008,Perfumerías Rouge,perfumeria,L'Eau d'Issey Pure Petale de Nectar EDT,128700,128700,1,caro_vs_1comp
+2026-12-25 13:13:49,BEAUTY24_7935,Beauty 24,perfumeria,Bad EDT,109950,109950,1,caro_vs_1comp
+2026-12-25 13:13:50,JULERIAQUE_2698,Juleriaque,perfumeria,Dior Forever Skin Correct,108200,0,1,BUG_requiere_2comp
+2026-12-25 13:13:51,FARMAONLINE_8032886,Farmaonline,perfumeria,Serum mineral 89 booster hidratante y rellenador fortalecedor 50ml,111680,100512,3,caro_vs_min
+2026-12-25 13:13:52,FARMACITY_249306,Farmacity,perfumeria,Perfume en Cristales Comfort Boom Segredos 10 x 275 g,7595,11371,2,caro_vs_min
+2026-12-25 13:13:52,GETTHELOOK_229094,Get The Look,perfumeria,Crema Facial Dermaglós Ultra Volumen Día x 50 g,40326,40326,4,caro_vs_min
+2026-12-25 13:13:52,SIMPLICITY_239126,Simplicity,perfumeria,Crema Dermaglós para Manos Hidratación + Regeneración x 50 g,12939,11846,4,caro_vs_min
+2026-12-25 13:13:52,PERFUMERÍASROUGE_3381,Perfumerías Rouge,perfumeria,CK One EDT Promo 100m,108900,108900,1,caro_vs_1comp
+2026-12-25 13:13:53,BEAUTY24_23006,Beauty 24,perfumeria,CK One Essence Parfum Intense 100 ml Set Set,153065,153065,3,caro_vs_min
+2026-12-25 13:13:54,LEVI'S_6015,Levi's,deportes,Trucker Levi Strauss & Co,39000,0,1,BUG_requiere_2comp
+2026-12-25 13:13:54,FARMAONLINE_8030088,Farmaonline,perfumeria,Crema hidratante facial hydro Boost water gel 50 gr,34290,23899,5,caro_vs_min
+2026-12-25 13:13:55,JULERIAQUE_1793,Juleriaque,perfumeria,Le Beau Le Parfum Intenso 75 ml,314300,0,1,BUG_requiere_2comp
+2026-12-25 13:13:55,SIMPLICITY_250263,Simplicity,perfumeria,Gel Dermaglos Para Cicatrices X 30 Gr,19872,18399,4,caro_vs_min
+2026-12-25 13:13:55,PERFUMERÍASROUGE_24581,Perfumerías Rouge,perfumeria,Escape for Men EDT Promo 100ml,119790,119790,1,caro_vs_1comp
+2026-12-25 13:13:55,BEAUTY24_19550,Beauty 24,perfumeria,CK One EDT 200 ml Promo 200ml,157300,157300,1,caro_vs_1comp
+2026-12-25 13:13:55,GETTHELOOK_246105,Get The Look,perfumeria,Protector Solar Facial Dermaglos Fuido Invisible Fps 50 x 50 g,25882,22122,5,caro_vs_min
+2026-12-25 13:13:57,SIMPLICITY_247062,Simplicity,perfumeria,Combo Dermaglós Piel del Diabético Emulsión Corporal x 300 ml + Emulsión Corporal x 1,59208,0,0,sin_comparable
+2026-12-25 13:13:57,PERFUMERÍASROUGE_24580,Perfumerías Rouge,perfumeria,Obsession for Men EDT Promo 125ml,119790,119790,1,caro_vs_1comp
+2026-12-25 13:13:57,GETTHELOOK_246104,Get The Look,perfumeria,Protector Solar Facial Dermaglos Bruma Invisible Fps 50 x 75 ml,24881,23038,5,caro_vs_min
+2026-12-25 13:13:58,BEAUTY24_18148,Beauty 24,perfumeria,Vanille L'eau de Aqua EDP,56950,56950,1,caro_vs_1comp
+2026-12-25 13:13:58,FARMAONLINE_8025201,Farmaonline,perfumeria,Anthelios protector solar toque seco con color fps 50+ 50ml,79502,47701,4,caro_vs_min
+2026-12-25 13:13:59,SIMPLICITY_246104,Simplicity,perfumeria,Protector Solar Facial Dermaglos Bruma Invisible Fps 50 x 75 ml,24881,23038,5,caro_vs_min
+2026-12-25 13:13:59,PERFUMERÍASROUGE_25027,Perfumerías Rouge,perfumeria,Blockbuster,343400,0,0,sin_comparable
+2026-12-25 13:13:59,JULERIAQUE_1492,Juleriaque,perfumeria,Angel Nova Recargable Angel Nova EDP Fruitée 50 ml Recargable,336000,0,0,sin_comparable
+2026-12-25 13:13:59,BEAUTY24_18147,Beauty 24,perfumeria,Sundown EDP,38995,38995,1,caro_vs_1comp
+2026-12-25 13:13:59,GETTHELOOK_244566,Get The Look,perfumeria,Protector Solar Dermaglós Fps 50 Sport x 100 ml,20308,14500,5,caro_vs_min
+2026-12-25 13:14:00,FARMAONLINE_8021700,Farmaonline,perfumeria,Facial gel limpieza purificante piel normal 150 ml,17371,16054,4,caro_vs_min
+2026-12-25 13:14:00,SIMPLICITY_247400,Simplicity,perfumeria,Combo Dermaglós FPS 50 Protector Solar Facial Fluido + Emulsión,49059,0,0,sin_comparable
+2026-12-25 13:14:01,JULERIAQUE_1326,Juleriaque,perfumeria,Le Male Le Parfum EDP Intense 125 ml,344800,275840,5,caro_vs_min
+2026-12-25 13:14:01,GETTHELOOK_244565,Get The Look,perfumeria,Protector Solar Dermaglós Fps 50 Mineral x 90 g,31734,29383,4,caro_vs_min
+2026-12-25 13:14:01,FARMAONLINE_8016376,Farmaonline,perfumeria,Bálsamo reparador cicaplast baume B5 40ml,60467,48374,3,caro_vs_min
+2026-12-25 13:14:01,PERFUMERÍASROUGE_24591,Perfumerías Rouge,perfumeria,Boss Selection EDT Promo 100ml,114393,114393,2,caro_vs_min
+2026-12-25 13:14:02,SIMPLICITY_247069,Simplicity,perfumeria,Combo Dermaglós Protector Solar Facial Fuido Invisible Fps 50 + Crema Gel Ultra Hidra,50825,0,0,sin_comparable
+2026-12-25 13:14:02,GETTHELOOK_109803,Get The Look,perfumeria,Protector Solar Dermaglós Emulsión Fps 30 x 250 ml,23120,15291,5,caro_vs_min
+2026-12-25 13:14:02,JULERIAQUE_676,Juleriaque,perfumeria,Dylan Blue Pour Homme,293903,392000,2,caro_vs_min
+2026-12-25 13:14:02,FARMAONLINE_8015639,Farmaonline,perfumeria,Gel de limpieza Deep Clean Intensive grapefruit 150 gr,12322,11144,5,caro_vs_min
+2026-12-25 13:14:02,PERFUMERÍASROUGE_24589,Perfumerías Rouge,perfumeria,Boss In Motion EDT Promo 100ml,114393,114393,2,caro_vs_min
+2026-12-25 13:14:03,SIMPLICITY_154154,Simplicity,perfumeria,Protector Solar Dermaglós FPS30 Emulsión x 380 ml,29980,19827,5,caro_vs_min
+2026-12-25 13:14:04,GETTHELOOK_212391,Get The Look,perfumeria,Protector Solar Dermaglós Facial Fps 50 Tono Claro Crema x 50 g,24359,20944,4,caro_vs_min
+2026-12-25 13:14:04,PERFUMERÍASROUGE_24813,Perfumerías Rouge,perfumeria,Homme EDT Duo Pack Promo Set,265920,265920,1,caro_vs_1comp
+2026-12-25 13:14:05,JULERIAQUE_20400,Juleriaque,perfumeria,GOOD GIRL BLUSH CRYSTAL CLASS EDP 80 ML + MINITALLA GG JASMINE ABSOLUTE 7 ML,386000,0,0,sin_comparable
+2026-12-25 13:14:05,SIMPLICITY_109804,Simplicity,perfumeria,Protector Solar Emulsión Dermaglós FPS 40 x 250 ml,24112,13778,5,caro_vs_min
+2026-12-25 13:14:05,FARMAONLINE_8012604,Farmaonline,perfumeria,Protector solar fluido anthelios uvmune 400 invisible con color fps50+ 50ml,83381,50029,4,caro_vs_min
+2026-12-25 13:14:05,FARMACITY_239565,Farmacity,perfumeria,Colonia Farmacity Bebé Aloe Vera Caléndula x 200 ml,5453,0,0,sin_comparable
+2026-12-25 13:14:06,GETTHELOOK_218360,Get The Look,perfumeria,Protector Solar Dermaglós Facial FPS50 Tono Medio Crema x 50 g,24359,17333,5,caro_vs_min
+2026-12-25 13:14:06,PERFUMERÍASROUGE_6906,Perfumerías Rouge,perfumeria,Bad Boy EDT 150 m,345450,187040,3,caro_vs_min
+2026-12-25 13:14:06,JULERIAQUE_20398,Juleriaque,perfumeria,GOOD GIRL CRYSTAL CLASS EDP 80 ML + MINITALLA GG JASMINE ABSOLUTE 7 ML,386000,0,0,sin_comparable
+2026-12-25 13:14:07,FARMAONLINE_9999250,Farmaonline,perfumeria,Protector solar fps 40 emulsión 250ml,24112,13778,5,caro_vs_min
+2026-12-25 13:14:07,GETTHELOOK_239538,Get The Look,perfumeria,Protector Solar Dermaglos Crema Fps 50 x 10 g - Tono 1,26795,23039,5,caro_vs_min
+2026-12-25 13:14:08,FARMACITY_237033,Farmacity,perfumeria,Combo Infantil Crema Hipoglós + Protector Solar Dermaglós,31214,0,0,sin_comparable
+2026-12-25 13:14:08,SIMPLICITY_223899,Simplicity,perfumeria,Protector Solar Dermaglós Bebés Fps 65 x 120 g,20624,19096,4,caro_vs_min
+2026-12-25 13:14:08,PERFUMERÍASROUGE_24666,Perfumerías Rouge,perfumeria,Bad Boy Elixir EDP,120275,0,0,sin_comparable
+2026-12-25 13:14:08,FARMAONLINE_8143964,Farmaonline,perfumeria,Crema hidratante effaclar supramolecular oil and pores correct 40ml,93063,83757,3,caro_vs_min
+2026-12-25 13:14:09,GETTHELOOK_239537,Get The Look,perfumeria,Protector Solar Dermaglos Crema Fps 50 x 10 g - Tono 2,26795,23039,5,caro_vs_min
+2026-12-25 13:14:09,JULERIAQUE_20383,Juleriaque,perfumeria,GOOD GIRL EDP 80 ML + MINITALLA GG JASMINE ABSOLUTE 7 ML,386000,0,0,sin_comparable
+2026-12-25 13:14:10,GETTHELOOK_109804,Get The Look,perfumeria,Protector Solar Dermaglós Emulsión Fps 40 x 250 ml,24112,13778,5,caro_vs_min
+2026-12-25 13:14:10,FARMAONLINE_8143516,Farmaonline,perfumeria,Fragancia edt vanilla 100ml,28875,26950,2,caro_vs_min
+2026-12-25 13:14:10,JULERIAQUE_20307,Juleriaque,perfumeria,STRONGER WITH YOU EDT 100 ML + POUCH + MINITALLA SWY POWERFULLY 10 ML,389000,0,0,sin_comparable
+2026-12-25 13:14:11,GETTHELOOK_236466,Get The Look,perfumeria,Protector Solar Dermaglós FPS 50 Niños Spray x 250 ml,27248,25229,4,caro_vs_min
+2026-12-25 13:14:11,PERFUMERÍASROUGE_24663,Perfumerías Rouge,perfumeria,The Icon Splendid EDP,22375,22375,1,caro_vs_1comp
+2026-12-25 13:14:11,FARMAONLINE_8143115,Farmaonline,perfumeria,Protector solar fluido invisible hidratante fps 50 50ml,48450,33915,4,caro_vs_min
+2026-12-25 13:14:12,SIMPLICITY_250176,Simplicity,perfumeria,Crema Gel Cerave Hidratante con Ácido Hialurónico y 3 Ceramidas x 48 ml,60486,48389,4,caro_vs_min
+2026-12-25 13:14:12,JULERIAQUE_20118,Juleriaque,perfumeria,UOMO BORN IN ROMA RUBY Uomo Born In Roma Rendez-Vous EDT 100 ml,369000,369000,4,caro_vs_min
+2026-12-25 13:14:12,GETTHELOOK_205287,Get The Look,perfumeria,Protector Solar Dermaglós Fps 50 Emulsión x 380 ml,32365,21406,4,caro_vs_min
+2026-12-25 13:14:12,FARMAONLINE_8143114,Farmaonline,perfumeria,Protector solar invisible stick para rostro y labios fps,38560,26992,4,caro_vs_min
+2026-12-25 13:14:13,GETTHELOOK_223899,Get The Look,perfumeria,Protector Solar Dermaglós Bebés Fps 65 x 120 g,20624,19096,4,caro_vs_min
+2026-12-25 13:14:13,JULERIAQUE_20112,Juleriaque,perfumeria,MYSLF EDP 100 ml + EDP 10 ml + Pouch,459000,344250,4,caro_vs_min
+2026-12-25 13:14:14,GETTHELOOK_212390,Get The Look,perfumeria,Protector Solar Dermaglós Niños Emulsión FPS 50 x 180 ml,22472,17835,4,caro_vs_min
+2026-12-25 13:14:14,FARMAONLINE_8142671,Farmaonline,perfumeria,Water gel ha hydrating 48ml,60486,48389,4,caro_vs_min
+2026-12-25 13:14:14,JULERIAQUE_20111,Juleriaque,perfumeria,Libre EDP Intense 90 ml + EDP Intense 10 ml,489000,489000,3,caro_vs_min
+2026-12-25 13:14:15,FARMAONLINE_8142312,Farmaonline,perfumeria,Serum Retinol 25 ml,42016,38904,2,caro_vs_min
+2026-12-25 13:14:15,JULERIAQUE_20110,Juleriaque,perfumeria,My Way EDP 90 ml + EDP 10 ml + Body Lotion 50 ml,449000,449000,3,caro_vs_min
+2026-12-25 13:14:16,FARMAONLINE_8141770,Farmaonline,perfumeria,Espuma de limpieza control acné 50 GR,19108,17196,4,caro_vs_min
+2026-12-25 13:14:17,FARMAPLUS_22584,Farmaplus,perfumeria,Protector Solar Facial Isdin Fusion Water Magic Glow SPF50 50ml,50065,50064,4,caro_vs_min
+2026-12-25 13:14:18,FARMAPLUS_22375,Farmaplus,perfumeria,Hidratante Facial Neutrogena Hydro Boost Water Gel 50 Gr,34289,23899,5,caro_vs_min
+2026-12-25 13:14:20,FARMAPLUS_22366,Farmaplus,perfumeria,Gel de Limpieza Facial Neutrogena Deep Clean Grapefruit 150g,11314,11144,5,caro_vs_min
+2026-12-25 13:14:21,FARMAONLINE_8139680,Farmaonline,perfumeria,Sérum capilar dercos anti caída con aminexil fortalecedor del cabello 90ml,160022,0,0,sin_comparable
+2026-12-25 13:14:21,FARMAPLUS_22336,Farmaplus,perfumeria,Crema Corporal Alisadora Anti-rugosidades CeraVe 340g,69694,62725,4,caro_vs_min
+2026-12-25 13:14:22,FARMAPLUS_21316,Farmaplus,perfumeria,Isdin Fotoultra 100 Active Unify Spf 50+ 50ml,54588,54586,4,caro_vs_min
+2026-12-25 13:14:22,FARMAONLINE_8041525,Farmaonline,perfumeria,Dercos kera solutions mascara capilar 200 ml,81663,69414,4,caro_vs_min
+2026-12-25 13:14:23,FARMAPLUS_19914,Farmaplus,perfumeria,Sérum Antimanchas La Roche-Posay Mela B3 Niacinamida 30ml,187778,169000,4,caro_vs_min
+2026-12-25 13:14:24,FARMAONLINE_8031104,Farmaonline,perfumeria,Lambdapil loción anticaída 125ml,155905,109133,3,caro_vs_min
+2026-12-25 13:14:25,FARMAONLINE_10001030,Farmaonline,perfumeria,Combo dercos caspa anti-graso,132026,0,0,sin_comparable
+2026-12-25 13:14:25,FARMAPLUS_19814,Farmaplus,perfumeria,Bálsamo Multi-Reparador La Roche-Posay Cicaplast Baume B5+ SPF50 40ml,59711,59711,2,caro_vs_min
+2026-12-25 13:14:26,FARMAPLUS_19252,Farmaplus,perfumeria,Sérum Antiedad Isdin Isdinceutics Retinal Intense 50ml,214928,137339,4,caro_vs_min
+2026-12-25 13:14:27,FARMALIFE_4979,Farmalife,perfumeria,Dermaglós Crema Terapéutica 200 g,14000,13500,2,caro_vs_min
+2026-12-25 13:14:28,FARMAPLUS_19115,Farmaplus,perfumeria,Emulsión Post Solar Dermaglós Hidratante Reparadora 300ml,26663,21602,4,caro_vs_min
+2026-12-25 13:14:29,FARMALIFE_4978,Farmalife,perfumeria,Dermaglós Emulsión Terapéutica X 400 Ml,18000,17500,2,caro_vs_min
+2026-12-25 13:14:29,FARMAPLUS_18922,Farmaplus,perfumeria,Gel Post Solar Dermaglós Refrescante Hidrata y Repara 150g,19212,8400,5,caro_vs_min
+2026-12-25 13:14:30,FARMAPLUS_18892,Farmaplus,perfumeria,Bálsamo Calmante Ultra Reparador La Roche-Posay Cicaplast Baume B5 15ml,24375,24375,4,caro_vs_min
+2026-12-25 13:14:31,FARMAPLUS_18489,Farmaplus,perfumeria,Cetaphil  Optimal Hydration Water Gel Restaurador x 48gr,53239,53239,3,caro_vs_min
+2026-12-25 13:14:31,FARMALIFE_18829,Farmalife,perfumeria,La Roche Posay Mela B3 Tratamiento Corporal X 200 Ml,146812,132131,3,caro_vs_min
+2026-12-25 13:14:32,FARMALIFE_18822,Farmalife,perfumeria,Cerave Water Gel Hidratante Ácido Hialurónico X 48Ml,60486,48389,4,caro_vs_min
+2026-12-25 13:14:32,FARMAPLUS_18432,Farmaplus,perfumeria,Protector Solar Bebés FPS65 Dermaglós 50g,11543,9352,5,caro_vs_min
+2026-12-25 13:14:34,FARMAPLUS_17974,Farmaplus,perfumeria,Cetaphil Loción Limpiadora para Piel Sensible x 236ml,29973,29973,3,caro_vs_min
+2026-12-25 13:14:34,FARMALIFE_18501,Farmalife,perfumeria,L'Inedito Dolcezza Donna Fem Edp X 80Ml,14943,0,1,BUG_requiere_2comp
+2026-12-25 13:14:35,FARMAPLUS_17892,Farmaplus,perfumeria,Cetaphil  Toallitas de limpieza facial desmaquillantes x 25un,21945,24382,2,caro_vs_min
+2026-12-25 13:14:36,FARMALIFE_18481,Farmalife,perfumeria,Al Shams Mystic Wood Unisex Edp X 80Ml,18843,26091,4,caro_vs_min
+2026-12-25 13:14:36,FARMAPLUS_17072,Farmaplus,perfumeria,Gel Crema Facial Piel Seborreica Isdin Nutradeica 50ml,55382,58640,4,caro_vs_min
+2026-12-25 13:14:37,FARMAPLUS_16886,Farmaplus,perfumeria,Pomada reparadora Eucerin Aquaphor 55ml,44488,44488,4,caro_vs_min
+2026-12-25 13:14:38,FARMACIASDELPUEBLO_8400,Farmacias del Pueblo,perfumeria,Serum Facial Dermaglós Vitamina C x 25 ml,33847,36554,3,caro_vs_min
+2026-12-25 13:14:38,FARMALIFE_18272,Farmalife,perfumeria,Dermaglós Facial Control Acné Crema Gel Hidratante 50 G,32450,30046,4,caro_vs_min
+2026-12-25 13:14:39,FARMAPLUS_16883,Farmaplus,perfumeria,Bálsamo Labial Eucerin Reparador de Labios SOS Aquaphor 10ml,34237,34237,4,caro_vs_min
+2026-12-25 13:14:39,FARMALIFE_18270,Farmalife,perfumeria,Dermaglós Facial Control Acné Espuma de Limpieza 150 Ml,19108,17196,4,caro_vs_min
+2026-12-25 13:14:40,FARMACIASDELPUEBLO_8399,Farmacias del Pueblo,perfumeria,Serum Facial Dermaglós Niacinamida x 30 ml,33847,33384,5,caro_vs_min
+2026-12-25 13:14:40,FARMALIFE_18016,Farmalife,perfumeria,Women Secret Intimate Delight Edp X 100Ml,50915,59900,3,caro_vs_min
+2026-12-25 13:14:41,FARMACIASDELPUEBLO_8201,Farmacias del Pueblo,perfumeria,Bálsamo Reparador La Roche-Posay Cicaplast Baume B5+ x 40 ml,54420,48374,3,caro_vs_min
+2026-12-25 13:14:41,FARMAPLUS_16574,Farmaplus,perfumeria,Sérum Antiedad La Roche-Posay Retinol B3 30ml,193277,173949,4,caro_vs_min
+2026-12-25 13:14:42,FARMALIFE_17513,Farmalife,perfumeria,Dermaglós Facial Serum Autobronceante 25 Ml,30754,28476,3,caro_vs_min
+2026-12-25 13:14:42,FARMAPLUS_25792,Farmaplus,perfumeria,Sérum Antiedad Cerave Skin Renewing Serum Boost 40ml,59122,66512,4,caro_vs_min
+2026-12-25 13:14:43,FARMALIFE_17467,Farmalife,perfumeria,Boos Intense Attraction Men Edp X 90Ml,41936,43600,5,caro_vs_min
+2026-12-25 13:14:43,FARMACIASDELPUEBLO_6860,Farmacias del Pueblo,perfumeria,Hidratante Facial Neutrogena Face Care Intensive Hidratante Mate 3 En 1 x 100 gr,10064,12200,4,caro_vs_min
+2026-12-25 13:14:44,FARMALIFE_17445,Farmalife,perfumeria,Wellington Polo Club Legend Edp X 120Ml,43321,49320,3,caro_vs_min
+2026-12-25 13:14:45,FARMALIFE_17225,Farmalife,perfumeria,Bensimon Brave Intense Edp X 100 Ml,38993,59990,3,caro_vs_min
+2026-12-25 13:14:46,FARMACIASDELPUEBLO_6676,Farmacias del Pueblo,perfumeria,Perfume Kevin Ice Edt x 100 ml,17510,22500,3,caro_vs_min
+2026-12-25 13:14:46,FARMALIFE_17151,Farmalife,perfumeria,Cher Onyx Rouge Edp X 100 Ml,38993,50991,5,caro_vs_min
+2026-12-25 13:14:46,PIGMENTO_33755,Pigmento,perfumeria,Asad Elixir EDP 100m,105990,68893,4,caro_vs_min
+2026-12-25 13:14:48,FARMALIFE_17142,Farmalife,perfumeria,La Roche Posay Lipikar Gel Lavant Piel Sensible Refill X 400 Ml,64153,57738,4,caro_vs_min
+2026-12-25 13:14:48,PIGMENTO_33697,Pigmento,perfumeria,Gotas de Color Pink Spritz EDT Edición Limitada,42650,36252,2,caro_vs_min
+2026-12-25 13:14:49,FARMALIFE_17027,Farmalife,perfumeria,Chanson Vanilla Edt 100 Ml,28876,26950,2,caro_vs_min
+2026-12-25 13:14:50,PIGMENTO_33172,Pigmento,perfumeria,Potenza Uomo Edp,23990,0,1,BUG_requiere_2comp
+2026-12-25 13:14:51,FARMALIFE_16634,Farmalife,perfumeria,Bensimon Blue Night Elixir X 100 Ml,36393,50391,6,caro_vs_min
+2026-12-25 13:14:52,PIGMENTO_33166,Pigmento,perfumeria,Potenza Imperiale Edp,23990,14943,2,caro_vs_min
+2026-12-25 13:14:52,FARMACIASDELPUEBLO_13303,Farmacias del Pueblo,perfumeria,Kit Rutina Dermaglós Limpieza e Hidratación + Serum Ectoína,67038,0,0,sin_comparable
+2026-12-25 13:14:52,FARMALIFE_16568,Farmalife,perfumeria,Vichy Liftactiv Collagen Specialist 16 Serum X 30 M,186033,167430,4,caro_vs_min
+2026-12-25 13:14:53,PIGMENTO_31606,Pigmento,perfumeria,Neutrogena Hydro Boost Gel Hidratante de Limpieza,16800,12940,5,caro_vs_min
+2026-12-25 13:14:53,FARMALIFE_16409,Farmalife,perfumeria,Cerave Limpiadora Hidratante Para Piel Normal A Seca X 473 Ml,65712,57038,4,caro_vs_min
+2026-12-25 13:14:54,FARMACIASDELPUEBLO_8873,Farmacias del Pueblo,perfumeria,Kit Dermaglós Hombres Rutina Facial Limpieza + Hidratación,27618,0,0,sin_comparable
+2026-12-25 13:14:55,PIGMENTO_31489,Pigmento,perfumeria,De Flor En Flor EDT,42640,36244,3,caro_vs_min
+2026-12-25 13:14:55,FARMALIFE_15791,Farmalife,perfumeria,Ciel Noir Edp X 80 ml,28500,22180,5,caro_vs_min
+2026-12-25 13:14:56,FARMACIASDELPUEBLO_13302,Farmacias del Pueblo,perfumeria,Kit Dermaglós Doble Limpieza Facial,43243,50037,2,caro_vs_min
+2026-12-25 13:14:56,PIGMENTO_31486,Pigmento,perfumeria,Scandal EDP Intense,165900,305750,3,OK_46pct
+2026-12-25 13:14:57,FARMACIASDELPUEBLO_12236,Farmacias del Pueblo,perfumeria,Gel de Limpieza Hidratante Neutrogena Hydro Boost x 150 ml,12940,16800,5,caro_vs_min
+2026-12-25 13:14:57,CEBRA_4622,Cebra,jugueteria,Burbujero Automático Animalitos Con Luces,18990,0,1,BUG_requiere_2comp
+2026-12-25 13:14:59,FARMACIASDELPUEBLO_12355,Farmacias del Pueblo,perfumeria,Kit Facial Dermaglós Rutina Piel Mixta a Grasa + Serum Vit C,97296,0,1,BUG_requiere_2comp
+2026-12-25 13:14:59,CEBRA_4617,Cebra,jugueteria,Pileta Inflable Redonda Mediana 2.44mx63cm,119990,0,0,sin_comparable
+2026-12-25 13:15:01,CEBRA_4612,Cebra,jugueteria,"Pileta Inflable Redonda Grande 3,05mx76cm",179990,0,0,sin_comparable
+2026-12-25 13:15:01,SHOPGALLERY_23259,Shop Gallery,perfumeria,DKNY Be Delicious EDP 100ml Edición Limitada,84500,0,0,sin_comparable
+2026-12-25 13:15:02,FARMACIASDELPUEBLO_5693,Farmacias del Pueblo,perfumeria,locion Agua Micelar Dermaglos x 200 ml,15776,17038,4,caro_vs_min
+2026-12-25 13:15:03,FARMACIASDELPUEBLO_11113,Farmacias del Pueblo,perfumeria,Agua Micelar Dermaglos Piel Mixta Piel Grasa x 200 ml,15783,15750,5,caro_vs_min
+2026-12-25 13:15:03,PIGMENTO_31483,Pigmento,perfumeria,Asad Bourbon EDP,105990,81092,2,caro_vs_min
+2026-12-25 13:15:03,CEBRA_4384,Cebra,jugueteria,Tren Navideño Con Luz Y Sonido,47990,0,0,sin_comparable
+2026-12-25 13:15:04,SHOPGALLERY_23257,Shop Gallery,perfumeria,Davidoff Cool Water EDT 200ml Edición Limitada,177750,0,0,sin_comparable
+2026-12-25 13:15:05,PIGMENTO_31321,Pigmento,perfumeria,Elixir Collection N°21 EDP,53760,51708,4,caro_vs_min
+2026-12-25 13:15:05,CEBRA_4117,Cebra,jugueteria,Juguete Pavo Real Sensorial Didáctico,16990,0,0,sin_comparable
+2026-12-25 13:15:05,ELMUNDODELJUGUETE_35567,El Mundo del Juguete,jugueteria,"Juego De Mesa ""Crazy Doctor"" Operación",13900,0,0,sin_comparable
+2026-12-25 13:15:06,FARMACIASDELPUEBLO_1896,Farmacias del Pueblo,perfumeria,Gel De Limpieza Dermaglós Purificante Piel Normal x 150 gr,16085,16054,4,caro_vs_min
+2026-12-25 13:15:06,CEBRA_3935,Cebra,jugueteria,Bebe Recién Nacido Con Accesorios,99990,0,0,sin_comparable
+2026-12-25 13:15:06,PIGMENTO_30866,Pigmento,perfumeria,The Icon Supreme EDP Intense,39400,39400,5,caro_vs_min
+2026-12-25 13:15:06,SHOPGALLERY_23186,Shop Gallery,perfumeria,Calvin Klein Night Essence Parfum 200ml,215682,0,0,sin_comparable
+2026-12-25 13:15:08,ELMUNDODELJUGUETE_35560,El Mundo del Juguete,jugueteria,"Andador Caminador Interactivo ""León Y Sus Amigos"" Con Sonidos Beige",39900,0,0,sin_comparable
+2026-12-25 13:15:09,FARMACIASDELPUEBLO_11398,Farmacias del Pueblo,perfumeria,Agua Micelar Facial Dermaglos Refill x 200 ml,12287,12214,5,caro_vs_min
+2026-12-25 13:15:09,CEBRA_3913,Cebra,jugueteria,Auto Formula 1 Aston Martin A Batería 12v,599990,0,0,sin_comparable
+2026-12-25 13:15:09,PIGMENTO_30585,Pigmento,perfumeria,Asad Zanzibar EDP,74992,49995,4,caro_vs_min
+2026-12-25 13:15:11,FARMACIASDELPUEBLO_7567,Farmacias del Pueblo,perfumeria,Agua Micelar Dermaglós 6 en 1 x 400 ml,20913,20785,5,caro_vs_min
+2026-12-25 13:15:11,PIGMENTO_30445,Pigmento,perfumeria,Blue Night EDP,52990,34443,6,caro_vs_min
+2026-12-25 13:15:11,SHOPGALLERY_23056,Shop Gallery,perfumeria,Boss In Motion EDT 100ml,121694,0,0,sin_comparable
+2026-12-25 13:15:11,ELMUNDODELJUGUETE_35387,El Mundo del Juguete,jugueteria,Juego de Mesa Balancing Game De Stitch,10800,0,0,sin_comparable
+2026-12-25 13:15:12,CEBRA_3520,Cebra,jugueteria,Moto Deportiva A Batería Infantil 12v,499990,0,0,sin_comparable
+2026-12-25 13:15:13,FARMACIASDELPUEBLO_4882,Farmacias del Pueblo,perfumeria,Desmaquillante Facial Dermaglós Bifaz De Ojos x 100 ml,14167,15301,4,caro_vs_min
+2026-12-25 13:15:13,REDSPORT_370300,Redsport,deportes,ZAPATILLAS ADIDAS SUPERSTAR MESSI,133755,0,1,BUG_requiere_2comp
+2026-12-25 13:15:13,PIGMENTO_30444,Pigmento,perfumeria,Onyx Elixir EDP,64990,29893,5,caro_vs_min
+2026-12-25 13:15:14,SHOPGALLERY_23057,Shop Gallery,perfumeria,Boss Selection EDT 100ml,121694,0,0,sin_comparable
+2026-12-25 13:15:14,CEBRA_3426,Cebra,jugueteria,Chanchito De Peluche,17990,0,1,BUG_requiere_2comp
+2026-12-25 13:15:14,ELMUNDODELJUGUETE_34222,El Mundo del Juguete,jugueteria,Pisos De Goma Formas Encastrables 9 Piezas,11700,0,0,sin_comparable
+2026-12-25 13:15:15,PIGMENTO_30441,Pigmento,perfumeria,Onyx EDP,41993,38993,6,caro_vs_min
+2026-12-25 13:15:16,CEBRA_3253,Cebra,jugueteria,Varita De Princesa Con Luz Y Sonido,13990,0,0,sin_comparable
+2026-12-25 13:15:17,REDSPORT_368427,Redsport,deportes,ZAPATILLAS NIKE FREE 2025 MUJER,153999,37999,3,caro_vs_min
+2026-12-25 13:15:17,FARMACIASDELPUEBLO_12354,Farmacias del Pueblo,perfumeria,Kit Facial Dermaglós Serum + Crema Gel Ultra Hidratacion,54524,63416,2,caro_vs_min
+2026-12-25 13:15:18,ELMUNDODELJUGUETE_33703,El Mundo del Juguete,jugueteria,Puzzle Rompecabezas 1000 Piezas Mapamundi,11500,0,0,sin_comparable
+2026-12-25 13:15:18,CEBRA_3165,Cebra,jugueteria,Juego de Mesa Taboo,49990,0,0,sin_comparable
+2026-12-25 13:15:18,PIGMENTO_29787,Pigmento,perfumeria,Protector Solar Sun Fresh Hydro Boost Tono Claro FPS 50+,31500,23675,5,caro_vs_min
+2026-12-25 13:15:19,REDSPORT_363842,Redsport,deportes,ZAPATILLAS REEBOK ENGINE A,139999,37999,2,caro_vs_min
+2026-12-25 13:15:20,CEBRA_2806,Cebra,jugueteria,Muñeca Bebote Con Unicornio,74000,0,0,sin_comparable
+2026-12-25 13:15:21,ELMUNDODELJUGUETE_33702,El Mundo del Juguete,jugueteria,Puzzle Rompecabezas 1000 Piezas Space Traveler,11500,0,0,sin_comparable
+2026-12-25 13:15:21,REDSPORT_363841,Redsport,deportes,ZAPATILLAS REEBOK ENGINE A,139999,37999,2,caro_vs_min
+2026-12-25 13:15:21,FARMACIASDELPUEBLO_13138,Farmacias del Pueblo,perfumeria,Kit Dermaglós Hidratación Ácido Hialurónico Protección Solar,78490,0,1,BUG_requiere_2comp
+2026-12-25 13:15:21,PIGMENTO_29173,Pigmento,perfumeria,King Of Seduction EDT,77350,55250,3,caro_vs_min
+2026-12-25 13:15:22,SHOPGALLERY_22822,Shop Gallery,perfumeria,Combo Estee Lauder Blockbuster & Ad Night Repair Rescue Sol Serum 20ml,594182,0,0,sin_comparable
+2026-12-25 13:15:24,CEBRA_2759,Cebra,jugueteria,Camión De Bombero A Fricción Con Luz Y Sonido,63990,0,0,sin_comparable
+2026-12-25 13:15:24,REDSPORT_363840,Redsport,deportes,ZAPATILLAS REEBOK ENGINE A,139999,37999,3,caro_vs_min
+2026-12-25 13:15:24,ELMUNDODELJUGUETE_32103,El Mundo del Juguete,jugueteria,Vehículo Model Car a Radio Control 1:24 Rojo y Negro,14000,0,0,sin_comparable
+2026-12-25 13:15:24,SHOPGALLERY_22782,Shop Gallery,perfumeria,Rabanne Fame EDP 150ml,346000,209200,4,caro_vs_min
+2026-12-25 13:15:25,PIGMENTO_28887,Pigmento,perfumeria,Invictus Victory Elixir Parfum Intense Edición Limitada,229565,327950,4,caro_vs_min
+2026-12-25 13:15:25,FARMACIASDELPUEBLO_13010,Farmacias del Pueblo,perfumeria,Kit Facial Dermaglós Ultra Hidratante + Serum Niacinamida,76241,0,0,sin_comparable
+2026-12-25 13:15:26,REDSPORT_363839,Redsport,deportes,ZAPATILLAS REEBOK ENGINE A,139999,37999,2,caro_vs_min
+2026-12-25 13:15:27,CEBRA_2147,Cebra,jugueteria,Spiderman Titan Hero,49990,0,0,sin_comparable
+2026-12-25 13:15:27,RICKYSARKANY_3020,Ricky Sarkany,deportes,Stiletto Ginu,220000,0,0,sin_comparable
+2026-12-25 13:15:27,SHOPGALLERY_22781,Shop Gallery,perfumeria,Rabanne Invictus EDT 200ml,409000,490800,2,caro_vs_min
+2026-12-25 13:15:29,RICKYSARKANY_3018,Ricky Sarkany,deportes,Stiletto Ginu,220000,0,0,sin_comparable
+2026-12-25 13:15:29,ELMUNDODELJUGUETE_28649,El Mundo del Juguete,jugueteria,Pista De Autos Dino Track Con 2 Vehiculos,14900,0,0,sin_comparable
+2026-12-25 13:15:29,PIGMENTO_28707,Pigmento,perfumeria,The Icon EDT,95200,69328,2,caro_vs_min
+2026-12-25 13:15:30,FARMACIASDELPUEBLO_13306,Farmacias del Pueblo,perfumeria,Kit Facial Dermaglós Crema Ultra Firmeza + Repuesto,61899,0,1,BUG_requiere_2comp
+2026-12-25 13:15:30,CEBRA_1962,Cebra,jugueteria,Juego Pistola De Agua Flyshoot Acción Extrema-189251245793,14990,0,0,sin_comparable
+2026-12-25 13:15:31,SHOPGALLERY_22779,Shop Gallery,perfumeria,Carolina Herrera Good Girl EDP 150ml,402000,203960,5,caro_vs_min
+2026-12-25 13:15:32,VIAMO_4824,Viamo,deportes,ZAPATO BRIN,77950,0,0,sin_comparable
+2026-12-25 13:15:32,REDSPORT_362847,Redsport,deportes,ZAPATILLAS REEBOK ANSWER III BÁSQUET,174999,0,1,BUG_requiere_2comp
+2026-12-25 13:15:33,ELMUNDODELJUGUETE_28133,El Mundo del Juguete,jugueteria,Salvavidas Inflable Pileta Spiderman Marvel 56 Cm,6100,0,0,sin_comparable
+2026-12-25 13:15:33,VIAMO_4823,Viamo,deportes,ZAPATO BRIN,77950,0,0,sin_comparable
+2026-12-25 13:15:34,VIAMO_4822,Viamo,deportes,ZAPATO BRUIX,77950,0,0,sin_comparable
+2026-12-25 13:15:35,SHOPGALLERY_22777,Shop Gallery,perfumeria,Carolina Herrera 212 Vip Rose EDP 125ml,387750,168840,2,caro_vs_min
+2026-12-25 13:15:35,PIGMENTO_28670,Pigmento,perfumeria,Bad Boy Le Parfum EDP,260120,0,1,BUG_requiere_2comp
+2026-12-25 13:15:35,CEBRA_1915,Cebra,jugueteria,Juego De Mesa Fuera Pirata Edición Viajera,5990,0,1,BUG_requiere_2comp
+2026-12-25 13:15:36,VIAMO_4818,Viamo,deportes,ZAPATO BRUIX,77950,0,0,sin_comparable
+2026-12-25 13:15:37,ELMUNDODELJUGUETE_28120,El Mundo del Juguete,jugueteria,Bracitos Flotadores Inflables Spiderman Salvavidas Pileta 23 X 15 CM,6500,0,1,BUG_requiere_2comp
+2026-12-25 13:15:38,REDSPORT_362607,Redsport,deportes,ZAPATILLAS REEBOK ENERGEN RUN 3 UNISEX,76999,0,1,BUG_requiere_2comp
+2026-12-25 13:15:38,SHOPGALLERY_22776,Shop Gallery,perfumeria,Carolina Herrera 212 Vip Black EDP 200ml,330250,213360,3,caro_vs_min
+2026-12-25 13:15:38,PIGMENTO_28624,Pigmento,perfumeria,Le Male Elixir Parfu,469500,391250,3,caro_vs_min
+2026-12-25 13:15:39,CEBRA_1884,Cebra,jugueteria,Unicornio Volador Con Luz,32000,0,1,BUG_requiere_2comp
+2026-12-25 13:15:39,SHOPGALLERY_22775,Shop Gallery,perfumeria,Carolina Herrera 212 Vip Men EDT 200ml,323000,323000,4,caro_vs_min
+2026-12-25 13:15:39,ELMUNDODELJUGUETE_59,El Mundo del Juguete,jugueteria,Juego de Mesa Monky Loco,29900,0,0,sin_comparable
+2026-12-25 13:15:40,CEBRA_1818,Cebra,jugueteria,Libro De Viaje Texturizado Con Mordillo,14990,0,0,sin_comparable
+2026-12-25 13:15:40,SHOPGALLERY_22774,Shop Gallery,perfumeria,Benetton Colors Black Man EDT 200ml,50750,39000,2,caro_vs_min
+2026-12-25 13:15:41,ELMUNDODELJUGUETE_3793814,El Mundo del Juguete,jugueteria,Puzzle Casse Tete Rompecabezas Elizabeth Tower 1000 Piezas,9600,12000,0,parlante_torre_sin_comp
+2026-12-25 13:15:43,RICKYSARKANY_3057,Ricky Sarkany,deportes,Zapato Bui,340000,0,0,sin_comparable
+2026-12-25 13:15:43,CEBRA_1658,Cebra,jugueteria,Auto Deportivo A Control Remoto 1:16,36990,0,0,sin_comparable
+2026-12-25 13:15:43,ELMUNDODELJUGUETE_3793812,El Mundo del Juguete,jugueteria,Puzzle Casse Tete Rompecabezas Old Town Italy 1000 Piezas,9600,0,0,sin_comparable
+2026-12-25 13:15:43,RICKYSARKANY_3046,Ricky Sarkany,deportes,Zapato Bui,340000,0,0,sin_comparable
+2026-12-25 13:15:44,SHOPGALLERY_20920,Shop Gallery,perfumeria,Calvin Klein One Gold EDT 200ml,132132,330330,0,SIN_COMP_FUERTE_60pct
+2026-12-25 13:15:44,ELMUNDODELJUGUETE_3793810,El Mundo del Juguete,jugueteria,Puzzle Casse Tete Rompecabezas The Lion King 1000 Piezas,9600,0,0,sin_comparable
+2026-12-25 13:15:44,RICKYSARKANY_3568,Ricky Sarkany,deportes,Anteojos RS9,173000,0,0,sin_comparable
+2026-12-25 13:15:45,CEBRA_1345,Cebra,jugueteria,Juego De Mesa Bolitas Locas Versión De Viaje,9990,0,1,BUG_requiere_2comp
+2026-12-25 13:15:46,RICKYSARKANY_3534,Ricky Sarkany,deportes,Sandalia Loiret,660000,0,0,sin_comparable
+2026-12-25 13:15:46,ELMUNDODELJUGUETE_3783601,El Mundo del Juguete,jugueteria,Set De Bijouterie Con Trenzador Tiny Rosa,6200,0,0,sin_comparable
+2026-12-25 13:15:47,RICKYSARKANY_3511,Ricky Sarkany,deportes,Sandalia Boi,680000,0,0,sin_comparable
+2026-12-25 13:15:48,RICKYSARKANY_3489,Ricky Sarkany,deportes,Plataforma Linan,370000,0,0,sin_comparable
+2026-12-25 13:15:48,ELMUNDODELJUGUETE_3711907,El Mundo del Juguete,jugueteria,Bicicleta Rodado 29 Fiat 500 Negro,349900,0,0,sin_comparable
+2026-12-25 13:15:49,RICKYSARKANY_3374,Ricky Sarkany,deportes,Zueco Nandi,380000,0,0,sin_comparable
+2026-12-25 13:15:49,SHOPGALLERY_18422,Shop Gallery,perfumeria,Funny Moschino EDT 100ml,81590,0,0,sin_comparable
+2026-12-25 13:15:50,RICKYSARKANY_3363,Ricky Sarkany,deportes,Slipper Trap,240000,0,0,sin_comparable
+2026-12-25 13:15:50,ELMUNDODELJUGUETE_3711906,El Mundo del Juguete,jugueteria,Bicicleta Rodado 29 Fiat 500 Gris Topo,349900,0,0,sin_comparable
+2026-12-25 13:15:51,RICKYSARKANY_3351,Ricky Sarkany,deportes,Bota Xafi,675000,0,0,sin_comparable
+2026-12-25 13:15:51,ELMUNDODELJUGUETE_3688016,El Mundo del Juguete,jugueteria,Camicleta Infantil Dencar Fiat Rosa Rodado,39900,0,0,sin_comparable
+2026-12-25 13:15:52,SHOPGALLERY_19700,Shop Gallery,perfumeria,Azzaro Sport New EDT 100ml,96760,0,1,sin_comparable
+2026-12-25 13:15:52,ELMUNDODELJUGUETE_3688015,El Mundo del Juguete,jugueteria,Camicleta Infantil Dencar Fiat Azul Rodado,39900,0,0,sin_comparable
+2026-12-25 13:15:53,RICKYSARKANY_3019,Ricky Sarkany,deportes,Stiletto Vex,279000,0,0,sin_comparable
+2026-12-25 13:15:54,ELMUNDODELJUGUETE_3652703,El Mundo del Juguete,jugueteria,Game Controller Joystick Para Bebes Amarillo,10000,0,0,sin_comparable
+2026-12-25 13:15:54,RICKYSARKANY_3543,Ricky Sarkany,deportes,Pañuelo Noer,59000,0,0,sin_comparable
+2026-12-25 13:15:55,RICKYSARKANY_3541,Ricky Sarkany,deportes,Pañuelo Noer,59000,0,0,sin_comparable
+2026-12-25 13:15:56,RICKYSARKANY_3532,Ricky Sarkany,deportes,Sandalia Loulou,669000,0,0,sin_comparable
+2026-12-25 13:15:57,SHOPGALLERY_9829,Shop Gallery,perfumeria,Moschino Pink Fresh Couture Edición Limitada EDP 100ml,81270,142400,1,OK_1comp_43pct
+2026-12-25 13:15:57,RICKYSARKANY_3531,Ricky Sarkany,deportes,Sandalia Boi,680000,0,0,sin_comparable
+2026-12-25 13:15:58,REDSPORT_373176,Redsport,deportes,CHINELAS PUMA COOL CAT 3.0 SLIDE MUJER,54999,19999,5,caro_vs_min
+2026-12-25 13:15:59,RICKYSARKANY_3525,Ricky Sarkany,deportes,Sandalia Loulou,669000,0,0,sin_comparable
+2026-12-25 13:16:00,RICKYSARKANY_3524,Ricky Sarkany,deportes,Zapato Annec,675000,0,0,sin_comparable
+2026-12-25 13:16:00,SHOPGALLERY_18331,Shop Gallery,perfumeria,Very Irresistible Givenchy EDT 80 m,140400,0,0,sin_comparable
+2026-12-25 13:16:01,RICKYSARKANY_3523,Ricky Sarkany,deportes,Zapato Cia,669000,0,0,sin_comparable
+2026-12-25 13:16:02,RICKYSARKANY_3521,Ricky Sarkany,deportes,Sandalia Chinax,690000,0,0,sin_comparable
+2026-12-25 13:16:02,REDSPORT_371953,Redsport,deportes,ZUECOS CROCS CROCBAND,74999,0,1,BUG_requiere_2comp
+2026-12-25 13:16:03,RICKYSARKANY_3520,Ricky Sarkany,deportes,Sandalia Fo,675000,0,0,sin_comparable
+2026-12-25 13:16:04,SHOPGALLERY_2152,Shop Gallery,perfumeria,Kenzo World EDP,138150,162710,2,caro_vs_min
+2026-12-25 13:16:04,RICKYSARKANY_3516,Ricky Sarkany,deportes,Sandalia Leika,690000,0,0,sin_comparable
+2026-12-25 13:16:04,REDSPORT_371921,Redsport,deportes,ZUECOS CROCS CROCBAND,74999,19999,2,caro_vs_min
+2026-12-25 13:16:05,SHOPGALLERY_1998,Shop Gallery,perfumeria,Givenchy Gentlemen Only EDT 100ml,136800,158080,4,caro_vs_min
+2026-12-25 13:16:06,REDSPORT_371508,Redsport,deportes,CHINELAS ADIDAS ADILETTE AQUA,55311,19999,3,caro_vs_min
+2026-12-25 13:16:08,SHOPGALLERY_1568,Shop Gallery,perfumeria,Givenchy Blue Label EDT 100ml,136800,182400,4,caro_vs_min
+2026-12-25 13:16:10,SHOPGALLERY_19698,Shop Gallery,perfumeria,Versace Yellow Diamond Intense EDP 90ml,160080,0,0,sin_comparable
+2026-12-25 13:16:12,REDSPORT_371504,Redsport,deportes,ZAPATILLAS ADIDAS SUPERSTAR ST MUJER,221250,0,1,BUG_requiere_2comp
+2026-12-25 13:16:13,SHOPGALLERY_19699,Shop Gallery,perfumeria,Moschino I Love Love EDT 50ml Vap,68540,0,0,sin_comparable
+2026-12-25 13:16:15,SHOPGALLERY_17325,Shop Gallery,perfumeria,JPG Scandal Her Parfum 50ml,167200,196200,3,caro_vs_min
+2026-12-25 13:16:15,REDSPORT_297319,Redsport,deportes,CHINELAS ADIDAS ADILETTE AQUA,60843,19999,4,caro_vs_min
+2026-12-25 13:16:17,SHOPGALLERY_18913,Shop Gallery,perfumeria,Rabanne Olympea Absolu Parfum EDP,130275,0,0,sin_comparable
+2026-12-25 13:16:18,REDSPORT_374033,Redsport,deportes,CHINELAS PUMA COOL CAT 3.0 SLIDE,54999,19999,2,caro_vs_min
+2026-12-25 13:16:19,REDSPORT_373542,Redsport,deportes,ZAPATILLAS PUMA FLYER LITE 4 ADP UNISEX,89999,19999,4,caro_vs_min
+2026-12-25 13:16:24,REDSPORT_373394,Redsport,deportes,ZAPATILLAS ADIDAS DROPSET CONTROL TRAINER MUJER,174999,0,1,BUG_requiere_2comp
+2026-12-25 13:16:27,REDSPORT_373282,Redsport,deportes,CHINELAS ADIDAS ADILETTE SHOWER VELCRO UNISEX,66374,19999,5,caro_vs_min
+2026-12-25 13:16:28,REDSPORT_372828,Redsport,deportes,ZAPATILLAS ADIDAS RUNFALCON 6,129999,19999,6,caro_vs_min
+2026-12-25 13:16:30,REDSPORT_362504,Redsport,deportes,ZAPATILLAS ADIDAS GAZELLE INDOOR UNISEX,189999,37999,3,caro_vs_min
+2026-12-25 13:16:47,TASCANI_18871,Tascani,deportes,Bermuda B-Tunuyan Blanco,29000,145000,0,SIN_COMP_FUERTE_80pct
+2026-12-25 13:16:55,TASCANI_17778,Tascani,deportes,Camisa Mc Obot Fucsia,29000,115000,0,SIN_COMP_FUERTE_75pct
+2026-12-25 13:17:00,TASCANI_19781,Tascani,deportes,Short Kiggan Magenta,29000,120000,0,SIN_COMP_FUERTE_76pct
+2026-12-25 13:17:06,TASCANI_18566,Tascani,deportes,Camisa Mc Onore Rosa,29000,125000,0,SIN_COMP_FUERTE_77pct
+2026-12-25 13:17:13,TASCANI_19525,Tascani,deportes,Camisas Ml Asturia Verde,29000,125000,0,SIN_COMP_FUERTE_77pct
