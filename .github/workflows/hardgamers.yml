@@ -2,7 +2,7 @@ name: Scanner HardGamers
 
 on:
   schedule:
-    - cron: '5,35 * * * *'
+   - cron: '40 */3 * * *'
   workflow_dispatch:
     inputs:
       reset:
