@@ -1,8 +1,8 @@
 import argparse
 import re
-import time
 import threading
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import time
+from concurrent.futures import ThreadPoolExecutor
 import tiendas as core
 
 core.ARCHIVO_VISTOS = "vistos_resto.json"
@@ -27,6 +27,7 @@ DESC_MIN_SANDALIA_ZUECO = 80    # zuecos, ojotas, sandalias, pantuflas
 DESC_MIN_BOTIN = 65
 DESC_MIN_ACCESORIO = 80
 DESC_MIN_KIDS = 75
+DESC_MIN_TASCANI = 82           # más estricto para traer menos Tascani y filtrar liquidaciones chicas
 
 EXCLUSIONES_SIEMPRE = (
     "lunchera", "cartuchera", "pistola de agua", "water gun",
@@ -67,6 +68,9 @@ MARCAS_RESTO_DEPORTE = (
 )
 
 TODAS_MARCAS_DEPORTE = MARCAS_TOP_DEPORTE + MARCAS_RESTO_DEPORTE + ("topper",)
+
+TALLES_BAJOS_RE = re.compile(r"\b(?:2[4-9]|3[0-3])(?:[.,]5)?\b")
+TALLES_ADULTOS_RE = re.compile(r"\b(?:3[6-9]|4[0-6])(?:[.,]5)?\b")
 
 _dedup_lock = threading.Lock()
 _enviados_resto = set()
@@ -130,7 +134,19 @@ def _es_solo_talles_ninos(talles: list[str]) -> bool:
         m = re.match(r"^(\d{2})(?:\.\d)?$", t.strip())
         if m:
             nums.append(int(m.group(1)))
-    return bool(nums) and max(nums) <= 34
+    if not nums:
+        return False
+    return max(nums) <= 34 or (min(nums) <= 30 and not any(n >= 36 for n in nums))
+
+
+def _talles_en_texto_son_bajos(txt: str) -> bool:
+    m = re.search(r"talles?:\s*([^\n]+)", txt, re.IGNORECASE)
+    if not m:
+        return False
+    segmento = m.group(1)
+    bajos = [int(x.split(".")[0].split(",")[0]) for x in TALLES_BAJOS_RE.findall(segmento)]
+    adultos = [int(x.split(".")[0].split(",")[0]) for x in TALLES_ADULTOS_RE.findall(segmento)]
+    return bool(bajos) and not adultos
 
 
 def _pasa_filtros_resto(txt: str):
@@ -142,23 +158,34 @@ def _pasa_filtros_resto(txt: str):
     if any(p in t_norm for p in EXCLUSIONES_SIEMPRE):
         return False, "excluido_jugueteria"
 
-    # 2) Accesorios de ruido (gorras, medias, etc.): solo si es ganga absurda (>=80%)
+    # 2) Tascani: filtro más estricto para traer menos volumen y cortar talles bajos
+    if "tascani" in t_norm:
+        if desc and desc < DESC_MIN_TASCANI:
+            return False, f"tascani_desc_bajo({desc}%)"
+        if _talles_en_texto_son_bajos(txt) and desc < DESC_MIN_TASCANI:
+            return False, f"tascani_talle_bajo({desc}%)"
+
+    # 3) Talles bajos sin talles adultos en el mensaje
+    if _talles_en_texto_son_bajos(txt) and desc < DESC_MIN_KIDS:
+        return False, f"talles_bajos({desc}%)"
+
+    # 4) Accesorios de ruido (gorras, medias, etc.): solo si es ganga absurda (>=80%)
     if any(p in tit_norm for p in ACCESORIOS_RUIDO) and desc and desc < DESC_MIN_ACCESORIO:
         return False, f"accesorio_desc_bajo({desc}%)"
 
-    # 3) Zuecos, ojotas, sandalias, pantuflas: exigir >= 80% OFF
+    # 5) Zuecos, ojotas, sandalias, pantuflas: exigir >= 80% OFF
     if any(p in tit_norm for p in SANDALIA_ZUECO_RUIDO) and desc and desc < DESC_MIN_SANDALIA_ZUECO:
         return False, f"zueco_sandalia_desc_bajo({desc}%)"
 
-    # 4) Botines (no botinetas): recién a partir de 65%
+    # 6) Botines (no botinetas): recién a partir de 65%
     if ("botin" in tit_norm or "botín" in tit_norm) and "botineta" not in tit_norm and desc and desc < DESC_MIN_BOTIN:
         return False, f"botin_desc_bajo({desc}%)"
 
-    # 5) Si es explícitamente infantil, exigir descuento mucho más alto
+    # 7) Si es explícitamente infantil, exigir descuento mucho más alto
     if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
         return False, f"kids_desc_bajo({desc}%)"
 
-    # 6) Si es tienda de deportes/calzado y NO es marca deportiva conocida (ej: Claris, genéricas), exigir >=75% OFF
+    # 8) Si es tienda de deportes/calzado y NO es marca deportiva conocida (ej: Claris, genéricas), exigir >=75% OFF
     if "deportes" in t_norm and not _tiene_marca(tit_norm, TODAS_MARCAS_DEPORTE):
         if desc and desc < DESC_MIN_MARCA_COMUN:
             return False, f"marca_comun_desc_bajo({desc}%)"
@@ -303,7 +330,6 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 if not motivo_ok:
                     continue
 
-                # Formato compatible con core.limpiar_vistos_expirados (dict con "exp" y "precio")
                 clave_visto = f"deporte_directo::{link}"
                 previo = vistos.get(clave_visto)
                 if isinstance(previo, dict):
