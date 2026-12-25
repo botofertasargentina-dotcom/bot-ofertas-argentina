@@ -1432,7 +1432,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
             "fifa", "gta", "gift card", "tarjeta", "suscripcion", "suscripción", "plus", "game pass",
             "auricular", "headset", "cargador", "dock", "base", "soporte", "funda", "skin",
             "volante", "cable", "camara", "cámara", "vr2", "portal", "lector", "tapa", "faceplate",
-            "cooler", "ventilador", "repuesto", "caja vacia",
+            "cooler", "ventilador", "repuesto", "caja vacia", "reparacion", "reparación", "upgrade", "servicio", "mantenimiento", "fight stick", "stick", "arcade",
         )
     ):
         if any(w in tc for w in ("ps5", "playstation 5")) and "consola" in tc and precio <= 1_500_000:
@@ -2070,6 +2070,7 @@ def extraer_precio_un_pago(oferta, precio_base, producto=None):
         return mejor_1pago, pct
 
     bloques = [
+        oferta.get("DiscountHighLight") or [],
         oferta.get("Teasers") or [],
         oferta.get("PromotionTeasers") or [],
         oferta.get("RatesAndBenefitsIdentifiers") or [],
@@ -2080,14 +2081,18 @@ def extraer_precio_un_pago(oferta, precio_base, producto=None):
             producto.get("productClusters") or {},
         ])
 
+    mejor_pct = 0
     for bloque in bloques:
         texto = json.dumps(bloque, ensure_ascii=False).lower()
-        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado", "extra", "debito", "débito")):
-            m = re.search(r"(\d{1,2})\s*%", texto)
-            if m:
+        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado", "debito", "débito", "off extra")):
+            # Busca "XX% ... 1 pago" o "1 pago ... XX%"
+            for m in re.finditer(r"(\d{1,2})\s*%", texto):
                 pct = int(m.group(1))
-                if 3 <= pct <= 40:
-                    return round(precio_base * (1 - pct / 100)), pct
+                if 3 <= pct <= 45 and pct > mejor_pct:
+                    mejor_pct = pct
+
+    if mejor_pct >= 3:
+        return round(precio_base * (1 - mejor_pct / 100)), mejor_pct
 
     return None, 0
 
