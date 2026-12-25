@@ -1,0 +1,30 @@
+name: Test Fravega 403
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probar Fravega
+        run: |
+          python3 -c '
+          import urllib.request
+          h = {
+              "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+              "Accept": "application/json",
+          }
+          urls = [
+              ("Legacy Search", "https://www.fravega.com/api/catalog_system/pub/products/search?ft=heladera&_from=0&_to=4"),
+              ("Category Tree", "https://www.fravega.com/api/catalog_system/pub/category/tree/3"),
+          ]
+          for name, url in urls:
+              req = urllib.request.Request(url, headers=h)
+              try:
+                  with urllib.request.urlopen(req, timeout=10) as r:
+                      body = r.read()
+                      print(f"{name}: HTTP {r.status} | len={len(body)}")
+              except Exception as e:
+                  print(f"{name}: ERROR {e}")
+          '
