@@ -916,8 +916,8 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     "tope_max": tope_max,
                 })
 
-            # Deduplica solo dentro de cada tienda (pero entre todas sus subcategorías)
-            modelos_enviados = set()
+            # Máximo 2 del mismo modelo dentro de la misma tienda (ej: 2 colores distintos)
+            modelos_enviados = Counter()
             for cat, lista in candidatos_por_subcat.items():
                 lista.sort(
                     key=lambda x: (
@@ -935,7 +935,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     nombre_p = p.get("productName", "")
 
                     modelo_key = clave_modelo_dedup(nombre_p)
-                    if modelo_key in modelos_enviados:
+                    if modelos_enviados[modelo_key] >= 2:
                         continue
 
                     if hasattr(core, "verificar_precio_y_stock_real"):
@@ -945,7 +945,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                             continue
                         o["precio"] = real
 
-                    modelos_enviados.add(modelo_key)
+                    modelos_enviados[modelo_key] += 1
                     _modelos_enviados_corrida.add((modelo_key, int(o["precio"])))
 
                     desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
