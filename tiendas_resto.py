@@ -9,6 +9,7 @@ core.ARCHIVO_VISTOS = "vistos_resto.json"
 core.ARCHIVO_HISTORIAL = "historial_resto.json"
 core.ARCHIVO_TURNOS = "turnos_resto.json"
 core.MINUTOS_MAXIMOS = 16
+core.MAX_ALERTAS_POR_TIENDA = 15  # antes quedaba en 5 por defecto en core
 
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 
@@ -322,7 +323,7 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 )
                 try:
                     ok = core.enviar_telegram_seguro(msg, img) if img else core.enviar_telegram_seguro(msg)
-                    if ok:
+                    if ok is not False:
                         vistos[clave_visto] = {"exp": time.time() + TTL_RESTO, "precio": price}
                         env_t += 1
                         enviadas += 1
