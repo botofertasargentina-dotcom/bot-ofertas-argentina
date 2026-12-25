@@ -79,6 +79,34 @@ PRECIOS_MOVILES = {
     "tablet_90hz": {"label": "TABLET 90Hz", "min": 100_000, "max": 300_000},
 }
 
+PRECIOS_AIRES = {
+    "aire_inv_4000": {"label": "AIRE INVERTER >=4000 FG", "min": 350_000, "max": 899_999},
+}
+
+PRECIOS_CLIMA_CHICO = {
+    "caloventor_2000w": {"label": "CALOVENTOR 2000W", "min": 5_000, "max": 17_999},
+}
+
+PRECIOS_IMPRESORAS_3D = {
+    "impresora_3d": {"label": "IMPRESORA 3D DE MARCA", "min": 80_000, "max": 249_999},
+}
+
+PRECIOS_CONSOLAS = {
+    "ps5": {"label": "CONSOLA PS5", "min": 500_000, "max": 1_499_999},
+    "xbox_series_x": {"label": "CONSOLA XBOX SERIES X", "min": 450_000, "max": 1_299_999},
+    "xbox_series_s": {"label": "CONSOLA XBOX SERIES S", "min": 250_000, "max": 749_999},
+}
+
+PRECIOS_MONITORES = {
+    "mon_300hz": {"label": "MONITOR >=300Hz", "min": 150_000, "max": 399_999},
+    "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
+}
+
+PRECIOS_BICIS = {
+    "bici_r29": {"label": "BICICLETA RODADO 29", "min": 70_000, "max": 199_999},
+    "bici_carbono": {"label": "BICICLETA CUADRO CARBONO", "min": 300_000, "max": 1_299_999},
+}
+
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
 DESCUENTO_MIN_MUEBLES_VALIJAS = 68  # Juegos de mesa/sillas, valijas, equipaje, árboles de pino/navidad
@@ -146,6 +174,12 @@ PREFIJOS_DIRECTOS = (
     "nb_directo",
     "peq_directo",
     "mov_directo",
+    "aire_directo",
+    "clima_directo",
+    "imp3d_directo",
+    "consola_directo",
+    "mon_directo",
+    "bici_directo",
 )
 
 _modelos_enviados_corrida = set()
@@ -319,8 +353,14 @@ def parchear_filtros_electro():
         if MUEBLES_VALIJAS_RE.search(nombre) and info["descuento"] < DESCUENTO_MIN_MUEBLES_VALIJAS:
             return None
 
+        # Freno en barrido general para impresoras 3D > $250.000 (ej. EXO 1.4M)
+        if re.search(r"\bimpresoras?\s*3d\b", nombre) and info["precio"] >= 250_000:
+            return None
+
+        es_caloventor_bueno = bool(re.search(r"\bcaloventor\b", nombre)) and info["precio"] < 18_000
+
         # Lámparas, láminas, cojines, mantas, micrófonos, accesorios de herramienta o Easy <$20k: solo ganga galáctica (>=85% OFF)
-        if DECO_BAZAR_RE.search(nombre) or ("easy" in base_norm and info["precio"] < UMBRAL_TICKET_BAJO):
+        if not es_caloventor_bueno and (DECO_BAZAR_RE.search(nombre) or ("easy" in base_norm and info["precio"] < UMBRAL_TICKET_BAJO)):
             if info["descuento"] < DESCUENTO_GALACTICO_DECO:
                 return None
 
@@ -346,7 +386,7 @@ def parchear_filtros_electro():
         if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and info["precio"] > CUBIERTA_MAX_PRECIO:
             return None
 
-        if info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
+        if not es_caloventor_bueno and info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
             return None
 
         return info
@@ -386,7 +426,7 @@ def clasificar_frio(p):
 
     es_cava = "cava" in nombre
     es_freezer = "freezer" in nombre and "heladera" not in nombre and "top freezer" not in nombre
-    es_frigobar = "frigobar" in nombre or "mini bar" in nombre or "minibar" in nombre
+    es_frigobar = "frigobar" in nombre or "mini bar" in nombre or "minibar" in nombre or "bajo mesada" in nombre
     es_heladera = "heladera" in nombre
     if not es_cava and not es_freezer and not es_frigobar and not es_heladera:
         return None, "no_coincide"
@@ -550,7 +590,7 @@ def clasificar_moviles(p):
         return None, "accesorio"
 
     es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|moto tab)\b", nombre))
-    es_celu = bool(re.search(r"\b(celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|motorola edge|redmi note|poco|camon|tecno|tcl|bgh)\b", nombre))
+    es_celu = bool(re.search(r"\b(celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|motorola edge|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|bgh)\b", nombre))
     if not es_tablet and not es_celu:
         return None, "no_coincide"
 
@@ -599,9 +639,141 @@ def clasificar_moviles(p):
             return "celu_8_256_120hz", "8GB/256GB + 120Hz"
         if tiene_8_256 and tiene_buen_chip:
             return "celu_bueno", "8GB/256GB + Buen Procesador"
+        if tiene_8_256:
+            return "celu_bueno", "8GB/256GB"
         return None, "celu_sin_specs_minimas"
 
     return None, "no_coincide"
+
+
+def clasificar_aires(p):
+    nombre = normalizar(p.get("productName", ""))
+    if not re.search(r"\b(aire\s+acondicionado|split)\b", nombre):
+        return None, "no_coincide"
+    if re.search(
+        r"\b(portatil|ventana|cortina\s+de\s+aire|control\s+remoto|deflector|soporte|mensula|"
+        r"ca[ñn]o|aislante|funda|filtro|placa|motor|turbina|capacitor|gas\s+refrigerante|instalacion)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_no_split"
+
+    texto = texto_completo_producto(p)
+    if "inverter" not in texto:
+        return None, "no_inverter"
+
+    fg = None
+    m_fg = re.search(r"\b(\d{4,5})\s*(?:fg|frigorias)\b", texto)
+    if m_fg:
+        fg = int(m_fg.group(1))
+    else:
+        m_w = re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", texto)
+        if m_w:
+            watts = int(m_w.group(1))
+            if watts >= 4500:
+                fg = round(watts * 0.86)
+
+    if fg is None or fg < 4000 or fg > 12000:
+        return None, "menos_de_4000fg"
+    return "aire_inv_4000", f"{fg} fg | Split Inverter >=4000 fg"
+
+
+def clasificar_clima_chico(p):
+    nombre = normalizar(p.get("productName", ""))
+    if "caloventor" not in nombre:
+        return None, "no_coincide"
+    if re.search(r"\b(repuesto|resistencia|termostato|motor|rejilla|funda)\b", nombre):
+        return None, "accesorio"
+    texto = texto_completo_producto(p)
+    if not re.search(r"\b2000\s*w(?:atts)?\b", texto):
+        return None, "no_2000w"
+    return "caloventor_2000w", "Caloventor 2000W <$18k"
+
+
+def clasificar_impresoras_3d(p):
+    nombre = normalizar(p.get("productName", ""))
+    if not re.search(r"\bimpresoras?\s*3d\b", nombre):
+        return None, "no_coincide"
+    if re.search(
+        r"\b(filamento|pla\b|abs\b|petg|resina|boquilla|nozzle|extrusor|cama\s+caliente|hotend|"
+        r"repuesto|correa|motor|sensor|espatula|lapiz\s*3d|pluma\s*3d|scanner\s*3d|escaner\s*3d|mesa|soporte)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_consumible"
+    texto = texto_completo_producto(p)
+    marca = normalizar(p.get("brand", ""))
+    if not re.search(
+        r"\b(creality|ender|bambu\s*lab|bambulab|anycubic|elegoo|artillery|prusa|flashforge|qidi|sovol|voxelab|hellbot)\b",
+        f"{nombre} {marca} {texto}",
+    ):
+        return None, "sin_marca_reconocida"
+    return "impresora_3d", "Impresora 3D de Marca <$250k"
+
+
+def clasificar_consolas(p):
+    nombre = normalizar(p.get("productName", ""))
+    if re.search(
+        r"\b(joystick|control|mando|dualsense|dualshock|auricular|headset|base|cargador|dock|"
+        r"soporte|funda|carcasa|skin|cable|hdmi|fuente|juego|juegos|cd\b|disco|volante|pedalera|"
+        r"camara|vr2|psvr|portal|lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador)\b",
+        nombre,
+    ):
+        return None, "accesorio_consola"
+
+    if re.search(r"\b(playstation\s*5|play\s*station\s*5|ps5)\b", nombre):
+        if "consola" not in nombre and not re.search(r"\b(slim|pro|digital|standard|estandar|1\s*tb|825\s*gb|2\s*tb)\b", nombre):
+            return None, "no_es_consola_ps5"
+        return "ps5", "Consola PS5 <$1.5M"
+
+    if re.search(r"\bxbox\s+series\s+x\b", nombre):
+        return "xbox_series_x", "Consola Xbox Series X <$1.3M"
+
+    if re.search(r"\bxbox\s+series\s+s\b", nombre):
+        return "xbox_series_s", "Consola Xbox Series S <$750k"
+
+    return None, "no_coincide"
+
+
+def clasificar_monitores(p):
+    nombre = normalizar(p.get("productName", ""))
+    if "monitor" not in nombre:
+        return None, "no_coincide"
+    if re.search(
+        r"\b(brazo|soporte|base|elevador|funda|protector|filtro|luz|barra\s+de\s+luz|cable|adaptador|fuente|bebes?|cardiaco|presion)\b",
+        nombre,
+    ):
+        return None, "accesorio_monitor"
+
+    texto = texto_completo_producto(p)
+    m_hz = re.search(r"\b(300|360|380|400|480|500|540)\s*hz\b", texto)
+    if m_hz:
+        return "mon_300hz", f"Monitor {m_hz.group(1)}Hz <$400k"
+
+    if re.search(r"\b(qhd|wqhd|2k|2560\s*x\s*1440)\b", texto):
+        return "mon_qhd", "Monitor QHD/2K <$300k"
+
+    return None, "monitor_sin_300hz_ni_2k"
+
+
+def clasificar_bicis(p):
+    nombre = normalizar(p.get("productName", ""))
+    if not re.search(r"\b(bicicleta|mountain\s*bike|mtb)\b", nombre):
+        return None, "no_coincide"
+    if re.search(
+        r"\b(fija|spinning|eliptica|sin\s+pedales|pata\s+pata|camicleta|infantil|ni[ñn]o|ni[ñn]a|"
+        r"portabicicleta|porta\s*bicicleta|soporte|casco|inflador|cubierta|camara|cadena|asiento|"
+        r"manubrio|horquilla|pedales|guantes|luces|candado|linga|carama[ñn]ola|funda)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_fija"
+
+    texto = texto_completo_producto(p)
+    if re.search(r"\b(fibra\s+de\s+carbono|cuadro\s+de\s+carbono|cuadro\s+carbono|carbon\s+frame)\b", texto):
+        return "bici_carbono", "Bicicleta Cuadro Carbono <$1.3M"
+
+    if re.search(r"\b(rodado\s*29|r\s*29|r29)\b", texto):
+        return "bici_r29", "Bicicleta Rodado 29 <$200k"
+
+    return None, "otro_rodado_o_material"
 
 
 def mejor_oferta(p):
@@ -618,7 +790,7 @@ def mejor_oferta(p):
                 if mejor is None or precio < mejor["precio"]:
                     cuotas_csi = core.extraer_cuotas_sin_interes(of) if hasattr(core, "extraer_cuotas_sin_interes") else 0
                     p_1pago, pct_1pago = (
-                        core.extraer_precio_un_pago(of, precio)
+                        core.extraer_precio_un_pago(of, precio, p)
                         if hasattr(core, "extraer_precio_un_pago")
                         else (None, 0)
                     )
@@ -737,6 +909,8 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     o = item["oferta"]
                     regla = item["regla"]
                     link = p.get("link", "")
+                    if link and o.get("sku") and "skuId=" not in link:
+                        link = f"{link}?skuId={o['sku']}"
                     nombre_p = p.get("productName", "")
 
                     modelo_key = clave_modelo_dedup(nombre_p)
@@ -906,6 +1080,36 @@ def main():
         activas, vistos, "CELULARES / TABLETS", "📱",
         (("celular", 200), ("smartphone", 150), ("tecno", 50), ("tablet", 150)),
         clasificar_moviles, PRECIOS_MOVILES, "mov_directo", dry_run=args.dry_run, flexible_oferton=True,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "AIRES INVERTER >=4000 FG", "❄️",
+        (("aire acondicionado inverter", 200), ("split inverter", 150)),
+        clasificar_aires, PRECIOS_AIRES, "aire_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "CLIMA CHICO (CALOVENTOR 2000W)", "🔥",
+        (("caloventor", 120),),
+        clasificar_clima_chico, PRECIOS_CLIMA_CHICO, "clima_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "IMPRESORAS 3D", "🖨️",
+        (("impresora 3d", 100),),
+        clasificar_impresoras_3d, PRECIOS_IMPRESORAS_3D, "imp3d_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "CONSOLAS (PS5 / XBOX SERIES)", "🎮",
+        (("playstation 5", 100), ("ps5", 100), ("xbox series", 100)),
+        clasificar_consolas, PRECIOS_CONSOLAS, "consola_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "MONITORES GAMER (>=300Hz / QHD)", "🖥️",
+        (("monitor 300hz", 100), ("monitor 360hz", 100), ("monitor qhd", 100), ("monitor 2k", 100)),
+        clasificar_monitores, PRECIOS_MONITORES, "mon_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "BICICLETAS (R29 / CARBONO)", "🚲",
+        (("bicicleta rodado 29", 150), ("bicicleta carbono", 100), ("mountain bike", 100)),
+        clasificar_bicis, PRECIOS_BICIS, "bici_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
 
     if args.dry_run:
