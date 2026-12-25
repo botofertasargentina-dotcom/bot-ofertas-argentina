@@ -315,7 +315,7 @@ def ya_enviado_en_directo(link, precio):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar en core: basura, muebles/valijas <68%, deco/bazar sin ganga galáctica (>=85%), envío internacional, sellers externos sin ganga real (>=78%), heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <75%, y duplicados del barrido directo."""
+    """Descarta antes de comparar en core: basura, muebles/valijas <68%, deco/bazar sin ganga galáctica (>=85%), envío internacional, sellers externos sin ganga real (>=78%), heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <75%, impresoras 3D >=250k y duplicados del barrido directo."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -363,8 +363,8 @@ def parchear_filtros_electro():
         if MUEBLES_VALIJAS_RE.search(nombre) and info["descuento"] < DESCUENTO_MIN_MUEBLES_VALIJAS:
             return None
 
-        # Freno en barrido general para impresoras 3D > $250.000 (ej. EXO 1.4M)
-        if re.search(r"\bimpresoras?\s*3d\b", nombre) and info["precio"] >= 250_000:
+        # Freno en barrido general para impresoras 3D >= $250.000 (cubre "Impresora EXO Smart 3D")
+        if re.search(r"\bimpresoras?\b.{0,25}\b3d\b", nombre) and info["precio"] >= 250_000:
             return None
 
         es_caloventor_bueno = bool(re.search(r"\bcaloventor\b", nombre)) and info["precio"] < 18_000
@@ -644,6 +644,9 @@ def clasificar_moviles(p):
             return "tablet_90hz", "Tablet 90Hz <=$300k"
         return None, "tablet_sin_hz_o_ram"
 
+    if es_celu and "camon 30s pro" in nombre:
+        return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"
+
     if es_celu:
         if tiene_8_256 and tiene_120hz:
             return "celu_8_256_120hz", "8GB/256GB + 120Hz"
@@ -672,11 +675,12 @@ def clasificar_aires(p):
         return None, "no_inverter"
 
     fg = None
-    m_fg = re.search(r"\b(\d{4,5})\s*(?:fg|frigorias)\b", texto)
+    # Primero en el título (soporta "3182 F", "3200 fg", "3200 frigorias")
+    m_fg = re.search(r"\b(\d{4,5})\s*(?:fg|frigorias|f)\b", nombre) or re.search(r"\b(\d{4,5})\s*(?:fg|frigorias)\b", texto)
     if m_fg:
         fg = int(m_fg.group(1))
     else:
-        m_w = re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", texto)
+        m_w = re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", nombre) or re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", texto)
         if m_w:
             watts = int(m_w.group(1))
             if watts >= 2500:
@@ -705,11 +709,12 @@ def clasificar_clima_chico(p):
 
 def clasificar_impresoras_3d(p):
     nombre = normalizar(p.get("productName", ""))
-    if not re.search(r"\bimpresoras?\s*3d\b", nombre):
+    if not re.search(r"\bimpresoras?\b.{0,20}\b3d\b", nombre):
         return None, "no_coincide"
     if re.search(
         r"\b(filamento|pla\b|abs\b|petg|resina|boquilla|nozzle|extrusor|cama\s+caliente|hotend|"
-        r"repuesto|correa|motor|sensor|espatula|lapiz\s*3d|pluma\s*3d|scanner\s*3d|escaner\s*3d|mesa|soporte)\b",
+        r"repuesto|correa|motor|sensor|espatula|lapiz\s*3d|pluma\s*3d|scanner\s*3d|escaner\s*3d|"
+        r"mesa|soporte|wifi\s*box|smart\s*box|\bbox\b|para\s+impresoras?|modulo|kit|accesorio)\b",
         nombre,
     ):
         return None, "accesorio_o_consumible"
@@ -726,16 +731,17 @@ def clasificar_impresoras_3d(p):
 def clasificar_consolas(p):
     nombre = normalizar(p.get("productName", ""))
     if re.search(
-        r"\b(joystick|control|mando|dualsense|dualshock|auricular|headset|base|cargador|dock|"
-        r"soporte|funda|carcasa|skin|cable|hdmi|fuente|juego|juegos|cd\b|disco|volante|pedalera|"
-        r"camara|vr2|psvr|portal|lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador|"
-        r"reparacion|upgrade|servicio|mantenimiento|tecnico|afectada|stick|fight|arcade|ssd)\b",
+        r"\b(joystick|control|mando|dualsense|dualshock|razer|raiju|esports|hori|nacon|logitech|scuf|"
+        r"inalambrico|wireless|auricular|headset|base|cargador|dock|soporte|funda|carcasa|skin|"
+        r"cable|hdmi|fuente|juego|juegos|cd\b|disco|volante|pedalera|camara|vr2|psvr|portal|"
+        r"lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador|reparacion|upgrade|servicio|"
+        r"mantenimiento|tecnico|afectada|stick|fight|arcade|ssd)\b",
         nombre,
     ):
         return None, "accesorio_o_servicio_consola"
 
     if re.search(r"\b(playstation\s*5|play\s*station\s*5|ps5)\b", nombre):
-        if "consola" not in nombre and not re.search(r"\b(slim|pro|digital|standard|estandar|1\s*tb|825\s*gb|2\s*tb)\b", nombre):
+        if "consola" not in nombre and "sony" not in nombre and not re.search(r"\b(slim|digital|standard|estandar|1\s*tb|825\s*gb|2\s*tb)\b", nombre):
             return None, "no_es_consola_ps5"
         return "ps5", "Consola PS5 <$1.5M"
 
@@ -1093,7 +1099,7 @@ def main():
     )
     alertas += escanear_categoria_directa(
         activas, vistos, "CELULARES / TABLETS", "📱",
-        (("celular", 200), ("smartphone", 150), ("tecno", 50), ("tablet", 150)),
+        (("celular", 200), ("smartphone", 150), ("tecno", 150), ("tablet", 150)),
         clasificar_moviles, PRECIOS_MOVILES, "mov_directo", dry_run=args.dry_run, flexible_oferton=True,
     )
     alertas += escanear_categoria_directa(
