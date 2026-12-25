@@ -45,7 +45,7 @@ NUEVOS_TOPES = {
     "rx 7600": 600_000,
     "rx 9070 xt": 1_500_000,
     "rtx 4060": 900_000,
-    "rtx 5070 ti": 900_000,
+    "rtx 5070 ti": 2_200_000,
     "gabinete mesh": 39_999,
     "mouse 3395se": 35_000,
     "mouse 3395": 50_000,
@@ -63,6 +63,8 @@ QUERIES_AGREGAR = [
     ("watercooler", 70_000, "Watercooler <= $70k"),
     ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
     ("teclado he", 45_000, "Teclado HE <= $45k"),
+    ("monitor 300hz", 399_999, "Monitor >=300Hz < $400k"),
+    ("monitor 360hz", 399_999, "Monitor >=360Hz < $400k"),
 ]
 
 
@@ -149,6 +151,12 @@ def parchear_filtro_hg():
                 "watercool", "water cool", "liquid", "liquida", "líquida",
                 "refrigeracion liquida", "refrigeración líquida", "aio"
             ))
+
+        if q_low.startswith("monitor ") and "hz" in q_low:
+            if "monitor" not in t_norm:
+                return False
+            m_hz = re.search(r"\b(\d{3})\s*hz\b", t_norm)
+            return bool(m_hz and int(m_hz.group(1)) >= 300)
 
         # GPUs con soporte para sufijos pegados (5070ti, 9070xt, etc.) y límites de palabra
         if "rtx" in q_low or "rx " in q_low:
