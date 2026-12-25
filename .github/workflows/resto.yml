@@ -2,7 +2,7 @@ name: Scanner Resto (Deportes / Perfumería / Juguetería)
 
 on:
   schedule:
-    - cron: '25,55 * * * *'
+    - cron: '20 */3 * * *'
   workflow_dispatch:
     inputs:
       reset:
