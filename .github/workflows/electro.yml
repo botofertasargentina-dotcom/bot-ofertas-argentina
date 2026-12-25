@@ -71,5 +71,7 @@ jobs:
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza vistos e historial Electro"
-          git pull --rebase origin main -X ours || true
-          git push origin main
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && break
+            sleep 5
+          done
