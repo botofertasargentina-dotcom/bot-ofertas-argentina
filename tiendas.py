@@ -348,6 +348,10 @@ def formatear_para_x(mensaje_html: str) -> str:
                 pass
             break
 
+    # Limpiar parámetros utm_ de HardGamers (o cualquier otra tienda)
+    if link_final and "utm_" in link_final:
+        link_final = re.sub(r"[?&]utm_[^&]+", "", link_final).rstrip("?&")
+
     cuerpo = "\n".join(lineas_limpias)
     sufijo_link = f"\n\n👉 {link_final}" if link_final else ""
 
