@@ -2,7 +2,7 @@ name: Bot Ofertas Argentina
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '50 */3 * * *'
   workflow_dispatch:
 
 permissions:
