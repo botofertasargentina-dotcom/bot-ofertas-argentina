@@ -269,7 +269,7 @@ def formatear_para_x(mensaje_html: str) -> str:
             continue
 
         # 1. Encabezado de tiendas_electro.py: "🧊 NO FROST INVERTER >=300L (MARCA TOP) (Carrefour)" -> "🔥 Oferta en Carrefour"
-        if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱)\s+", ls):
+        if re.match(r"^(?:🧊|🧺|📺|💻|🍳|📱|❄️|🔥|🖨️|🎮|🖥️|🚲)\s+", ls):
             m_tienda = re.search(r"\(([^()]+)\)\s*$", ls)
             if m_tienda:
                 ls = f"🔥 Oferta en {m_tienda.group(1).strip()}"
@@ -1492,7 +1492,7 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=
             return True
     if "tablet" in t and any(r in t for r in ("2gb", "3gb", "4gb")) and precio > 165_000:
         return True
-    if "bicicleta" in t and not any(w in t for w in ("hidraulico", "hidráulico", "electrica", "eléctrica")):
+    if "bicicleta" in t and not any(w in t for w in ("hidraulico", "hidráulico", "electrica", "eléctrica", "carbono")):
         if precio > 300_000:
             return True
     if any(w in t for w in ("celu", "celular", "smartphone", "motorola", "samsung", "xiaomi", "redmi", "tecno", "infinix", "tcl", "zte")):
@@ -1501,7 +1501,7 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=
                 "128gb" in t or "6gb" in t or "4gb" in t
                 or re.search(r"\b(?:30s|40s|50s|lite|a0\d|a1\d|a2\d|g0\d|g1\d|g2\d|e1\d|e2\d)\b", t)
             )
-            if es_recortado and precio > 260_000:
+            if es_recortado and precio > 300_000:
                 return True
     if "router" in t and any(w in t for w in ("ax1500", "ax1800")) and precio > 45_000:
         return True
