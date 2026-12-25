@@ -82,6 +82,7 @@ PRECIOS_MOVILES = {
 UMBRAL_TICKET_BAJO = 20_000
 DESCUENTO_MIN_BARATO = 70
 DESCUENTO_GALACTICO_DECO = 85  # Lámparas, láminas, cojines, mantas, bazar barato o Easy <$20k
+DESCUENTO_MIN_SELLER_EXTERNO = 78  # Sellers externos de marketplace (LCS IMPORT, Que Paquete, MJ Maderas, etc.)
 CUBIERTA_MAX_PRECIO = 100_000
 INFLADOR_MAX_PRECIO = 30_000
 DESCUENTO_MIN_COPPEL_NO_CALZADO = 70
@@ -100,14 +101,18 @@ BASURA_GENERAL_RE = re.compile(
     r"moldes?|silicona|muebles?|repisas?|porta\s*microondas|botelleros?|nichos?|"
     r"papel\s+parchment|rollo\s+de\s+cocina|bolsas?\s+para\s+freezer|mesada|gabinete|"
     r"bateria\s+de\s+cocina|juego\s+de\s+ollas|sartenes?|cacerolas?|juguete|arrastre|"
-    r"plato\s+microondas|plato\s+giratorio)\b",
+    r"plato\s+microondas|plato\s+giratorio|"
+    r"malla\s+metalica|malla\s+iman|malla\s+silicona|correa\s+para|malla\s+para|"
+    r"corbatero|capturadora|cama\s+perro|cama\s+gato|cucha|rascador|mascotas?|"
+    r"hamaca|balancin|montessori|pikler|waldorf|pelotero|tobogan|trampolin|cama\s+elastica)\b",
     re.IGNORECASE,
 )
 
 DECO_BAZAR_RE = re.compile(
     r"\b(lamparas?|velador|plafon|aplique|laminas?|cuadros?|poster|cojin|cojines|"
     r"almohada|almohadon|mantas?|frazada|alfombra|cortina|florero|maceta|adorno|"
-    r"espejo\s+deco|portarretrato|camino\s+de\s+mesa|individual|punta\s+hexagonal|mecha|broca)\b",
+    r"espejo\s+deco|portarretrato|camino\s+de\s+mesa|individual|punta\s+hexagonal|mecha|broca|"
+    r"microfono|tripode|aro\s+de\s+luz)\b",
     re.IGNORECASE,
 )
 
@@ -243,7 +248,7 @@ def solo_envio_internacional(producto):
 
 
 def parchear_filtros_electro():
-    """Descarta antes de comparar en core: basura, deco/bazar sin ganga galáctica (>=85%), envío internacional, heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <75%."""
+    """Descarta antes de comparar en core: basura, deco/bazar sin ganga galáctica (>=85%), envío internacional, sellers externos sin ganga real (>=78%), heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <75%."""
     original = getattr(core, "extraer_candidatos_oferta", None)
     if original is None:
         print("⚠️ core.extraer_candidatos_oferta no existe: filtros previos INACTIVOS", flush=True)
@@ -265,9 +270,17 @@ def parchear_filtros_electro():
         if "internacional" in vendedor:
             return None
 
+        # Sellers externos de marketplace (seller_id != "1"): suelen inflar lista un 60%, exigir >= 78% OFF
+        seller_id = str(info.get("sellerId") or info.get("seller_id") or "")
+        es_seller_externo = (seller_id and seller_id != "1") or (
+            vendedor and vendedor not in ("1", "on city", "fravega", "megatone", "naldo", "musimundo", "cetrogar", "casa del audio", "hendel", "coppel", "easy", "carrefour", "coto", "jumbo", "disco", "vea", "changomas")
+        )
+        if es_seller_externo and info["descuento"] < DESCUENTO_MIN_SELLER_EXTERNO:
+            return None
+
         base_norm = normalizar(base_url)
 
-        # Lámparas, láminas, cojines, mantas, accesorios de herramienta o Easy <$20k: solo ganga galáctica (>=85% OFF)
+        # Lámparas, láminas, cojines, mantas, micrófonos, accesorios de herramienta o Easy <$20k: solo ganga galáctica (>=85% OFF)
         if DECO_BAZAR_RE.search(nombre) or ("easy" in base_norm and info["precio"] < UMBRAL_TICKET_BAJO):
             if info["descuento"] < DESCUENTO_GALACTICO_DECO:
                 return None
@@ -494,7 +507,7 @@ def clasificar_pequenos(p):
 
 def clasificar_moviles(p):
     nombre = normalizar(p.get("productName", ""))
-    if BASURA_GENERAL_RE.search(nombre) or re.search(r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte)\b", nombre):
+    if BASURA_GENERAL_RE.search(nombre) or re.search(r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|malla|correa)\b", nombre):
         return None, "accesorio"
 
     es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|moto tab)\b", nombre))
