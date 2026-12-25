@@ -2067,7 +2067,9 @@ def extraer_precio_un_pago(oferta, precio_base, producto=None):
 
     if mejor_1pago is not None:
         pct = round(((precio_base - mejor_1pago) / precio_base) * 100)
-        return mejor_1pago, pct
+        if 3 <= pct <= 30:
+            return mejor_1pago, pct
+        return None, 0
 
     bloques = [
         oferta.get("DiscountHighLight") or [],
@@ -2081,14 +2083,19 @@ def extraer_precio_un_pago(oferta, precio_base, producto=None):
             producto.get("productClusters") or {},
         ])
 
+    # Solo acepta si el porcentaje está PEGADO (<=30 chars) a "1 pago / transferencia / contado / débito / off extra"
+    patrones_1pago = (
+        r"(\d{1,2})\s*%\s*(?:off|desc|descuento|dto)?[^0-9]{0,25}(?:1\s*pago|un\s*pago|1\s*cuota|transferencia|contado|d[eé]bito|off\s*extra)",
+        r"(?:1\s*pago|un\s*pago|1\s*cuota|transferencia|contado|d[eé]bito|off\s*extra)[^0-9]{0,25}(\d{1,2})\s*%",
+    )
+
     mejor_pct = 0
     for bloque in bloques:
         texto = json.dumps(bloque, ensure_ascii=False).lower()
-        if any(k in texto for k in ("1 pago", "un pago", "1 cuota", "transferencia", "contado", "debito", "débito", "off extra")):
-            # Busca "XX% ... 1 pago" o "1 pago ... XX%"
-            for m in re.finditer(r"(\d{1,2})\s*%", texto):
+        for pat in patrones_1pago:
+            for m in re.finditer(pat, texto):
                 pct = int(m.group(1))
-                if 3 <= pct <= 45 and pct > mejor_pct:
+                if 3 <= pct <= 30 and pct > mejor_pct:
                     mejor_pct = pct
 
     if mejor_pct >= 3:
