@@ -139,7 +139,17 @@ HEADERS = {
     "Accept": "application/json",
 }
 
+PREFIJOS_DIRECTOS = (
+    "frio_directo",
+    "ls_directo",
+    "tv_directo",
+    "nb_directo",
+    "peq_directo",
+    "mov_directo",
+)
+
 _modelos_enviados_corrida = set()
+_vistos_directos_ref = {}
 
 
 def pesos(x):
@@ -255,6 +265,17 @@ def solo_envio_internacional(producto):
     return hay_inter and not hay_local
 
 
+def ya_enviado_en_directo(link, precio):
+    """Evita que el barrido general repita un producto ya guardado en vistos_electro.json por los barridos directos."""
+    if not link or not _vistos_directos_ref:
+        return False
+    for pref in PREFIJOS_DIRECTOS:
+        previo = _vistos_directos_ref.get(f"{pref}::{link}")
+        if isinstance(previo, dict) and precio > previo.get("precio", 0) * 0.97:
+            return True
+    return False
+
+
 def parchear_filtros_electro():
     """Descarta antes de comparar en core: basura, muebles/valijas <68%, deco/bazar sin ganga galáctica (>=85%), envío internacional, sellers externos sin ganga real (>=78%), heladeras no-top >900k, infladores >30k, Coppel <70% (salvo calzado), Liliana <75%, y duplicados del barrido directo."""
     original = getattr(core, "extraer_candidatos_oferta", None)
@@ -276,6 +297,8 @@ def parchear_filtros_electro():
 
         # Evita repetir en el barrido general lo que ya mandó el barrido directo (ej. Lavasecarropas Hisense/Kanjihome)
         if (clave_modelo_dedup(nombre), int(info["precio"])) in _modelos_enviados_corrida:
+            return None
+        if ya_enviado_en_directo(producto.get("link") or "", info["precio"]):
             return None
 
         vendedor = normalizar(info.get("vendedor") or info.get("seller") or info.get("sellerName") or "")
@@ -826,6 +849,7 @@ def escanear_grupo(tiendas, segundos, c_exec, vistos, historial, turnos, resulta
 
 
 def main():
+    global _vistos_directos_ref
     parser = argparse.ArgumentParser(description="Scanner VTEX - Electro / Supermercados")
     parser.add_argument("--reset", action="store_true", help="Borra vistos e historial de Electro")
     parser.add_argument("--dry-run", action="store_true", help="Simula barridos directos sin enviar Telegram ni guardar archivos")
@@ -842,6 +866,7 @@ def main():
     print(f"⚡ Electro Scanner: {len(retail)} retail + {len(resto)} resto", flush=True)
 
     vistos = core.limpiar_vistos_expirados(core.cargar_json(core.ARCHIVO_VISTOS, {}))
+    _vistos_directos_ref = vistos
     historial = core.limpiar_historial_viejo(core.cargar_json(core.ARCHIVO_HISTORIAL, {}))
     turnos = core.cargar_json(core.ARCHIVO_TURNOS, {})
 
