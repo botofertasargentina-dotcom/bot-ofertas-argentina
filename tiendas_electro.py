@@ -5,6 +5,7 @@ import os
 import re
 import time
 import unicodedata
+import urllib.parse
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -62,7 +63,7 @@ PRECIOS_NOTEBOOKS = {
 
 # Lavasecarropas >8kg
 PRECIOS_LAVASECA = {
-    "lavaseca": {"label": "LAVASECARROPAS >8KG", "min": 350_000, "max": 950_000},
+    "lavaseca": {"label": "LAVASECARROPAS >8KG", "min": 350_000, "max": 900_000},
 }
 
 # Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
@@ -79,8 +80,11 @@ PRECIOS_MOVILES = {
     "tablet_90hz": {"label": "TABLET 90Hz", "min": 100_000, "max": 300_000},
 }
 
+# Aires Split Inverter (3 escalones alineados con tiendas.py)
 PRECIOS_AIRES = {
-    "aire_inv_4000": {"label": "AIRE INVERTER >=4000 FG", "min": 350_000, "max": 899_999},
+    "aire_inv_3000": {"label": "AIRE INVERTER HASTA 3000 FG", "min": 250_000, "max": 680_000},
+    "aire_inv_3500": {"label": "AIRE INVERTER HASTA 3500 FG", "min": 280_000, "max": 750_000},
+    "aire_inv_4000": {"label": "AIRE INVERTER >=4000 FG", "min": 350_000, "max": 900_000},
 }
 
 PRECIOS_CLIMA_CHICO = {
@@ -93,8 +97,8 @@ PRECIOS_IMPRESORAS_3D = {
 
 PRECIOS_CONSOLAS = {
     "ps5": {"label": "CONSOLA PS5", "min": 500_000, "max": 1_499_999},
-    "xbox_series_x": {"label": "CONSOLA XBOX SERIES X", "min": 450_000, "max": 1_299_999},
-    "xbox_series_s": {"label": "CONSOLA XBOX SERIES S", "min": 250_000, "max": 749_999},
+    "xbox_series_x": {"label": "CONSOLA XBOX SERIES X", "min": 450_000, "max": 1_500_000},
+    "xbox_series_s": {"label": "CONSOLA XBOX SERIES S", "min": 250_000, "max": 850_000},
 }
 
 PRECIOS_MONITORES = {
@@ -342,7 +346,13 @@ def parchear_filtros_electro():
         # Sellers externos de marketplace (seller_id != "1"): suelen inflar lista un 60%, exigir >= 78% OFF
         seller_id = str(info.get("sellerId") or info.get("seller_id") or "")
         es_seller_externo = (seller_id and seller_id != "1") or (
-            vendedor and vendedor not in ("1", "on city", "fravega", "megatone", "naldo", "musimundo", "cetrogar", "casa del audio", "hendel", "coppel", "easy", "carrefour", "coto", "jumbo", "disco", "vea", "changomas")
+            vendedor and vendedor not in (
+                "1", "on city", "fravega", "megatone", "naldo", "musimundo",
+                "cetrogar", "casa del audio", "hendel", "coppel", "easy",
+                "carrefour", "coto", "jumbo", "disco", "vea", "changomas",
+                "authogar", "saturno hogar", "gafa", "smartlife", "exo",
+                "tramontina", "volf", "comodin", "puppis",
+            )
         )
         if es_seller_externo and info["descuento"] < DESCUENTO_MIN_SELLER_EXTERNO:
             return None
@@ -669,11 +679,15 @@ def clasificar_aires(p):
         m_w = re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", texto)
         if m_w:
             watts = int(m_w.group(1))
-            if watts >= 4500:
+            if watts >= 2500:
                 fg = round(watts * 0.86)
 
-    if fg is None or fg < 4000 or fg > 12000:
-        return None, "menos_de_4000fg"
+    if fg is None or fg < 2000 or fg > 12000:
+        return None, "fg_no_detectadas"
+    if fg <= 3000:
+        return "aire_inv_3000", f"{fg} fg | Split Inverter <=3000 fg"
+    if fg <= 3500:
+        return "aire_inv_3500", f"{fg} fg | Split Inverter <=3500 fg"
     return "aire_inv_4000", f"{fg} fg | Split Inverter >=4000 fg"
 
 
@@ -714,10 +728,11 @@ def clasificar_consolas(p):
     if re.search(
         r"\b(joystick|control|mando|dualsense|dualshock|auricular|headset|base|cargador|dock|"
         r"soporte|funda|carcasa|skin|cable|hdmi|fuente|juego|juegos|cd\b|disco|volante|pedalera|"
-        r"camara|vr2|psvr|portal|lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador)\b",
+        r"camara|vr2|psvr|portal|lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador|"
+        r"reparacion|upgrade|servicio|mantenimiento|tecnico|afectada|stick|fight|arcade|ssd)\b",
         nombre,
     ):
-        return None, "accesorio_consola"
+        return None, "accesorio_o_servicio_consola"
 
     if re.search(r"\b(playstation\s*5|play\s*station\s*5|ps5)\b", nombre):
         if "consola" not in nombre and not re.search(r"\b(slim|pro|digital|standard|estandar|1\s*tb|825\s*gb|2\s*tb)\b", nombre):
@@ -725,10 +740,10 @@ def clasificar_consolas(p):
         return "ps5", "Consola PS5 <$1.5M"
 
     if re.search(r"\bxbox\s+series\s+x\b", nombre):
-        return "xbox_series_x", "Consola Xbox Series X <$1.3M"
+        return "xbox_series_x", "Consola Xbox Series X <$1.5M"
 
     if re.search(r"\bxbox\s+series\s+s\b", nombre):
-        return "xbox_series_s", "Consola Xbox Series S <$750k"
+        return "xbox_series_s", "Consola Xbox Series S <$850k"
 
     return None, "no_coincide"
 
@@ -809,16 +824,16 @@ def mejor_oferta(p):
 
 def traer_busquedas(tienda, busquedas):
     base = tienda["url"].rstrip("/")
-    url = f"{base}/api/catalog_system/pub/products/search"
     productos, estado = [], []
     vistos_ids = set()
 
     with requests.Session() as s:
         for termino, tope in busquedas:
+            termino_enc = urllib.parse.quote(termino, safe="")
             for desde in range(0, tope, 50):
-                params = {"ft": termino, "_from": desde, "_to": desde + 49}
+                url = f"{base}/api/catalog_system/pub/products/search?ft={termino_enc}&_from={desde}&_to={desde + 49}"
                 try:
-                    r = s.get(url, params=params, headers=HEADERS, timeout=10)
+                    r = s.get(url, headers=HEADERS, timeout=10)
                     data = r.json() if r.status_code in (200, 206) else None
                 except (requests.RequestException, ValueError) as e:
                     estado.append(f"{termino}:{type(e).__name__}")
@@ -1082,7 +1097,7 @@ def main():
         clasificar_moviles, PRECIOS_MOVILES, "mov_directo", dry_run=args.dry_run, flexible_oferton=True,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "AIRES INVERTER >=4000 FG", "❄️",
+        activas, vistos, "AIRES INVERTER (ESCALONADOS)", "❄️",
         (("aire acondicionado inverter", 200), ("split inverter", 150)),
         clasificar_aires, PRECIOS_AIRES, "aire_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
