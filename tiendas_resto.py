@@ -10,15 +10,19 @@ core.ARCHIVO_HISTORIAL = "historial_resto.json"
 core.ARCHIVO_TURNOS = "turnos_resto.json"
 core.MINUTOS_MAXIMOS = 16
 
+TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
+
 # ── Config cazador de gangas Resto ────────────────────────────────────────────
 PRECIO_MAX_ZAPA_NIKE = 65_000
 PRECIO_MAX_ZAPA_TOP = 50_000
 PRECIO_MAX_ZAPA_RESTO = 30_000
 PRECIO_MAX_ZAPA_TOPPER = 25_000
 
-DESC_MIN_ZAPA_TOP = 60     # adidas, nike, puma, under armour, vans, salomon
-DESC_MIN_ZAPA_RESTO = 60   # asics, new balance, reebok, mizuno, saucony, fila, etc. (sin tope de $)
+DESC_MIN_ZAPA_TOP = 60          # adidas, nike, puma, under armour, vans, salomon
+DESC_MIN_ZAPA_RESTO = 60        # asics, new balance, reebok, mizuno, saucony, fila, etc.
 DESC_MIN_ZAPA_TOPPER = 65
+DESC_MIN_MARCA_COMUN = 75       # marcas genéricas de zapatería (Claris, etc.)
+DESC_MIN_SANDALIA_ZUECO = 80    # zuecos, ojotas, sandalias, pantuflas
 DESC_MIN_BOTIN = 65
 DESC_MIN_ACCESORIO = 80
 DESC_MIN_KIDS = 75
@@ -30,6 +34,11 @@ EXCLUSIONES_SIEMPRE = (
 ACCESORIOS_RUIDO = (
     "gorra", "visera", "piluso", "medias ", "soquete", "muñequera",
     "vincha", "cordon", "cordones", "plantilla", "llavero", "botella",
+)
+
+SANDALIA_ZUECO_RUIDO = (
+    "zueco", "zuecos", "ojota", "ojotas", "chancleta", "sandalia",
+    "pantufla", "chinela", "slide", "mula", "alpargata",
 )
 
 NO_ES_ZAPATILLA = (
@@ -50,12 +59,13 @@ MARCAS_TOP_DEPORTE = (
     "adidas", "nike", "puma", "under armour", "vans", "salomon",
 )
 
-# Sin Topper (tiene su propio límite de $25k / 65% OFF)
 MARCAS_RESTO_DEPORTE = (
     "asics", "reebok", "new balance", "fila", "converse",
     "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro",
     "diadora", "jordan", "skechers", "dc shoes", "lotto",
 )
+
+TODAS_MARCAS_DEPORTE = MARCAS_TOP_DEPORTE + MARCAS_RESTO_DEPORTE + ("topper",)
 
 _dedup_lock = threading.Lock()
 _enviados_resto = set()
@@ -85,7 +95,7 @@ def _extraer_titulo_y_precio(txt: str):
             not titulo
             and "$" not in l
             and "http" not in l
-            and not l.lower().startswith(("talles", "📂"))
+            and not l.lower().startswith(("talles", "📂", "📏"))
             and len(l) >= 6
         ):
             titulo = l
@@ -135,13 +145,22 @@ def _pasa_filtros_resto(txt: str):
     if any(p in tit_norm for p in ACCESORIOS_RUIDO) and desc and desc < DESC_MIN_ACCESORIO:
         return False, f"accesorio_desc_bajo({desc}%)"
 
-    # 3) Botines (no botinetas): recién a partir de 65%
+    # 3) Zuecos, ojotas, sandalias, pantuflas: exigir >= 80% OFF
+    if any(p in tit_norm for p in SANDALIA_ZUECO_RUIDO) and desc and desc < DESC_MIN_SANDALIA_ZUECO:
+        return False, f"zueco_sandalia_desc_bajo({desc}%)"
+
+    # 4) Botines (no botinetas): recién a partir de 65%
     if ("botin" in tit_norm or "botín" in tit_norm) and "botineta" not in tit_norm and desc and desc < DESC_MIN_BOTIN:
         return False, f"botin_desc_bajo({desc}%)"
 
-    # 4) Si es explícitamente infantil, exigir descuento mucho más alto
+    # 5) Si es explícitamente infantil, exigir descuento mucho más alto
     if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
         return False, f"kids_desc_bajo({desc}%)"
+
+    # 6) Si es tienda de deportes/calzado y NO es marca deportiva conocida (ej: Claris, genéricas), exigir >=75% OFF
+    if "deportes" in t_norm and not _tiene_marca(tit_norm, TODAS_MARCAS_DEPORTE):
+        if desc and desc < DESC_MIN_MARCA_COMUN:
+            return False, f"marca_comun_desc_bajo({desc}%)"
 
     return True, "ok"
 
@@ -283,10 +302,14 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 if not motivo_ok:
                     continue
 
-                clave_visto = f"deporte_directo:{link}"
-                if clave_visto in vistos:
+                # Formato compatible con core.limpiar_vistos_expirados (dict con "exp" y "precio")
+                clave_visto = f"deporte_directo::{link}"
+                previo = vistos.get(clave_visto)
+                if isinstance(previo, dict):
+                    if previo.get("exp", 0) > time.time() and price > previo.get("precio", 0) * 0.95:
+                        continue
+                elif isinstance(previo, (int, float)) and (time.time() - previo) < TTL_RESTO:
                     continue
-                vistos[clave_visto] = time.time()
 
                 lista_txt = f" (lista ${list_price:,.0f})".replace(",", ".") if list_price > price else ""
                 precio_txt = f"${price:,.0f}".replace(",", ".")
@@ -300,6 +323,7 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 try:
                     ok = core.enviar_telegram_seguro(msg, img) if img else core.enviar_telegram_seguro(msg)
                     if ok:
+                        vistos[clave_visto] = {"exp": time.time() + TTL_RESTO, "precio": price}
                         env_t += 1
                         enviadas += 1
                         print(f"   👟 ENVIADA [{motivo_ok}] ({nom}): {nombre_prod[:50]} | {precio_txt}{lista_txt}", flush=True)
