@@ -291,3 +291,173 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-26 07:20:14,TRAMONTINA_63962060,Tramontina,electro,Cuchillo para postre Tramontina Pacific de Acero Inoxidable 12 pzas,41209,19999,1,caro_vs_1comp
 2026-12-26 07:20:18,TRAMONTINA_63906180,Tramontina,electro,Cuchillo para asado Tramontina Laguna de Acero Inoxidable 12 pzas,37499,19999,2,caro_vs_min
 2026-12-26 07:20:23,TRAMONTINA_63940067,Tramontina,electro,Cuchillo para postre Tramontina Athenas de Acero Inoxidable 12 pzas,37039,19999,2,caro_vs_min
+2026-12-26 07:41:51,BONAFIDE_146,Bonafide,bebidas_cafe,Caja Standard 2 Caja Standard,33600,0,0,sin_comparable
+2026-12-26 07:41:51,PIÑATA_129,Piñata,bazar,Poncho Cambiador Fucsia,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:51,BONAFIDE_69,Bonafide,bebidas_cafe,Capsulas Colombia compatibles Nespresso x 10 unidades,8300,0,1,BUG_requiere_2comp
+2026-12-26 07:41:51,BONAFIDE_145,Bonafide,bebidas_cafe,Caja Premium 2 Caja Premium,43200,0,0,sin_comparable
+2026-12-26 07:41:51,PIÑATA_1382,Piñata,bazar,Juego de Sábanas de 1 1/2 Plaza Stitch feel Good,42990,0,0,sin_comparable
+2026-12-26 07:41:52,PIÑATA_1373,Piñata,bazar,Juego de Sábanas 2 plazas Hello Kitty,66700,0,0,sin_comparable
+2026-12-26 07:41:52,NATURALLIFE_3179,Natural Life,varios,Pouch Pro Plan Gato Adulto Salmon x 85 Grs,3736,0,1,BUG_requiere_2comp
+2026-12-26 07:41:52,BONAFIDE_70,Bonafide,bebidas_cafe,Capsulas Seleccion compatibles Nespresso x 10 unidades,8300,0,1,BUG_requiere_2comp
+2026-12-26 07:41:52,BONAFIDE_71,Bonafide,bebidas_cafe,Capsulas Espresso compatibles Nespresso x 10 unidades,8300,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_31683,XL Extra Large,accesorios,BONNIE BANDOLERA NEGRO,65000,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_31489,XL Extra Large,accesorios,MALEN BANDOLERA NEGRO,69000,0,0,sin_comparable
+2026-12-26 07:41:52,BONAFIDE_64,Bonafide,bebidas_cafe,Capsulas Lungo compatibles Dolce Gusto x 10 unidades,9500,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_30836,XL Extra Large,accesorios,DORIN OJOTA,75000,0,0,sin_comparable
+2026-12-26 07:41:52,PIÑATA_1318,Piñata,bazar,Alfombra de baño Mickey & Minnie - IN LOVE,10600,10600,3,caro_vs_min
+2026-12-26 07:41:52,XLEXTRALARGE_31682,XL Extra Large,accesorios,BONNIE TOTE NEGRO,70000,0,0,sin_comparable
+2026-12-26 07:41:52,SCANDINAVIAN_5943,Scandinavian,outdoor,Sandalias Nexxt Performance Free Trail Unisex - Leaf,76576,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_31656,XL Extra Large,accesorios,HANA BANDOLERA NEGRO,75000,0,0,sin_comparable
+2026-12-26 07:41:52,RANDERS_794,Randers,varios,Cinta Motorizada Randers Ultra Plegable 12km/h ARG-404-X ARG-404-X,703910,0,0,sin_comparable
+2026-12-26 07:41:52,SCANDINAVIAN_5942,Scandinavian,outdoor,Sandalias Nexxt Performance Free Trail Unisex - Black,76576,0,0,sin_comparable
+2026-12-26 07:41:52,BONAFIDE_103,Bonafide,bebidas_cafe,Pudding Naranja con Cascara de Naranja,5400,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_31476,XL Extra Large,accesorios,AKILA BAUL CHICO NEGRO,79000,0,0,sin_comparable
+2026-12-26 07:41:52,SCANDINAVIAN_5941,Scandinavian,outdoor,Sandalias Nexxt Performance Sun Trail Unisex Leaf,82841,0,0,sin_comparable
+2026-12-26 07:41:52,SCANDINAVIAN_5939,Scandinavian,outdoor,Sandalias Nexxt Performance Sun Trail Unisex Iron,82841,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_31435,XL Extra Large,accesorios,DISNEY SHINE BANDOLERA NEGRO,90000,0,0,sin_comparable
+2026-12-26 07:41:52,PIÑATA_1309,Piñata,bazar,Juego de Sábanas 1 1/2 plaza Bluey,42990,42990,2,caro_vs_min
+2026-12-26 07:41:52,SCANDINAVIAN_5717,Scandinavian,outdoor,Nexxt Performance Zapatillas  Speed Hombre - Orange,87422,0,0,sin_comparable
+2026-12-26 07:41:52,XLEXTRALARGE_31420,XL Extra Large,accesorios,DISNEY SHINE TOTE NEGRO,125000,0,0,sin_comparable
+2026-12-26 07:41:53,NATURALLIFE_24379,Natural Life,varios,Royal Canin Cat Ageing +11 X 85 Grs (12),4366,0,0,sin_comparable
+2026-12-26 07:41:53,BONAFIDE_101,Bonafide,bebidas_cafe,Pudding Limon con Semillas de Amapola,5400,0,1,BUG_requiere_2comp
+2026-12-26 07:41:53,PIÑATA_1278,Piñata,bazar,Repasador Minnie CHERRY,6300,6300,2,caro_vs_min
+2026-12-26 07:41:53,RANDERS_390,Randers,varios,Cinta motorizada 12km/h ARG-409 ARG-409,891935,646208,3,caro_vs_min
+2026-12-26 07:41:53,XLEXTRALARGE_31417,XL Extra Large,accesorios,DISNEY DREAM BANDOLERA NEGRO,90000,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_31414,XL Extra Large,accesorios,DISNEY SMILE FICHERO NEGRO,38000,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_31409,XL Extra Large,accesorios,DISNEY SMILE TOTE NEGRO,110000,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_10438,Scandinavian,outdoor,Sandalias VIIbe Slingback Mujer - Black,190834,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_31404,XL Extra Large,accesorios,GLOW VASO CON SORBETE ROSA,28000,0,0,sin_comparable
+2026-12-26 07:41:53,BONAFIDE_63,Bonafide,bebidas_cafe,Capsulas Clasico compatibles Dolce Gusto x 10 unidades,9500,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_6917,Scandinavian,outdoor,Nexxt Performance Zapatillas Flow Waterproof  Hombre - Mustard,137258,0,0,sin_comparable
+2026-12-26 07:41:53,PIÑATA_801,Piñata,bazar,Juego de Sábanas Mickey Classic Grey Juego de Sábanas 2 plazas Mickey Classic Grey,66700,66700,3,caro_vs_min
+2026-12-26 07:41:53,XLEXTRALARGE_31319,XL Extra Large,accesorios,MARINA FICHERO DOBLE NEGRO,35000,0,0,sin_comparable
+2026-12-26 07:41:53,KELEDICIONES_547936,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH LEVEL 2-   ST'S w/My Creative Journal, Cue Cards & eBook A1+ ",79373,0,0,sin_comparable
+2026-12-26 07:41:53,SBSLIBRERÍAINTERNACIONAL_139077,SBS Librería Internacional,libreria,LEARN WITH US NOW 3 - SB + WB - 2 LIBROS,84225,0,0,sin_comparable
+2026-12-26 07:41:53,BONAFIDE_136,Bonafide,bebidas_cafe,Taza Mug Bonafide Roja,22000,0,0,sin_comparable
+2026-12-26 07:41:53,RANDERS_161,Randers,varios,Bicicleta Spinning ARG-820SP ARG-820SP,452511,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_6879,Scandinavian,outdoor,Columbia Zapatillas Impermeables Crestwood Mujer - Kettle/Dark Grey,183821,0,0,sin_comparable
+2026-12-26 07:41:53,PIÑATA_529,Piñata,bazar,Poncho Cambiador Naranja,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:53,SBSLIBRERÍAINTERNACIONAL_138575,SBS Librería Internacional,libreria,BELLO Y BESTIA - TORRE DE PAPEL AMARILLA - SEBASTIAN VARGAS,25200,28000,0,parlante_torre_sin_comp
+2026-12-26 07:41:53,SCANDINAVIAN_5997,Scandinavian,outdoor,Silla Hummer F Director Chair - Black/Grey 26SHUCACH02_DE19028638_BLACK/GREY_UNICO,141185,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_31281,XL Extra Large,accesorios,MAAT GONDOLA NEGRO,95000,0,0,sin_comparable
+2026-12-26 07:41:53,NATURALLIFE_3177,Natural Life,varios,Pouch Pro Plan Gato Adulto Pollo x 85 Gr,3736,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_10475,Scandinavian,outdoor,Nexxt Performance Zapatillas Low Shell Hombre - Gri,88170,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_31183,XL Extra Large,accesorios,BELICE FICHERO NEGRO,31000,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_10473,Scandinavian,outdoor,Nexxt Performance Zapatillas Low Shell Hombre - Black,88170,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_30857,XL Extra Large,accesorios,FRIDDA MULE,75000,0,0,sin_comparable
+2026-12-26 07:41:53,KELEDICIONES_547935,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH LEVEL 1 -   ST'S w/My Creative Journal, Cue Cards & eBook A1 ",79373,0,0,sin_comparable
+2026-12-26 07:41:53,PIÑATA_528,Piñata,bazar,Poncho Cambiador Azu,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:53,SBSLIBRERÍAINTERNACIONAL_137789,SBS Librería Internacional,libreria,LEARN WITH US NOW 2 - STUDENT'S BOOK + ONLINE PRACTICE,47935,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_30855,XL Extra Large,accesorios,LALI MULE,75000,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_10441,Scandinavian,outdoor,Zapatillas Impermeables Metro II Chukka Hombre - Elk Chalk,205513,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_30852,XL Extra Large,accesorios,GLAM MULE,65000,0,0,sin_comparable
+2026-12-26 07:41:53,RANDERS_702,Randers,varios,Bicicleta de Spinning 18 kg ARG-890SP-PRO ARG-890SP-PRO,711243,0,0,sin_comparable
+2026-12-26 07:41:53,XLEXTRALARGE_30842,XL Extra Large,accesorios,DOLLY OJOTA CON FAJA,75000,0,0,sin_comparable
+2026-12-26 07:41:53,NATURALLIFE_8323,Natural Life,varios,Old Prince Premium Adulto X 20 Kg,76762,0,0,sin_comparable
+2026-12-26 07:41:53,PIÑATA_527,Piñata,bazar,Poncho Cambiador Verde,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:53,XLEXTRALARGE_30841,XL Extra Large,accesorios,MORENA MULE,75000,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_10435,Scandinavian,outdoor,Sandalias Kinetic Impact II Sling Low Mujer - Black Sea Salt,201025,0,0,sin_comparable
+2026-12-26 07:41:53,SCANDINAVIAN_6959,Scandinavian,outdoor,Nexxt Performance Botella 650Ml Unisex - Black 27SNUCABT02_DE19029411_BLACK_650ML,34782,0,0,sin_comparable
+2026-12-26 07:41:54,PIÑATA_444,Piñata,bazar,Alfombra de Baño Stitch - FACE,10600,0,0,sin_comparable
+2026-12-26 07:41:54,SCANDINAVIAN_6957,Scandinavian,outdoor,Nexxt Performance Botella 550Ml Unisex - Iron 27SNUCABT01_DE19029409_IRON_55ML,33660,0,0,sin_comparable
+2026-12-26 07:41:54,KELEDICIONES_547941,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH FOUNDATION - ACTIVITY w/Digital Pack Pre A1 *2nd Ed*,66139,0,0,sin_comparable
+2026-12-26 07:41:54,NATURALLIFE_7948,Natural Life,varios,Lata Homemade Delights Country Turkey Gato Adulto 340 Gr,9032,0,0,sin_comparable
+2026-12-26 07:41:54,SCANDINAVIAN_6956,Scandinavian,outdoor,Nexxt Performance Vaso Térmico 350Ml Unisex - Leaf 27SNUCAVT02_DE19029408_LEAF_350ML,31790,0,0,sin_comparable
+2026-12-26 07:41:54,RANDERS_517,Randers,varios,Bicicleta Mountain Bike Jeico S1 Aluminio Rodado 29 Talle L - Gris BKE-JC-2129-LA,410140,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,SCANDINAVIAN_6940,Scandinavian,outdoor,Nexxt Performance Zapatillas Summit Pro Impermeable Hombre - Madder Brown Beige,123514,0,0,sin_comparable
+2026-12-26 07:41:54,SBSLIBRERÍAINTERNACIONAL_125811,SBS Librería Internacional,libreria,DIAS DE CIUDAD - LAS AVENTURAS DE FERNAN - N/ED. - MARGARITA,22950,0,0,sin_comparable
+2026-12-26 07:41:54,SCANDINAVIAN_6938,Scandinavian,outdoor,Nexxt Performance Zapatillas Vertex Pro Impermeable Hombre - Dark Grey,126692,0,0,sin_comparable
+2026-12-26 07:41:54,PIÑATA_421,Piñata,bazar,Poncho Cambiador Amarillo,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,SCANDINAVIAN_6936,Scandinavian,outdoor,Nexxt Performance Zapatillas Nova Pro Impermeables Mujer - White Red Rose,137258,0,0,sin_comparable
+2026-12-26 07:41:54,SCANDINAVIAN_6935,Scandinavian,outdoor,Nexxt Performance Zapatillas Nova Pro Impermeables Mujer - Beige,137258,0,0,sin_comparable
+2026-12-26 07:41:54,PIÑATA_420,Piñata,bazar,Poncho Cambiador Rosa,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,KELEDICIONES_547938,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH LEVEL 4-   ST'S w/My Creative Journal, Cue Cards & eBook B1 *",79373,0,0,sin_comparable
+2026-12-26 07:41:54,SBSLIBRERÍAINTERNACIONAL_124509,SBS Librería Internacional,libreria,FILIBERTO 3 - EL LIBRO DEL DRAGON,65000,0,0,sin_comparable
+2026-12-26 07:41:54,RANDERS_516,Randers,varios,Bicicleta Mountain Bike Jeico S1 Aluminio Rodado 29 Talle M - Negro BKE-JC-2129-MB,410140,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,PIÑATA_292,Piñata,bazar,Poncho Cambiador Acqua,24990,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,NATURALLIFE_3299,Natural Life,varios,Pouch Royal Canin Weight Care 85 Gr,4366,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,KELEDICIONES_547937,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH LEVEL 3-   ST'S w/My Creative Journal, Cue Cards & eBook A2+ ",79373,0,0,sin_comparable
+2026-12-26 07:41:54,PIÑATA_1381,Piñata,bazar,Juego de Sábanas 1 1/2 plaza Toy Story,42990,0,0,sin_comparable
+2026-12-26 07:41:54,SBSLIBRERÍAINTERNACIONAL_122912,SBS Librería Internacional,libreria,HACER MATEMATICA JUNTOS 5 - N/ED. PACK,42500,0,0,sin_comparable
+2026-12-26 07:41:54,SBSLIBRERÍAINTERNACIONAL_122470,SBS Librería Internacional,libreria,BRIGHTER IDEAS STARTER - STUDENT'S BOOK + WORKBOOK (MAYUSCUL,89070,0,0,sin_comparable
+2026-12-26 07:41:54,NATURALLIFE_3176,Natural Life,varios,Pouch Pro Plan Gatito Pollo x 85 Grs,3736,0,1,BUG_requiere_2comp
+2026-12-26 07:41:54,PIÑATA_1359,Piñata,bazar,Bata Flannel Spider-Man,31700,0,1,BUG_requiere_2comp
+2026-12-26 07:41:55,KELEDICIONES_547934,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH FOUNDATION -  ST'S w/My Creative Journal, Cue Cards & eBook P",79373,0,0,sin_comparable
+2026-12-26 07:41:55,SBSLIBRERÍAINTERNACIONAL_122396,SBS Librería Internacional,libreria,BRIGHTER IDEAS 4 - STUDENT'S BOOK + WORKBOOK,99700,0,0,sin_comparable
+2026-12-26 07:41:55,PIÑATA_1328,Piñata,bazar,Juego de Sábanas Star Wars Juego de Sábanas 2 plazas Star Wars,66700,49700,3,caro_vs_min
+2026-12-26 07:41:55,RANDERS_456,Randers,varios,Cinta Motorizada ARG-462-X 16km/h ARG-462-X,1417295,1074927,3,caro_vs_min
+2026-12-26 07:41:55,SBSLIBRERÍAINTERNACIONAL_122395,SBS Librería Internacional,libreria,BRIGHTER IDEAS 3 - STUDENT'S BOOK + WORKBOOK,94305,0,0,sin_comparable
+2026-12-26 07:41:55,NATURALLIFE_353,Natural Life,varios,Pouch Royal Canin Instinctive Gato X 85 Gr,4366,0,1,BUG_requiere_2comp
+2026-12-26 07:41:55,PIÑATA_1326,Piñata,bazar,Juego de Sábanas Mickey Geometrics 2 plazas,66700,66700,3,caro_vs_min
+2026-12-26 07:41:55,RANDERS_297,Randers,varios,Silicona lubricante para cintas motorizadas RPT-SIL-250,60574,0,0,sin_comparable
+2026-12-26 07:41:55,KELEDICIONES_3570010,Kel Ediciones,libreria,"BOY WHO STOLE THE PHARAOH'S LUNCH, THE - Dyslexia Friendly",25728,0,0,sin_comparable
+2026-12-26 07:41:55,SBSLIBRERÍAINTERNACIONAL_122392,SBS Librería Internacional,libreria,BRIGHTER IDEAS 1 - STUDENT'S BOOK + WORKBOOK (IMPRENTA MAYUS,94305,0,0,sin_comparable
+2026-12-26 07:41:55,PIÑATA_1316,Piñata,bazar,Alfombra de baño Jurassic Park Alfombra de baño Jurassic,10600,10600,3,caro_vs_min
+2026-12-26 07:41:55,RANDERS_173,Randers,varios,Mini Step Nego ARG-017 Rojo ARG-017,82162,0,0,sin_comparable
+2026-12-26 07:41:55,NATURALLIFE_6321,Natural Life,varios,Pouch Royal Canin Gato Instinctive 7+ X 85 Gr,4366,0,0,sin_comparable
+2026-12-26 07:41:55,KELEDICIONES_2980490,Kel Ediciones,libreria,FAT CAT`S BUSY DAY - Helbling Young Readers Fiction D with E zone,25006,0,0,sin_comparable
+2026-12-26 07:41:55,PIÑATA_1277,Piñata,bazar,Repasador Mickey CHESS,6300,6300,2,caro_vs_min
+2026-12-26 07:41:55,SBSLIBRERÍAINTERNACIONAL_121917,SBS Librería Internacional,libreria,BICIENCIAS 4 BONAERENSE - EL FARO Y LA FLOR,35000,0,0,sin_comparable
+2026-12-26 07:41:55,RANDERS_807,Randers,varios,Bicicleta Mountain Bike Randers Kawill Rodado 29 Talle M BKE-I-29-MD,735099,0,0,sin_comparable
+2026-12-26 07:41:55,SBSLIBRERÍAINTERNACIONAL_120646,SBS Librería Internacional,libreria,HOP INTO ENGLISH 4 2/ED.- PACK STUDENT'S BOOK + WORKBOOK,36900,0,1,BUG_requiere_2comp
+2026-12-26 07:41:56,NATURALLIFE_6304,Natural Life,varios,Pro Plan Perro Adulto Raza Mediana x 15+3 Kg,149989,0,0,sin_comparable
+2026-12-26 07:41:56,KELEDICIONES_548051,Kel Ediciones,libreria,B1 PRELIMINARY FOR SCHOOLS TRAINER 2 - with Digital Pack *Rev2020,83752,0,0,sin_comparable
+2026-12-26 07:41:56,SBSLIBRERÍAINTERNACIONAL_120645,SBS Librería Internacional,libreria,HOP INTO ENGLISH 3 2/ED.- PACK STUDENT'S BOOK + WORKBOOK,36900,0,1,BUG_requiere_2comp
+2026-12-26 07:41:56,KELEDICIONES_547994,Kel Ediciones,libreria,CAMBRIDGE IGCSE & O LEVEL  ENVIRONMENTAL MANAGEMENT -  Coursebook w/Digital Access (2,112539,0,0,sin_comparable
+2026-12-26 07:41:56,NATURALLIFE_3725,Natural Life,varios,Pouch Royal Canin Kitten X 85 Gr,4366,0,1,BUG_requiere_2comp
+2026-12-26 07:41:56,SBSLIBRERÍAINTERNACIONAL_120624,SBS Librería Internacional,libreria,TOY TEAM 3 - STUDENT'S BOOK WITH LINGOKIDS APP,47965,0,1,BUG_requiere_2comp
+2026-12-26 07:41:56,KELEDICIONES_547951,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 4- GRAMMAR & WRITING WB B1 *2nd Ed*,57316,0,0,sin_comparable
+2026-12-26 07:41:56,NATURALLIFE_3391,Natural Life,varios,Excellent Smart Perro Senior x 3 Kg,27118,0,0,sin_comparable
+2026-12-26 07:41:56,SBSLIBRERÍAINTERNACIONAL_114352,SBS Librería Internacional,libreria,AVENTURAS HACIA LA COMPRENSION LECTORA- LIBRO DE ACTIVIDADES,62910,0,0,sin_comparable
+2026-12-26 07:41:56,KELEDICIONES_547949,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 2- GRAMMAR & WRITING WB A1+ *2nd Ed*,57316,0,0,sin_comparable
+2026-12-26 07:41:57,SBSLIBRERÍAINTERNACIONAL_113266,SBS Librería Internacional,libreria,EL SABUESO DE LOS BASKERVILLE - AZULEJOS ROJO,19500,0,0,sin_comparable
+2026-12-26 07:41:57,KELEDICIONES_547948,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 1 - GRAMMAR & WRITING WB A1 *2nd Ed*,57316,0,0,sin_comparable
+2026-12-26 07:41:57,NATURALLIFE_1448,Natural Life,varios,Pipeta Ecthol Gatos Hasta 5 Kg,4266,0,0,sin_comparable
+2026-12-26 07:41:57,SBSLIBRERÍAINTERNACIONAL_106892,SBS Librería Internacional,libreria,EDUCACION CIUDADANA 2 SERIE LLAVES - 2DA EDICION,50000,0,0,sin_comparable
+2026-12-26 07:41:57,KELEDICIONES_547945,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 4-  ACTIVITY w/Digital Pack B1 *2nd Ed*,66139,0,0,sin_comparable
+2026-12-26 07:41:57,NATURALLIFE_354,Natural Life,varios,Pouch Royal Canin Hair & Skin Care Gato X 85 Gr,4366,4100,2,caro_vs_min
+2026-12-26 07:41:57,SBSLIBRERÍAINTERNACIONAL_106345,SBS Librería Internacional,libreria,RAINBOW BRIDGE PLUS 5 - STUDENT'S BOOK + WORKBOOK,39260,0,1,BUG_requiere_2comp
+2026-12-26 07:41:57,KELEDICIONES_547944,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 3-  ACTIVITY w/Digital Pack A2+ *2nd Ed*,66139,0,0,sin_comparable
+2026-12-26 07:41:58,NATURALLIFE_2,Natural Life,varios,Pro Plan Active Mind 7+ Perro Raza Mediana Y Grande x 3 Kg,52941,0,0,sin_comparable
+2026-12-26 07:41:58,SBSLIBRERÍAINTERNACIONAL_106344,SBS Librería Internacional,libreria,RAINBOW BRIDGE PLUS 3 - STUDENT'S BOOK + WORKBOOK,36950,0,1,BUG_requiere_2comp
+2026-12-26 07:41:58,RANDERS_806,Randers,varios,Bicicleta Mountain Bike Randers Kawill Rodado 29 Talle L BKE-I-29-LF,735099,0,0,sin_comparable
+2026-12-26 07:41:58,KELEDICIONES_547943,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 2-  ACTIVITY w/Digital Pack A1+ *2nd Ed*,66139,0,0,sin_comparable
+2026-12-26 07:41:58,SBSLIBRERÍAINTERNACIONAL_105390,SBS Librería Internacional,libreria,MATEMATICA F3 - ES 2º / 3º - PABLO EFFENBERGER - MANDIOCA,56250,0,0,sin_comparable
+2026-12-26 07:41:58,NATURALLIFE_23836,Natural Life,varios,Vitalcan Balanced Soufflé De Merluza Gato Senior x 340 gr,4544,0,0,sin_comparable
+2026-12-26 07:41:58,KELEDICIONES_547942,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 1 -  ACTIVITY w/Digital Pack A1 *2nd Ed*,66139,0,0,sin_comparable
+2026-12-26 07:41:58,RANDERS_634,Randers,varios,Mancuerna Hexagonal Engomada 22.5Kg ARG-MHEX-022-5,332247,0,1,BUG_requiere_2comp
+2026-12-26 07:41:58,KELEDICIONES_547939,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH LEVEL 5-   ST'S w/My Creative Journal, Cue Cards & eBook B1+ ",79373,0,0,sin_comparable
+2026-12-26 07:41:58,NATURALLIFE_23835,Natural Life,varios,Vitalcan Balanced Soufflé De Pollo Gato Senior x 340 gr,4544,0,1,BUG_requiere_2comp
+2026-12-26 07:41:58,RANDERS_633,Randers,varios,Mancuerna Hexagonal Engomada 17.5Kg ARG-MHEX-017-5,256196,0,1,BUG_requiere_2comp
+2026-12-26 07:41:58,KELEDICIONES_547921,Kel Ediciones,libreria,SHINING LIGHTS LEVEL 2  - Student's Book with Interactive eBook B1,79373,0,0,sin_comparable
+2026-12-26 07:41:59,NATURALLIFE_23754,Natural Life,varios,Pro Plan Reduced Calorie Perro Adulto Raza Mediana y Grande X 12 Kg,142181,0,1,BUG_requiere_2comp
+2026-12-26 07:41:59,KELEDICIONES_547593,Kel Ediciones,libreria,PIPPA AND POP LEVEL 3 - Activity Book,48493,0,0,sin_comparable
+2026-12-26 07:41:59,RANDERS_632,Randers,varios,Mancuerna Hexagonal Engomada 15Kg ARG-MHEX-015,219639,0,1,BUG_requiere_2comp
+2026-12-26 07:41:59,RANDERS_631,Randers,varios,Mancuerna Hexagonal Engomada 12.5Kg ARG-MHEX-012-5,182984,0,0,sin_comparable
+2026-12-26 07:41:59,NATURALLIFE_23726,Natural Life,varios,Excellent Smart Gato Adulto Mantenimiento x 15 Kg,108890,0,0,sin_comparable
+2026-12-26 07:41:59,RANDERS_522,Randers,varios,Bicicleta Mountain Bike Jeico F1 Acero Rodado 29 Talle L - Rojo Negro BKE-JC-FE29-LB,354340,0,0,sin_comparable
+2026-12-26 07:41:59,NATURALLIFE_23496,Natural Life,varios,Old Prince Premium Gato Adulto X 7.5 Kg,51126,0,1,BUG_requiere_2comp
+2026-12-26 07:42:00,RANDERS_486,Randers,varios,Mancuerna Hexagonal Engomada 20kg ARG-MHEX-020,294567,0,1,BUG_requiere_2comp
+2026-12-26 07:42:00,RANDERS_400,Randers,varios,Piso Goma Eva Encastrable Reversible 100*100*2cm GRIS/NEGRO ARG-033GN,58473,39192,2,caro_vs_min
+2026-12-26 07:42:00,RANDERS_276,Randers,varios,"Selector de pesas Multigimnasio para ARG-63120, ARG-63140 y ARG-63167 (Largo:  18,5 c",7758,0,0,sin_comparable
+2026-12-26 07:42:00,RANDERS_167,Randers,varios,Kit Funcional ARG-007 Mancuernas + Barra 25Kg ARG-007,122321,0,0,sin_comparable
+2026-12-26 07:42:01,NORAUTOAR_1023,Norauto AR,varios,Neumático Mirage 165/70 R13 79T,69300,0,0,sin_comparable
+2026-12-26 07:42:02,NORAUTOAR_94,Norauto AR,varios,Neumático Xbri 175/70 R13 Fastway A182T,85820,0,0,sin_comparable
+2026-12-26 07:42:02,NORAUTOAR_93,Norauto AR,varios,Neumático Xbri 175/65 R14 Fastway A3 82H,86030,0,0,sin_comparable
+2026-12-26 07:42:02,NORAUTOAR_92,Norauto AR,varios,Neumático Xbri 175/70 R14 Fastway A4 84T,90160,0,0,sin_comparable
+2026-12-26 07:42:03,NORAUTOAR_91,Norauto AR,varios,Neumático Xbri 185/65 R15 Fastway A2 88H,93660,0,0,sin_comparable
+2026-12-26 07:42:03,NORAUTOAR_1123,Norauto AR,varios,Neumático Xbri 185/65 R14 Fastway A2 86H,93100,0,0,sin_comparable
+2026-12-26 07:42:03,NORAUTOAR_1122,Norauto AR,varios,Neumático Xbri 185/70 R14 Fastway A3 XL 92H,84490,0,0,sin_comparable
+2026-12-26 07:42:04,NORAUTOAR_506,Norauto AR,varios,Servicio de Alineación y Balanceo 4 ruedas para Auto,85200,0,0,sin_comparable
+2026-12-26 07:42:04,NORAUTOAR_5866,Norauto AR,varios,Neumático Eurorepar 175/65 R14 82T Reliance,80850,0,0,sin_comparable
+2026-12-26 07:42:04,NORAUTOAR_504,Norauto AR,varios,Control y Carga de Aire Acondicionado para autos y camionetas,147899,0,0,sin_comparable
+2026-12-26 07:42:04,NORAUTOAR_2129,Norauto AR,varios,Neumático Xbri 185/60 R14 Fastway A2 82H,90300,0,0,sin_comparable
+2026-12-26 07:42:05,NORAUTOAR_1091,Norauto AR,varios,Servicio de montaje de 2 neumáticos para Auto o Camioneta,18160,0,0,sin_comparable
+2026-12-26 07:42:05,NORAUTOAR_469,Norauto AR,varios,Neumático para Moto Pirelli Super City 2.75-18 42P Delantero TT,58310,0,0,sin_comparable
+2026-12-26 07:42:06,NORAUTOAR_1796,Norauto AR,varios,Juego de Barreros Rígidos Universales Delanteros,13200,0,0,sin_comparable
+2026-12-26 07:42:06,NORAUTOAR_1723,Norauto AR,varios,Servicio de instalación de batería,13390,0,0,sin_comparable
+2026-12-26 07:42:06,NORAUTOAR_1648,Norauto AR,varios,Termo Coleman 1.8 L Azul,27900,0,0,sin_comparable
+2026-12-26 07:42:06,NORAUTOAR_1632,Norauto AR,varios,Servicio de montaje de 4 neumáticos para Auto o Camioneta,36320,0,0,sin_comparable
+2026-12-26 07:42:07,NORAUTOAR_1578,Norauto AR,varios,"Ventilador 12V Autos Camionetas - 6"" Reforzado Metálico",29000,0,0,sin_comparable
+2026-12-26 07:42:07,NORAUTOAR_1527,Norauto AR,varios,Llanta de Chapa Fiat R15,89426,0,0,sin_comparable
+2026-12-26 07:42:08,NORAUTOAR_1500,Norauto AR,varios,Llanta de Aleación Peugeot Partner 2 / Citroën Berlingo 2 R14,93962,0,0,sin_comparable
