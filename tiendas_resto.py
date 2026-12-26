@@ -89,7 +89,7 @@ def _tiene_marca(texto: str, marcas) -> bool:
 
 
 def _extraer_titulo_y_precio(txt: str):
-    """Extrae título del producto, precio de oferta y % de descuento."""
+    """Extrae título del producto, precio de oferta y el mayor % de descuento."""
     lineas = [l.strip() for l in _limpiar_html(txt).splitlines() if l.strip()]
     titulo = ""
     precios = []
@@ -110,8 +110,8 @@ def _extraer_titulo_y_precio(txt: str):
     if not titulo and lineas:
         titulo = lineas[0].replace("📦", "").strip()
     precio_actual = min(precios) if precios else 0
-    m_desc = re.search(r"-(\d{1,2})%", txt)
-    descuento = int(m_desc.group(1)) if m_desc else 0
+    descs = [int(d) for d in re.findall(r"-(\d{1,2})%", txt)]
+    descuento = max(descs) if descs else 0
     return titulo, precio_actual, descuento
 
 
@@ -162,8 +162,12 @@ def _pasa_filtros_resto(txt: str):
     if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
         return False, f"kids_desc_bajo({desc}%)"
 
-    # 6) Si es tienda de deportes/calzado y NO es marca deportiva conocida (ej: Claris, genéricas), exigir >=75% OFF
-    if "deportes" in t_norm and not _tiene_marca(tit_norm, TODAS_MARCAS_DEPORTE):
+    # 6) Si es tienda de deportes/calzado (excepto Style Store) y NO es marca deportiva conocida, exigir >=75% OFF
+    if (
+        "deportes" in t_norm
+        and "style store" not in t_norm
+        and not _tiene_marca(tit_norm, TODAS_MARCAS_DEPORTE)
+    ):
         if desc and desc < DESC_MIN_MARCA_COMUN:
             return False, f"marca_comun_desc_bajo({desc}%)"
 
@@ -334,11 +338,13 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
             if env_t >= MAX_ALERTAS_DIRECTO_POR_TIENDA:
                 break
 
-            lista_txt = (
-                f" (lista ${list_price:,.0f}, -{desc}%)".replace(",", ".")
-                if list_price > price and desc > 0
-                else (f" (lista ${list_price:,.0f})".replace(",", ".") if list_price > price else "")
-            )
+            lista_num = f"${list_price:,.0f}".replace(",", ".")
+            if list_price > price and desc > 0:
+                lista_txt = f" (lista {lista_num}, -{desc}%)"
+            elif list_price > price:
+                lista_txt = f" (lista {lista_num})"
+            else:
+                lista_txt = ""
             precio_txt = f"${price:,.0f}".replace(",", ".")
             talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if talles_ordenados else ""
             msg = (
