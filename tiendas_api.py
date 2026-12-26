@@ -424,6 +424,16 @@ def traer_compragamer(session, tienda):
     return productos
 
 
+def _es_monitor_accesorio_api(t):
+    if core is not None and hasattr(core, "_es_monitor_accesorio"):
+        return core._es_monitor_accesorio(t)
+    return bool(re.search(
+        r"\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|"
+        r"fuente|bebes?|cardiaco|presion|parlante|estudio|audio|altavoz|studio)\b",
+        t,
+    ))
+
+
 def _match_target_compragamer(nombre_low, precio):
     t = _normalizar_gpu_sufijos(nombre_low)
     checks = [
@@ -458,11 +468,13 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "rtx 5060" in t and bool(re.search(r"\bti\b", t)) and "16gb" in t, 1_400_000, "RTX 5060 Ti 16GB <= $1.4M"),
         (lambda: "rtx 5060" in t and bool(re.search(r"\bti\b", t)) and "16gb" not in t, 1_000_000, "RTX 5060 Ti 8GB <= $1M"),
         (lambda: "rtx 5070" in t and bool(re.search(r"\bti\b", t)), 2_200_000, "RTX 5070 Ti <= $2.2M"),
-        # Monitores
-        (lambda: "monitor" in t and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 399_999, "Monitor >310Hz < $400k"),
-        (lambda: "monitor" in t and bool(re.search(r"\b(qhd|wqhd|2k|2560\s*x\s*1440)\b", t)), 299_999, "Monitor QHD/2K < $300k"),
-        (lambda: "monitor" in t and bool(re.search(r"\b240\s*hz\b", t)), 300_000, "Monitor 240Hz <= $300k"),
-        (lambda: "monitor" in t and bool(re.search(r"\b180\s*hz\b", t)), 200_000, "Monitor 180Hz <= $200k"),
+        # Monitores (sin accesorios / parlantes de estudio; rechazar FHD en QHD/4K)
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 349_999, "Monitor >310Hz < $350k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 300_000, "Monitor 240Hz-309Hz <= $300k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and core._es_monitor_qhd_real(t), 299_999, "Monitor QHD/2K < $300k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 200_000, "Monitor 180Hz-239Hz <= $200k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda p: p is not None and p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 79_999, 'Monitor <=24" < $80k'),
         # Fuentes / Cooling / Gabinete
         (lambda: "fuente" in t and "80 plus" in t and "bronze" in t, 60_000, "Fuente 80+ Bronze <= $60k"),
         (lambda: "fuente" in t and "80 plus" in t and "white" in t, 55_000, "Fuente 80+ White <= $55k"),

@@ -1,4 +1,4 @@
-name: Diagnostico Tiendas (VTEX + No-VTEX + ML)
+name: "[Diagnostico] Estado de Tiendas (CSV)"
 
 on:
   workflow_dispatch:

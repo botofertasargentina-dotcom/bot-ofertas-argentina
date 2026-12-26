@@ -1,4 +1,4 @@
-name: Test Fravega 403
+name: "[Diagnostico] Test Fravega 403"
 
 on:
   workflow_dispatch:

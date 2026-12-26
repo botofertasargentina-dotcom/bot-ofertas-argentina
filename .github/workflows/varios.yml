@@ -1,4 +1,4 @@
-name: Scanner Varios
+name: Scanner Varios (VTEX)
 
 on:
   schedule:

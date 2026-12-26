@@ -27,7 +27,6 @@ QUERIES_ELIMINAR = {
     "rtx 4070",
     "rtx 4070 super",
     "gamepad hall effect",
-    "monitor 300hz",
 }
 
 # Topes máximos exactos (por query en minúsculas)
@@ -65,8 +64,6 @@ QUERIES_AGREGAR = [
     ("watercooler", 70_000, "Watercooler <= $70k"),
     ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
     ("teclado he", 45_000, "Teclado HE <= $45k"),
-    ("monitor 320hz", 399_999, "Monitor >310Hz < $400k"),
-    ("monitor 360hz", 399_999, "Monitor >310Hz < $400k"),
 ]
 
 
@@ -150,6 +147,16 @@ def parchear_filtro_hg():
         if "monitor" in q_low:
             if "qhd" in q_low or "2k" in q_low:
                 return "monitor_qhd"
+            if "4k" in q_low:
+                return "monitor_4k"
+            if any(h in q_low for h in ("320hz", "360hz")):
+                return "monitor_320"
+            if any(h in q_low for h in ("240hz", "280hz", "300hz")):
+                return "monitor_240"
+            if "180hz" in q_low:
+                return "monitor_180"
+            if any(sz in q_low for sz in ("monitor 24", "monitor 22")):
+                return "monitor_barato"
             return "monitor_hz"
         if "mousepad" in q_low or "mouse pad" in q_low:
             return "mousepad"
@@ -188,11 +195,8 @@ def parchear_filtro_hg():
                 "refrigeracion liquida", "refrigeración líquida", "aio"
             ))
 
-        if q_low.startswith("monitor ") and "hz" in q_low:
-            if "monitor" not in t_norm:
-                return False
-            m_hz = re.search(r"\b(\d{3})\s*hz\b", t_norm)
-            return bool(m_hz and int(m_hz.group(1)) > 310)
+        if "monitor" in q_low:
+            return orig_coincide(q_low, t_norm)
 
         # GPUs con soporte para sufijos pegados (5070ti, 9070xt, etc.) y límites de palabra
         if "rtx" in q_low or "rx " in q_low:

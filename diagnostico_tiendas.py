@@ -169,6 +169,10 @@ def cargar_inventario():
         apis_list = _cargar_constante_ast("tiendas_api.py", "TIENDAS_API")
     except Exception:
         apis_list = []
+    try:
+        magento_list = _cargar_constante_ast("tiendas_magento.py", "TIENDAS_MAGENTO")
+    except Exception:
+        magento_list = []
     tiendanube_list = _cargar_constante_ast("tiendanube.py", "TIENDAS_TIENDANUBE")
 
     inventario = []
@@ -221,13 +225,23 @@ def cargar_inventario():
             "tipo_probe": "candidata",
         })
 
+    for t in magento_list:
+        agregar({
+            "nombre": t["nombre"],
+            "url": t["url"].rstrip("/"),
+            "rubro": t.get("rubro", "varios"),
+            "plataforma": "magento",
+            "estado_scanner": "activa_magento",
+            "tipo_probe": "candidata",
+        })
+
     for t in tiendanube_list:
         agregar({
             "nombre": t["nombre"],
             "url": t["url"].rstrip("/"),
             "rubro": "coleccionables",
             "plataforma": "tiendanube",
-            "estado_scanner": "sin_workflow_tn",
+            "estado_scanner": "activa_tn",
             "tipo_probe": "candidata",
         })
 
@@ -561,11 +575,12 @@ def _clave_orden(row):
         "activa_varios": 2,
         "activa_novtex": 3,
         "activa_apis": 4,
-        "activa_hg": 5,
-        "manual_ml": 6,
-        "desactivada_403": 7,
-        "sin_workflow_tn": 8,
-        "candidata": 9,
+        "activa_magento": 5,
+        "activa_tn": 6,
+        "activa_hg": 7,
+        "manual_ml": 8,
+        "desactivada_403": 9,
+        "candidata": 10,
     }
     prioridad_metodo = {
         "vtex_legacy": 0,

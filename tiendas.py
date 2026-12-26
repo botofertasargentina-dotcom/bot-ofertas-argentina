@@ -243,8 +243,8 @@ def formatear_para_x(mensaje_html: str) -> str:
         if not ls:
             continue
 
-        # 0. Encabezados explícitos de VTEX / HardGamers (antes del filtro genérico de emojis)
-        if ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ")):
+        # 0. Encabezados explícitos de VTEX / HardGamers / Tiendanube (antes del filtro genérico de emojis)
+        if ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ", "🧸 Oferta Tiendanube en ", "🛍️ Oferta en ")):
             m_t = re.search(r"\ben\s+(.+?)(?:\s*\([^)]*\))?$", ls)
             if m_t:
                 lineas_limpias.append(f"🔥 Oferta en {m_t.group(1).strip()}")
@@ -264,6 +264,7 @@ def formatear_para_x(mensaje_html: str) -> str:
             "⚠️ Seller externo:",
             "📊 ",
             "📉 ",
+            "🚨 ",
         )):
             continue
         if ls.startswith("🔗 Ver en ") and link_final:
@@ -291,7 +292,7 @@ def formatear_para_x(mensaje_html: str) -> str:
             ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
 
         # Guardar lista tienda para juntarla con 💰 Precio
-        if ls.startswith("💸 Lista tienda:"):
+        if ls.startswith(("💸 Lista tienda:", "💸 Lista:")):
             m_lp = re.search(r"\$[\d\.,]+", ls)
             if m_lp:
                 lista_precio = m_lp.group(0)
@@ -522,10 +523,15 @@ HG_BUSQUEDAS = [
     ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
     ("monitor qhd", 299_999, "Monitor QHD/2K < $300k"),
     ("monitor 2k", 299_999, "Monitor QHD/2K < $300k"),
-    ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
-    ("monitor 240hz", 300_000, "Monitor 240Hz <= $300k"),
-    ("monitor 320hz", 399_999, "Monitor >310Hz < $400k"),
-    ("monitor 360hz", 399_999, "Monitor >310Hz < $400k"),
+    ("monitor 4k", 399_999, "Monitor 4K < $400k"),
+    ("monitor 180hz", 200_000, "Monitor 180Hz-239Hz <= $200k"),
+    ("monitor 240hz", 300_000, "Monitor 240Hz-309Hz <= $300k"),
+    ("monitor 280hz", 300_000, "Monitor 240Hz-309Hz <= $300k"),
+    ("monitor 300hz", 300_000, "Monitor 240Hz-309Hz <= $300k"),
+    ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
+    ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
+    ("monitor 24", 79_999, "Monitor <=24\" < $80k"),
+    ("monitor 22", 79_999, "Monitor <=24\" < $80k"),
     ("fuente 80 plus white", 55_000, "Fuente 80 Plus White <= $55k"),
     ("fuente 80 plus bronze", 60_000, "Fuente 80 Plus Bronze <= $60k"),
     ("fuente 500w 80", 55_000, "Fuente 500W+ 80 Plus <= $55k"),
@@ -1250,6 +1256,43 @@ def es_calzado_o_ropa_ninos(titulo, categoria=""):
     return es_prenda_o_calz and tiene(tc, PALABRAS_NINOS)
 
 
+def _es_monitor_accesorio(texto):
+    t = normalizar_texto(texto)
+    return bool(re.search(
+        r"\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|"
+        r"fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|"
+        r"audio|altavoz|studio)\b",
+        t,
+    ))
+
+
+def _es_monitor_qhd_real(texto):
+    t = normalizar_texto(texto)
+    if re.search(r"\b(fhd|full\s*hd|1080p?|1920\s*x\s*1080)\b", t):
+        return False
+    return bool(re.search(r"\b(qhd|wqhd|2k|1440p?|2560\s*x\s*1440|3440\s*x\s*1440)\b", t))
+
+
+def _es_monitor_4k_real(texto):
+    t = normalizar_texto(texto)
+    if re.search(r"\b(fhd|full\s*hd|1080p?|1920\s*x\s*1080)\b", t):
+        return False
+    return bool(re.search(r"\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b", t))
+
+
+def _pulgadas_monitor(texto):
+    t = normalizar_texto(texto)
+    m = re.search(r'\b(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\s*(?:"|\'\'|´´|”|″|pulg(?:adas)?\.?|in\b)', t)
+    if m:
+        ent, dec = m.group(1), m.group(2)
+        return float(f"{ent}.{dec}") if dec else float(ent)
+    m2 = re.search(r"\bmonitor\s+(?:gamer\s+|led\s+|ips\s+|va\s+|fhd\s+|curvo\s+){0,3}(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\b(?!\s*(?:hz|ms|w|v|k|p))", t)
+    if m2:
+        ent, dec = m2.group(1), m2.group(2)
+        return float(f"{ent}.{dec}") if dec else float(ent)
+    return None
+
+
 def detectar_precio_target(titulo, precio, categoria=""):
     t = normalizar_texto(titulo)
     tc = normalizar_texto(f"{titulo} {categoria}")
@@ -1465,13 +1508,20 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores >310Hz < $400k y QHD/2K < $300k (sin soportes/brazos)
-    if "monitor" in t and not any(w in tc for w in ("soporte", "brazo", "base", "cable", "adaptador", "funda", "protector")):
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz <= $300k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" < $80k
+    if "monitor" in t and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
-        if m_hz and int(m_hz.group(1)) > 310 and precio <= 399_999:
-            return "Monitor >310Hz < $400k"
-        if any(w in t for w in ("qhd", "2k", "1440p", "2560x1440")) and precio <= 299_999:
+        if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
+            return "Monitor >310Hz < $350k"
+        if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 300_000:
+            return "Monitor 240Hz-309Hz <= $300k"
+        if _es_monitor_4k_real(t) and precio <= 399_999:
+            return "Monitor 4K < $400k"
+        if _es_monitor_qhd_real(t) and precio <= 299_999:
             return "Monitor QHD/2K < $300k"
+        pulg_m = _pulgadas_monitor(t)
+        if pulg_m is not None and pulg_m <= 24.5 and 25_000 <= precio <= 79_999:
+            return 'Monitor <=24" < $80k'
 
     return None
 
@@ -1924,14 +1974,18 @@ def comparar_en_competencia_vtex(
             return False, "", 0, 0, 0
 
         if cant_grupos == 1:
-            if es_modo_bug and not es_caida_hist:
-                log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, 0, 1, "BUG_requiere_2comp")
-                return False, "", 0, 1, 0
-
             nom_u, p_u, _ = ordenados[0]
-            diff_u = max(0, round(((p_u - precio_oferta) / p_u) * 100))
+            diff_u = max(0, round(((p_u - precio_oferta) / p_u) * 100)) if p_u > 0 else 0
             ahorro_u = max(0, round(p_u - precio_oferta))
             etiqueta_u = "mismo modelo" if metodo in ("EAN", "RefId") else "similar"
+
+            if es_modo_bug and not es_caida_hist:
+                if diff_u >= 50 and (metodo in ("EAN", "RefId") or diff_u >= 55):
+                    log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, p_u, 1, f"BUG_1comp_{diff_u}pct")
+                    texto = f"\n🚨 <b>[POSIBLE BUG · 1 comp] {diff_u}% abajo</b> de {nom_u} ({etiqueta_u}, desde {pesos(p_u)})"
+                    return True, texto, diff_u, 1, ahorro_u
+                log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, p_u, 1, "BUG_requiere_2comp")
+                return False, "", 0, 1, 0
 
             if es_precio_target:
                 if precio_oferta > p_u * FACTOR_TARGET_COMPETENCIA:
@@ -2866,7 +2920,23 @@ def _hg_coincide_categoria(query, t_low):
         tokens_q = query.split()
         return all(tok in t_norm for tok in tokens_q)
     if "monitor" in query:
-        return "monitor" in t_norm
+        if "monitor" not in t_norm or _es_monitor_accesorio(t_norm):
+            return False
+        if "qhd" in query or "2k" in query:
+            return _es_monitor_qhd_real(t_norm)
+        if "4k" in query:
+            return _es_monitor_4k_real(t_norm)
+        m_hz = re.search(r"\b(\d{3})\s*hz\b", t_norm)
+        if any(h in query for h in ("320hz", "360hz")):
+            return bool(m_hz and int(m_hz.group(1)) > 310)
+        if any(h in query for h in ("240hz", "280hz", "300hz")):
+            return bool(m_hz and 240 <= int(m_hz.group(1)) <= 309)
+        if "180hz" in query:
+            return bool(m_hz and 180 <= int(m_hz.group(1)) <= 239)
+        if any(sz in query for sz in ("monitor 24", "monitor 22")):
+            pulg = _pulgadas_monitor(t_norm)
+            return pulg is not None and pulg <= 24.5
+        return True
     if "watercooling" in query or "refrigeracion" in query:
         return any(w in t_norm for w in ("watercooling", "water cooling", "liquid", "liquida", "líquida", "aio"))
     if "80 plus white" in query:

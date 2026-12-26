@@ -1,0 +1,62 @@
+name: Scanner Magento (Deportes / Electro)
+
+on:
+  schedule:
+    - cron: '35 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      reset:
+        description: 'Borrar vistos e historial de Magento antes de correr'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-ofertas-magento
+  cancel-in-progress: false
+
+jobs:
+  magento:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar scanner Magento
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_magento.py --reset
+          else
+            python -u tiendas_magento.py
+          fi
+
+      - name: Guardar historial de Magento
+        if: always()
+        run: |
+          git config --global user.name "BotOfertas"
+          git config --global user.email "bot@ofertas.local"
+          for f in vistos_magento.json historial_magento.json; do
+            [ -f "$f" ] && git add "$f"
+          done
+          git diff --cached --quiet || git commit -m "Actualiza vistos e historial Magento"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && break
+            sleep 5
+          done

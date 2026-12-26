@@ -1,4 +1,4 @@
-name: Scanner No-VTEX (SFCC)
+name: Scanner SFCC (Dexter / Stock Center / Puma / NB / JBL)
 
 on:
   schedule:

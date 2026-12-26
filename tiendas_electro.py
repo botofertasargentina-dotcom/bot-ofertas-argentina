@@ -102,8 +102,11 @@ PRECIOS_CONSOLAS = {
 }
 
 PRECIOS_MONITORES = {
-    "mon_300hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 399_999},
+    "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 349_999},
+    "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 120_000, "max": 300_000},
+    "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
+    "mon_barato": {"label": 'MONITOR <=24" < $80k', "min": 25_000, "max": 79_999},
 }
 
 PRECIOS_BICIS = {
@@ -758,21 +761,29 @@ def clasificar_monitores(p):
     nombre = normalizar(p.get("productName", ""))
     if "monitor" not in nombre:
         return None, "no_coincide"
-    if re.search(
-        r"\b(brazo|soporte|base|elevador|funda|protector|filtro|luz|barra\s+de\s+luz|cable|adaptador|fuente|bebes?|cardiaco|presion)\b",
-        nombre,
-    ):
+    if core._es_monitor_accesorio(nombre):
         return None, "accesorio_monitor"
 
     texto = texto_completo_producto(p)
-    m_hz = re.search(r"\b(\d{3})\s*hz\b", texto)
-    if m_hz and int(m_hz.group(1)) > 310:
-        return "mon_300hz", f"Monitor {m_hz.group(1)}Hz <$400k"
+    m_hz = re.search(r"\b(\d{3})\s*hz\b", nombre) or re.search(r"\b(\d{3})\s*hz\b", texto)
+    if m_hz:
+        hz = int(m_hz.group(1))
+        if hz > 310:
+            return "mon_320hz", f"Monitor {hz}Hz <$350k"
+        if 240 <= hz <= 309:
+            return "mon_240hz", f"Monitor {hz}Hz <=$300k"
 
-    if re.search(r"\b(qhd|wqhd|2k|2560\s*x\s*1440)\b", texto):
+    if core._es_monitor_4k_real(nombre):
+        return "mon_4k", "Monitor 4K <$400k"
+
+    if core._es_monitor_qhd_real(nombre):
         return "mon_qhd", "Monitor QHD/2K <$300k"
 
-    return None, "monitor_sin_310hz_ni_2k"
+    pulg = core._pulgadas_monitor(nombre)
+    if pulg is not None and pulg <= 24.5:
+        return "mon_barato", f'Monitor {pulg:g}" <$80k'
+
+    return None, "monitor_fuera_de_reglas"
 
 
 def clasificar_bicis(p):
@@ -1123,8 +1134,8 @@ def main():
         clasificar_consolas, PRECIOS_CONSOLAS, "consola_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "MONITORES GAMER (>310Hz / QHD)", "🖥️",
-        (("monitor 320hz", 100), ("monitor 360hz", 100), ("monitor qhd", 100), ("monitor 2k", 100)),
+        activas, vistos, "MONITORES (>310Hz / 240-309Hz / 4K / QHD / <=24\" <$80k)", "🖥️",
+        (("monitor 320hz", 100), ("monitor 240hz", 100), ("monitor 300hz", 100), ("monitor 4k", 100), ("monitor qhd", 100), ("monitor 24", 100)),
         clasificar_monitores, PRECIOS_MONITORES, "mon_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(

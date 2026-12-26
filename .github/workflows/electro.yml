@@ -1,4 +1,4 @@
-name: Scanner Electro + ML
+name: Scanner Electro (VTEX)
 
 on:
   schedule:
