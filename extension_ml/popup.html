@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bot Ofertas ML</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">🛒</span>
+      <h1>Bot Ofertas ML</h1>
+    </div>
+    <button id="toggleConfigBtn" class="btn-icon" title="Configurar Telegram">⚙️ Telegram</button>
+  </header>
+
+  <section id="configPanel" class="panel-config hidden">
+    <label>
+      TELEGRAM_BOT_TOKEN
+      <input type="password" id="tgTokenInput" placeholder="123456:ABC..." />
+    </label>
+    <label>
+      TELEGRAM_CHAT_ID
+      <input type="text" id="tgChatIdInput" placeholder="-100... o tu chat id" />
+    </label>
+    <div class="config-actions">
+      <button id="saveConfigBtn" class="btn-primary">Guardar</button>
+      <button id="clearHistoryBtn" class="btn-danger" title="Borrar historial de 48h">Limpiar vistos</button>
+    </div>
+  </section>
+
+  <section class="quick-links">
+    <button class="chip" data-quick="banpresto">Banpresto &lt;$40k</button>
+    <button class="chip" data-quick="funko">Funko &lt;$20k</button>
+    <button class="chip" data-quick="mcfarlane">McFarlane &lt;$30k</button>
+    <button class="chip" data-quick="minico">MiniCo &lt;$28k</button>
+    <button class="chip" data-quick="aire">Aires Inv &lt;$700k</button>
+  </section>
+
+  <section class="filters">
+    <div class="filter-row">
+      <select id="presetSelect" title="Preset de categoría">
+        <option value="libre">Libre (todo)</option>
+        <option value="banpresto">Banpresto &lt; $40k</option>
+        <option value="funko">Funko Pop &lt; $20k</option>
+        <option value="mcfarlane">McFarlane &lt; $30k</option>
+        <option value="blokees">Blokees &lt; $18k</option>
+        <option value="minico">MiniCo &lt; $28k</option>
+        <option value="aire">Aire Inverter &lt; $700k</option>
+      </select>
+      <input type="number" id="precioMaxInput" placeholder="Precio máx ($)" min="0" step="500" />
+    </div>
+    <div class="filter-row checks">
+      <label class="check-label">
+        <input type="checkbox" id="soloOficialCheck" />
+        Solo Tienda Oficial ✔
+      </label>
+      <label class="check-label">
+        <input type="checkbox" id="excluirBasuraCheck" checked />
+        Sin bootlegs/usados
+      </label>
+    </div>
+    <div class="filter-row">
+      <input type="text" id="keywordInput" placeholder="Palabra clave opcional (ej: goku, inverter)" />
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <span id="counterLabel">Leyendo página...</span>
+    <div class="toolbar-btns">
+      <button id="selectAllBtn" class="btn-link">Todos</button>
+      <button id="selectNoneBtn" class="btn-link">Ninguno</button>
+      <button id="reloadBtn" class="btn-link">🔄 Releer</button>
+    </div>
+  </div>
+
+  <main id="resultsList" class="results"></main>
+
+  <div id="statusBar" class="status-bar hidden"></div>
+
+  <footer>
+    <button id="copySelectedBtn" class="btn-secondary">📋 Copiar (0)</button>
+    <button id="sendTelegramBtn" class="btn-primary">📤 Enviar a Telegram (0)</button>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

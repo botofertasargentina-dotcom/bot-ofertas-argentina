@@ -1,0 +1,405 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 440px;
+  min-height: 360px;
+  max-height: 600px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #0f1419;
+  color: #e7e9ea;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #161d24;
+  border-bottom: 1px solid #2a343d;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo {
+  font-size: 18px;
+}
+
+h1 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.btn-icon {
+  background: #232d36;
+  color: #e7e9ea;
+  border: 1px solid #35424e;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-icon:hover {
+  background: #2e3b46;
+}
+
+.panel-config {
+  padding: 10px 12px;
+  background: #131a20;
+  border-bottom: 1px solid #2a343d;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.panel-config label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #9aa7b2;
+}
+
+.panel-config input {
+  background: #0f1419;
+  border: 1px solid #35424e;
+  color: #e7e9ea;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.config-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 8px 12px;
+  background: #13191f;
+  border-bottom: 1px solid #222b33;
+}
+
+.chip {
+  background: #1e2730;
+  color: #c5d1db;
+  border: 1px solid #313d48;
+  border-radius: 12px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: #2b3844;
+  color: #fff;
+}
+
+.filters {
+  padding: 8px 12px;
+  background: #161d24;
+  border-bottom: 1px solid #2a343d;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.filter-row select,
+.filter-row input[type="number"],
+.filter-row input[type="text"] {
+  background: #0f1419;
+  border: 1px solid #35424e;
+  color: #e7e9ea;
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+
+#presetSelect {
+  flex: 1.4;
+}
+
+#precioMaxInput {
+  flex: 1;
+  min-width: 100px;
+}
+
+#keywordInput {
+  flex: 1;
+}
+
+.checks {
+  justify-content: space-between;
+  font-size: 12px;
+  color: #c5d1db;
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: #11161c;
+  border-bottom: 1px solid #222b33;
+  font-size: 11px;
+  color: #8b98a5;
+}
+
+.toolbar-btns {
+  display: flex;
+  gap: 4px;
+}
+
+.btn-link {
+  background: transparent;
+  border: none;
+  color: #4aa8ff;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+}
+
+.results {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 280px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.empty-msg {
+  padding: 24px 12px;
+  text-align: center;
+  color: #8b98a5;
+  line-height: 1.5;
+}
+
+.card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #161d24;
+  border: 1px solid #27323c;
+  border-radius: 7px;
+  padding: 7px;
+}
+
+.card.sent {
+  opacity: 0.65;
+}
+
+.card input[type="checkbox"] {
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.card-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 12px;
+  color: #e7e9ea;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.card-title:hover {
+  color: #4aa8ff;
+}
+
+.card-price {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.price-now {
+  font-size: 13px;
+  font-weight: 700;
+  color: #34d399;
+}
+
+.price-old {
+  font-size: 11px;
+  color: #8b98a5;
+  text-decoration: line-through;
+}
+
+.badge-off {
+  font-size: 10px;
+  font-weight: 700;
+  color: #fbbf24;
+  background: rgba(251, 191, 36, 0.14);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.card-meta {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #9aa7b2;
+}
+
+.badge-oficial {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.14);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 10px;
+}
+
+.badge-sent {
+  color: #9aa7b2;
+  background: #27323c;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+}
+
+.btn-copy-one {
+  background: #232d36;
+  border: 1px solid #35424e;
+  color: #e7e9ea;
+  border-radius: 5px;
+  padding: 3px 6px;
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-copy-one:hover {
+  background: #2f3d49;
+}
+
+.status-bar {
+  padding: 5px 12px;
+  font-size: 11px;
+  background: #1a2430;
+  color: #93c5fd;
+  border-top: 1px solid #27323c;
+}
+
+.status-bar.err {
+  background: #2a181a;
+  color: #fca5a5;
+}
+
+.status-bar.ok {
+  background: #13251e;
+  color: #6ee7b7;
+}
+
+footer {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #161d24;
+  border-top: 1px solid #2a343d;
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-primary {
+  flex: 1.2;
+  background: #2563eb;
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  flex: 1;
+  background: #232d36;
+  color: #e7e9ea;
+  border: 1px solid #35424e;
+}
+
+.btn-secondary:hover {
+  background: #2e3b46;
+}
+
+.btn-danger {
+  background: #4b1f24;
+  color: #fca5a5;
+}
+
+.btn-danger:hover {
+  background: #61262d;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
