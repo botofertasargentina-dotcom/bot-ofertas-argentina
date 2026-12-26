@@ -126,13 +126,7 @@ def construir_mensajes_resumen(ofertas, horas):
         for i, it in enumerate(otros, 1):
             partes_rubro.append(_formatear_linea(i, it))
 
-    # 2) Top 10 Global
-    top10 = ofertas[:10]
-    partes_top10 = [f"🔥 <b>TOP {len(top10)} GLOBAL DE LA TANDA</b>"]
-    for i, it in enumerate(top10, 1):
-        partes_top10.append(_formatear_linea(i, it))
-
-    return ["\n".join(partes_rubro)[:4000], "\n".join(partes_top10)[:4000]]
+    return ["\n".join(partes_rubro)[:4000]]
 
 
 def enviar_telegram_html(token, chat_id, texto):

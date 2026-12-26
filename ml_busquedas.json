@@ -6,7 +6,7 @@
     "url": "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/banpresto_OrderId_PRICE_PriceRange_0-39999_NoIndex_True_SHIPPING*ORIGIN_10215068#applied_filter_id%3DITEM_CONDITION%26applied_filter_name%3DCondici%C3%B3n%26applied_filter_order%3D7%26applied_value_id%3D2230284%26applied_value_name%3DNuevo%26applied_value_order%3D1%26applied_value_results%3D294%26is_custom%3Dfalse",
     "precio_max": 39999,
     "solo_tienda_oficial": true,
-    "max_paginas": 2,
+    "max_paginas": 4,
     "max_alertas": 2,
     "incluir": ["banpresto", "bandai"],
     "excluir": ["bootleg", "replica", "réplica", "generico", "genérico", "sin caja", "impreso 3d", "impresion 3d", "usado", "usada", "exhibicion", "exhibición"]
@@ -18,7 +18,7 @@
     "url": "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/funko-pop_OrderId_PRICE_PriceRange_6000-19999_NoIndex_True",
     "precio_max": 19999,
     "solo_tienda_oficial": true,
-    "max_paginas": 2,
+    "max_paginas": 4,
     "max_alertas": 2,
     "incluir": ["funko", "pop"],
     "excluir": ["bootleg", "replica", "réplica", "generico", "genérico", "llavero", "keychain", "pocket pop", "bitty pop", "protector", "funda", "sin caja", "caja dañada", "usado", "usada"]
@@ -30,7 +30,7 @@
     "url": "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/mcfarlane_OrderId_PRICE_PriceRange_10000-29999_NoIndex_True",
     "precio_max": 29999,
     "solo_tienda_oficial": true,
-    "max_paginas": 2,
+    "max_paginas": 4,
     "max_alertas": 2,
     "incluir": ["mcfarlane"],
     "excluir": ["bootleg", "replica", "réplica", "sin caja", "mini", "pocket", "super powers", "retro 66", "usado", "usada"]
@@ -42,7 +42,7 @@
     "url": "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/minico-iron-studios_OrderId_PRICE_PriceRange_8000-27999_NoIndex_True",
     "precio_max": 27999,
     "solo_tienda_oficial": true,
-    "max_paginas": 2,
+    "max_paginas": 4,
     "max_alertas": 2,
     "incluir": ["minico", "iron studios"],
     "excluir": ["bootleg", "replica", "réplica", "impreso 3d", "sin caja", "usado", "usada"]
@@ -54,7 +54,7 @@
     "url": "https://listado.mercadolibre.com.ar/electrodomesticos/climatizacion/aires-acondicionados/split/nuevo/aire-acondicionado-split-inverter_OrderId_PRICE_PriceRange_280000-699999_NoIndex_True",
     "precio_max": 699999,
     "solo_tienda_oficial": false,
-    "max_paginas": 2,
+    "max_paginas": 4,
     "max_alertas": 3,
     "incluir": ["inverter", "split"],
     "excluir": ["portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbinas", "repuesto", "soporte", "mensula", "ménsula", "usado", "reacondicionado"]

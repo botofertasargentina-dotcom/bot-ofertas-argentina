@@ -401,12 +401,15 @@ function applyPresetInputs(presetKey) {
   els.soloBotCheck.checked = Boolean(p.soloBot);
 }
 
-// Función inyectada en la pestaña activa de Mercado Libre
-function extraerDePaginaML() {
+// Función inyectada en la pestaña activa de Mercado Libre (soporta 1 o hasta 4 páginas bajo demanda)
+async function extraerDePaginaML(maxPaginas = 1) {
   const host = location.hostname.toLowerCase();
   if (!host.includes("mercadolibre.com.ar")) {
-    return { error: "Abrí primero una búsqueda o publicación en mercadolibre.com.ar.", items: [] };
+    return { error: "Abrí primero una búsqueda o publicación en mercadolibre.com.ar.", items: [], pagesRead: 0, stoppedReason: "" };
   }
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const limitPages = Math.max(1, Math.min(4, Number(maxPaginas) || 1));
 
   const parseIntPrice = (txt) => {
     const digs = String(txt || "").replace(/[^\d]/g, "");
@@ -440,7 +443,7 @@ function extraerDePaginaML() {
     const sellerEl = el.querySelector(
       ".poly-component__seller, .ui-search-official-store-label, .poly-component__brand, .ui-pdp-seller__header__title, .ui-pdp-media__title"
     );
-    const sellerTxt = sellerEl ? sellerEl.innerText.replace(/\s+/g, " ").trim() : "";
+    const sellerTxt = sellerEl ? (sellerEl.innerText || sellerEl.textContent || "").replace(/\s+/g, " ").trim() : "";
     const vendedor = sellerTxt.replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
     const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
     const fullHtml = el.innerHTML.toLowerCase();
@@ -467,74 +470,130 @@ function extraerDePaginaML() {
   const items = [];
   const seen = new Set();
 
-  // Modo 1: Listado de búsqueda
-  const cards = Array.from(document.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper"));
-  for (const card of cards) {
-    const titleEl = card.querySelector("a.poly-component__title, .poly-component__title, h2.ui-search-item__title, h3.poly-component__title-wrapper a, h3 a");
-    if (!titleEl) continue;
-    const titulo = (titleEl.innerText || titleEl.textContent || "").replace(/\s+/g, " ").trim();
-    if (!titulo) continue;
+  const parseListingDoc = (doc) => {
+    const cards = Array.from(doc.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper"));
+    let added = 0;
+    for (const card of cards) {
+      const titleEl = card.querySelector("a.poly-component__title, .poly-component__title, h2.ui-search-item__title, h3.poly-component__title-wrapper a, h3 a");
+      if (!titleEl) continue;
+      const titulo = (titleEl.innerText || titleEl.textContent || "").replace(/\s+/g, " ").trim();
+      if (!titulo) continue;
 
-    const linkEl = (titleEl.tagName === "A" && titleEl.href)
-      ? titleEl
-      : card.querySelector("a[href*='mercadolibre.com.ar']");
-    if (!linkEl) continue;
-    const link = cleanLink(linkEl.href);
-    const mla = extractMla(link);
-    const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
-    if (seen.has(uid)) continue;
+      const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href"))
+        ? titleEl
+        : card.querySelector("a[href*='mercadolibre.com.ar']");
+      if (!linkEl) continue;
+      const link = cleanLink(linkEl.getAttribute("href") || linkEl.href);
+      const mla = extractMla(link);
+      const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+      if (seen.has(uid)) continue;
 
-    // Precio actual (evitar bloques de cuotas)
-    let precio = 0;
-    const curEl = card.querySelector(".poly-price__current, .ui-search-price__second-line");
-    if (curEl) {
-      const frac = curEl.querySelector(".andes-money-amount__fraction");
-      if (frac) precio = parseIntPrice(frac.textContent);
-    }
-    if (!precio) {
-      for (const amt of card.querySelectorAll(".andes-money-amount")) {
-        if (amt.closest("[class*='installment'], [class*='cuota'], [class*='previous'], [class*='discount'], s")) continue;
-        const frac = amt.querySelector(".andes-money-amount__fraction");
-        if (frac) {
-          precio = parseIntPrice(frac.textContent);
-          if (precio > 0) break;
+      let precio = 0;
+      const curEl = card.querySelector(".poly-price__current, .ui-search-price__second-line");
+      if (curEl) {
+        const frac = curEl.querySelector(".andes-money-amount__fraction");
+        if (frac) precio = parseIntPrice(frac.textContent);
+      }
+      if (!precio) {
+        for (const amt of card.querySelectorAll(".andes-money-amount")) {
+          if (amt.closest("[class*='installment'], [class*='cuota'], [class*='previous'], [class*='discount'], s")) continue;
+          const frac = amt.querySelector(".andes-money-amount__fraction");
+          if (frac) {
+            precio = parseIntPrice(frac.textContent);
+            if (precio > 0) break;
+          }
         }
       }
-    }
-    if (precio <= 0) continue;
+      if (precio <= 0) continue;
 
-    // Precio anterior y descuento
-    let precio_lista = precio;
-    const oldEl = card.querySelector("s.andes-money-amount .andes-money-amount__fraction, .andes-money-amount--previous .andes-money-amount__fraction");
-    if (oldEl) {
-      const pl = parseIntPrice(oldEl.textContent);
-      if (pl > precio) precio_lista = pl;
-    }
-    let descuento = 0;
-    if (precio_lista > precio) {
-      descuento = Math.round(((precio_lista - precio) / precio_lista) * 100);
-    } else {
-      const dEl = card.querySelector(".andes-money-amount__discount, .poly-price__disc_label");
-      if (dEl) {
-        const md = (dEl.textContent || "").match(/(\d+)\s*%/);
-        if (md) descuento = parseInt(md[1], 10);
+      let precio_lista = precio;
+      const oldEl = card.querySelector("s.andes-money-amount .andes-money-amount__fraction, .andes-money-amount--previous .andes-money-amount__fraction");
+      if (oldEl) {
+        const pl = parseIntPrice(oldEl.textContent);
+        if (pl > precio) precio_lista = pl;
       }
-    }
+      let descuento = 0;
+      if (precio_lista > precio) {
+        descuento = Math.round(((precio_lista - precio) / precio_lista) * 100);
+      } else {
+        const dEl = card.querySelector(".andes-money-amount__discount, .poly-price__disc_label");
+        if (dEl) {
+          const md = (dEl.textContent || "").match(/(\d+)\s*%/);
+          if (md) descuento = parseInt(md[1], 10);
+        }
+      }
 
-    // Imagen
-    let imagen = "";
-    const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
-    if (imgEl) {
-      const cand = imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "";
-      if (cand.startsWith("http")) imagen = cand;
-    }
+      let imagen = "";
+      const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
+      if (imgEl) {
+        const cand = imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "";
+        if (cand.startsWith("http")) imagen = cand;
+      }
 
-    const { es_tienda_oficial, vendedor } = detectOfficial(card);
-    seen.add(uid);
-    items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+      const { es_tienda_oficial, vendedor } = detectOfficial(card);
+      seen.add(uid);
+      items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+      added++;
+    }
+    const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a.andes-pagination__link[title*='Siguiente' i]");
+    const nextUrl = nextEl ? (nextEl.getAttribute("href") || "").split("#")[0].trim() : "";
+    return { cardsCount: cards.length, added, nextUrl };
+  };
+
+  // Página 1: DOM ya cargado
+  let pagesRead = 1;
+  let stoppedReason = "";
+  let res = parseListingDoc(document);
+
+  // Páginas 2..limitPages (solo bajo demanda y con pausa cortés)
+  if (limitPages > 1 && res.cardsCount > 0) {
+    let nextUrl = res.nextUrl;
+    const visitedUrls = new Set([location.href.split("#")[0]]);
+    for (let p = 2; p <= limitPages; p++) {
+      if (!nextUrl) break;
+      let absNext = "";
+      try {
+        absNext = new URL(nextUrl, location.origin).href.split("#")[0];
+      } catch (_) {
+        break;
+      }
+      if (visitedUrls.has(absNext)) break;
+      visitedUrls.add(absNext);
+
+      await sleep(1800 + Math.floor(Math.random() * 700));
+      let resp;
+      try {
+        resp = await fetch(absNext, { credentials: "include" });
+      } catch (_) {
+        stoppedReason = `error de red en pág ${p}`;
+        break;
+      }
+      const finalLow = (resp.url || "").toLowerCase();
+      if (!resp.ok || resp.status === 403 || resp.status === 429) {
+        stoppedReason = `HTTP ${resp.status} en pág ${p}`;
+        break;
+      }
+      if (finalLow.includes("account-verification") || finalLow.includes("/login") || finalLow.includes("captcha")) {
+        stoppedReason = `ML pidió verificación en pág ${p}`;
+        break;
+      }
+      const htmlText = await resp.text();
+      if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText)) {
+        stoppedReason = `ML pidió verificación en pág ${p}`;
+        break;
+      }
+      const parsedDoc = new DOMParser().parseFromString(htmlText, "text/html");
+      const rNext = parseListingDoc(parsedDoc);
+      if (rNext.cardsCount === 0) {
+        stoppedReason = `sin más resultados en pág ${p}`;
+        break;
+      }
+      pagesRead = p;
+      nextUrl = rNext.nextUrl;
+    }
   }
 
-  // Modo 2: Publicación individual (fallback)
+  // Modo 2: Publicación individual (fallback si no había cards de listado)
   if (items.length === 0) {
     const h1 = document.querySelector("h1.ui-pdp-title");
     if (h1) {
@@ -561,7 +620,7 @@ function extraerDePaginaML() {
     }
   }
 
-  return { error: "", items };
+  return { error: "", items, pagesRead, stoppedReason };
 }
 
 function isSentRecently(uid) {
@@ -687,9 +746,11 @@ function renderList() {
   updateButtons();
 }
 
-async function scanActiveTab(autoPreset = false) {
-  setStatus("");
-  els.counterLabel.textContent = "Leyendo página...";
+async function scanActiveTab(autoPreset = false, maxPaginas = 1) {
+  setStatus(maxPaginas > 1 ? `Leyendo hasta ${maxPaginas} páginas (~6s)...` : "");
+  els.counterLabel.textContent = maxPaginas > 1 ? `Leyendo ${maxPaginas} págs...` : "Leyendo página...";
+  if (els.scan4Btn) els.scan4Btn.disabled = true;
+  if (els.reloadBtn) els.reloadBtn.disabled = true;
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab || !tab.id) {
@@ -705,6 +766,7 @@ async function scanActiveTab(autoPreset = false) {
     const res = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: extraerDePaginaML,
+      args: [maxPaginas],
     });
     const payload = res && res[0] ? res[0].result : null;
     if (!payload || payload.error) {
@@ -724,12 +786,24 @@ async function scanActiveTab(autoPreset = false) {
       noEnviados.forEach((i) => selectedUids.add(i.uid));
       renderList();
     }
+
+    if (maxPaginas > 1) {
+      const pRead = payload.pagesRead || 1;
+      if (payload.stoppedReason) {
+        setStatus(`Leídas ${pRead} pág(s) (${rawItems.length} pubs). Corte: ${payload.stoppedReason}.`, "info");
+      } else {
+        setStatus(`✅ Leídas ${pRead} pág(s) (${rawItems.length} publicaciones únicas).`, "ok");
+      }
+    }
   } catch (err) {
     rawItems = [];
     filteredItems = [];
     els.counterLabel.textContent = "No se pudo leer la pestaña";
     els.resultsList.innerHTML = `<div class="empty-msg">Abrí una página normal de <b>mercadolibre.com.ar</b> y probá de nuevo.</div>`;
     updateButtons();
+  } finally {
+    if (els.scan4Btn) els.scan4Btn.disabled = false;
+    if (els.reloadBtn) els.reloadBtn.disabled = false;
   }
 }
 
@@ -859,7 +933,7 @@ if (typeof document !== "undefined") {
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "saveConfigBtn", "clearHistoryBtn", "presetSelect", "precioMaxInput",
       "soloBotCheck", "soloOficialCheck", "excluirBasuraCheck", "keywordInput",
-      "counterLabel", "selectAllBtn", "selectNoneBtn", "reloadBtn",
+      "counterLabel", "selectAllBtn", "selectNoneBtn", "scan4Btn", "reloadBtn",
       "resultsList", "statusBar", "copySelectedBtn", "sendTelegramBtn",
     ].forEach((id) => { els[id] = $(id); });
 
@@ -909,11 +983,12 @@ if (typeof document !== "undefined") {
       selectedUids.clear();
       renderList();
     });
-    els.reloadBtn.addEventListener("click", () => scanActiveTab(false));
+    els.scan4Btn.addEventListener("click", () => scanActiveTab(false, 4));
+    els.reloadBtn.addEventListener("click", () => scanActiveTab(false, 1));
     els.copySelectedBtn.addEventListener("click", handleCopySelected);
     els.sendTelegramBtn.addEventListener("click", handleSendTelegram);
 
-    await scanActiveTab(true);
+    await scanActiveTab(true, 1);
   });
 }
 

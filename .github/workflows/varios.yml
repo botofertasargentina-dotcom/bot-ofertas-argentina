@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
       solo_resumen:
-        description: 'Solo enviar Resumen Top 10 + Top 3 por rubro (sin escanear tiendas)'
+        description: 'Solo enviar Resumen Top 3 por rubro (sin escanear tiendas)'
         type: boolean
         default: false
 
@@ -73,7 +73,7 @@ jobs:
             python -u tiendanube.py
           fi
 
-      - name: Enviar Resumen Top 3 por rubro + Top 10 Global
+      - name: Enviar Resumen Top 3 por rubro
         if: always()
         continue-on-error: true
         env:

@@ -369,7 +369,7 @@ def correr_pasada(config_path, dry_run=False):
         for cfg in activas:
             nombre = cfg.get("nombre", "Sin nombre")
             url_actual = _limpiar_url_busqueda(cfg.get("url", ""))
-            max_pag = max(1, min(3, int(cfg.get("max_paginas", 2))))
+            max_pag = max(1, min(4, int(cfg.get("max_paginas", 4))))
             max_alertas = int(cfg.get("max_alertas", 5))
             if not url_actual:
                 continue
