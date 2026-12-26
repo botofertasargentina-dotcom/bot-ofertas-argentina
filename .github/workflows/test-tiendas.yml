@@ -1,0 +1,46 @@
+name: Diagnostico Tiendas (VTEX + No-VTEX + ML)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bot-ofertas-diagnostico
+  cancel-in-progress: false
+
+jobs:
+  diagnostico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar diagnóstico de tiendas
+        env:
+          ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
+          ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}
+        run: python -u diagnostico_tiendas.py
+
+      - name: Guardar tiendas_estado.csv
+        if: always()
+        run: |
+          git config --global user.name "BotOfertas"
+          git config --global user.email "bot@ofertas.local"
+          [ -f "tiendas_estado.csv" ] && git add tiendas_estado.csv
+          git diff --cached --quiet || git commit -m "Actualiza tiendas_estado.csv"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin main && break
+            sleep 5
+          done
