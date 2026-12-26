@@ -39,7 +39,6 @@ CATEGORIAS = [
     "/calzado/running",
     "/calzado/training",
     "/calzado/basquet",
-    "/calzado/urbano",
     "/hombre/calzado",
     "/mujer/calzado",
     "/hombre/indumentaria/remeras",
@@ -252,6 +251,9 @@ def extraer_datos_producto(html_doc, url):
     precio = None
     precio_lista = None
     imagen = None
+    talles = []
+    categorias_meta = []
+    tiene_attr_talle = False
 
     # 1. JSON-LD (más limpio y estable)
     for script in soup.select('script[type="application/ld+json"]'):
@@ -284,7 +286,73 @@ def extraer_datos_producto(html_doc, url):
         except Exception:
             continue
 
-    # 2. Fallbacks HTML Demandware
+    # 2. SFCC / Demandware productData (talles con stock, disponibilidad, precios y categoría)
+    pd_input = soup.select_one('input#productData')
+    if pd_input and pd_input.get("value"):
+        try:
+            product_data = json.loads(html.unescape(pd_input.get("value")))
+        except Exception:
+            product_data = None
+        if isinstance(product_data, dict):
+            if product_data.get("available") is False:
+                return None
+
+            nombre = nombre or product_data.get("productName")
+            if not marca and isinstance(product_data.get("brand"), str):
+                marca = product_data.get("brand")
+
+            p_block = product_data.get("price") or {}
+            if isinstance(p_block, dict):
+                sales = p_block.get("sales") or {}
+                lst = p_block.get("list") or {}
+                if isinstance(sales, dict):
+                    p_sales = limpiar_precio(sales.get("value"))
+                    if p_sales:
+                        precio = p_sales
+                if isinstance(lst, dict):
+                    p_list = limpiar_precio(lst.get("value"))
+                    if p_list:
+                        precio_lista = p_list
+
+            for va in product_data.get("variationAttributes") or []:
+                if not isinstance(va, dict):
+                    continue
+                va_id = str(va.get("id") or "").strip().lower()
+                if va_id in ("size", "talle"):
+                    vals = va.get("values") or []
+                    if vals:
+                        tiene_attr_talle = True
+                    for v in vals:
+                        if isinstance(v, dict) and v.get("selectable") is True:
+                            val_txt = str(v.get("displayValue") or v.get("value") or "").strip()
+                            if val_txt and val_txt not in talles:
+                                talles.append(val_txt)
+
+            pinterest = product_data.get("pinterest") or {}
+            if isinstance(pinterest, dict) and pinterest.get("category"):
+                categorias_meta.append(str(pinterest.get("category")))
+
+            gtm_raw = product_data.get("gtmData")
+            gtm_obj = None
+            if isinstance(gtm_raw, str):
+                try:
+                    gtm_obj = json.loads(gtm_raw)
+                except Exception:
+                    gtm_obj = None
+            elif isinstance(gtm_raw, (dict, list)):
+                gtm_obj = gtm_raw
+            gtm_items = gtm_obj if isinstance(gtm_obj, list) else ([gtm_obj] if isinstance(gtm_obj, dict) else [])
+            for gi in gtm_items:
+                if not isinstance(gi, dict):
+                    continue
+                for k, v in gi.items():
+                    if "category" in str(k).lower() and v:
+                        categorias_meta.append(str(v))
+
+    if tiene_attr_talle and not talles:
+        return None
+
+    # 3. Fallbacks HTML Demandware
     if not nombre:
         h1 = soup.select_one("h1.product-name, h1")
         if h1:
@@ -302,15 +370,38 @@ def extraer_datos_producto(html_doc, url):
         if sel_precio:
             precio = limpiar_precio(sel_precio.get("content") or sel_precio.get_text(strip=True))
 
-    sel_lista = soup.select_one(".strike-through .value, .price .list .value, .price-list")
-    if sel_lista:
-        precio_lista = limpiar_precio(sel_lista.get("content") or sel_lista.get_text(strip=True))
+    if precio_lista is None:
+        sel_lista = soup.select_one(".strike-through .value, .price .list .value, .price-list")
+        if sel_lista:
+            precio_lista = limpiar_precio(sel_lista.get("content") or sel_lista.get_text(strip=True))
+
+    if not talles and not tiene_attr_talle:
+        for li in soup.select("li.variation-attribute-size"):
+            clases = li.get("class") or []
+            if isinstance(clases, str):
+                clases = clases.split()
+            if "disabled" in clases:
+                continue
+            val_txt = str(li.get("data-attr-value") or "").strip()
+            if not val_txt:
+                span = li.select_one(".variationID")
+                if span:
+                    val_txt = span.get_text(strip=True)
+            if val_txt and val_txt not in talles:
+                talles.append(val_txt)
+
+    for el in soup.select(".b-breadcrumb-item_link, .b-breadcrumb-last_item_link, .breadcrumb a"):
+        bc_txt = el.get_text(" ", strip=True)
+        if bc_txt:
+            categorias_meta.append(bc_txt)
 
     if not nombre or not precio or precio <= 0:
         return None
 
     if not precio_lista or precio_lista < precio:
         precio_lista = precio
+
+    categoria = " | ".join(dict.fromkeys(categorias_meta))
 
     return {
         "url": url,
@@ -319,19 +410,33 @@ def extraer_datos_producto(html_doc, url):
         "precio": precio,
         "precio_lista": precio_lista,
         "imagen": imagen,
+        "talles": talles,
+        "categoria": categoria,
     }
+
+
+def _es_solo_talles_ninos(talles):
+    nums = []
+    for t in talles or []:
+        m = re.match(r"^(\d{2})(?:[.,]\d)?$", str(t).strip())
+        if m:
+            nums.append(int(m.group(1)))
+    return bool(nums) and max(nums) <= 34
 
 
 # --- Evaluación de filtros ---
 def evaluar_oferta(prod, precio_anterior):
     nombre_low = prod["nombre"].lower()
     url_low = (prod.get("url") or "").lower()
+    categoria_low = (prod.get("categoria") or "").lower()
     marca_low = prod["marca"].lower()
     precio = prod["precio"]
     lista = prod["precio_lista"]
 
-    # 1. Excluir kids / niños (por límite de palabra en nombre y URL)
-    if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low):
+    # 1. Excluir kids / niños (nombre, URL, categoría/breadcrumb o solo talles <= 34)
+    if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low) or KIDS_RE.search(categoria_low):
+        return False, ""
+    if _es_solo_talles_ninos(prod.get("talles")):
         return False, ""
 
     off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
@@ -385,6 +490,9 @@ def construir_mensaje(prod, motivo, precio_anterior=None, tienda_nombre="Stock C
         pct = round((1 - prod["precio"] / prod["precio_lista"]) * 100)
         lista_txt = f" (lista {formatear_precio_ar(prod['precio_lista'])}, -{pct}%)"
 
+    talles = prod.get("talles") or []
+    talles_txt = f"\nTalles: {', '.join(talles[:12])}" if talles else ""
+
     hist_txt = ""
     if precio_anterior and precio_anterior > prod["precio"]:
         hist_txt = f"\n📉 Antes en historial: {formatear_precio_ar(precio_anterior)}"
@@ -392,7 +500,7 @@ def construir_mensaje(prod, motivo, precio_anterior=None, tienda_nombre="Stock C
     return (
         f"👟 <b>[{html.escape(motivo)}] {html.escape(tienda_nombre)}</b>\n"
         f"{html.escape(prod['nombre'])}\n"
-        f"<b>{precio_txt}</b>{lista_txt}{hist_txt}\n"
+        f"<b>{precio_txt}</b>{lista_txt}{talles_txt}{hist_txt}\n"
         f"{html.escape(prod['url'])}"
     )
 

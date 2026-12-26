@@ -12,6 +12,7 @@ core.ARCHIVO_HISTORIAL = "historial_hg.json"
 core.MINUTOS_MAXIMOS = 14
 core.HG_PAUSA_REQ = 4.5
 core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo en NINGÚN producto
+core.HG_MAX_ALERTAS = 80
 
 # Queries muertas que se eliminan
 QUERIES_ELIMINAR = {
@@ -121,6 +122,40 @@ def parchear_filtro_hg():
         q_low = query.strip().lower()
         if "water" in q_low or "refrigeracion" in q_low:
             return "watercooling"
+        if "teclado" in q_low:
+            if any(w in q_low for w in ("magnetico", "hall", " he")) or q_low.endswith(" he"):
+                return "teclado_magnetico"
+            return "teclado_mecanico"
+        if "sodimm" in q_low:
+            return "ram_sodimm"
+        if "ddr5" in q_low:
+            return "ram_ddr5"
+        if "ddr4" in q_low:
+            return "ram_ddr4"
+        if "mother" in q_low:
+            if any(c in q_low for c in ("b760", "z790", "b860")):
+                return "mother_intel"
+            if "b550" in q_low:
+                return "mother_am4"
+            return "mother_am5"
+        if "ryzen" in q_low:
+            return "cpu_amd"
+        if any(k in q_low for k in ("i3 ", "i5 ", "i7 ", "ultra ")):
+            return "cpu_intel"
+        if "rx " in q_low:
+            return "gpu_amd"
+        if "rtx" in q_low:
+            return "gpu_nvidia"
+        if "monitor" in q_low:
+            if "qhd" in q_low or "2k" in q_low:
+                return "monitor_qhd"
+            return "monitor_hz"
+        if "mousepad" in q_low or "mouse pad" in q_low:
+            return "mousepad"
+        if "mouse" in q_low:
+            if "3950" in q_low or "3955" in q_low:
+                return "mouse_3950"
+            return "mouse_3395"
         return orig_familia(query)
 
     def nuevo_coincide(query, t_low):
