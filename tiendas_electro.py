@@ -251,6 +251,15 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                     print("Alerta enviada a Telegram (con foto)!", flush=True)
                     core.enviar_copia_x_telegram(mensaje_html)
                     return
+                if r.status_code == 429 and intento == 0:
+                    try:
+                        wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+                    except Exception:
+                        wait_s = 3
+                    wait_s = min(15, max(2, wait_s))
+                    print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s", flush=True)
+                    time.sleep(wait_s)
+                    continue
                 break  # si Telegram rechaza la URL de la foto, hacemos fallback a texto
             except Exception as e:
                 if intento == 0:
@@ -264,9 +273,9 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
             core.enviar_telegram(mensaje_html)
             core.enviar_copia_x_telegram(mensaje_html)
             return
-        except Exception:
+        except Exception as e:
             if intento == 0:
-                time.sleep(1.0)
+                time.sleep(3.0 if "429" in str(e) else 1.0)
                 continue
             raise
 
@@ -725,7 +734,7 @@ def clasificar_consolas(p):
     nombre = normalizar(p.get("productName", ""))
     if re.search(
         r"\b(joystick|control|mando|dualsense|dualshock|razer|raiju|esports|hori|nacon|logitech|scuf|"
-        r"inalambrico|wireless|auricular|headset|base|cargador|dock|soporte|funda|carcasa|skin|"
+        r"inalambric[oa]s?|wireless|auricular(?:es)?|headset|pulse\s+(?:explore|3d|elite)|base|cargador|dock|soporte|funda|carcasa|skin|"
         r"cable|hdmi|fuente|juego|juegos|cd\b|disco|volante|pedalera|camara|vr2|psvr|portal|"
         r"lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador|reparacion|upgrade|servicio|"
         r"mantenimiento|tecnico|afectada|stick|fight|arcade|ssd)\b",

@@ -124,7 +124,8 @@ jobs:
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
-          for f in vistos_resto.json historial_resto.json turnos_resto.json decisiones.csv \
+          git checkout -- decisiones.csv 2>/dev/null || true
+          for f in vistos_resto.json historial_resto.json turnos_resto.json \
                    stockcenter_v2.db \
                    vistos_magento_deportes.json historial_magento_deportes.json \
                    vistos_apis_deportes.json historial_apis_deportes.json \
@@ -134,7 +135,13 @@ jobs:
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 3. Deportes, Calzado y Moda"
-          for i in 1 2 3; do
-            git pull --rebase origin main && git push origin main && break
+          PUSHED=0
+          for i in 1 2 3 4; do
+            git rebase --abort 2>/dev/null || true
+            if git pull --rebase --autostash -X theirs origin main && git push origin main; then
+              PUSHED=1
+              break
+            fi
             sleep 5
           done
+          [ "$PUSHED" = "1" ] || exit 1

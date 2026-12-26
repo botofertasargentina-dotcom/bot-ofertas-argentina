@@ -130,24 +130,31 @@ def construir_mensajes_resumen(ofertas, horas):
 
 
 def enviar_telegram_html(token, chat_id, texto):
-    r = requests.post(
-        f"https://api.telegram.org/bot{token}/sendMessage",
-        json={
-            "chat_id": chat_id,
-            "text": texto,
-            "parse_mode": "HTML",
-            "disable_web_page_preview": True,
-        },
-        timeout=15,
-    )
-    if r.status_code != 200:
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": texto,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    for intento in range(2):
+        r = requests.post(url, json=payload, timeout=15)
+        if r.status_code == 200:
+            return True
+        if r.status_code == 429 and intento == 0:
+            try:
+                wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+            except Exception:
+                wait_s = 3
+            time.sleep(min(15, max(2, wait_s)))
+            continue
         print(f"⚠️ Error Telegram resumen: HTTP {r.status_code} {r.text[:180]}")
         return False
-    return True
+    return False
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Resumen Top 3 por rubro + Top 10 Global")
+    parser = argparse.ArgumentParser(description="Resumen Top 3 por rubro")
     parser.add_argument("--horas", type=float, default=4.0, help="Ventana en horas (default: 4)")
     parser.add_argument("--dry-run", action="store_true", help="Muestra en consola sin mandar a Telegram")
     args = parser.parse_args()
@@ -173,7 +180,7 @@ def main():
     for m in mensajes:
         enviar_telegram_html(token, chat_id, m)
         time.sleep(0.8)
-    print("✅ Resumen Top 3 / Top 10 enviado a Telegram.")
+    print("✅ Resumen Top 3 por rubro enviado a Telegram.")
 
 
 if __name__ == "__main__":

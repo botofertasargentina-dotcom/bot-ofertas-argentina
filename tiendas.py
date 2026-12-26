@@ -467,19 +467,29 @@ def enviar_copia_x_telegram(mensaje_html: str):
     if not texto_x:
         return
     _registrar_oferta_reciente(mensaje_html, texto_x)
-    try:
-        requests.post(
-            f"https://api.telegram.org/bot{token}/sendMessage",
-            data={
-                "chat_id": chat_id,
-                "text": f"📋 <b>Listo para X:</b>\n<pre>{html.escape(texto_x)}</pre>",
-                "parse_mode": "HTML",
-                "disable_web_page_preview": True,
-            },
-            timeout=10,
-        )
-    except Exception:
-        pass
+    url_msg = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": f"📋 <b>Listo para X:</b>\n<pre>{html.escape(texto_x)}</pre>",
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    for intento in range(2):
+        try:
+            r = requests.post(url_msg, data=payload, timeout=10)
+            if r.status_code == 429 and intento == 0:
+                try:
+                    wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+                except Exception:
+                    wait_s = 3
+                time.sleep(min(15, max(2, wait_s)))
+                continue
+            break
+        except Exception:
+            if intento == 0:
+                time.sleep(1.5)
+                continue
+            break
 
 
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
@@ -513,6 +523,15 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                         print("Alerta enviada a Telegram (con foto)!", flush=True)
                         enviar_copia_x_telegram(mensaje)
                         return True
+                    if r.status_code == 429 and i < intentos - 1:
+                        try:
+                            wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+                        except Exception:
+                            wait_s = 3
+                        wait_s = min(15, max(2, wait_s))
+                        print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s ({i+1}/{intentos})", flush=True)
+                        time.sleep(wait_s)
+                        continue
                     print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
 
             # 3) Fallback sin foto
@@ -522,8 +541,11 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
         except Exception as e:
             if i == intentos - 1:
                 raise
+            wait_s = 1.5 * (i + 1)
+            if "429" in str(e):
+                wait_s = max(3.0, wait_s)
             print(f"   ⚠️ Retry Telegram ({i+1}/{intentos}): {e}", flush=True)
-            time.sleep(1.5 * (i + 1))
+            time.sleep(wait_s)
     return False
 
 

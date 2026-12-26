@@ -122,7 +122,8 @@ jobs:
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
-          for f in vistos_electro.json historial_electro.json turnos_electro.json decisiones.csv ml_manual_offset.txt \
+          git checkout -- decisiones.csv 2>/dev/null || true
+          for f in vistos_electro.json historial_electro.json turnos_electro.json ml_manual_offset.txt \
                    vistos_magento_electro.json historial_magento_electro.json \
                    vistos_html_electro.json historial_html_electro.json \
                    vistos_apis_electro.json historial_apis_electro.json \
@@ -130,7 +131,13 @@ jobs:
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 1. Electro y Tecnologia"
-          for i in 1 2 3; do
-            git pull --rebase origin main && git push origin main && break
+          PUSHED=0
+          for i in 1 2 3 4; do
+            git rebase --abort 2>/dev/null || true
+            if git pull --rebase --autostash -X theirs origin main && git push origin main; then
+              PUSHED=1
+              break
+            fi
             sleep 5
           done
+          [ "$PUSHED" = "1" ] || exit 1
