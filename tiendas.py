@@ -785,6 +785,7 @@ TIENDAS_VTEX = [
     {"nombre": "La Martina", "url": "https://www.lamartina.com.ar", "grupo": "lamartina", "rubro": "deportes", "escanear": True},
     {"nombre": "Batistella", "url": "https://www.batistella.com.ar", "grupo": "batistella", "rubro": "deportes", "escanear": True},
     {"nombre": "Juleriaque", "url": "https://www.juleriaque.com.ar", "grupo": "juleriaque", "rubro": "perfumeria", "escanear": True},
+    {"nombre": "Fiorani", "url": "https://www.fiorani.com", "grupo": "fiorani", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Perfumerías Rouge", "url": "https://www.perfumeriasrouge.com", "grupo": "rouge", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Beauty 24", "url": "https://www.beauty24.com.ar", "grupo": "beauty24", "rubro": "perfumeria", "escanear": True},
     {"nombre": "Simplicity", "url": "https://www.simplicity.com.ar", "grupo": "farmacity_grp", "rubro": "perfumeria", "escanear": True},
