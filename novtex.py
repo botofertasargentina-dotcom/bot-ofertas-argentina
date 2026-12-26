@@ -12,6 +12,11 @@ from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
 
+try:
+    from curl_cffi import requests as cffi_requests
+except Exception:
+    cffi_requests = None
+
 # --- Conexión segura con tu core (tiendas.py) ---
 try:
     import tiendas as core
@@ -24,9 +29,9 @@ except Exception as e:
 # --- Configuración ---
 BASE_URL = "https://www.stockcenter.com.ar"
 DB_PATH = os.environ.get("STOCKCENTER_DB", "stockcenter_v2.db")
-PAUSA_SEGUNDOS = 2.0
+PAUSA_SEGUNDOS = 1.5
 TTL_ALERTA_HORAS = 48
-MAX_PRODUCTOS_POR_CORRIDA = 100
+MAX_PRODUCTOS_POR_CORRIDA = 40
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -56,9 +61,118 @@ TIENDAS_NOVTEX = [
         "nombre": "Stock Center",
         "base_url": BASE_URL,
         "dominio": "stockcenter.com.ar",
+        "rubro": "deportes",
+        "usar_cffi": False,
         "categorias": CATEGORIAS,
     },
+    {
+        "nombre": "Dexter",
+        "base_url": "https://www.dexter.com.ar",
+        "dominio": "dexter.com.ar",
+        "rubro": "deportes",
+        "usar_cffi": False,
+        "categorias": [
+            "/calzado/zapatillas",
+            "/calzado/botines",
+            "/calzado/running",
+            "/hombre/calzado",
+            "/mujer/calzado",
+            "/hombre/indumentaria/remeras",
+            "/hombre/indumentaria/buzos",
+            "/hombre/indumentaria/camperas",
+        ],
+    },
+    {
+        "nombre": "Moov",
+        "base_url": "https://www.moov.com.ar",
+        "dominio": "moov.com.ar",
+        "rubro": "deportes",
+        "usar_cffi": False,
+        "categorias": [
+            "/calzado/zapatillas",
+            "/hombre/calzado",
+            "/mujer/calzado",
+            "/hombre/indumentaria/remeras",
+            "/hombre/indumentaria/buzos",
+            "/hombre/indumentaria/camperas",
+            "/mujer/indumentaria/remeras",
+            "/mujer/indumentaria/buzos",
+        ],
+    },
+    {
+        "nombre": "New Balance AR",
+        "base_url": "https://www.newbalance.com.ar",
+        "dominio": "newbalance.com.ar",
+        "rubro": "deportes",
+        "usar_cffi": False,
+        "categorias": [
+            "/hombre/zapatillas/",
+            "/mujer/zapatillas/",
+            "/hombre-1/",
+            "/mujer-1/",
+        ],
+    },
+    {
+        "nombre": "Puma AR",
+        "base_url": "https://ar.puma.com",
+        "dominio": "puma.com",
+        "rubro": "deportes",
+        "usar_cffi": False,
+        "categorias": [
+            "/calzado/zapatillas",
+            "/calzado/botines",
+            "/hombre/calzado.html",
+            "/mujer/calzado.html",
+        ],
+    },
+    {
+        "nombre": "JBL AR",
+        "base_url": "https://www.jbl.com.ar",
+        "dominio": "jbl.com.ar",
+        "rubro": "electro",
+        "usar_cffi": False,
+        "categorias": [
+            "/ofertas/",
+            "/auriculares/",
+            "/parlantes/",
+            "/barras-de-sonido/",
+            "/gaming/",
+        ],
+    },
+    {
+        "nombre": "Lacoste AR",
+        "base_url": "https://www.lacoste.com/ar",
+        "dominio": "lacoste.com",
+        "rubro": "indumentaria_lujo",
+        "usar_cffi": True,
+        "categorias": [
+            "/ar/lacoste/hombre/calzado/",
+            "/ar/lacoste/mujer/calzado/",
+            "/ar/lacoste/hombre/indumentaria/",
+            "/ar/lacoste/mujer/indumentaria/",
+            "/ar/lacoste/ofertas/",
+        ],
+    },
 ]
+
+RUTAS_NO_PRODUCTO = (
+    "/on/demandware",
+    "preguntas-frecuentes",
+    "terminos-y-condiciones",
+    "politica-de-privacidad",
+    "metodos-de-pago",
+    "cambios-y-devoluciones",
+    "contactanos",
+    "guia-de-talles",
+    "quienes-somos",
+    "sucursales",
+    "cuidado-de-los-productos",
+    "programa-de-afiliados",
+    "formulario-",
+    "buy-authentic",
+    "defensa-al-consumidor",
+    "arrepentimiento",
+)
 
 # Reglas alineadas a tiendas_resto.py
 MARCAS_TOP = (
@@ -84,6 +198,14 @@ NO_ES_ZAPATILLA_RE = re.compile(
     r"botin|botín|botines|ojota|ojotas|sandalia|chinela|chancleta|zueco|bota|"
     r"borcego|pantufla|pelota|guante|guantes|plantilla|cordon|cordones|limpiador"
     r")\b",
+    re.IGNORECASE,
+)
+ACCESORIOS_ELECTRO_RE = re.compile(
+    r"\b(?:cable|funda|estuche|almohadilla|repuesto|adaptador|cargador|soporte|correa)\b",
+    re.IGNORECASE,
+)
+TALLE_VALIDO_RE = re.compile(
+    r"^(?:\d{2}(?:[.,]5)?|M\d+(?:[.,]5)?\s*/\s*W\d+(?:[.,]5)?|XS|S|M|L|XL|XXL|2XL|3XL)$",
     re.IGNORECASE,
 )
 PALABRAS_ALTO_OFF_75 = (
@@ -184,10 +306,18 @@ def en_cooldown_alerta(ultima_alerta_str):
 
 
 # --- HTTP seguro ---
-def fetch(url):
+def fetch(url, usar_cffi=False):
     time.sleep(PAUSA_SEGUNDOS)
     try:
-        r = session.get(url, timeout=20)
+        if usar_cffi and cffi_requests is not None:
+            r = cffi_requests.get(
+                url,
+                headers=dict(session.headers),
+                timeout=20,
+                impersonate="chrome131",
+            )
+        else:
+            r = session.get(url, timeout=20)
         if r.status_code in (403, 429):
             print(f"[BLOQUEO] HTTP {r.status_code} en {url}. Cortando ejecución de la tienda.")
             raise BloqueoHTTP(f"HTTP {r.status_code}")
@@ -195,7 +325,9 @@ def fetch(url):
             print(f"[SKIP] HTTP {r.status_code} en {url}")
             return None
         return r.text
-    except requests.RequestException as e:
+    except BloqueoHTTP:
+        raise
+    except Exception as e:
         print(f"[ERROR] {url}: {e}")
         return None
 
@@ -236,11 +368,18 @@ def extraer_links_categoria(html_doc, base_url=BASE_URL, dominio="stockcenter.co
     soup = BeautifulSoup(html_doc, "html.parser")
     links = set()
     for a in soup.select("a[href]"):
-        href = a["href"].split("?")[0]
-        if href.endswith(".html") and "/on/demandware" not in href:
-            full = urljoin(base_url, href)
-            if urlparse(full).netloc.endswith(dominio):
-                links.add(full)
+        href = a["href"].split("?")[0].split("#")[0]
+        href_low = href.lower()
+        if not href_low.endswith(".html"):
+            continue
+        if any(pat in href_low for pat in RUTAS_NO_PRODUCTO):
+            continue
+        full = urljoin(base_url, href)
+        netloc = urlparse(full).netloc.lower()
+        if netloc.startswith("support."):
+            continue
+        if netloc.endswith(dominio):
+            links.add(full)
     return list(links)
 
 
@@ -352,11 +491,15 @@ def extraer_datos_producto(html_doc, url):
     if tiene_attr_talle and not talles:
         return None
 
-    # 3. Fallbacks HTML Demandware
+    # 3. Fallbacks HTML Demandware (cubre NB sin <h1>, JBL, Puma, etc.)
     if not nombre:
-        h1 = soup.select_one("h1.product-name, h1")
+        h1 = soup.select_one("h1.product-name, h1, .product-name")
         if h1:
-            nombre = h1.get_text(strip=True)
+            nombre = h1.get_text(" ", strip=True)
+    if not nombre:
+        og_title = soup.select_one('meta[property="og:title"]')
+        if og_title:
+            nombre = (og_title.get("content") or "").strip()
 
     if not imagen:
         og_img = soup.select_one('meta[property="og:image"]')
@@ -366,12 +509,12 @@ def extraer_datos_producto(html_doc, url):
                 imagen = content
 
     if precio is None:
-        sel_precio = soup.select_one(".sales .value, .price .sales, [itemprop='price']")
+        sel_precio = soup.select_one(".sales .value, .price .sales, .unit_price, [itemprop='price']")
         if sel_precio:
             precio = limpiar_precio(sel_precio.get("content") or sel_precio.get_text(strip=True))
 
     if precio_lista is None:
-        sel_lista = soup.select_one(".strike-through .value, .price .list .value, .price-list")
+        sel_lista = soup.select_one(".strike-through .value, .strike-through, .price .list .value, .price-list, del")
         if sel_lista:
             precio_lista = limpiar_precio(sel_lista.get("content") or sel_lista.get_text(strip=True))
 
@@ -388,6 +531,18 @@ def extraer_datos_producto(html_doc, url):
                 if span:
                     val_txt = span.get_text(strip=True)
             if val_txt and val_txt not in talles:
+                talles.append(val_txt)
+
+    if not talles and not tiene_attr_talle:
+        for el in soup.select("[data-attr-value]"):
+            clases = el.get("class") or []
+            clases_txt = " ".join(clases).lower() if isinstance(clases, list) else str(clases).lower()
+            if "disabled" in clases_txt or el.get("disabled") is not None:
+                continue
+            val_txt = str(el.get("data-attr-value") or "").strip()
+            if not val_txt or not TALLE_VALIDO_RE.match(val_txt):
+                continue
+            if val_txt not in talles:
                 talles.append(val_txt)
 
     for el in soup.select(".b-breadcrumb-item_link, .b-breadcrumb-last_item_link, .breadcrumb a"):
@@ -425,7 +580,7 @@ def _es_solo_talles_ninos(talles):
 
 
 # --- Evaluación de filtros ---
-def evaluar_oferta(prod, precio_anterior):
+def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
     nombre_low = prod["nombre"].lower()
     url_low = (prod.get("url") or "").lower()
     categoria_low = (prod.get("categoria") or "").lower()
@@ -443,6 +598,25 @@ def evaluar_oferta(prod, precio_anterior):
     baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
     mejor_off = max(off_lista, baja_hist)
 
+    if rubro == "electro":
+        if ACCESORIOS_ELECTRO_RE.search(nombre_low):
+            return False, ""
+        if precio < 15000:
+            return False, ""
+        if off_lista >= 50:
+            return True, f"Electro -{off_lista}%"
+        if baja_hist >= 30:
+            return True, f"Bajó -{baja_hist}% vs historial"
+        return False, ""
+
+    if rubro == "indumentaria_lujo":
+        if baja_hist >= 35:
+            return True, f"Bajó -{baja_hist}% vs historial"
+        if mejor_off >= 75:
+            return True, f"Liquidación -{mejor_off}%"
+        return False, ""
+
+    # Rubro deportes / calzado (reglas Stock Center / Dexter / Moov / NB / Puma)
     # 2. Ojotas, mochilas, gorras y accesorios -> >= 75%
     if any(re.search(rf"\b{re.escape(p)}(?:s|es)?\b", nombre_low) for p in PALABRAS_ALTO_OFF_75):
         if mejor_off >= 75:
@@ -483,7 +657,7 @@ def formatear_precio_ar(valor):
     return f"${int(round(valor)):,}".replace(",", ".")
 
 
-def construir_mensaje(prod, motivo, precio_anterior=None, tienda_nombre="Stock Center"):
+def construir_mensaje(prod, motivo, precio_anterior=None, tienda_nombre="Stock Center", rubro="deportes"):
     precio_txt = formatear_precio_ar(prod["precio"])
     lista_txt = ""
     if prod["precio_lista"] > prod["precio"]:
@@ -491,14 +665,19 @@ def construir_mensaje(prod, motivo, precio_anterior=None, tienda_nombre="Stock C
         lista_txt = f" (lista {formatear_precio_ar(prod['precio_lista'])}, -{pct}%)"
 
     talles = prod.get("talles") or []
-    talles_txt = f"\nTalles: {', '.join(talles[:12])}" if talles else ""
+    talles_txt = f"\nTalles: {', '.join(talles[:12])}" if (talles and rubro != "electro") else ""
 
     hist_txt = ""
     if precio_anterior and precio_anterior > prod["precio"]:
         hist_txt = f"\n📉 Antes en historial: {formatear_precio_ar(precio_anterior)}"
 
+    if rubro == "electro":
+        header = f"🔥 <b>{html.escape(motivo)} ({html.escape(tienda_nombre)})</b>"
+    else:
+        header = f"👟 <b>[{html.escape(motivo)}] {html.escape(tienda_nombre)}</b>"
+
     return (
-        f"👟 <b>[{html.escape(motivo)}] {html.escape(tienda_nombre)}</b>\n"
+        f"{header}\n"
         f"{html.escape(prod['nombre'])}\n"
         f"<b>{precio_txt}</b>{lista_txt}{talles_txt}{hist_txt}\n"
         f"{html.escape(prod['url'])}"
@@ -526,9 +705,11 @@ def escanear_tienda(tienda, conn, dry_run=False):
     nombre = tienda["nombre"]
     base_url = tienda["base_url"]
     dominio = tienda["dominio"]
+    rubro = tienda.get("rubro", "deportes")
+    usar_cffi = bool(tienda.get("usar_cffi", False))
     categorias = tienda["categorias"]
 
-    print(f"[START] {nombre} ({base_url})")
+    print(f"[START] {nombre} [{rubro}] ({base_url})")
     rp = cargar_robots(base_url)
 
     urls_productos = []
@@ -542,7 +723,7 @@ def escanear_tienda(tienda, conn, dry_run=False):
             if not permitido(rp, url_cat):
                 print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}")
                 continue
-            html_cat = fetch(url_cat)
+            html_cat = fetch(url_cat, usar_cffi=usar_cffi)
             if not html_cat:
                 continue
             encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
@@ -550,7 +731,7 @@ def escanear_tienda(tienda, conn, dry_run=False):
                 if u not in vistos_sesion:
                     vistos_sesion.add(u)
                     urls_productos.append(u)
-            print(f"[CAT] {cat}: {len(encontrados)} links (acum: {len(urls_productos)})")
+            print(f"[CAT] {nombre} {cat}: {len(encontrados)} links (acum: {len(urls_productos)})")
             if len(urls_productos) >= MAX_PRODUCTOS_POR_CORRIDA:
                 break
 
@@ -559,7 +740,7 @@ def escanear_tienda(tienda, conn, dry_run=False):
         for url in urls_productos:
             if not permitido(rp, url):
                 continue
-            html_prod = fetch(url)
+            html_prod = fetch(url, usar_cffi=usar_cffi)
             if not html_prod:
                 continue
             prod = extraer_datos_producto(html_prod, url)
@@ -571,11 +752,11 @@ def escanear_tienda(tienda, conn, dry_run=False):
             precio_anterior = prev[0] if prev else None
             ultima_alerta = prev[2] if prev else None
 
-            es_oferta, motivo = evaluar_oferta(prod, precio_anterior)
+            es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
             alerta_ts = None
 
             if es_oferta and not en_cooldown_alerta(ultima_alerta):
-                msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre)
+                msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
                 ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
                 if ok is not False:
                     alertas_enviadas += 1

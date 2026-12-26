@@ -1,4 +1,4 @@
-name: Scanner No-VTEX (Stock Center)
+name: Scanner No-VTEX (SFCC)
 
 on:
   schedule:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   novtex:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 24
 
     steps:
       - name: Descargar código
@@ -36,7 +36,7 @@ jobs:
 
       - name: Ejecutar scanner No-VTEX
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 20
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

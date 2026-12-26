@@ -77,7 +77,7 @@ FACTOR_COMPETENCIA_ESCRUTINIO = 0.65
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
     "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
-    "Samsung Store",
+    "Samsung Store", "Philips Store AR", "Logitech Store AR",
     "Gafa", "Smartlife", "Exo", "Tramontina", "Asics", "Ricky Sarkany", "Viamo",
 }
 TIENDAS_LUJO_SOLO_BUG = {
@@ -823,6 +823,9 @@ TIENDAS_VTEX = [
     {"nombre": "Redsport", "url": "https://www.redsportonline.com.ar", "grupo": "redsport", "rubro": "deportes", "escanear": True},
     {"nombre": "Ricky Sarkany", "url": "https://www.rickysarkany.com", "grupo": "rickysarkany", "rubro": "deportes", "escanear": True},
     {"nombre": "Viamo", "url": "https://www.viamo.com", "grupo": "viamo", "rubro": "deportes", "escanear": True},
+    {"nombre": "Philips Store AR", "url": "https://www.tienda.philips.com.ar", "grupo": "philips", "rubro": "electro", "escanear": True},
+    # Logitech Store AR: VTEX IO devuelve HTTP 400 ('This store is temporarily unavailable') en Legacy Search y 500 en Intelligent Search; queda registrada para futura integración GraphQL
+    {"nombre": "Logitech Store AR", "url": "https://www.logitechstore.com.ar", "grupo": "logitech", "rubro": "electro", "escanear": False},
 
     # --- NUEVAS: FILTRO EXAGERADO (>=75% OFF / SOLO BUGS) ---
     {"nombre": "47 Street", "url": "https://www.47street.com.ar", "grupo": "47street", "rubro": "deportes", "escanear": True},

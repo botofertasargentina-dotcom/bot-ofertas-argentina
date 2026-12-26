@@ -165,6 +165,10 @@ def cargar_inventario():
     vtex = _cargar_constante_ast("tiendas.py", "TIENDAS_VTEX")
     rubros_varios = _cargar_constante_ast("tiendas_varios.py", "RUBROS_VARIOS")
     novtex_list = _cargar_tiendas_novtex()
+    try:
+        apis_list = _cargar_constante_ast("tiendas_api.py", "TIENDAS_API")
+    except Exception:
+        apis_list = []
     tiendanube_list = _cargar_constante_ast("tiendanube.py", "TIENDAS_TIENDANUBE")
 
     inventario = []
@@ -201,9 +205,19 @@ def cargar_inventario():
         agregar({
             "nombre": t["nombre"],
             "url": t["base_url"].rstrip("/"),
-            "rubro": "deportes",
+            "rubro": t.get("rubro", "deportes"),
             "plataforma": "sfcc",
             "estado_scanner": "activa_novtex",
+            "tipo_probe": "candidata",
+        })
+
+    for t in apis_list:
+        agregar({
+            "nombre": t["nombre"],
+            "url": t["url"].rstrip("/"),
+            "rubro": t.get("rubro", "varios"),
+            "plataforma": t.get("tipo", "api"),
+            "estado_scanner": "activa_apis",
             "tipo_probe": "candidata",
         })
 
@@ -535,11 +549,12 @@ def _clave_orden(row):
         "activa_resto": 1,
         "activa_varios": 2,
         "activa_novtex": 3,
-        "activa_hg": 4,
-        "manual_ml": 5,
-        "desactivada_403": 6,
-        "sin_workflow_tn": 7,
-        "candidata": 8,
+        "activa_apis": 4,
+        "activa_hg": 5,
+        "manual_ml": 6,
+        "desactivada_403": 7,
+        "sin_workflow_tn": 8,
+        "candidata": 9,
     }
     prioridad_metodo = {
         "vtex_legacy": 0,
