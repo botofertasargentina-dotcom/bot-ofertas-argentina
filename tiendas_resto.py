@@ -14,6 +14,16 @@ core.MAX_ALERTAS_POR_TIENDA = 20  # tope 20 (Rossetti, Rouge, Juleriaque, Shop G
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 20
 
+RUBROS_EXCLUIDOS_RESTO = {
+    "electro",
+    "bebidas_cafe",
+    "accesorios",
+    "bazar",
+    "outdoor",
+    "libreria",
+    "varios",
+}
+
 # ── Config cazador de gangas Resto ────────────────────────────────────────────
 PRECIO_MAX_ZAPA_NIKE = 65_000
 PRECIO_MAX_ZAPA_TOP = 50_000
@@ -386,7 +396,7 @@ def main():
 
     tiendas_activas = [
         t for t in core.TIENDAS_VTEX
-        if t.get("escanear", True) and t["rubro"] != "electro"
+        if t.get("escanear", True) and t["rubro"] not in RUBROS_EXCLUIDOS_RESTO
     ]
     tiendas_deporte = [t for t in tiendas_activas if t.get("rubro") == "deportes"]
     print(f"🛍️ Resto Scanner ({len(tiendas_activas)} tiendas activas)", flush=True)

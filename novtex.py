@@ -1,10 +1,12 @@
+import argparse
+import html
+import json
 import os
 import re
-import json
-import time
 import sqlite3
+import time
 import urllib.robotparser
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -50,10 +52,45 @@ CATEGORIAS = [
     "/mujer/indumentaria/pantalones",
 ]
 
+TIENDAS_NOVTEX = [
+    {
+        "nombre": "Stock Center",
+        "base_url": BASE_URL,
+        "dominio": "stockcenter.com.ar",
+        "categorias": CATEGORIAS,
+    },
+]
+
 # Reglas alineadas a tiendas_resto.py
-MARCAS_TOP = ("adidas", "puma", "reebok", "new balance", "under armour", "asics", "fila", "jordan")
-PALABRAS_EXCLUIDAS = ("kids", "niño", "niña", "niños", "bebé", "bebe", "infantil", "junior", "jr", "ps ", "td ", "gs ")
-PALABRAS_ALTO_OFF_75 = ("ojota", "sandalia", "chinela", "mochila", "bolso", "riñonera", "gorra", "media", "medias", "accesorio")
+MARCAS_TOP = (
+    "adidas", "puma", "reebok", "new balance", "under armour",
+    "asics", "fila", "jordan", "vans", "salomon",
+)
+PALABRAS_EXCLUIDAS = (
+    "kids", "kid", "niño", "niña", "niños", "niñas",
+    "nino", "nina", "ninos", "ninas", "nene", "nena",
+    "bebé", "bebe", "infantil", "infantiles", "toddler",
+    "junior", "jr", "youth", "preescolar", "colegial",
+    "ps", "td", "gs",
+)
+KIDS_RE = re.compile(
+    r"(?<![a-z0-9])(?:" + "|".join(re.escape(p) for p in PALABRAS_EXCLUIDAS) + r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+NO_ES_ZAPATILLA_RE = re.compile(
+    r"\b(?:"
+    r"remera|camiseta|musculosa|chomba|buzo|campera|chaleco|pantalon|pantalón|"
+    r"jogging|jogger|short|bermuda|calza|legging|top|conjunto|sweater|vestido|"
+    r"pollera|media|medias|soquete|gorra|visera|piluso|mochila|bolso|riñonera|"
+    r"botin|botín|botines|ojota|ojotas|sandalia|chinela|chancleta|zueco|bota|"
+    r"borcego|pantufla|pelota|guante|guantes|plantilla|cordon|cordones|limpiador"
+    r")\b",
+    re.IGNORECASE,
+)
+PALABRAS_ALTO_OFF_75 = (
+    "ojota", "sandalia", "chinela", "mochila", "bolso",
+    "riñonera", "gorra", "media", "medias", "accesorio",
+)
 PALABRAS_BOTINES = ("botin", "botín", "botines")
 
 session = requests.Session()
@@ -63,14 +100,22 @@ session.headers.update({
 })
 
 
+class BloqueoHTTP(Exception):
+    """Se dispara ante HTTP 403/429 para cortar limpiamente la tienda."""
+
+
+def _tiene_marca(texto, marcas):
+    return any(re.search(rf"\b{re.escape(m)}\b", texto) for m in marcas)
+
+
 # --- Robots.txt ---
-def cargar_robots():
+def cargar_robots(base_url=BASE_URL):
     rp = urllib.robotparser.RobotFileParser()
-    rp.set_url(urljoin(BASE_URL, "/robots.txt"))
+    rp.set_url(urljoin(base_url, "/robots.txt"))
     try:
         rp.read()
     except Exception as e:
-        print(f"[WARN] No se pudo leer robots.txt: {e}")
+        print(f"[WARN] No se pudo leer robots.txt de {base_url}: {e}")
     return rp
 
 
@@ -85,6 +130,7 @@ def permitido(rp, url):
 def init_db():
     conn = sqlite3.connect(DB_PATH)
     cur = conn.cursor()
+    cur.execute("PRAGMA journal_mode=DELETE;")
     cur.execute("""
         CREATE TABLE IF NOT EXISTS productos (
             url TEXT PRIMARY KEY,
@@ -110,7 +156,7 @@ def obtener_producto_db(conn, url):
 
 
 def guardar_producto_db(conn, url, nombre, marca, precio, precio_lista, ultima_alerta=None):
-    ahora = datetime.utcnow().isoformat()
+    ahora = datetime.now(timezone.utc).isoformat()
     cur = conn.cursor()
     cur.execute("""
         INSERT INTO productos (url, nombre, marca, precio, precio_lista, ultima_actualizacion, ultima_alerta)
@@ -131,7 +177,9 @@ def en_cooldown_alerta(ultima_alerta_str):
         return False
     try:
         ultima = datetime.fromisoformat(ultima_alerta_str)
-        return (datetime.utcnow() - ultima) < timedelta(hours=TTL_ALERTA_HORAS)
+        if ultima.tzinfo is None:
+            ultima = ultima.replace(tzinfo=timezone.utc)
+        return (datetime.now(timezone.utc) - ultima) < timedelta(hours=TTL_ALERTA_HORAS)
     except Exception:
         return False
 
@@ -142,8 +190,8 @@ def fetch(url):
     try:
         r = session.get(url, timeout=20)
         if r.status_code in (403, 429):
-            print(f"[BLOQUEO] HTTP {r.status_code} en {url}. Cortando ejecución.")
-            raise SystemExit(0)
+            print(f"[BLOQUEO] HTTP {r.status_code} en {url}. Cortando ejecución de la tienda.")
+            raise BloqueoHTTP(f"HTTP {r.status_code}")
         if r.status_code != 200:
             print(f"[SKIP] HTTP {r.status_code} en {url}")
             return None
@@ -185,24 +233,25 @@ def limpiar_precio(valor):
         return None
 
 
-def extraer_links_categoria(html):
-    soup = BeautifulSoup(html, "html.parser")
+def extraer_links_categoria(html_doc, base_url=BASE_URL, dominio="stockcenter.com.ar"):
+    soup = BeautifulSoup(html_doc, "html.parser")
     links = set()
     for a in soup.select("a[href]"):
         href = a["href"].split("?")[0]
         if href.endswith(".html") and "/on/demandware" not in href:
-            full = urljoin(BASE_URL, href)
-            if urlparse(full).netloc.endswith("stockcenter.com.ar"):
+            full = urljoin(base_url, href)
+            if urlparse(full).netloc.endswith(dominio):
                 links.add(full)
     return list(links)
 
 
-def extraer_datos_producto(html, url):
-    soup = BeautifulSoup(html, "html.parser")
+def extraer_datos_producto(html_doc, url):
+    soup = BeautifulSoup(html_doc, "html.parser")
     nombre = None
     marca = ""
     precio = None
     precio_lista = None
+    imagen = None
 
     # 1. JSON-LD (más limpio y estable)
     for script in soup.select('script[type="application/ld+json"]'):
@@ -217,6 +266,16 @@ def extraer_datos_producto(html, url):
                         marca = b.get("name") or marca
                     elif isinstance(b, str):
                         marca = b
+                    img = item.get("image")
+                    if not imagen:
+                        if isinstance(img, str) and img.startswith("http"):
+                            imagen = img
+                        elif isinstance(img, list) and img:
+                            first = img[0]
+                            if isinstance(first, str) and first.startswith("http"):
+                                imagen = first
+                            elif isinstance(first, dict) and str(first.get("url", "")).startswith("http"):
+                                imagen = first.get("url")
                     offers = item.get("offers")
                     if isinstance(offers, dict):
                         precio = limpiar_precio(offers.get("price")) or precio
@@ -230,6 +289,13 @@ def extraer_datos_producto(html, url):
         h1 = soup.select_one("h1.product-name, h1")
         if h1:
             nombre = h1.get_text(strip=True)
+
+    if not imagen:
+        og_img = soup.select_one('meta[property="og:image"]')
+        if og_img:
+            content = (og_img.get("content") or "").strip()
+            if content.startswith("http"):
+                imagen = content
 
     if precio is None:
         sel_precio = soup.select_one(".sales .value, .price .sales, [itemprop='price']")
@@ -252,18 +318,20 @@ def extraer_datos_producto(html, url):
         "marca": (marca or "").strip(),
         "precio": precio,
         "precio_lista": precio_lista,
+        "imagen": imagen,
     }
 
 
 # --- Evaluación de filtros ---
 def evaluar_oferta(prod, precio_anterior):
     nombre_low = prod["nombre"].lower()
+    url_low = (prod.get("url") or "").lower()
     marca_low = prod["marca"].lower()
     precio = prod["precio"]
     lista = prod["precio_lista"]
 
-    # 1. Excluir kids / niños
-    if any(p in nombre_low for p in PALABRAS_EXCLUIDAS):
+    # 1. Excluir kids / niños (por límite de palabra en nombre y URL)
+    if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low):
         return False, ""
 
     off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
@@ -271,31 +339,32 @@ def evaluar_oferta(prod, precio_anterior):
     mejor_off = max(off_lista, baja_hist)
 
     # 2. Ojotas, mochilas, gorras y accesorios -> >= 75%
-    if any(p in nombre_low for p in PALABRAS_ALTO_OFF_75):
+    if any(re.search(rf"\b{re.escape(p)}(?:s|es)?\b", nombre_low) for p in PALABRAS_ALTO_OFF_75):
         if mejor_off >= 75:
             return True, f"Accesorio/Ojota -{mejor_off}%"
         return False, ""
 
     # 3. Botines -> >= 65%
-    if any(p in nombre_low for p in PALABRAS_BOTINES):
+    if any(re.search(rf"\b{re.escape(p)}\b", nombre_low) for p in PALABRAS_BOTINES):
         if mejor_off >= 65:
             return True, f"Botines -{mejor_off}%"
         return False, ""
 
-    # 4. Zapatillas -> topes de precio directo
-    if "zapatilla" in nombre_low or "running" in nombre_low or "training" in nombre_low:
-        if "nike" in marca_low or "nike" in nombre_low:
+    # 4. Zapatillas reales -> topes de precio directo (sin confundir indumentaria running/training)
+    if ("zapatilla" in nombre_low or "zapatillas" in nombre_low) and not NO_ES_ZAPATILLA_RE.search(nombre_low):
+        texto_marca = f"{marca_low} {nombre_low}"
+        if _tiene_marca(texto_marca, ("nike",)):
             if precio < 65000:
-                return True, f"Zapatilla Nike < $65k"
-        elif any(m in marca_low or m in nombre_low for m in MARCAS_TOP):
+                return True, "Zapatilla Nike < $65k"
+        elif _tiene_marca(texto_marca, MARCAS_TOP):
             if precio < 50000:
-                return True, f"Zapatilla Marca Top < $50k"
-        elif "topper" in marca_low or "topper" in nombre_low:
+                return True, "Zapatilla Marca Top < $50k"
+        elif _tiene_marca(texto_marca, ("topper",)):
             if precio < 25000:
-                return True, f"Zapatilla Topper < $25k"
+                return True, "Zapatilla Topper < $25k"
         else:
             if precio < 30000:
-                return True, f"Zapatilla < $30k"
+                return True, "Zapatilla < $30k"
 
     # 5. Caída real histórica >= 30%
     if baja_hist >= 30:
@@ -304,118 +373,147 @@ def evaluar_oferta(prod, precio_anterior):
     return False, ""
 
 
-# --- Formato Telegram + Listo para X (sin hashtags, link = 23 chars) ---
+# --- Formato Telegram (compatible con core.formatear_para_x -> Listo para X único) ---
 def formatear_precio_ar(valor):
     return f"${int(round(valor)):,}".replace(",", ".")
 
 
-def construir_mensaje(prod, motivo, precio_anterior=None):
+def construir_mensaje(prod, motivo, precio_anterior=None, tienda_nombre="Stock Center"):
     precio_txt = formatear_precio_ar(prod["precio"])
-    lista_txt = formatear_precio_ar(prod["precio_lista"])
-    off_txt = ""
+    lista_txt = ""
     if prod["precio_lista"] > prod["precio"]:
         pct = round((1 - prod["precio"] / prod["precio_lista"]) * 100)
-        off_txt = f" ({pct}% OFF vs {lista_txt})"
+        lista_txt = f" (lista {formatear_precio_ar(prod['precio_lista'])}, -{pct}%)"
 
     hist_txt = ""
     if precio_anterior and precio_anterior > prod["precio"]:
-        hist_txt = f"\nAntes en historial: {formatear_precio_ar(precio_anterior)}"
+        hist_txt = f"\n📉 Antes en historial: {formatear_precio_ar(precio_anterior)}"
 
-    # Bloque 1: alerta Telegram
-    bloque_tg = (
-        f"🔥 STOCK CENTER | {motivo}\n"
-        f"{prod['nombre']}\n"
-        f"Precio: {precio_txt}{off_txt}{hist_txt}\n"
-        f"{prod['url']}"
+    return (
+        f"👟 <b>[{html.escape(motivo)}] {html.escape(tienda_nombre)}</b>\n"
+        f"{html.escape(prod['nombre'])}\n"
+        f"<b>{precio_txt}</b>{lista_txt}{hist_txt}\n"
+        f"{html.escape(prod['url'])}"
     )
 
-    # Bloque 2: listo para X (sin hashtags, link cuenta como 23 caracteres)
-    titulo_x = prod["nombre"]
-    if len(titulo_x) > 110:
-        titulo_x = titulo_x[:107].rstrip() + "..."
-    extra_off = ""
-    if prod["precio_lista"] > prod["precio"]:
-        pct = round((1 - prod["precio"] / prod["precio_lista"]) * 100)
-        extra_off = f" (-{pct}%)"
-    post_x = f"{titulo_x} a {precio_txt}{extra_off} en Stock Center.\n{prod['url']}"
-    largo_x = len(post_x) - len(prod["url"]) + 23
 
-    return f"{bloque_tg}\n\nListo para X ({largo_x}/280):\n{post_x}"
-
-
-def enviar_alerta(mensaje):
-    if TIENE_CORE and hasattr(core, "enviar_telegram_seguro"):
-        core.enviar_telegram_seguro(mensaje)
-    else:
+def enviar_alerta(mensaje, foto=None, dry_run=False):
+    if dry_run:
         print("\n" + "=" * 60)
+        print("[DRY-RUN] Alerta simulada:")
         print(mensaje)
+        if foto:
+            print(f"[FOTO] {foto}")
         print("=" * 60 + "\n")
+        return True
+    if TIENE_CORE and hasattr(core, "enviar_telegram_seguro"):
+        return core.enviar_telegram_seguro(mensaje, foto=foto)
+    print("\n" + "=" * 60)
+    print(mensaje)
+    print("=" * 60 + "\n")
+    return True
+
+
+def escanear_tienda(tienda, conn, dry_run=False):
+    nombre = tienda["nombre"]
+    base_url = tienda["base_url"]
+    dominio = tienda["dominio"]
+    categorias = tienda["categorias"]
+
+    print(f"[START] {nombre} ({base_url})")
+    rp = cargar_robots(base_url)
+
+    urls_productos = []
+    vistos_sesion = set()
+    revisados = 0
+    alertas_enviadas = 0
+
+    try:
+        for cat in categorias:
+            url_cat = urljoin(base_url, cat)
+            if not permitido(rp, url_cat):
+                print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}")
+                continue
+            html_cat = fetch(url_cat)
+            if not html_cat:
+                continue
+            encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
+            for u in encontrados:
+                if u not in vistos_sesion:
+                    vistos_sesion.add(u)
+                    urls_productos.append(u)
+            print(f"[CAT] {cat}: {len(encontrados)} links (acum: {len(urls_productos)})")
+            if len(urls_productos) >= MAX_PRODUCTOS_POR_CORRIDA:
+                break
+
+        urls_productos = urls_productos[:MAX_PRODUCTOS_POR_CORRIDA]
+
+        for url in urls_productos:
+            if not permitido(rp, url):
+                continue
+            html_prod = fetch(url)
+            if not html_prod:
+                continue
+            prod = extraer_datos_producto(html_prod, url)
+            if not prod:
+                continue
+            revisados += 1
+
+            prev = obtener_producto_db(conn, url)
+            precio_anterior = prev[0] if prev else None
+            ultima_alerta = prev[2] if prev else None
+
+            es_oferta, motivo = evaluar_oferta(prod, precio_anterior)
+            alerta_ts = None
+
+            if es_oferta and not en_cooldown_alerta(ultima_alerta):
+                msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre)
+                ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
+                if ok is not False:
+                    alertas_enviadas += 1
+                    if not dry_run:
+                        alerta_ts = datetime.now(timezone.utc).isoformat()
+
+            if not dry_run:
+                guardar_producto_db(
+                    conn,
+                    prod["url"],
+                    prod["nombre"],
+                    prod["marca"],
+                    prod["precio"],
+                    prod["precio_lista"],
+                    ultima_alerta=alerta_ts,
+                )
+    except BloqueoHTTP as e:
+        print(f"[BLOQUEO] {nombre} cortado por {e}.")
+
+    print(f"[FIN] {nombre} | Revisados: {revisados} | Links: {len(urls_productos)} | Alertas enviadas: {alertas_enviadas}")
+    return revisados, alertas_enviadas
 
 
 # --- Main ---
 def main():
-    print("[START] Stock Center scraper")
-    rp = cargar_robots()
+    parser = argparse.ArgumentParser(description="Scraper No-VTEX (SFCC / Demandware)")
+    parser.add_argument("--dry-run", action="store_true", help="No envía Telegram ni escribe en SQLite")
+    parser.add_argument("--reset", action="store_true", help="Borra la base SQLite antes de correr")
+    args = parser.parse_args()
+
+    if args.reset and not args.dry_run and os.path.exists(DB_PATH):
+        os.remove(DB_PATH)
+        print(f"[RESET] Base eliminada: {DB_PATH}")
+
     conn = init_db()
+    total_revisados = 0
+    total_alertas = 0
+    try:
+        for tienda in TIENDAS_NOVTEX:
+            rev, al = escanear_tienda(tienda, conn, dry_run=args.dry_run)
+            total_revisados += rev
+            total_alertas += al
+    finally:
+        conn.close()
 
-    urls_productos = []
-    vistos_sesion = set()
-
-    for cat in CATEGORIAS:
-        url_cat = urljoin(BASE_URL, cat)
-        if not permitido(rp, url_cat):
-            print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}")
-            continue
-        html = fetch(url_cat)
-        if not html:
-            continue
-        encontrados = extraer_links_categoria(html)
-        for u in encontrados:
-            if u not in vistos_sesion:
-                vistos_sesion.add(u)
-                urls_productos.append(u)
-        print(f"[CAT] {cat}: {len(encontrados)} links (acum: {len(urls_productos)})")
-        if len(urls_productos) >= MAX_PRODUCTOS_POR_CORRIDA:
-            break
-
-    urls_productos = urls_productos[:MAX_PRODUCTOS_POR_CORRIDA]
-    alertas_enviadas = 0
-
-    for url in urls_productos:
-        if not permitido(rp, url):
-            continue
-        html = fetch(url)
-        if not html:
-            continue
-        prod = extraer_datos_producto(html, url)
-        if not prod:
-            continue
-
-        prev = obtener_producto_db(conn, url)
-        precio_anterior = prev[0] if prev else None
-        ultima_alerta = prev[2] if prev else None
-
-        es_oferta, motivo = evaluar_oferta(prod, precio_anterior)
-        alerta_ts = None
-
-        if es_oferta and not en_cooldown_alerta(ultima_alerta):
-            msg = construir_mensaje(prod, motivo, precio_anterior)
-            enviar_alerta(msg)
-            alertas_enviadas += 1
-            alerta_ts = datetime.utcnow().isoformat()
-
-        guardar_producto_db(
-            conn,
-            prod["url"],
-            prod["nombre"],
-            prod["marca"],
-            prod["precio"],
-            prod["precio_lista"],
-            ultima_alerta=alerta_ts,
-        )
-
-    conn.close()
-    print(f"[FIN] Revisados: {len(urls_productos)} | Alertas enviadas: {alertas_enviadas}")
+    print(f"[TOTAL] Revisados: {total_revisados} | Alertas enviadas: {total_alertas}")
 
 
 if __name__ == "__main__":
