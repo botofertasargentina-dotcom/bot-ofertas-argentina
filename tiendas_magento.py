@@ -150,7 +150,9 @@ EXCLUIR_GLOBAL_RE = re.compile(
     r"\b(colch[oó]n(?:es)?|sommier|respaldo|cer[aá]mic[oa]s?|porcelanato|grifer[ií]a|"
     r"inodoro|bidet|bacha|pintura|ladrillo|cemento|vuelo|hotel|paquete\s+tur[ií]stico|"
     r"boca\s+juniors|river\s+plate|club\s+atletico\s+boca|club\s+atletico\s+river|"
-    r"camiseta\s+boca|camiseta\s+river)\b",
+    r"camiseta\s+boca|camiseta\s+river|"
+    r"internet\s+movistar|movistar\s+fibra|movistar\s+tv|fibra\s+\d+\s*(?:mb|gb)|"
+    r"abono\s+mensual|portabilidad|plan\s+pospago|plan\s+prepago|chip\s+prepago)\b",
     re.IGNORECASE,
 )
 
@@ -710,11 +712,16 @@ def ejecutar_magento(dry_run=False):
 
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
             enviadas_tienda = 0
+            titulos_enviados = set()
             for _, item, etiqueta, previo_ult in candidatos:
                 if enviadas_tienda >= MAX_ALERTAS_POR_TIENDA:
                     break
+                clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
+                if clave_tit in titulos_enviados:
+                    continue
                 try:
                     if _enviar_alerta(item, etiqueta, previo_ult, dry_run=dry_run):
+                        titulos_enviados.add(clave_tit)
                         if not dry_run:
                             vistos[item["uid"]] = {"exp": ahora + TTL_ENVIADO, "precio": item["precio"]}
                         enviadas_tienda += 1
