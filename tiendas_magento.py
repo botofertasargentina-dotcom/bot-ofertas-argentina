@@ -137,6 +137,23 @@ TIENDAS_MAGENTO = [
         ],
         "max_paginas": 1,
     },
+    {
+        "nombre": "Tienda Newsan",
+        "url": "https://tiendanewsan.com.ar",
+        "rubro": "electro",
+        "metodo": "html",
+        "rutas": [
+            "/ofertas-del-dia.html",
+            "/electrodomesticos.html",
+            "/aire-y-climatizacion.html",
+            "/tv-y-audio.html",
+            "/tv-y-tecnologia.html",
+            "/celulares.html",
+            "/tecnologia.html",
+            "/los-mas-vendidos.html",
+        ],
+        "max_paginas": 2,
+    },
 ]
 
 # Exclusiones estrictas de negocio

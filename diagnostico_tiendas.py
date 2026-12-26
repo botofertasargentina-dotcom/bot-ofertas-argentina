@@ -85,7 +85,7 @@ TIENDAS_CANDIDATAS = [
     {"nombre": "HP Store AR", "url": "https://www.hp.com/ar-es/shop", "rubro": "electro"},
     {"nombre": "Lenovo AR", "url": "https://www.lenovo.com/ar/es", "rubro": "electro"},
     {"nombre": "Nespresso AR", "url": "https://www.nespresso.com/ar/es", "rubro": "electro"},
-    {"nombre": "Tienda Personal", "url": "https://tienda.personal.com.ar", "rubro": "electro"},
+    {"nombre": "Tienda Personal", "url": "https://www.personal.com.ar", "rubro": "electro"},
     {"nombre": "Tienda Movistar", "url": "https://tiendaonline.movistar.com.ar", "rubro": "electro"},
     {"nombre": "Tienda Claro", "url": "https://tienda.claro.com.ar", "rubro": "electro"},
     {"nombre": "Tienda BNA+", "url": "https://www.tiendabna.com.ar", "rubro": "electro"},
@@ -173,6 +173,10 @@ def cargar_inventario():
         magento_list = _cargar_constante_ast("tiendas_magento.py", "TIENDAS_MAGENTO")
     except Exception:
         magento_list = []
+    try:
+        html_list = _cargar_constante_ast("tiendas_html.py", "TIENDAS_HTML")
+    except Exception:
+        html_list = []
     tiendanube_list = _cargar_constante_ast("tiendanube.py", "TIENDAS_TIENDANUBE")
 
     inventario = []
@@ -235,11 +239,21 @@ def cargar_inventario():
             "tipo_probe": "candidata",
         })
 
+    for t in html_list:
+        agregar({
+            "nombre": t["nombre"],
+            "url": t["url"].rstrip("/"),
+            "rubro": t.get("rubro", "varios"),
+            "plataforma": t.get("metodo", "html_custom"),
+            "estado_scanner": "activa_html",
+            "tipo_probe": "candidata",
+        })
+
     for t in tiendanube_list:
         agregar({
             "nombre": t["nombre"],
             "url": t["url"].rstrip("/"),
-            "rubro": "coleccionables",
+            "rubro": t.get("rubro", "coleccionables"),
             "plataforma": "tiendanube",
             "estado_scanner": "activa_tn",
             "tipo_probe": "candidata",

@@ -26,6 +26,12 @@ CAIDA_HISTORIAL_TN = 0.70          # Alerta si cayó >=30% vs su propio historia
 REAVISO_CAIDA_EXTRA = 0.80         # Solo reavisa si baja otro >=20%
 PRECIO_MINIMO_ARS = 2_000          # Permite Blokees chicos < $6.5k
 MAX_ALERTAS_POR_TIENDA_TN = 2      # 0, 1 o máximo 2 joyas difíciles por tienda
+MAX_ALERTAS_POR_TIENDA_INDU = 3    # Máximo 3 gangas selectivas por tienda de indumentaria
+PRECIO_MIN_INDU = 15_000           # Piso para indumentaria masculina selectiva
+DESC_MIN_INDU = 65                 # Descuento mínimo en prendas/calzado de indumentaria
+DESC_MIN_INDU_ACC = 75             # Accesorios/ropa interior exigen >=75% OFF
+CAIDA_HISTORIAL_INDU = 0.65        # Alerta si cayó >=35% vs historial
+CAIDA_HISTORIAL_INDU_ACC = 0.60    # Accesorios exigen >=40% caída histórica
 MAX_PAGINAS_POR_RUTA = 2
 PAUSA_REQ = 1.0
 TTL_ENVIADO = 48 * 3600            # 48h cooldown
@@ -43,12 +49,13 @@ HEADERS = {
 }
 
 TIENDAS_TIENDANUBE = [
-    {"nombre": "Club del Cómic", "url": "https://www.clubdelcomic.com.ar", "rutas": ["/ofertas/", "/productos/"]},
-    {"nombre": "Sector 2814", "url": "https://www.sector2814.com.ar", "rutas": ["/ofertas/", "/productos/"]},
-    {"nombre": "Crossover", "url": "https://www.crossovercomics.com.ar", "rutas": ["/ofertas/", "/productos/"]},
+    {"nombre": "Club del Cómic", "url": "https://www.clubdelcomic.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
+    {"nombre": "Sector 2814", "url": "https://www.sector2814.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
+    {"nombre": "Crossover", "url": "https://www.crossovercomics.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {
         "nombre": "Somos Los Juguetes",
         "url": "https://www.somoslosjuguetes.com",
+        "rubro": "coleccionables",
         "rutas": [
             "/categorias/figuras-coleccionables/",
             "/categorias/personajes-y-figuras/",
@@ -56,6 +63,9 @@ TIENDAS_TIENDANUBE = [
             "/productos/",
         ],
     },
+    {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
+    {"nombre": "Key Biscayne", "url": "https://www.keybiscayne.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
+    {"nombre": "Prototype", "url": "https://www.prototype.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/hombre/", "/productos/"]},
 ]
 
 PALABRAS_EXCLUIR = (
@@ -70,6 +80,23 @@ PALABRAS_EXCLUIR = (
 
 EXCLUIR_RE = re.compile(
     "|".join(rf"\b{re.escape(p)}\b" for p in PALABRAS_EXCLUIR),
+    re.IGNORECASE,
+)
+
+KIDS_RE = re.compile(
+    r"\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|youth|toddler|boys?|girls?|escolar|school|baby)\b",
+    re.IGNORECASE,
+)
+
+EXCLUIR_GLOBAL_INDU_RE = re.compile(
+    r"\b(colch[oó]n(?:es)?|sommier|cer[aá]mic[oa]s?|grifer[ií]a|viaje|boca|river)\b",
+    re.IGNORECASE,
+)
+
+ACCESORIOS_INDU_RE = re.compile(
+    r"\b(gorra|visera|piluso|medias?|soquetes?|cintur[oó]n(?:es)?|billeteras?|llaveros?|"
+    r"bufandas?|cuellitos?|mochilas?|bolsos?|ri[ñn]oneras?|b[oó]xers?|calzoncillos?|"
+    r"slips?|ojotas?|sandalias?|perfumes?|fragancias?)\b",
     re.IGNORECASE,
 )
 
@@ -153,6 +180,7 @@ def _es_target_coleccionable(titulo, precio):
 
 def scrapear_tienda_tiendanube(session, tienda):
     base = tienda["url"].rstrip("/")
+    rubro = tienda.get("rubro", "coleccionables")
     encontrados = []
     vistos_urls = set()
     bloqueada = False
@@ -181,9 +209,25 @@ def scrapear_tienda_tiendanube(session, tienda):
 
             nuevos_en_pagina = 0
             for card in cards:
-                texto_card = card.get_text(" ", strip=True).lower()
-                if "sin stock" in texto_card or "agotado" in texto_card:
+                # Preferir data-variants JSON cuando existe (evita falsos "sin stock" de labels ocultos por CSS)
+                var_el = card.select_one("[data-variants]")
+                tiene_stock = None
+                if var_el and var_el.get("data-variants"):
+                    try:
+                        vs = json.loads(var_el.get("data-variants"))
+                        if isinstance(vs, list) and vs:
+                            tiene_stock = any(
+                                isinstance(v, dict) and v.get("available") is True
+                                for v in vs
+                            )
+                    except Exception:
+                        tiene_stock = None
+                if tiene_stock is False:
                     continue
+                if tiene_stock is None:
+                    texto_card = card.get_text(" ", strip=True).lower()
+                    if "sin stock" in texto_card or "agotado" in texto_card:
+                        continue
 
                 name_el = card.select_one(".js-item-name, .item-name")
                 link_el = card.select_one("a[href*='/productos/'], a.item-link")
@@ -204,20 +248,27 @@ def scrapear_tienda_tiendanube(session, tienda):
                 vistos_urls.add(link)
                 nuevos_en_pagina += 1
 
+                if rubro == "indumentaria":
+                    blob = f"{titulo} {link} {ruta}"
+                    if KIDS_RE.search(blob) or EXCLUIR_GLOBAL_INDU_RE.search(blob):
+                        continue
+
                 precio = parsear_precio_ar(price_el.get_text())
                 precio_lista = parsear_precio_ar(compare_el.get_text()) if compare_el else precio
-                if precio < PRECIO_MINIMO_ARS:
+                piso = PRECIO_MIN_INDU if rubro == "indumentaria" else PRECIO_MINIMO_ARS
+                if precio < piso:
                     continue
 
                 descuento = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
                 pid = card.get("data-product-id") or hashlib.md5(link.encode("utf-8")).hexdigest()[:12]
                 uid = f"TN_{re.sub(r'[^A-Z0-9]', '', tienda['nombre'].upper())}_{pid}"
                 imagen = _extraer_imagen_card(card, base)
-                target = _es_target_coleccionable(titulo, precio)
+                target = _es_target_coleccionable(titulo, precio) if rubro == "coleccionables" else ""
 
                 encontrados.append({
                     "uid": uid,
                     "tienda": tienda["nombre"],
+                    "rubro": rubro,
                     "titulo": titulo,
                     "precio": precio,
                     "precio_lista": precio_lista,
@@ -247,13 +298,28 @@ def _enviar_mensaje(mensaje, foto_url=None, dry_run=False):
     return False
 
 
-def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False):
-    print(f"\n🛍️ Escaneando {len(TIENDAS_TIENDANUBE)} tiendas Tiendanube (coleccionables)...", flush=True)
+def _archivos_estado(solo_rubro=""):
+    rubros_filtro = {r.strip().lower() for r in solo_rubro.split(",") if r.strip()}
+    if not rubros_filtro or rubros_filtro == {"coleccionables"}:
+        return ARCHIVO_VISTOS, ARCHIVO_HISTORIAL, rubros_filtro
+    sufijo = sorted(rubros_filtro)[0]
+    return f"vistos_tn_{sufijo}.json", f"historial_tn_{sufijo}.json", rubros_filtro
+
+
+def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro=""):
+    archivo_vistos, archivo_historial, rubros_filtro = _archivos_estado(solo_rubro)
+    if rubros_filtro:
+        tiendas_corrida = [t for t in TIENDAS_TIENDANUBE if t.get("rubro", "coleccionables").lower() in rubros_filtro]
+    else:
+        tiendas_corrida = list(TIENDAS_TIENDANUBE)
+
+    etiqueta_corrida = solo_rubro or "todas"
+    print(f"\n🛍️ Escaneando {len(tiendas_corrida)} tiendas Tiendanube ({etiqueta_corrida})...", flush=True)
     propio = vistos is None or historial is None
     if vistos is None:
-        vistos = cargar_json(ARCHIVO_VISTOS, {})
+        vistos = cargar_json(archivo_vistos, {})
     if historial is None:
-        historial = cargar_json(ARCHIVO_HISTORIAL, {})
+        historial = cargar_json(archivo_historial, {})
 
     ahora = time.time()
     # Limpieza básica de expirados
@@ -266,10 +332,13 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False):
     enviadas = 0
 
     with requests.Session() as session:
-        for tienda in TIENDAS_TIENDANUBE:
+        for tienda in tiendas_corrida:
+            rubro = tienda.get("rubro", "coleccionables")
+            max_alertas = MAX_ALERTAS_POR_TIENDA_INDU if rubro == "indumentaria" else MAX_ALERTAS_POR_TIENDA_TN
             enviadas_tienda = 0
+            titulos_enviados = set()
             items = scrapear_tienda_tiendanube(session, tienda)
-            print(f"   • {tienda['nombre']}: {len(items)} productos en stock revisados", flush=True)
+            print(f"   • {tienda['nombre']} ({rubro}): {len(items)} productos en stock revisados", flush=True)
 
             candidatos = []
             for item in items:
@@ -285,16 +354,29 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False):
                     "dias": (reg_hist.get("dias", {}) if isinstance(reg_hist, dict) else {}),
                 }
 
-                es_premium = bool(
-                    TIENE_CORE and core is not None and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
-                    and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(item["titulo"])
-                )
-                es_desc_ok = es_premium and item["descuento"] >= DESCUENTO_MIN_TIENDANUBE
-                es_baja_hist = bool(es_premium and previo_ult and precio <= previo_ult * CAIDA_HISTORIAL_TN)
-                es_target = bool(item["target"])
+                if rubro == "indumentaria":
+                    es_acc = bool(ACCESORIOS_INDU_RE.search(item["titulo"]))
+                    desc_req = DESC_MIN_INDU_ACC if es_acc else DESC_MIN_INDU
+                    factor_hist = CAIDA_HISTORIAL_INDU_ACC if es_acc else CAIDA_HISTORIAL_INDU
+                    es_desc_ok = item["descuento"] >= desc_req
+                    es_baja_hist = bool(previo_ult and precio <= previo_ult * factor_hist)
+                    es_target = False
+                    if not (es_desc_ok or es_baja_hist):
+                        continue
+                    score = item["descuento"] + (30 if es_baja_hist else 0)
+                else:
+                    es_premium = bool(
+                        TIENE_CORE and core is not None and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
+                        and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(item["titulo"])
+                    )
+                    es_desc_ok = es_premium and item["descuento"] >= DESCUENTO_MIN_TIENDANUBE
+                    es_baja_hist = bool(es_premium and previo_ult and precio <= previo_ult * CAIDA_HISTORIAL_TN)
+                    es_target = bool(item["target"])
 
-                if not (es_desc_ok or es_baja_hist or es_target):
-                    continue
+                    if not (es_desc_ok or es_baja_hist or es_target):
+                        continue
+
+                    score = (100 if es_target else 0) + item["descuento"]
 
                 reg_visto = vistos.get(uid)
                 if isinstance(reg_visto, dict) and reg_visto.get("exp", 0) > ahora:
@@ -302,33 +384,49 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False):
                     if not (p_prev and precio <= p_prev * REAVISO_CAIDA_EXTRA):
                         continue
 
-                score = (100 if es_target else 0) + item["descuento"]
                 candidatos.append((score, item, previo_ult, es_baja_hist))
 
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
 
             for _, item, previo_ult, es_baja_hist in candidatos:
-                if enviadas_tienda >= MAX_ALERTAS_POR_TIENDA_TN:
+                if enviadas_tienda >= max_alertas:
                     break
+
+                clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
+                if rubro == "indumentaria" and clave_tit in titulos_enviados:
+                    continue
 
                 uid = item["uid"]
                 precio = item["precio"]
                 linea_antes = f"💸 Lista: <s>{pesos(item['precio_lista'])}</s> (-{item['descuento']}%)\n" if item["precio_lista"] > precio else ""
                 linea_hist = f"📉 Bajó desde {pesos(previo_ult)}\n" if es_baja_hist else ""
-                linea_target = f"🎯 Precio objetivo ({html.escape(item['target'])})\n" if item["target"] else ""
 
-                mensaje = (
-                    f"🧸 <b>Oferta Tiendanube en {html.escape(item['tienda'])}</b>\n"
-                    f"📂 COLECCIONABLES / FIGURAS\n\n"
-                    f"📦 <b>{html.escape(item['titulo'])}</b>\n"
-                    f"{linea_antes}"
-                    f"💰 <b>Precio: {pesos(precio)}</b>\n"
-                    f"{linea_target}"
-                    f"{linea_hist}\n"
-                    f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en {html.escape(item['tienda'])}</a>"
-                )
+                if rubro == "indumentaria":
+                    etiqueta_cat = f"INDUMENTARIA -{item['descuento']}%" if item["descuento"] > 0 else "INDUMENTARIA"
+                    mensaje = (
+                        f"🛍️ <b>Oferta en {html.escape(item['tienda'])}</b>\n"
+                        f"📂 {html.escape(etiqueta_cat)}\n\n"
+                        f"📦 <b>{html.escape(item['titulo'])}</b>\n"
+                        f"{linea_antes}"
+                        f"💰 <b>Precio: {pesos(precio)}</b>\n"
+                        f"{linea_hist}\n"
+                        f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en {html.escape(item['tienda'])}</a>"
+                    )
+                else:
+                    linea_target = f"🎯 Precio objetivo ({html.escape(item['target'])})\n" if item["target"] else ""
+                    mensaje = (
+                        f"🧸 <b>Oferta Tiendanube en {html.escape(item['tienda'])}</b>\n"
+                        f"📂 COLECCIONABLES / FIGURAS\n\n"
+                        f"📦 <b>{html.escape(item['titulo'])}</b>\n"
+                        f"{linea_antes}"
+                        f"💰 <b>Precio: {pesos(precio)}</b>\n"
+                        f"{linea_target}"
+                        f"{linea_hist}\n"
+                        f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en {html.escape(item['tienda'])}</a>"
+                    )
                 try:
                     if _enviar_mensaje(mensaje, foto_url=item.get("imagen"), dry_run=dry_run):
+                        titulos_enviados.add(clave_tit)
                         if not dry_run:
                             vistos[uid] = {"exp": ahora + TTL_ENVIADO, "precio": precio}
                         enviadas += 1
@@ -340,26 +438,28 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False):
                     print(f"   ⚠️ Error Telegram TN ({uid}): {e}", flush=True)
 
     if propio and not dry_run:
-        guardar_json(ARCHIVO_VISTOS, vistos)
-        guardar_json(ARCHIVO_HISTORIAL, historial)
+        guardar_json(archivo_vistos, vistos)
+        guardar_json(archivo_historial, historial)
 
-    print(f"✅ Tiendanube finalizado. Alertas enviadas: {enviadas}", flush=True)
+    print(f"✅ Tiendanube finalizado ({etiqueta_corrida}). Alertas enviadas: {enviadas}", flush=True)
     return enviadas
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Scanner Tiendanube (comiquerías y coleccionables)")
-    parser.add_argument("--reset", action="store_true", help="Borra vistos e historial de Tiendanube")
+    parser = argparse.ArgumentParser(description="Scanner Tiendanube (coleccionables / indumentaria)")
+    parser.add_argument("--solo-rubro", default="", help="Filtra por rubro (ej: coleccionables o indumentaria)")
+    parser.add_argument("--reset", action="store_true", help="Borra vistos e historial del rubro seleccionado")
     parser.add_argument("--dry-run", action="store_true", help="No envía a Telegram ni guarda estado")
     args = parser.parse_args()
 
+    archivo_vistos, archivo_historial, _ = _archivos_estado(args.solo_rubro)
     if args.reset and not args.dry_run:
-        for f in (ARCHIVO_VISTOS, ARCHIVO_HISTORIAL):
+        for f in (archivo_vistos, archivo_historial):
             if os.path.exists(f):
                 os.remove(f)
-        print("🧹 Estado Tiendanube reseteado.", flush=True)
+        print(f"🧹 Estado Tiendanube reseteado ({archivo_vistos}, {archivo_historial}).", flush=True)
 
-    ejecutar_tiendanube(dry_run=args.dry_run)
+    ejecutar_tiendanube(dry_run=args.dry_run, solo_rubro=args.solo_rubro)
 
 
 if __name__ == "__main__":

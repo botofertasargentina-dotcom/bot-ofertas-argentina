@@ -93,6 +93,32 @@ jobs:
             python -u tiendas_api.py --solo-rubro deportes,outdoor
           fi
 
+      - name: Ejecutar HTML/JSON Deportes y Outdoor (Grimoldi / Vans / The North Face / Montagne)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_html.py --solo-rubro deportes,outdoor --reset
+          else
+            python -u tiendas_html.py --solo-rubro deportes,outdoor
+          fi
+
+      - name: Ejecutar Tiendanube Indumentaria (Bensimon / Key Biscayne / Prototype)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendanube.py --solo-rubro indumentaria --reset
+          else
+            python -u tiendanube.py --solo-rubro indumentaria
+          fi
+
       - name: Guardar historial Deportes, Calzado y Moda
         if: always()
         run: |
@@ -102,6 +128,8 @@ jobs:
                    stockcenter_v2.db \
                    vistos_magento_deportes.json historial_magento_deportes.json \
                    vistos_apis_deportes.json historial_apis_deportes.json \
+                   vistos_html_deportes.json historial_html_deportes.json \
+                   vistos_tn_indumentaria.json historial_tn_indumentaria.json \
                    recientes_deportes.jsonl; do
             [ -f "$f" ] && git add "$f"
           done

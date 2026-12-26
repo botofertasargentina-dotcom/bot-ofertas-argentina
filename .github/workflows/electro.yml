@@ -65,9 +65,9 @@ jobs:
             python -u tiendas_electro.py
           fi
 
-      - name: Ejecutar Magento Electro (Rodó / Movistar / Casa del Audio / HP)
+      - name: Ejecutar Magento Electro (Rodó / Movistar / Casa del Audio / HP / Tienda Newsan)
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 8
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -76,6 +76,19 @@ jobs:
             python -u tiendas_magento.py --solo-rubro electro --reset
           else
             python -u tiendas_magento.py --solo-rubro electro
+          fi
+
+      - name: Ejecutar HTML/JSON Electro (Megatone / Gadnic / Personal / Claro / Drean)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_html.py --solo-rubro electro --reset
+          else
+            python -u tiendas_html.py --solo-rubro electro
           fi
 
       - name: Ejecutar APIs Electro (Logitech / Xiaomi)
@@ -111,6 +124,7 @@ jobs:
           git config --global user.email "bot@ofertas.local"
           for f in vistos_electro.json historial_electro.json turnos_electro.json decisiones.csv ml_manual_offset.txt \
                    vistos_magento_electro.json historial_magento_electro.json \
+                   vistos_html_electro.json historial_html_electro.json \
                    vistos_apis_electro.json historial_apis_electro.json \
                    novtex_electro.db recientes_electro.jsonl; do
             [ -f "$f" ] && git add "$f"

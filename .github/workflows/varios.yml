@@ -68,9 +68,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ github.event.inputs.reset }}" = "true" ]; then
-            python -u tiendanube.py --reset
+            python -u tiendanube.py --solo-rubro coleccionables --reset
           else
-            python -u tiendanube.py
+            python -u tiendanube.py --solo-rubro coleccionables
           fi
 
       - name: Enviar Resumen Top 3 por rubro
