@@ -28,7 +28,7 @@ RUBROS_VARIOS = {
 
 # Umbrales para rubros varios
 DESCUENTO_MIN_GENERAL = 50
-DESCUENTO_MIN_MODA_VALIJAS = 65     # XL, valijas, mochilas, blanquería
+DESCUENTO_MIN_MODA_VALIJAS = 50     # XL, valijas, mochilas, blanquería
 DESCUENTO_MIN_SELLER_EXTERNO = 75   # Marketplace con seller != 1
 CUBIERTA_MAX_PRECIO = 100_000
 
@@ -119,7 +119,7 @@ def main():
         print("🧹 Estado de Varios reiniciado.", flush=True)
 
     core.DESCUENTO_MINIMO = DESCUENTO_MIN_GENERAL
-    core.DESCUENTO_MIN_SIN_COMP_GENERAL = 60
+    core.DESCUENTO_MIN_SIN_COMP_GENERAL = 50
     parchear_filtros_varios()
 
     activas = [
