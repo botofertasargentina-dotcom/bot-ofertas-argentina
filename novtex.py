@@ -139,20 +139,6 @@ TIENDAS_NOVTEX = [
             "/gaming/",
         ],
     },
-    {
-        "nombre": "Lacoste AR",
-        "base_url": "https://www.lacoste.com/ar",
-        "dominio": "lacoste.com",
-        "rubro": "indumentaria_lujo",
-        "usar_cffi": True,
-        "categorias": [
-            "/ar/lacoste/hombre/calzado/",
-            "/ar/lacoste/mujer/calzado/",
-            "/ar/lacoste/hombre/indumentaria/",
-            "/ar/lacoste/mujer/indumentaria/",
-            "/ar/lacoste/ofertas/",
-        ],
-    },
 ]
 
 RUTAS_NO_PRODUCTO = (
@@ -701,24 +687,49 @@ def enviar_alerta(mensaje, foto=None, dry_run=False):
     return True
 
 
+def _intercalar_round_robin(listas, limite):
+    """Mezcla links de distintas categorías en orden round-robin sin duplicados hasta `limite`."""
+    resultado = []
+    vistos = set()
+    max_len = max((len(lst) for lst in listas), default=0)
+    for idx in range(max_len):
+        for lst in listas:
+            if idx < len(lst):
+                u = lst[idx]
+                if u not in vistos:
+                    vistos.add(u)
+                    resultado.append(u)
+                    if len(resultado) >= limite:
+                        return resultado
+    return resultado
+
+
 def escanear_tienda(tienda, conn, dry_run=False):
     nombre = tienda["nombre"]
     base_url = tienda["base_url"]
     dominio = tienda["dominio"]
     rubro = tienda.get("rubro", "deportes")
     usar_cffi = bool(tienda.get("usar_cffi", False))
-    categorias = tienda["categorias"]
+    categorias = list(tienda["categorias"])
 
     print(f"[START] {nombre} [{rubro}] ({base_url})")
     rp = cargar_robots(base_url)
 
+    # Rotar categorías según ventana de 3 horas y muestrear hasta 6 por pasada
+    if categorias:
+        turno = int(time.time() // (3 * 3600)) % len(categorias)
+        cats_rotadas = categorias[turno:] + categorias[:turno]
+        cats_elegidas = cats_rotadas[:6]
+    else:
+        cats_elegidas = []
+
     urls_productos = []
-    vistos_sesion = set()
+    listas_por_cat = []
     revisados = 0
     alertas_enviadas = 0
 
     try:
-        for cat in categorias:
+        for cat in cats_elegidas:
             url_cat = urljoin(base_url, cat)
             if not permitido(rp, url_cat):
                 print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}")
@@ -727,15 +738,11 @@ def escanear_tienda(tienda, conn, dry_run=False):
             if not html_cat:
                 continue
             encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
-            for u in encontrados:
-                if u not in vistos_sesion:
-                    vistos_sesion.add(u)
-                    urls_productos.append(u)
-            print(f"[CAT] {nombre} {cat}: {len(encontrados)} links (acum: {len(urls_productos)})")
-            if len(urls_productos) >= MAX_PRODUCTOS_POR_CORRIDA:
-                break
+            if encontrados:
+                listas_por_cat.append(encontrados)
+            print(f"[CAT] {nombre} {cat}: {len(encontrados)} links")
 
-        urls_productos = urls_productos[:MAX_PRODUCTOS_POR_CORRIDA]
+        urls_productos = _intercalar_round_robin(listas_por_cat, MAX_PRODUCTOS_POR_CORRIDA)
 
         for url in urls_productos:
             if not permitido(rp, url):

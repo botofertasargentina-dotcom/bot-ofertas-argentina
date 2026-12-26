@@ -8,6 +8,11 @@ import time
 import requests
 
 try:
+    from curl_cffi import requests as cffi_requests
+except Exception:
+    cffi_requests = None
+
+try:
     import tiendas as core
     TIENE_CORE = True
 except Exception as e:
@@ -27,7 +32,7 @@ HEADERS = {
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
     ),
-    "Accept": "application/json",
+    "Accept": "application/json, text/plain, */*",
     "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
 }
 
@@ -35,13 +40,23 @@ TIENDAS_API = [
     # Shopify (products.json abierto)
     {"nombre": "Kappa AR", "url": "https://www.kappastore.com.ar", "tipo": "shopify", "rubro": "deportes"},
     {"nombre": "Salomon AR", "url": "https://www.salomonstore.com.ar", "tipo": "shopify", "rubro": "deportes"},
-    {"nombre": "Skechers AR", "url": "https://www.skechers.com.ar", "tipo": "shopify", "rubro": "deportes"},
+    {"nombre": "Skechers AR", "url": "https://www.skechers.com.ar", "tipo": "shopify", "rubro": "deportes", "max_alertas": 3},
     {"nombre": "Ansilta", "url": "https://www.ansilta.com", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Columbia AR", "url": "https://www.columbiasportswear.com.ar", "tipo": "shopify", "rubro": "outdoor"},
+    {"nombre": "Logitech AR", "url": "https://www.logitechargentina.com.ar", "tipo": "shopify", "rubro": "electro"},
     # WooCommerce (Store API abierta)
     {"nombre": "Cristóbal Colón", "url": "https://www.cristobalcolon.com", "tipo": "woocommerce", "rubro": "deportes"},
-    {"nombre": "Xiaomi Store AR", "url": "https://xiaomistore.com.ar", "tipo": "woocommerce", "rubro": "electro"},
+    {"nombre": "Xiaomi Store AR", "url": "https://xiaomistore.com.ar", "tipo": "woocommerce", "rubro": "electro", "per_page": 25, "max_paginas": 8},
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "tipo": "woocommerce", "rubro": "hardware"},
+    # API JSON directa de catálogo (Hardware)
+    {
+        "nombre": "Compra Gamer",
+        "url": "https://compragamer.com",
+        "api_url": "https://static.compragamer.com/productos",
+        "tipo": "compragamer",
+        "rubro": "hardware",
+        "max_alertas": 6,
+    },
 ]
 
 MARCAS_TOP = (
@@ -83,10 +98,28 @@ EXCLUIR_HARDWARE_RE = re.compile(
     r"\b(?:cable|adaptador|soporte|pad|mousepad|pasta\s+t[eé]rmica|repuesto|funda|limpiador|pila|pilas|conector|splitter)\b",
     re.IGNORECASE,
 )
+EXCLUIR_CG_EXTRA_RE = re.compile(
+    r"\b(?:pc\s+armada|combo\s+actualizaci[oó]n|service|instalaci[oó]n\s+de\s+armado|armado\s+de\s+pc)\b",
+    re.IGNORECASE,
+)
+
+RUIDO_DEDUP = {
+    "negro", "negra", "blanco", "blanca", "azul", "gris", "rojo", "roja",
+    "verde", "beige", "rosa", "hombre", "mujer", "unisex", "black", "white",
+}
 
 
 def _tiene_marca(texto, marcas):
     return any(re.search(rf"\b{re.escape(m)}\b", texto) for m in marcas)
+
+
+def _clave_dedup_modelo(nombre):
+    t = str(nombre or "").lower()
+    tokens = [
+        tok for tok in re.findall(r"[a-z0-9]+", t)
+        if tok not in RUIDO_DEDUP
+    ]
+    return " ".join(tokens[:6])
 
 
 def _es_solo_talles_ninos(talles):
@@ -128,6 +161,10 @@ def _parse_float(val):
         return 0.0
 
 
+def _normalizar_gpu_sufijos(texto):
+    return re.sub(r"\b(\d{4})(ti|xt|xtx|super|gre)\b", r"\1 \2", str(texto or "").lower())
+
+
 def parsear_producto_shopify(p, base_url):
     variants = p.get("variants") or []
     disponibles = [
@@ -142,7 +179,6 @@ def parsear_producto_shopify(p, base_url):
     comp = _parse_float(mejor_v.get("compare_at_price"))
     precio_lista = comp if comp > precio else precio
 
-    # Detectar índice de opción para talles
     size_idx = None
     for idx, opt in enumerate(p.get("options") or [], start=1):
         if isinstance(opt, dict):
@@ -183,6 +219,7 @@ def parsear_producto_shopify(p, base_url):
         "imagen": imagen,
         "talles": talles,
         "categoria": categoria,
+        "tipo_fuente": "shopify",
     }
 
 
@@ -264,20 +301,38 @@ def parsear_producto_woocommerce(p, base_url):
         "imagen": imagen,
         "talles": talles,
         "categoria": categoria,
+        "tipo_fuente": "woocommerce",
     }
 
 
 def traer_woocommerce(session, tienda, max_paginas=5):
     base = tienda["url"].rstrip("/")
+    per_page = int(tienda.get("per_page", 50))
+    max_p = int(tienda.get("max_paginas", max_paginas))
+    headers = dict(HEADERS, Referer=f"{base}/")
+    cffi_sess = None
+    usar_cffi = False
     productos = []
-    for page in range(1, max_paginas + 1):
+
+    for page in range(1, max_p + 1):
+        url = f"{base}/wp-json/wc/store/v1/products"
+        params = {"per_page": per_page, "page": page}
         try:
-            r = session.get(
-                f"{base}/wp-json/wc/store/v1/products",
-                headers=HEADERS,
-                params={"per_page": 100, "page": page},
-                timeout=TIMEOUT_REQ,
-            )
+            if usar_cffi and cffi_sess is not None:
+                r = cffi_sess.get(url, headers=headers, params=params, timeout=TIMEOUT_REQ)
+            else:
+                r = session.get(url, headers=headers, params=params, timeout=TIMEOUT_REQ)
+                if r.status_code == 403 and cffi_requests is not None:
+                    cffi_sess = cffi_requests.Session(impersonate="chrome131")
+                    try:
+                        cffi_sess.get(f"{base}/", headers={"Accept-Language": "es-AR,es;q=0.9"}, timeout=TIMEOUT_REQ)
+                    except Exception:
+                        pass
+                    r = cffi_sess.get(url, headers=headers, params=params, timeout=TIMEOUT_REQ)
+                    if r.status_code == 200:
+                        usar_cffi = True
+                        print(f"   ℹ️ {tienda['nombre']} Woo usando curl_cffi (p{page})")
+
             if r.status_code != 200:
                 print(f"   ⚠️ {tienda['nombre']} Woo HTTP {r.status_code} (p{page})")
                 break
@@ -295,9 +350,143 @@ def traer_woocommerce(session, tienda, max_paginas=5):
             prod = parsear_producto_woocommerce(p, base)
             if prod:
                 productos.append(prod)
-        if len(items) < 100:
+        if len(items) < per_page:
             break
     return productos
+
+
+def parsear_producto_compragamer(p):
+    if p.get("vendible") != 1:
+        return None
+    if (p.get("stock") or 0) <= 0:
+        return None
+    if p.get("visible_solo_en_combo") or p.get("visible_solo_en_ATPC"):
+        return None
+    precio = _parse_float(p.get("precioEspecial"))
+    if precio <= 0:
+        return None
+
+    nombre = html.unescape(str(p.get("nombre") or "").strip())
+    if not nombre:
+        return None
+    n_low = nombre.lower()
+    if "service " in n_low or "instalacion de armado" in n_low or "instalación de armado" in n_low:
+        return None
+
+    pid = p.get("id_producto")
+    slug = re.sub(r"[^A-Za-z0-9]+", "_", nombre).strip("_") or "producto"
+    url = f"https://compragamer.com/producto/{slug}_{pid}"
+
+    # Usar solo precioEspecialAnterior para evitar confundir el spread ~11% efectivo vs lista
+    esp_ant = _parse_float(p.get("precioEspecialAnterior"))
+    precio_lista = esp_ant if esp_ant > precio else precio
+
+    imagen = None
+    imgs = p.get("imagenes") or []
+    if imgs and isinstance(imgs[0], dict) and imgs[0].get("nombre"):
+        imagen = f"https://imagenes.compragamer.com/productos/compragamer_Imganen_general_{imgs[0]['nombre']}-med.jpg"
+
+    return {
+        "uid": f"CG_{pid}",
+        "nombre": nombre,
+        "marca": "",
+        "precio": precio,
+        "precio_lista": precio_lista,
+        "url": url,
+        "imagen": imagen,
+        "talles": [],
+        "categoria": "Hardware",
+        "es_outlet": bool(p.get("es_outlet")),
+        "tipo_fuente": "compragamer",
+    }
+
+
+def traer_compragamer(session, tienda):
+    api_url = tienda.get("api_url", "https://static.compragamer.com/productos")
+    try:
+        r = session.get(api_url, headers=HEADERS, timeout=15)
+        if r.status_code != 200:
+            print(f"   ⚠️ {tienda['nombre']} API HTTP {r.status_code}")
+            return []
+        data = r.json()
+        if not isinstance(data, list):
+            return []
+    except Exception as e:
+        print(f"   ⚠️ {tienda['nombre']} API error: {e}")
+        return []
+
+    productos = []
+    for p in data:
+        if isinstance(p, dict):
+            prod = parsear_producto_compragamer(p)
+            if prod:
+                productos.append(prod)
+    return productos
+
+
+def _match_target_compragamer(nombre_low, precio):
+    t = _normalizar_gpu_sufijos(nombre_low)
+    checks = [
+        # Almacenamiento
+        (lambda: "nvme" in t and "2tb" in t, 420_000, "NVMe 2TB <= $420k"),
+        (lambda: "nvme" in t and "1tb" in t, 250_000, "NVMe 1TB <= $250k"),
+        (lambda: "ssd" in t and "1tb" in t and "nvme" not in t and "externo" not in t, 190_000, "SSD 1TB <= $190k"),
+        # RAM
+        (lambda: ("sodimm" in t or "so-dimm" in t or "so dimm" in t) and "ddr4" in t and "8gb" in t, 85_000, "SO-DIMM DDR4 8GB <= $85k"),
+        (lambda: "ddr5" in t and "16gb" in t and "sodimm" not in t and "so-dimm" not in t and "2x8" not in t, 400_000, "RAM DDR5 16GB <= $400k"),
+        (lambda: "ddr4" in t and "16gb" in t and "sodimm" not in t and "so-dimm" not in t, 200_000, "RAM DDR4 16GB <= $200k"),
+        # Mothers
+        (lambda: "mother" in t and "b550" in t, 120_000, "Mother B550 <= $120k"),
+        (lambda: "mother" in t and "b650" in t, 129_999, "Mother B650 <= $130k"),
+        (lambda: "mother" in t and "b760" in t, 155_000, "Mother B760 <= $155k"),
+        (lambda: "mother" in t and "b860" in t, 159_999, "Mother B860 <= $160k"),
+        # CPUs
+        (lambda: "ryzen 5" in t and ("5600g" in t or "5600gt" in t), 250_000, "Ryzen 5 5600G/GT <= $250k"),
+        (lambda: "ryzen 5" in t and bool(re.search(r"\b5600x?\b", t)) and "5600g" not in t and "5600gt" not in t, 225_000, "Ryzen 5 5600/X <= $225k"),
+        (lambda: "ryzen 5" in t and bool(re.search(r"\b7600x?\b", t)), 310_000, "Ryzen 5 7600 <= $310k"),
+        (lambda: "ryzen 7" in t and "7800x3d" in t, 590_000, "Ryzen 7 7800X3D <= $590k"),
+        (lambda: "ryzen 7" in t and "9800x3d" in t, 680_000, "Ryzen 7 9800X3D <= $680k"),
+        (lambda: "14400f" in t, 230_000, "i5-14400F <= $230k"),
+        (lambda: "14600k" in t or "14600kf" in t, 390_000, "i5-14600K/KF <= $390k"),
+        (lambda: "245k" in t or "245kf" in t, 349_999, "Ultra 5 245K/KF <= $350k"),
+        # GPUs
+        (lambda: "rx 7600" in t and "xt" not in t, 600_000, "RX 7600 <= $600k"),
+        (lambda: "rx 9060" in t and bool(re.search(r"\bxt\b", t)), 850_000, "RX 9060 XT <= $850k"),
+        (lambda: "rx 9070" in t and bool(re.search(r"\bxt\b", t)), 1_500_000, "RX 9070 XT <= $1.5M"),
+        (lambda: "rtx 4060" in t and not re.search(r"\bti\b", t), 900_000, "RTX 4060 <= $900k"),
+        (lambda: "rtx 5060" in t and not re.search(r"\bti\b", t), 900_000, "RTX 5060 <= $900k"),
+        (lambda: "rtx 5060" in t and bool(re.search(r"\bti\b", t)) and "16gb" in t, 1_400_000, "RTX 5060 Ti 16GB <= $1.4M"),
+        (lambda: "rtx 5060" in t and bool(re.search(r"\bti\b", t)) and "16gb" not in t, 1_000_000, "RTX 5060 Ti 8GB <= $1M"),
+        (lambda: "rtx 5070" in t and bool(re.search(r"\bti\b", t)), 2_200_000, "RTX 5070 Ti <= $2.2M"),
+        # Monitores
+        (lambda: "monitor" in t and bool(re.search(r"\b(300|360|380|400|480|500|540)\s*hz\b", t)), 399_999, "Monitor >=300Hz < $400k"),
+        (lambda: "monitor" in t and bool(re.search(r"\b(qhd|wqhd|2k|2560\s*x\s*1440)\b", t)), 299_999, "Monitor QHD/2K < $300k"),
+        (lambda: "monitor" in t and bool(re.search(r"\b240\s*hz\b", t)), 300_000, "Monitor 240Hz <= $300k"),
+        (lambda: "monitor" in t and bool(re.search(r"\b180\s*hz\b", t)), 200_000, "Monitor 180Hz <= $200k"),
+        # Fuentes / Cooling / Gabinete
+        (lambda: "fuente" in t and "80 plus" in t and "bronze" in t, 60_000, "Fuente 80+ Bronze <= $60k"),
+        (lambda: "fuente" in t and "80 plus" in t and "white" in t, 55_000, "Fuente 80+ White <= $55k"),
+        (lambda: any(w in t for w in ("watercool", "water cool", "refrigeracion liquida", "refrigeración líquida", "liquid")), 70_000, "Watercooler <= $70k"),
+        (lambda: "gabinete" in t and "mesh" in t, 39_999, "Gabinete Mesh <= $40k"),
+        # Periféricos / Redes
+        (lambda: "teclado" in t and any(w in t for w in ("magnetico", "magnético", "hall effect", "magnetic")) or ("teclado" in t and bool(re.search(r"\bhe\d*\b", t))), 45_000, "Teclado Hall Effect <= $45k"),
+        (lambda: "teclado" in t and any(w in t for w in ("mecanico", "mecánico", "mechanical")) and not any(w in t for w in ("magnetico", "magnético", "hall")), 26_000, "Teclado mecánico <= $26k"),
+        (lambda: "mouse" in t and "3955" in t, 89_999, "Mouse PAW3955 <= $90k"),
+        (lambda: "mouse" in t and "3950" in t, 69_999, "Mouse PAW3950 <= $70k"),
+        (lambda: "mouse" in t and "3395se" in t, 35_000, "Mouse PAW3395SE <= $35k"),
+        (lambda: "mouse" in t and "3395" in t and "3395se" not in t, 50_000, "Mouse PAW3395 <= $50k"),
+        (lambda: "router" in t and "ax3000" in t, 55_000, "Router AX3000 <= $55k"),
+        (lambda: "router" in t and ("ax1500" in t or "ax1800" in t), 38_000, "Router AX1500/1800 <= $38k"),
+    ]
+    for pred, tope, label in checks:
+        try:
+            if pred() and precio <= tope:
+                # Score alto para que los targets buenos queden arriba
+                pct_margen = max(1, round((1 - precio / tope) * 100)) if tope > 0 else 1
+                return True, label, pct_margen + 30
+        except Exception:
+            continue
+    return False, "", 0
 
 
 def evaluar_producto(prod, precio_anterior, rubro):
@@ -307,6 +496,22 @@ def evaluar_producto(prod, precio_anterior, rubro):
     marca_low = (prod.get("marca") or "").lower()
     precio = prod["precio"]
     lista = prod["precio_lista"]
+
+    if prod.get("tipo_fuente") == "compragamer":
+        if EXCLUIR_HARDWARE_RE.search(nombre_low) or EXCLUIR_CG_EXTRA_RE.search(nombre_low):
+            return False, "", 0
+        off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
+        baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
+        outlet_tag = " [OUTLET]" if prod.get("es_outlet") else ""
+
+        ok_t, label_t, score_t = _match_target_compragamer(nombre_low, precio)
+        if ok_t:
+            return True, f"{label_t}{outlet_tag}", score_t
+        if precio >= 15000 and off_lista >= 25:
+            return True, f"Bajó -{off_lista}% vs anterior{outlet_tag}", off_lista
+        if precio >= 15000 and baja_hist >= 20:
+            return True, f"Bajó -{baja_hist}% vs historial{outlet_tag}", baja_hist
+        return False, "", 0
 
     if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low) or KIDS_RE.search(cat_low):
         return False, "", 0
@@ -413,7 +618,7 @@ def enviar_alerta(mensaje, foto=None, dry_run=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Scanner liviano APIs abiertas (Shopify / WooCommerce)")
+    parser = argparse.ArgumentParser(description="Scanner liviano APIs abiertas (Shopify / WooCommerce / Compra Gamer)")
     parser.add_argument("--dry-run", action="store_true", help="No envía Telegram ni guarda estado")
     parser.add_argument("--reset", action="store_true", help="Borra vistos e historial de APIs")
     args = parser.parse_args()
@@ -439,8 +644,12 @@ def main():
             nombre = tienda["nombre"]
             tipo = tienda["tipo"]
             rubro = tienda["rubro"]
+            limite_tienda = int(tienda.get("max_alertas", MAX_ALERTAS_POR_TIENDA))
+
             if tipo == "shopify":
                 prods = traer_shopify(session, tienda)
+            elif tipo == "compragamer":
+                prods = traer_compragamer(session, tienda)
             else:
                 prods = traer_woocommerce(session, tienda)
 
@@ -472,13 +681,20 @@ def main():
                     }
 
             candidatos.sort(key=lambda x: (-x[0], x[1]))
+            modelos_enviados = set()
             env_t = 0
-            for mejor_off, precio, prod, motivo, precio_anterior in candidatos[:MAX_ALERTAS_POR_TIENDA]:
+            for mejor_off, precio, prod, motivo, precio_anterior in candidatos:
+                if env_t >= limite_tienda:
+                    break
+                clave_mod = _clave_dedup_modelo(prod["nombre"])
+                if clave_mod in modelos_enviados:
+                    continue
                 msg = construir_mensaje(prod, motivo, nombre, rubro, precio_anterior=precio_anterior)
                 try:
                     if enviar_alerta(msg, foto=prod.get("imagen"), dry_run=args.dry_run) is not False:
                         if not args.dry_run:
                             vistos[prod["uid"]] = {"exp": ahora + TTL_ALERTA_SEG, "precio": precio}
+                        modelos_enviados.add(clave_mod)
                         env_t += 1
                         total_alertas += 1
                         print(f"   📤 ENVIADA [{motivo}] ({nombre}): {prod['nombre'][:48]} | {formatear_precio_ar(precio)}")
@@ -486,7 +702,7 @@ def main():
                 except Exception as e:
                     print(f"   ⚠️ Error enviando {nombre}: {e}")
 
-            print(f"· {nombre} [{tipo}/{rubro}]: {len(prods)} en stock | cand {len(candidatos)} | env {env_t}")
+            print(f"· {nombre} [{tipo}/{rubro}]: {len(prods)} en stock | cand {len(candidatos)} | env {env_t}/{limite_tienda}")
 
     if not args.dry_run:
         guardar_json_atomico(ARCHIVO_VISTOS, vistos)

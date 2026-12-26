@@ -77,7 +77,7 @@ FACTOR_COMPETENCIA_ESCRUTINIO = 0.65
 TIENDAS_OFICIALES_MARCA = {
     "Under Armour", "Sony Store", "Motorola", "Whirlpool", "Oster",
     "BGH", "Electrolux", "Fila", "Topper", "Levi's", "Tienda LG",
-    "Samsung Store", "Philips Store AR", "Logitech Store AR",
+    "Samsung Store", "Philips Store AR",
     "Gafa", "Smartlife", "Exo", "Tramontina", "Asics", "Ricky Sarkany", "Viamo",
 }
 TIENDAS_LUJO_SOLO_BUG = {
@@ -824,8 +824,6 @@ TIENDAS_VTEX = [
     {"nombre": "Ricky Sarkany", "url": "https://www.rickysarkany.com", "grupo": "rickysarkany", "rubro": "deportes", "escanear": True},
     {"nombre": "Viamo", "url": "https://www.viamo.com", "grupo": "viamo", "rubro": "deportes", "escanear": True},
     {"nombre": "Philips Store AR", "url": "https://www.tienda.philips.com.ar", "grupo": "philips", "rubro": "electro", "escanear": True},
-    # Logitech Store AR: VTEX IO devuelve HTTP 400 ('This store is temporarily unavailable') en Legacy Search y 500 en Intelligent Search; queda registrada para futura integración GraphQL
-    {"nombre": "Logitech Store AR", "url": "https://www.logitechstore.com.ar", "grupo": "logitech", "rubro": "electro", "escanear": False},
 
     # --- NUEVAS: FILTRO EXAGERADO (>=75% OFF / SOLO BUGS) ---
     {"nombre": "47 Street", "url": "https://www.47street.com.ar", "grupo": "47street", "rubro": "deportes", "escanear": True},
@@ -835,7 +833,7 @@ TIENDAS_VTEX = [
     {"nombre": "Cuesta Blanca", "url": "https://www.cuestablanca.com", "grupo": "cuestablanca", "rubro": "deportes", "escanear": True},
     {"nombre": "Tommy Hilfiger", "url": "https://ar.tommy.com", "grupo": "tommy", "rubro": "deportes", "escanear": True},
     {"nombre": "Legacy", "url": "https://www.legacy.com.ar", "grupo": "legacy", "rubro": "deportes", "escanear": True},
-    {"nombre": "Tascani", "url": "https://www.tascani.com.ar", "grupo": "tascani", "rubro": "deportes", "escanear": True},
+    {"nombre": "Tascani", "url": "https://www.tascani.com.ar", "grupo": "tascani", "rubro": "deportes", "escanear": True, "max_alertas": 5},
     {"nombre": "Equus", "url": "https://www.equus.com.ar", "grupo": "equus", "rubro": "deportes", "escanear": True},
     {"nombre": "Desiderata", "url": "https://www.desiderata.com.ar", "grupo": "desiderata", "rubro": "deportes", "escanear": True},
     {"nombre": "Volf", "url": "https://www.volf.com.ar", "grupo": "volf", "rubro": "electro", "escanear": True},
@@ -2380,6 +2378,8 @@ def evaluar_lote_productos(
     base_url = tienda_info["url"]
     rubro = tienda_info["rubro"]
     prefijo = nombre_tienda.upper().replace(" ", "")
+    max_al = tienda_info.get("max_alertas") or MAX_ALERTAS_POR_TIENDA
+    defer_para_top = bool(tienda_info.get("max_alertas"))
 
     for prod in productos:
         info = extraer_candidatos_oferta(prod, base_url)
@@ -2410,7 +2410,7 @@ def evaluar_lote_productos(
             continue
         stats["procesados_vuelta"].add(uid)
 
-        if enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA or time.time() > stats.get("fin", _deadline):
+        if enviadas_instantaneas[0] >= max_al or time.time() > stats.get("fin", _deadline):
             continue
 
         if not reservar_claves(vistos, claves, precio_actual=info["precio"]):
@@ -2612,7 +2612,7 @@ def evaluar_lote_productos(
                 "cant_dias": cant_dias, "clave_ean": clave_ean, "clave_mod": clave_mod, "score": score,
             }
 
-            if (es_modo_bug or tag_target or diff_comp >= UMBRAL_SALIDA_DIRECTA) and enviadas_instantaneas[0] < MAX_ALERTAS_POR_TIENDA:
+            if (not defer_para_top) and (es_modo_bug or tag_target or diff_comp >= UMBRAL_SALIDA_DIRECTA) and enviadas_instantaneas[0] < max_al:
                 try:
                     enviar_alerta_telegram(alerta)
                     persistir_alerta_enviada(alerta, vistos, historial)
@@ -2636,11 +2636,12 @@ def evaluar_lote_productos(
                 liberar_claves(claves)
 
 
-def despachar_cola(candidatos, enviadas, vistos, historial):
+def despachar_cola(candidatos, enviadas, vistos, historial, max_alertas=None):
+    limite = max_alertas if max_alertas is not None else MAX_ALERTAS_POR_TIENDA
     candidatos.sort(key=lambda a: a["score"], reverse=True)
     for alerta in candidatos:
         try:
-            if enviadas[0] < MAX_ALERTAS_POR_TIENDA:
+            if enviadas[0] < limite:
                 enviar_alerta_telegram(alerta)
                 persistir_alerta_enviada(alerta, vistos, historial)
                 enviadas[0] += 1
@@ -2665,6 +2666,8 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     base_url = tienda_info["url"]
     rubro = tienda_info["rubro"]
     grupo = tienda_info["grupo"]
+    max_al = tienda_info.get("max_alertas") or MAX_ALERTAS_POR_TIENDA
+    defer_para_top = bool(tienda_info.get("max_alertas"))
     session = get_thread_session()
     candidatos_tienda = []
     enviadas_instantaneas = [0]
@@ -2685,7 +2688,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
     # 1) Búsquedas directas por palabra clave
     if rubro == "electro" and grupo in GRUPOS_RETAIL_ELECTRO:
         for q_ft, q_ord in QUERIES_DIRECTAS_ELECTRO:
-            if time.time() > fin_tienda or enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA:
+            if time.time() > fin_tienda or enviadas_instantaneas[0] >= max_al:
                 break
             productos = buscar_vtex(session, base_url, 0, 29, ft=q_ft, orden=q_ord)
             if productos:
@@ -2696,7 +2699,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             time.sleep(PAUSA_ENTRE_REQUESTS)
     elif rubro == "deportes":
         for q_ft, q_ord in QUERIES_DIRECTAS_DEPORTES:
-            if time.time() > fin_tienda or enviadas_instantaneas[0] >= MAX_ALERTAS_POR_TIENDA:
+            if time.time() > fin_tienda or enviadas_instantaneas[0] >= max_al:
                 break
             productos = buscar_vtex(session, base_url, 0, 49, ft=q_ft, orden=q_ord)
             if productos:
@@ -2722,7 +2725,8 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
                 session, comp_executor, tienda_info, productos, vistos, historial,
                 candidatos_tienda, enviadas_instantaneas, stats, orden=orden
             )
-            despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial)
+            if not defer_para_top:
+                despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial, max_alertas=max_al)
             time.sleep(PAUSA_ENTRE_REQUESTS)
 
     # 3) Subcategorías rotadas
@@ -2744,7 +2748,7 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             )
         time.sleep(PAUSA_ENTRE_REQUESTS)
 
-    despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial)
+    despachar_cola(candidatos_tienda, enviadas_instantaneas, vistos, historial, max_alertas=max_al)
     total_tienda = enviadas_instantaneas[0]
     print(
         f"   -> {nombre}: {total_tienda} enviadas | "

@@ -81,7 +81,6 @@ TIENDAS_CANDIDATAS = [
     {"nombre": "Drean", "url": "https://www.drean.com.ar", "rubro": "electro"},
     {"nombre": "Midea Store AR", "url": "https://www.mideastore.com.ar", "rubro": "electro"},
     {"nombre": "Xiaomi Store AR", "url": "https://xiaomistore.com.ar", "rubro": "electro"},
-    {"nombre": "Logitech Store AR", "url": "https://www.logitechstore.com.ar", "rubro": "electro"},
     {"nombre": "JBL AR", "url": "https://www.jbl.com.ar", "rubro": "electro"},
     {"nombre": "HP Store AR", "url": "https://www.hp.com/ar-es/shop", "rubro": "electro"},
     {"nombre": "Lenovo AR", "url": "https://www.lenovo.com/ar/es", "rubro": "electro"},
@@ -105,9 +104,10 @@ TIENDAS_CANDIDATAS = [
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "rubro": "hardware"},
     {"nombre": "Armytech", "url": "https://www.armytech.com.ar", "rubro": "hardware"},
     {"nombre": "XT-PC", "url": "https://www.xt-pc.com.ar", "rubro": "hardware"},
-    # Perfumería / Fragancias
+    # Perfumería / Fragancias / Juguetería
     {"nombre": "Parfumerie", "url": "https://www.parfumerie.com.ar", "rubro": "perfumeria"},
     {"nombre": "Perfumería Cortassa", "url": "https://www.cortassa.com.ar", "rubro": "perfumeria"},
+    {"nombre": "Somos Los Juguetes", "url": "https://www.somoslosjuguetes.com", "rubro": "jugueteria"},
     # Indumentaria selectiva (sin kids)
     {"nombre": "Wrangler AR", "url": "https://www.wrangler.com.ar", "rubro": "indumentaria"},
     {"nombre": "Lee AR", "url": "https://www.lee.com.ar", "rubro": "indumentaria"},
@@ -431,6 +431,17 @@ def _probar_candidata(entry):
     parsed = urlparse(base)
     root = f"{parsed.scheme}://{parsed.netloc}"
 
+    # 0. Compra Gamer API JSON directa
+    if "compragamer.com" in root:
+        cg_status, cg_body, _, cg_err = _safe_get(
+            "https://static.compragamer.com/productos", HEADERS_JSON, TIMEOUT_REQ
+        )
+        if cg_status == 200:
+            ok, cnt = _es_json_lista_no_vacia(cg_body)
+            if ok:
+                return "compragamer", "200", "compragamer_json", f"API JSON OK ({cnt} prods)"
+        return "compragamer", str(cg_status or cg_err), "error_http", f"API CG {cg_status or cg_err}"
+
     # 1. Probar si es VTEX legacy directo
     legacy_url = f"{base}/api/catalog_system/pub/products/search"
     l_status, l_body, _, l_err = _safe_get(legacy_url, HEADERS_JSON, TIMEOUT_VTEX_PROBE, params={"_from": 0, "_to": 4})
@@ -563,6 +574,7 @@ def _clave_orden(row):
         "sfcc_html": 3,
         "shopify_json": 4,
         "woo_store_api": 5,
+        "compragamer_json": 5,
         "tiendanube_html": 6,
         "magento_html": 7,
         "shopify_html": 8,
@@ -600,7 +612,7 @@ def imprimir_resumen(rows):
     activas_mal = [
         r for r in rows
         if r["estado_scanner"].startswith("activa_")
-        and r["api_o_metodo"] not in ("vtex_legacy", "vtex_intelligent", "hg_html", "sfcc_html", "html_jsonld", "html_custom", "magento_html", "shopify_json", "woo_store_api", "tiendanube_html")
+        and r["api_o_metodo"] not in ("vtex_legacy", "vtex_intelligent", "hg_html", "sfcc_html", "html_jsonld", "html_custom", "magento_html", "shopify_json", "woo_store_api", "compragamer_json", "tiendanube_html")
     ]
     print(f"\n[1] Activas con problemas / 403 ({len(activas_mal)}):")
     for r in activas_mal:
