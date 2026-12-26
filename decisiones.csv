@@ -3984,3 +3984,477 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-26 17:26:30,KELEDICIONES_72069,Kel Ediciones,libreria,"GOOD EGG, THE - HarperColl",25728,0,0,sin_comparable
 2026-12-26 17:26:31,KELEDICIONES_72066,Kel Ediciones,libreria,"COUCH POTATO, THE - HarperColl",25728,0,0,sin_comparable
 2026-12-26 17:26:31,KELEDICIONES_45541,Kel Ediciones,libreria,ONCE UPON A TIME IN THE WOODS - Puffin,41828,0,0,sin_comparable
+2026-12-26 18:22:05,CETROGAR_948,Cetrogar,electro,Tostadora Midea BT-MM2XAR1 inoxidable,50799,35537,2,caro_vs_min
+2026-12-26 18:22:06,NALDO_47648,Naldo,electro,"Split BGH 3650w F/C Inver ""B"" Bsi37wcnx",969999,743801,6,caro_vs_min
+2026-12-26 18:22:06,COPPEL_34265,Coppel,electro,Ojotas Adidas Adilette Aqua Mujer,54999,0,0,sin_comparable
+2026-12-26 18:22:07,MAXIHOGAR_2005384,Maxihogar,electro,"Ventilador De Pie Alpaca Alpm18 18"" M",60347,0,0,sin_comparable
+2026-12-26 18:22:07,CASTILLO_6023,Castillo,electro,LG Heladera VT34BPM │335 L │Smart Inverter Compressor │Smart Diagnosis,999999,0,0,sin_comparable
+2026-12-26 18:22:07,ONCITY_62974,On City,electro,Tablet Lenovo One Zaf00015ar 8.7' 64 Gb Gris,449999,69999,2,caro_vs_min
+2026-12-26 18:22:09,CETROGAR_1354,Cetrogar,electro,Control AccessRY PS5 Sony,219999,157024,4,caro_vs_min
+2026-12-26 18:22:09,CASTILLO_4777,Castillo,electro,Heladera LG Side by Side │ 591 L │ Smart Inverter Compressor │ Smart Diagnosis,3299999,0,0,sin_comparable
+2026-12-26 18:22:09,MAXIHOGAR_2005006,Maxihogar,electro,Almohadas Nube Mf Con Asa,21810,0,0,sin_comparable
+2026-12-26 18:22:09,NALDO_1795,Naldo,electro,Pileta pelopincho 1102 redonda MOD.1102 REDONDA 3.05X0.75,339999,314600,5,caro_vs_min
+2026-12-26 18:22:10,ONCITY_49716,On City,electro,Lavarropas Carga Frontal Lg 8 Kg 1200 Rpm Negro Wm80mvfs6,999999,869022,2,caro_vs_min
+2026-12-26 18:22:11,COPPEL_34090,Coppel,electro,Zapatilla Refill Tinto Mujer,22999,0,0,sin_comparable
+2026-12-26 18:22:12,CASTILLO_719,Castillo,electro,Aire Acondicionado Ventana Philco PHW32CA3AN -3300W/2838F- Frio Solo,899999,0,0,sin_comparable
+2026-12-26 18:22:12,CETROGAR_3621,Cetrogar,electro,Consola PlayStation PS5 Digital Bundle GT7 + AstroBot 825GB,1999999,1376032,5,caro_vs_min
+2026-12-26 18:22:13,NALDO_51053,Naldo,electro,Smart TV Samsung 50 M60hagxzb Mini Led Fhd,769999,749999,5,caro_vs_min
+2026-12-26 18:22:13,MAXIHOGAR_2004901,Maxihogar,electro,"Ventilador Steel Home SHVP20M - 20"" 3 Aspas Metálicas 3 Vel.",67386,0,0,sin_comparable
+2026-12-26 18:22:14,CETROGAR_7113,Cetrogar,electro,Aire Acondicionado Split BGH 5400W FC BSI54WCRYS Inverter,1529999,1157024,5,caro_vs_min
+2026-12-26 18:22:14,ONCITY_21006,On City,electro,Heladera Drean 239L Rda250fvrt Grafito,799999,674211,3,caro_vs_min
+2026-12-26 18:22:15,COPPEL_30612,Coppel,electro,Zapatillas Adidas Grand Court Base 00 Negro Mujer,119999,0,0,sin_comparable
+2026-12-26 18:22:15,CASTILLO_629,Castillo,electro,Aire Acondicionado Ventana Philco PHW25CA3AN- 2.500 W/2150 F,809999,0,0,sin_comparable
+2026-12-26 18:22:16,MAXIHOGAR_2007033,Maxihogar,electro,Placard Ricchezze Tana Piu 2 puertas corredizas fresno blanco,304179,0,0,sin_comparable
+2026-12-26 18:22:16,NALDO_49380,Naldo,electro,Split RCA 2700w F/C Aahp2700fc-F-Sk,649999,109999,2,caro_vs_min
+2026-12-26 18:22:16,COPPEL_30541,Coppel,electro,Zapatillas Adidas Barreda Negro Hombre,79999,0,0,sin_comparable
+2026-12-26 18:22:17,CETROGAR_6836,Cetrogar,electro,Aire Acondicionado Split Midea MSZIC12HN81F Frío Calor 3610W,869999,1211941,2,caro_vs_min
+2026-12-26 18:22:18,CASTILLO_7115,Castillo,electro,"Smart TV BGH B4326FG5G  | 43"" FHD Google TV",599999,0,0,sin_comparable
+2026-12-26 18:22:18,COPPEL_30453,Coppel,electro,Zapatilla 18 Forever Grant Blanca Dama,49999,0,0,sin_comparable
+2026-12-26 18:22:19,MAXIHOGAR_2007031,Maxihogar,electro,Bafle activo Aiwa AW-T406 12000W Bluetooth 5.0 TWS con luces LED negro,395655,527540,0,parlante_torre_sin_comp
+2026-12-26 18:22:19,ONCITY_11388,On City,electro,Aire Acondicionado Split Midea Inverter 7525 F 8750 W Frio/Calor Msagic-30H-N10m,2464999,0,0,sin_comparable
+2026-12-26 18:22:20,NALDO_48823,Naldo,electro,Aire acondicionado Split Hitachi 3300w F/C Hsrp3300fceco-F Split Hitachi 3300w F/C Hs,719999,109999,2,caro_vs_min
+2026-12-26 18:22:21,COPPEL_29696,Coppel,electro,Zapatillas Nike Court Vision Low Negro Hombre,129999,0,0,sin_comparable
+2026-12-26 18:22:21,CETROGAR_2115,Cetrogar,electro,Aire acondicionado Split TCL TACA-5400FCSD/EL4 frio calor 5400W,1159999,867768,4,caro_vs_min
+2026-12-26 18:22:21,CASTILLO_6187,Castillo,electro,LG Lavarropas carga frontal 17 KG WM17EGNTSPG │Gris mate │ Inverter Direct Drive │AI ,1799999,0,0,sin_comparable
+2026-12-26 18:22:21,ONCITY_1950,On City,electro,Cocina Escorial Candor Black,374999,369421,4,caro_vs_min
+2026-12-26 18:22:22,MAXIHOGAR_2007023,Maxihogar,electro,Bafle activo Aiwa AW-T862 3500W Bluetooth 5.3 TWS con luces RGB,260299,347065,0,parlante_torre_sin_comp
+2026-12-26 18:22:23,COPPEL_29193,Coppel,electro,Botines Puma Borussia TT Evo Adp Negro Hombre,119999,0,0,sin_comparable
+2026-12-26 18:22:23,NALDO_48527,Naldo,electro,Aire Portatil Mihura 3500w F/C A018-12krc Portátil Mihura 3500w F/C A018-12krc,689999,0,0,sin_comparable
+2026-12-26 18:22:24,CASTILLO_5798,Castillo,electro,LG│Aire Acondicionado DUALCOOL│S4-W36R43FA │Frío/Calor 9789W│Dual Inverter │ThinQ (Co,3899999,0,0,sin_comparable
+2026-12-26 18:22:24,PARDO_3006,Pardo,electro,Carro Plegable Onebox OB-Z80 Aluminio Extensible 80 Kg,89999,0,0,sin_comparable
+2026-12-26 18:22:25,CETROGAR_1843,Cetrogar,electro,"Tablet Quantic 4806 10.1"" 4GB 128GB",199999,0,0,sin_comparable
+2026-12-26 18:22:26,ONCITY_823,On City,electro,Parlante Potenciado Philips Tax2208/00,94999,89999,2,caro_vs_min
+2026-12-26 18:22:26,MAXIHOGAR_2007020,Maxihogar,electro,Mesa Garden Life Bali F421001 rectangular 120x70 cm negra plástico,55119,0,0,sin_comparable
+2026-12-26 18:22:26,COPPEL_18614,Coppel,electro,Sandalia Cromic 2290 B Plataforma Negro Mujer,34999,0,0,sin_comparable
+2026-12-26 18:22:26,CASTILLO_5523,Castillo,electro,Cortadora de Fiambres Santini CF 300,1104836,0,0,sin_comparable
+2026-12-26 18:22:27,CETROGAR_1774,Cetrogar,electro,Aire Acondicionado Split BGH BSI37WCNX frio calor 3650W Inverter,969999,743801,6,caro_vs_min
+2026-12-26 18:22:28,NALDO_44349,Naldo,electro,Smart Tv Philips 55 Pud7309/77 4k Uhd Titan Tv,899999,723561,5,caro_vs_min
+2026-12-26 18:22:29,ONCITY_167469,On City,electro,Celular Xiaomi Redmi Note 17 Pro 5G 5G 6 Gb 256 Gb Azul,899999,899999,3,caro_vs_min
+2026-12-26 18:22:29,MAXIHOGAR_2007005,Maxihogar,electro,Aspiradora Liliana TotalClean LA995 2 en 1 para líquidos y polvo 1200 watts 18 litros,135342,0,0,sin_comparable
+2026-12-26 18:22:29,CASTILLO_5505,Castillo,electro,Placard Kappesberg CB01R589 Canela/Blanco Placard Kappesberg CB01R589 Canela/Off-whit,546012,0,0,sin_comparable
+2026-12-26 18:22:30,PARDO_114051,Pardo,electro,Auto Go Speed Stunt 360 Sebigus 55620 radio control aqua USB,54999,19999,1,BUG_requiere_2comp
+2026-12-26 18:22:31,NALDO_44289,Naldo,electro,Heladera Electrolux 390 Litros If43s Plata Inverter Autosense No Frost 408L IF43S PLA,1149999,0,0,sin_comparable
+2026-12-26 18:22:31,COPPEL_44478,Coppel,electro,Zapatillas  Topper Strong Pace 4 Gris y Rosa Mujer,75999,0,0,sin_comparable
+2026-12-26 18:22:32,CETROGAR_7128,Cetrogar,electro,Aire acondicionado Split Hisense AS12UW4RLRCD02N 3600W frio calor Inverter,889999,847107,1,BUG_requiere_2comp
+2026-12-26 18:22:33,ONCITY_167468,On City,electro,Celular Xiaomi Redmi Note 17 Pro 5G 5G 6 Gb 256 Gb Negro,1299999,899999,4,caro_vs_min
+2026-12-26 18:22:33,PARDO_112777,Pardo,electro,Air tejo de mesa Fun Play Sebigus 56500 con discos y lanzadores,54999,0,0,sin_comparable
+2026-12-26 18:22:33,CASTILLO_5469,Castillo,electro,Smart TV TCL 43S5K-F 43″QLED Full HD Google  TV,600999,0,0,sin_comparable
+2026-12-26 18:22:34,COPPEL_44190,Coppel,electro,Zapatillas Adidas Response Runner 2 Púrpura Mujer,99999,0,0,sin_comparable
+2026-12-26 18:22:34,MAXIHOGAR_2006804,Maxihogar,electro,Bafle Jahro Pasivo JH-10P 10 pulgadas 150W RMS,97499,121874,0,parlante_torre_sin_comp
+2026-12-26 18:22:35,NALDO_44166,Naldo,electro,Smart TV Philips 32 Phd6910/77 LED HD Titan,369999,0,0,sin_comparable
+2026-12-26 18:22:35,TOLEDO_5635,Toledo,electro,"Parlante Aiwa Bluetooth Woofer 6.5"" AW P2016A",199990,32999,2,caro_vs_min
+2026-12-26 18:22:36,PARDO_112775,Pardo,electro,Tocador de belleza Tiny Princesa Sebigus 57252 con luz y sonido,82999,0,0,sin_comparable
+2026-12-26 18:22:37,CETROGAR_6838,Cetrogar,electro,Lavarropas Philco PHLF64BN 6K 1200RPM Carga Frontal Blanco,589999,514999,4,caro_vs_min
+2026-12-26 18:22:37,COPPEL_44183,Coppel,electro,Zapatillas Adidas Runfalcon 6 ATR Verde Olivo Mujer,139999,0,0,sin_comparable
+2026-12-26 18:22:38,MAXIHOGAR_2006454,Maxihogar,electro,Ropero Máximo 6 puertas color golden oregon 56011,319642,0,0,sin_comparable
+2026-12-26 18:22:38,ONCITY_166571,On City,electro,Heladera No Frost Inverter Whirlpool 340L Wrm41mb Blanco,1099999,1059999,1,BUG_requiere_2comp
+2026-12-26 18:22:39,NALDO_42960,Naldo,electro,Freezers Horizontal Midea 194 Lts Mdrc284fze01 Blanco,629999,699299,1,BUG_requiere_2comp
+2026-12-26 18:22:39,CASTILLO_5364,Castillo,electro,Maquina de Coser Philco MCP2401PI,56002,0,0,sin_comparable
+2026-12-26 18:22:40,COPPEL_44182,Coppel,electro,Zapatillas Adidas Grand Court Base 00s Gris Hombre,119999,0,0,sin_comparable
+2026-12-26 18:22:41,TOLEDO_5626,Toledo,electro,Parlante Aiwa Bluetooth AW-P1510D-SN,269990,49999,1,BUG_requiere_2comp
+2026-12-26 18:22:41,PARDO_16401,Pardo,electro,Bañera Plegable Felcraft PM3313 Gris,41999,0,0,sin_comparable
+2026-12-26 18:22:41,MAXIHOGAR_2006233,Maxihogar,electro,"Ventilador Pie Severbon 080502 Vps26 26"" 3 Aspas Acero 140W",175530,0,0,sin_comparable
+2026-12-26 18:22:41,CASTILLO_5337,Castillo,electro,"Pileta  Sol de Verano Arco 10  Redonda  Ø 3 m × 0,76 m (5.500 L)",277899,0,0,sin_comparable
+2026-12-26 18:22:42,CETROGAR_6834,Cetrogar,electro,Aire Acondicionado Split Surrey 553PIQ12N81 Frío Calor 3610W,999999,1209600,1,BUG_requiere_2comp
+2026-12-26 18:22:42,ONCITY_161725,On City,electro,Parlante Potenciado Aiwa Aw-T862,299999,239994,5,caro_vs_min
+2026-12-26 18:22:43,NALDO_42731,Naldo,electro,Ropero Caju Henn 6 Puertas Blanco,383999,59999,2,caro_vs_min
+2026-12-26 18:22:43,COPPEL_44178,Coppel,electro,Zapatillas Adidas Gamecourt 3 All Court Azul Hombre,149999,0,0,sin_comparable
+2026-12-26 18:22:45,PARDO_6160,Pardo,electro,Bañera PM-3310 Plegable Felcraft,55199,0,0,sin_comparable
+2026-12-26 18:22:45,COPPEL_44177,Coppel,electro,Zapatillas Adidas Breaknet 3.0 Blanco Hombre,109999,0,0,sin_comparable
+2026-12-26 18:22:45,CASTILLO_5336,Castillo,electro,Pileta Sol de Verano SOL‑450 FUN  80cm  (7.800 L),418999,0,0,sin_comparable
+2026-12-26 18:22:46,CETROGAR_5787,Cetrogar,electro,Mesa plegable Moddo 180x70x74 LT-180D,89999,0,0,sin_comparable
+2026-12-26 18:22:46,MAXIHOGAR_2005214,Maxihogar,electro,Anafe Eléctrico Embassy Hp-2B Blanco 1 Hornalla,26686,0,0,sin_comparable
+2026-12-26 18:22:46,TOLEDO_5617,Toledo,electro,Parlante Portátil Aiwa AW-PP210,149990,32999,2,caro_vs_min
+2026-12-26 18:22:47,ONCITY_160198,On City,electro,Lavarropas Carga Superior Drean 6.5 Kg 800 Rpm Gris Lpdr0680tg0,638999,438016,4,caro_vs_min
+2026-12-26 18:22:47,COPPEL_44145,Coppel,electro,Zapatillas Atomik Wallie Mujer Blanco Y Negro,69899,0,0,sin_comparable
+2026-12-26 18:22:48,NALDO_4134,Naldo,electro,Lavarropas Samsung WW95AA046BWUBG 1400RPM inverter 9.5 Kg Lavarropas Samsung 9.5kg Ww,1345999,964503,6,caro_vs_min
+2026-12-26 18:22:49,PARDO_15285,Pardo,electro,Coche de Paseo Priori Orion Travel System Plus ST7309 Negro,291599,349919,1,BUG_requiere_2comp
+2026-12-26 18:22:49,COPPEL_44121,Coppel,electro,Zapatillas Atomik Wallie Mujer Blanco Y Gris,49899,0,0,sin_comparable
+2026-12-26 18:22:50,CASTILLO_5335,Castillo,electro,Pileta Sol de Verano SOL‑300 FUN 70cm  (4.600 L),263659,0,0,sin_comparable
+2026-12-26 18:22:50,MAXIHOGAR_2004768,Maxihogar,electro,Desmalezador Severbon DSV-52 52cc 1.5kw 1500w 2T 1.2Lts,266294,0,0,sin_comparable
+2026-12-26 18:22:51,CETROGAR_4545,Cetrogar,electro,"Celular Motorola g06 PANTONE 6,88"" 64 GB 4 GB Tapestry Azul",279999,208264,8,caro_vs_min
+2026-12-26 18:22:51,TOLEDO_5608,Toledo,electro,Parlante Portátil Aiwa AW-PP265,114990,89999,2,caro_vs_min
+2026-12-26 18:22:51,PARDO_6166,Pardo,electro,Coche art. Ts-924 + butaca felcraft,342999,0,0,sin_comparable
+2026-12-26 18:22:53,NALDO_3714,Naldo,electro,Mesa De Luz Orlandi 107 1 Cajon 1puerta Venecia,62199,69041,1,BUG_requiere_2comp
+2026-12-26 18:22:54,COPPEL_44103,Coppel,electro,Ojotas Rio Beach Slide Hojas Hueso Mujer,25999,0,0,sin_comparable
+2026-12-26 18:22:54,ONCITY_159406,On City,electro,Aire Acondicionado Split Midea Inverter 2305 F 2680 W Frio/Calor Mszic-09H-N81f,849999,0,0,sin_comparable
+2026-12-26 18:22:55,MAXIHOGAR_2004423,Maxihogar,electro,Placard Ricchezze Benevento 060 2 Puertas 2 Cajones Moro,104598,0,0,sin_comparable
+2026-12-26 18:22:56,TOLEDO_5599,Toledo,electro,Parlante Ultra Portátil Aiwa AW-PP106,63990,19999,2,caro_vs_min
+2026-12-26 18:22:56,CETROGAR_3645,Cetrogar,electro,"Celular Samsung Galaxy A57 5G 6,7"" 256GB 8GB Awesome Navy",1439999,1419999,6,caro_vs_min
+2026-12-26 18:22:56,COPPEL_44058,Coppel,electro,Zapatillas Puma Shuffle Downtown Sd Adp Negro Mujer,119999,0,0,sin_comparable
+2026-12-26 18:22:57,ONCITY_156260,On City,electro,Freezer Horizontal Gafa Fghi302b,830499,789999,8,caro_vs_min
+2026-12-26 18:22:57,NALDO_1797,Naldo,electro,Pileta Pelopincho 1000Lts MOD.1020 1.85X1.45X0.40 1000L,109999,112999,3,caro_vs_min
+2026-12-26 18:22:57,CASTILLO_4981,Castillo,electro,LG Heladera VT40MPM │ 395 L │Smart Inverter Compressor,1634699,0,0,sin_comparable
+2026-12-26 18:22:57,MAXIHOGAR_2003621,Maxihogar,electro,Cepillo Termico Bellissima Multistyler GH18 1100,75015,0,0,sin_comparable
+2026-12-26 18:22:59,COPPEL_44054,Coppel,electro,Zapatillas Puma Flyer Lite 4 Adp Negro Hombre,89999,0,0,sin_comparable
+2026-12-26 18:22:59,CETROGAR_2808,Cetrogar,electro,Pileta Bestway 56677 Estructural 4678 lt,234999,39999,2,caro_vs_min
+2026-12-26 18:23:01,CASTILLO_2872,Castillo,electro,Aire Acondicionado Split RCA TP3100I - 3100W /2600F - Frío/Calor,839999,0,0,sin_comparable
+2026-12-26 18:23:01,NALDO_51232,Naldo,electro,Smart TV Noblex 50 Dv50x8580 4k Bt Google Tv,649999,669999,6,caro_vs_min
+2026-12-26 18:23:01,ONCITY_155893,On City,electro,Aire Acondicionado Split Philco Inverter 4730 F 5500 W Frio/Calor Phin55ha2an,1469999,0,0,sin_comparable
+2026-12-26 18:23:02,TOLEDO_3132,Toledo,electro,"Smart TV Samsung 50"" UHD",771920,0,0,sin_comparable
+2026-12-26 18:23:02,MAXIHOGAR_2003599,Maxihogar,electro,Licuadora Liliana Blacklic Al310,77542,0,0,sin_comparable
+2026-12-26 18:23:02,COPPEL_43918,Coppel,electro,Zapatillas Adidas de Running Response 2 Negro Mujer,149999,0,0,sin_comparable
+2026-12-26 18:23:04,CETROGAR_2114,Cetrogar,electro,Aire acondicionado Split TCL TACA-3350FCSD/EL5 frio calor 3350W,789999,799999,3,caro_vs_min
+2026-12-26 18:23:04,MAXIHOGAR_2000221,Maxihogar,electro,"Secarropa Drean QV 5,5 KG",268798,0,0,sin_comparable
+2026-12-26 18:23:04,CASTILLO_2586,Castillo,electro,Placard Platinum Plus 1004 Gris Andino 2.00,303353,0,0,sin_comparable
+2026-12-26 18:23:05,NALDO_51082,Naldo,electro,"Yogurtera Ultracomb Yg-2707 1,2lt 7 Jarros Digital",47999,19999,2,caro_vs_min
+2026-12-26 18:23:05,AUTHOGAR_5912,Authogar,electro,Colchon Inducol De Espuma Alta Densidad L.Dorada 190x80x20Cm,254029,39999,1,BUG_requiere_2comp
+2026-12-26 18:23:07,TOLEDO_1161,Toledo,electro,Parlante Aiwa Recargable Bluetooth AW-P240D-SN,89990,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:07,MAXIHOGAR_2007013,Maxihogar,electro,Tostadora Ultracomb TO4010 automática 930 watts roja 2 ranuras,46729,0,0,sin_comparable
+2026-12-26 18:23:07,ONCITY_155476,On City,electro,Lavarropas Carga Frontal Drean 8 Kg 1400 Rpm Inverter Gris Lcfdr0814sg1,999999,929999,3,caro_vs_min
+2026-12-26 18:23:08,CETROGAR_1991,Cetrogar,electro,Heladera Drean RZD215PVARX 207 L plateada,639999,473999,5,caro_vs_min
+2026-12-26 18:23:08,CASTILLO_2219,Castillo,electro,METEGOL RONDI FOOTBALL GAME,187340,0,0,sin_comparable
+2026-12-26 18:23:09,NALDO_50887,Naldo,electro,Freezer Mihura 198 Lts Mif-200 Horizontal Gris,524999,109999,1,BUG_requiere_2comp
+2026-12-26 18:23:10,AUTHOGAR_4435,Authogar,electro,Base Sommier Inducol Negro 190X80X20Cm,186199,32999,1,BUG_requiere_2comp
+2026-12-26 18:23:10,CETROGAR_1852,Cetrogar,electro,Nintendo Switch OLED + Super Mario Bros Wonder + 3meses NSO,799999,0,0,sin_comparable
+2026-12-26 18:23:10,MAXIHOGAR_2007007,Maxihogar,electro,Termotanque eléctrico Daewoo DW004-80L 80 lts 3000w,358751,0,0,sin_comparable
+2026-12-26 18:23:11,ONCITY_155474,On City,electro,Lavarropas Carga Frontal Drean 6Kg 800Rpm Inverter Blanco Lcfdr0608lb1,699999,639999,5,caro_vs_min
+2026-12-26 18:23:12,CASTILLO_987,Castillo,electro,Pileta Pelopincho Rectangular 65cm (2800L),260781,0,0,sin_comparable
+2026-12-26 18:23:12,TOLEDO_9841,Toledo,electro,Parlante Portátil Stromberg Spark Bluetooth,89999,49999,2,caro_vs_min
+2026-12-26 18:23:13,NALDO_50819,Naldo,electro,Celular Moto Edge70 Fusion 5g Celeste 12/256gb,1099999,1099999,4,caro_vs_min
+2026-12-26 18:23:14,CETROGAR_1775,Cetrogar,electro,Aire Acondicionado Split BGH BS26WCDW frio calor 2800W,809999,749000,2,caro_vs_min
+2026-12-26 18:23:14,MAXIHOGAR_2006995,Maxihogar,electro,Termotanque Eléctrico Steel Home 65 litros 1500 W Conexión Inferior,311831,0,0,sin_comparable
+2026-12-26 18:23:14,AUTHOGAR_22537,Authogar,electro,Freezer Horizontal Drean 143L Ecoinverter Blanco FHDR143CB,564999,109999,2,caro_vs_min
+2026-12-26 18:23:15,CASTILLO_7746,Castillo,electro,"Ventilador de Techo Severbon VTDC Blanco con Luz LED, Motor DC y Control Remoto (3015",133033,0,0,sin_comparable
+2026-12-26 18:23:15,ONCITY_154804,On City,electro,Celular Samsung Galaxy S26 Fe 5G 8 Gb 256 Gb Nfc Dual Sim Graphite,1999999,1755000,6,caro_vs_min
+2026-12-26 18:23:16,TOLEDO_28986,Toledo,electro,TV 50´ LED FHD SM ST0052Q,931999,0,0,sin_comparable
+2026-12-26 18:23:16,NALDO_50818,Naldo,electro,Celular Moto Edge70 Fusion 5g Azul 12/256gb,1099999,1099999,5,caro_vs_min
+2026-12-26 18:23:17,CETROGAR_1772,Cetrogar,electro,Aire Acondicionado Split BGH BS35WCDW frio calor 3600W,859999,849999,4,caro_vs_min
+2026-12-26 18:23:17,ONCITY_154170,On City,electro,Ventilador de Techo Severbon Vtdc Blanco con Luz Led,119999,19999,2,caro_vs_min
+2026-12-26 18:23:19,AUTHOGAR_22017,Authogar,electro,"Ventilador Liliana 20"" de Pie VVPOC20",113939,19999,2,caro_vs_min
+2026-12-26 18:23:19,TOLEDO_21850,Toledo,electro,"Parlante Portátil Kazz Rolf Bluetooth 30W 2x8""",79999,19999,2,caro_vs_min
+2026-12-26 18:23:20,NALDO_50810,Naldo,electro,Celular Xiaomi Note 17 Pro Max 5g Black 8/256gb,1199999,0,0,sin_comparable
+2026-12-26 18:23:20,TOLEDO_9435,Toledo,electro,Parlante Kazz Bluetooth Rolf RMS 10W,229999,174239,2,caro_vs_min
+2026-12-26 18:23:21,ONCITY_153993,On City,electro,Aire Acondicionado Portatil Bgh 3010 F 3500 W Frio/Calor Bp35wcew,799999,838800,3,caro_vs_min
+2026-12-26 18:23:21,AUTHOGAR_22016,Authogar,electro,"Ventilador Liliana 18"" de Pie VVPOC18",98939,19999,2,caro_vs_min
+2026-12-26 18:23:23,TOLEDO_7531,Toledo,electro,Parlante Stromberg Tone Con Bluetooth,490999,109999,1,BUG_requiere_2comp
+2026-12-26 18:23:23,AUTHOGAR_21836,Authogar,electro,Heladera No Frost Inverter Drean 244L Plata RZN262PXARX0,839999,799999,3,caro_vs_min
+2026-12-26 18:23:23,ONCITY_153285,On City,electro,Lavarropas Carga Superior Drean 6.5 Kg 800 Rpm Blanco Lpdr0680tb0,619999,519999,6,caro_vs_min
+2026-12-26 18:23:25,TOLEDO_6475,Toledo,electro,Notebook Kanji i3 KJ-NTB3001,1069999,0,0,sin_comparable
+2026-12-26 18:23:25,AUTHOGAR_21368,Authogar,electro,Cama-Box 6462-Ccb Extensible 1.6M 4 Ptas  4 Cajones Coco Bolo Blanco,522299,109999,2,caro_vs_min
+2026-12-26 18:23:27,TOLEDO_5458,Toledo,electro,Auriculares Aiwa Inalámbricos Touch TWA-80B,31999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:27,AUTHOGAR_21049,Authogar,electro,Lavarropa Philco 5Kg 700Rpm Carga Superior Gris Phls67Gn,479999,469999,3,caro_vs_min
+2026-12-26 18:23:30,TOLEDO_5453,Toledo,electro,Auriculares Aiwa Inalámbricos Touch TWA-70N,29999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:30,AUTHOGAR_20263,Authogar,electro,Aire Acondicionado Quint 3500w f/c Inverter Qtaa-3024,789999,947999,2,caro_vs_min
+2026-12-26 18:23:33,AUTHOGAR_19881,Authogar,electro,"Motorola Moto G17 6.7"" Nfc Evening Blue 4Gb/128Gb",449999,359999,9,caro_vs_min
+2026-12-26 18:23:33,TOLEDO_3186,Toledo,electro,Auriculares Aiwa Inalámbricos Touch TWA-90N,30999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:35,AUTHOGAR_19651,Authogar,electro,Lavarropas Superior Drean 6.5 kg 800rpm Gris LSDR0680TS0,596159,109999,2,caro_vs_min
+2026-12-26 18:23:37,TOLEDO_3176,Toledo,electro,Auriculares Aiwa Bluetooth Blanco TWA90B,30999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:37,AUTHOGAR_19499,Authogar,electro,Set Bosch X-Line V-Line 68 Pzs Puntas Mechas Tubos,103889,19999,2,caro_vs_min
+2026-12-26 18:23:39,SATURNOHOGAR_1924,Saturno Hogar,electro,Campana De Cocina Tst De Pared Traful 60 Cm Blanca,408188,0,0,sin_comparable
+2026-12-26 18:23:39,AUTHOGAR_19359,Authogar,electro,Aire Acondicionado Bgh 3650W Inverter F/C Bsi37Wcnx,999999,969999,5,caro_vs_min
+2026-12-26 18:23:39,TOLEDO_3168,Toledo,electro,Auriculares Aiwa Bluetooth Amarillo ATA506A,41999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:40,AUTHOGAR_19019,Authogar,electro,Microondas Bgh 20L Digital Silver B120Ds20I,233939,236249,6,caro_vs_min
+2026-12-26 18:23:41,TOLEDO_3159,Toledo,electro,Auriculares Aiwa Bluetooth Verde ATA506V,41999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:43,SATURNOHOGAR_3307,Saturno Hogar,electro,Cafetera Express Atma 1.6 Litros Ceat6871n Digital,200093,0,0,sin_comparable
+2026-12-26 18:23:44,AUTHOGAR_18863,Authogar,electro,"Smart Tv Kanji 43"" Fhd WhaleOS KJ-43MT005",429999,69999,2,caro_vs_min
+2026-12-26 18:23:45,SATURNOHOGAR_3275,Saturno Hogar,electro,Aspiradora Inalambrica De Mano Atma As2025n Carga Usb,76226,0,0,sin_comparable
+2026-12-26 18:23:46,TOLEDO_3150,Toledo,electro,Auriculares Aiwa Bluetooth Violeta ATA506L,41999,19999,1,BUG_requiere_2comp
+2026-12-26 18:23:47,SATURNOHOGAR_3272,Saturno Hogar,electro,Notebook Exo Xr2 De 14 Intel Celeron N4020 4 Gb Y 128 Gb,494207,0,0,sin_comparable
+2026-12-26 18:23:47,AUTHOGAR_18790,Authogar,electro,Zapatillas Asics Gel Cumulus 27 Vio Hombre,179999,32999,1,BUG_requiere_2comp
+2026-12-26 18:23:48,AUTHOGAR_18449,Authogar,electro,Box E-Mosconi Benethon 100x200 Tono Venezia 57030,433059,333290,4,caro_vs_min
+2026-12-26 18:23:49,SATURNOHOGAR_3143,Saturno Hogar,electro,Smart Tv Philips 4k 50 Titan Os Wifi-usb2 Hdmi4-bluetooth,918000,0,0,sin_comparable
+2026-12-26 18:23:50,AUTHOGAR_17838,Authogar,electro,Zapatillas Nike Revolution 8 Neg/Bla. Hombre,143999,32999,5,caro_vs_min
+2026-12-26 18:23:51,AUTHOGAR_17797,Authogar,electro,Heladera con Freezer Drean 215L Plata Rzd215,643659,473999,5,caro_vs_min
+2026-12-26 18:23:52,SATURNOHOGAR_2999,Saturno Hogar,electro,Lavarropas Semiautomático Steelhome 20.5kg 9 Prog. SH-LSA20B,238350,39999,1,BUG_requiere_2comp
+2026-12-26 18:23:54,AUTHOGAR_17578,Authogar,electro,"Ventilador Liliana 18"" 3en1 Vp18R",115989,99999,3,caro_vs_min
+2026-12-26 18:23:54,SATURNOHOGAR_2818,Saturno Hogar,electro,Smart Tv Noblex 65 Uhd 4k Google Tv Hdmi Usb Dv65x8580,1332002,0,0,sin_comparable
+2026-12-26 18:23:57,SATURNOHOGAR_2797,Saturno Hogar,electro,Aire Acondicionado Portatil Fc Surrey 551pxq12 3010kcal/h,1043424,0,0,sin_comparable
+2026-12-26 18:23:58,AUTHOGAR_23073,Authogar,electro,"Smart Tv Tcl 55"" Qled Google Tv 55P7L",1042369,1099999,2,caro_vs_min
+2026-12-26 18:23:59,SATURNOHOGAR_2691,Saturno Hogar,electro,Aire Acondicionado Midea Msnfi09hgn81f Fc Split 2503kcal/h,807374,0,0,sin_comparable
+2026-12-26 18:24:01,SATURNOHOGAR_2581,Saturno Hogar,electro,Aire Acondicionado Midea Split Msnfi12hgn81f 3105kcal/h,905000,0,0,sin_comparable
+2026-12-26 18:24:04,SATURNOHOGAR_2549,Saturno Hogar,electro,Lavarropas Philco Phlf6510b2 Carga Frontal 6.5 Kg Centrifugado 800rpm,658941,0,0,sin_comparable
+2026-12-26 18:24:05,SATURNOHOGAR_2376,Saturno Hogar,electro,Reloj Inteligente Smartwatch Havit M9034 Gris,70576,0,0,sin_comparable
+2026-12-26 18:24:07,SATURNOHOGAR_1661,Saturno Hogar,electro,SANDWICHERA WESTINGHOUSE WH-SM700SB-01 700W NEGRA,38701,0,0,sin_comparable
+2026-12-26 18:24:09,SATURNOHOGAR_1532,Saturno Hogar,electro,VENTILADOR DE PIE LILIANA 20' VP20P,133230,0,0,sin_comparable
+2026-12-26 18:24:10,SATURNOHOGAR_1037,Saturno Hogar,electro,SMART TV UHD 4K BGH ANDROID B5522US6A,849420,0,0,sin_comparable
+2026-12-26 18:24:14,SATURNOHOGAR_872,Saturno Hogar,electro,"TURBOVENTILADOR LILIANA VTFM20 20"" ASPAS METAL",102492,0,0,sin_comparable
+2026-12-26 18:24:16,SATURNOHOGAR_835,Saturno Hogar,electro,CORTADORA CESPED BORDEADORA ELECTRICA SEVERBON BP1000,113552,0,0,sin_comparable
+2026-12-26 18:24:18,SATURNOHOGAR_433,Saturno Hogar,electro,PILETA PELOPINCHO 1102 5500 LITROS,400247,0,0,sin_comparable
+2026-12-26 18:24:20,SATURNOHOGAR_432,Saturno Hogar,electro,PILETA PELOPINCHO 1076 8000 LITROS,586293,0,0,sin_comparable
+2026-12-26 18:24:21,SATURNOHOGAR_431,Saturno Hogar,electro,PILETA PELOPINCHO 1055 4500 LITROS,409183,0,0,sin_comparable
+2026-12-26 18:24:51,EASY_1021188,Easy,electro,Pileta de Lona 8000 Lts 80X225X445 Cm 1076 Pelopincho Pileta Pelopincho 1076 8000L 80,495990,561699,2,caro_vs_min
+2026-12-26 18:24:54,EASY_2274013,Easy,electro,Escalera Multiproposito 16 Pasos,169915,32999,1,BUG_requiere_2comp
+2026-12-26 18:24:56,EASY_1621338,Easy,electro,Pileta de Lona 4500 Lts 75X200X300 Cm 1055 Pelopincho,312990,284999,4,caro_vs_min
+2026-12-26 18:24:57,MASONLINE_251177,MasOnline,electro,Árbol Navideño 21cm Blanco,5000,0,0,sin_comparable
+2026-12-26 18:24:59,EASY_1532500,Easy,electro,Aire Acondicionado Frio/Calor 5000 Fg Inverter 5500 W Phin55Ha2An Philco Aire Acondic,1325996,1249999,5,caro_vs_min
+2026-12-26 18:25:00,EASY_1531370,Easy,electro,Pileta de Lona 4200 Lts 300x200x70 Cm Numero 7 Tiburoncito pileta lona 300x200 tiburo,212400,305990,2,caro_vs_min
+2026-12-26 18:25:02,EASY_1531369,Easy,electro,Pileta de Lona 2500 Lts 240X160X65 Cm Numero 4 Tiburoncito pileta lona 240x160 tiburo,162000,232890,2,caro_vs_min
+2026-12-26 18:25:06,EASY_1509500,Easy,electro,Set Comedor Textileno 4 Personas Outzen Tokio setcomedor caño/text+sombr tokio graf4p,259990,39999,1,BUG_requiere_2comp
+2026-12-26 18:25:09,EASY_1464935,Easy,electro,base sombrilla 4 piezas pv26,129990,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:11,EASY_1455559,Easy,electro,Adhesivo Cementicio para Porcellanato 25 Kg Gris Sikaceram,26880,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:12,MASONLINE_233660,MasOnline,electro,Bolsa De Dormir 250 Gr Surtido Hpsb22102,38999,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:13,EASY_1403278,Easy,electro,Reposera Plástico Polipropileno 310 Cm Blanco Quality,129493,19999,2,caro_vs_min
+2026-12-26 18:25:14,MASONLINE_165149,MasOnline,electro,Colchoneta Inflable Camping Intex 72 X 189 X 20 Cm,40199,19999,2,caro_vs_min
+2026-12-26 18:25:16,YUHMAK_1838,Yuhmak,electro,Casco Integral HAWK RS11 Negro Mate,124690,0,0,sin_comparable
+2026-12-26 18:25:16,EASY_1369877,Easy,electro,Set Comedor 6 Piezas+ Sombrilla Prunus pv24 Outzen set comedor 6p+sombr prunus pv24,749995,0,0,sin_comparable
+2026-12-26 18:25:16,MASONLINE_238778,MasOnline,electro,Colchón Inflable Bestway 1 Plaza Con Bomba Usb,83999,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:18,SAMSUNGSTORE_1237873,Samsung Store,electro,Galaxy A27 5G,1099999,909999,7,caro_vs_min
+2026-12-26 18:25:18,MASONLINE_165148,MasOnline,electro,Colchon In Electrico Dura-Beam Intex Pillow Rest,121199,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:19,YUHMAK_911,Yuhmak,electro,Caramañola CAMELBACK Podium 21Oz Black,31490,0,0,sin_comparable
+2026-12-26 18:25:19,EASY_1324393,Easy,electro,Tirante Pino Cepillado 2x6x4.27 Mts,22390,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:20,SAMSUNGSTORE_1237815,Samsung Store,electro,Galaxy Tab S10 Lite Silver - Incluye S Pen,1099999,0,0,sin_comparable
+2026-12-26 18:25:21,SONYSTORE_2307,Sony Store,electro,Auriculares Inalámbricos con noise cancelling WH-1000XM6 I 1000X Series,749999,0,0,sin_comparable
+2026-12-26 18:25:21,YUHMAK_902,Yuhmak,electro,Bicicleta VENZO Ahead 2.1 Negro Rojo Disc Mec C/Bloqueo,724390,0,0,sin_comparable
+2026-12-26 18:25:23,EASY_1260897,Easy,electro,Placa Osb 11Mm 1.22x2.44 Mts Lp Argentina,39000,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:24,YUHMAK_18731,Yuhmak,electro,Bicicleta TMB VENZO Primal 1X8 Vel Shimano Essa Ng Gris,1091390,0,0,sin_comparable
+2026-12-26 18:25:24,SAMSUNGSTORE_1237720,Samsung Store,electro,Galaxy Buds4 Pro White,489999,109999,2,caro_vs_min
+2026-12-26 18:25:24,SONYSTORE_2290,Sony Store,electro,Auriculares inalámbricos con noise cancelling WF-C710N | WF-C710N/W,199999,0,0,sin_comparable
+2026-12-26 18:25:25,TIENDALG_251,Tienda LG,electro,Lavasecarropas carga frontal 12/7 KG WD12BVC4S6 │ Negro │ Inverter Direct Drive │ AI ,1799999,0,0,sin_comparable
+2026-12-26 18:25:25,SAMSUNGSTORE_1237718,Samsung Store,electro,Galaxy S26,2399999,0,0,sin_comparable
+2026-12-26 18:25:26,TECNOCOMPRO_1787,Tecnocompro,electro,Joystick PS5 Grand Theft Auto VI White Limited Edition Blanco,319999,49999,1,BUG_requiere_2comp
+2026-12-26 18:25:26,SAMSUNGSTORE_1237717,Samsung Store,electro,Galaxy S26+,2999999,0,0,sin_comparable
+2026-12-26 18:25:26,YUHMAK_18713,Yuhmak,electro,Bicicleta Venzo Ahead 2.1 Disc Mec Con Bloqueo Negra Verde,724390,0,0,sin_comparable
+2026-12-26 18:25:27,SAMSUNGSTORE_1237681,Samsung Store,electro,Galaxy A17,499999,499999,3,caro_vs_min
+2026-12-26 18:25:27,EASY_1141081,Easy,electro,Placa MDF Crudo 3 Mm 183X260 Cm Egger,23900,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:28,SONYSTORE_2240,Sony Store,electro,Cámara Digital Mirrorless APS-C ILCE-6400 A6400 + Lente Kit 16-50mm II ILCE-6400KBQE3,1799999,1979999,2,caro_vs_min
+2026-12-26 18:25:28,YUHMAK_18710,Yuhmak,electro,Bicicleta Venzo Ahead 2.1 Disc Mec Con Bloqueo Teal Rosa,724390,0,0,sin_comparable
+2026-12-26 18:25:29,TIENDALG_21,Tienda LG,electro,AIRE ACONDICIONADO DUALCOOL 6448 W │ S4-W24K231E │ DUAL INVERTER │ 70% DE AHORRO │ TH,2199999,0,0,sin_comparable
+2026-12-26 18:25:29,TECNOCOMPRO_2168,Tecnocompro,electro,"Smart TV TCL 43"" QLED 43S5K",626999,556899,4,caro_vs_min
+2026-12-26 18:25:30,SAMSUNGSTORE_1237512,Samsung Store,electro,"Aire acondicionado Split Inverter 3.0 kW, frío/calor con R32",959999,0,0,sin_comparable
+2026-12-26 18:25:31,SONYSTORE_2157,Sony Store,electro,Parlante Bluetooth Inalámbrico Portátil Sony SRS-XV500 | SRS-XV500.AR2,799999,749999,5,caro_vs_min
+2026-12-26 18:25:31,YUHMAK_18401,Yuhmak,electro,Casco Integral URBAX FF018 Mito Atilo Negro Mate,124090,0,0,sin_comparable
+2026-12-26 18:25:32,TECNOCOMPRO_2135,Tecnocompro,electro,Celular Samsung Galaxy A57 (256+8GB) Awesome Icyblue Celeste,1499999,1199999,4,caro_vs_min
+2026-12-26 18:25:32,EASY_1035933,Easy,electro,Puerta Plegadiza 200x80 Cm Marrón 6 Mm PVC Fracas,59000,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:34,MASONLINE_232569,MasOnline,electro,Plancha A Vapor Electrolux Experience Esi50,77999,65317,7,caro_vs_min
+2026-12-26 18:25:34,TIENDALG_19,Tienda LG,electro,AIRE ACONDICIONADO ARTCOOL 6448 W │ S4-W24K2RPE │ DUAL INVERTER │  70% DE AHORRO │ TH,2699999,0,0,sin_comparable
+2026-12-26 18:25:34,SAMSUNGSTORE_1237479,Samsung Store,electro,"55"" QLED 4K Q6F",1099999,949000,7,caro_vs_min
+2026-12-26 18:25:34,MOTOROLA_501,Motorola,electro,Motorola Razr,1899999,1899999,1,BUG_requiere_2comp
+2026-12-26 18:25:34,SONYSTORE_2042,Sony Store,electro,Auriculares Inalámbricos Bluetooth WH-CH520 | WH-CH520/LZ UC,99999,0,0,sin_comparable
+2026-12-26 18:25:35,YUHMAK_18377,Yuhmak,electro,"Bicicleta MTB VOLTA Avian G2 Aluminio Shimano Cues 9V R29"" Blanco Gris",1311561,0,0,sin_comparable
+2026-12-26 18:25:36,TECNOCOMPRO_2043,Tecnocompro,electro,Celular Motorola Edge 70 Fusion (256+12GB) Pantone Silhouette Azul,1099999,1099999,5,caro_vs_min
+2026-12-26 18:25:36,MOTOROLA_497,Motorola,electro,Motorola Razr Fold,4299999,4299999,1,BUG_requiere_2comp
+2026-12-26 18:25:36,EASY_1030580,Easy,electro,Pileta Lona 5500 Lts 305x75 Cm Pelopincho 1102 Pileta Lona Pelopincho 1102 5000L 75X3,314600,339999,4,caro_vs_min
+2026-12-26 18:25:36,SAMSUNGSTORE_1237303,Samsung Store,electro,Galaxy Buds Core Negro,149999,32999,2,caro_vs_min
+2026-12-26 18:25:38,MASONLINE_186833,MasOnline,electro,Plancha Oster Vapor 1600w Blanco Gcstbs5905,62999,0,0,sin_comparable
+2026-12-26 18:25:38,SAMSUNGSTORE_1237097,Samsung Store,electro,Galaxy S25+,1899999,2649999,3,caro_vs_min
+2026-12-26 18:25:38,SONYSTORE_1868,Sony Store,electro,Auriculares internos inalámbricos WI-C100 | WI-C100/LZ  UC,65999,0,0,sin_comparable
+2026-12-26 18:25:38,MOTOROLA_474,Motorola,electro,Moto G77,899999,794999,7,caro_vs_min
+2026-12-26 18:25:39,MOTOROLA_473,Motorola,electro,Moto G67,799999,699999,8,caro_vs_min
+2026-12-26 18:25:40,YUHMAK_18376,Yuhmak,electro,"Bicicleta MTB VOLTA Avian G2 Aluminio Shimano Cues 9V R29"" Verde Negro",1311561,0,0,sin_comparable
+2026-12-26 18:25:40,SAMSUNGSTORE_1237096,Samsung Store,electro,Galaxy S25 Ultra,2549999,2549999,4,caro_vs_min
+2026-12-26 18:25:40,TIENDALG_246,Tienda LG,electro,"SMART TV AI  32""│ HD │ Procesador Alpha 5 6ta gen con Inteligencia Artificial │ 32LR6",299999,49999,1,BUG_requiere_2comp
+2026-12-26 18:25:40,TECNOCOMPRO_1948,Tecnocompro,electro,Smartwatch Xiaomi Redmi Watch 6 Active Midnight Black Negro,90999,19999,2,caro_vs_min
+2026-12-26 18:25:41,SONYSTORE_1603,Sony Store,electro,| Estación de recarga para el DualSense™,84999,77999,5,caro_vs_min
+2026-12-26 18:25:42,MOTOROLA_447,Motorola,electro,Moto G86 5G,799999,739999,3,caro_vs_min
+2026-12-26 18:25:43,EASY_1016353,Easy,electro,Pintura Látex Exterior/Interior Blanco Mate 20 Lts Sherwin Williams,105976,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:43,MASONLINE_165026,MasOnline,electro,Plancha 1200w Smartlife Sl-Di2386pn,35699,39999,8,caro_vs_min
+2026-12-26 18:25:43,YUHMAK_18295,Yuhmak,electro,Casco Rebatible HAWK RS5X Hunter Gris Brillante,130890,0,0,sin_comparable
+2026-12-26 18:25:44,TECNOCOMPRO_1623,Tecnocompro,electro,Celular TCL K70 (128+4GB) Stardust Blue Azul,319999,269999,2,caro_vs_min
+2026-12-26 18:25:44,MOTOROLA_446,Motorola,electro,Moto G56 5G,679999,109999,2,caro_vs_min
+2026-12-26 18:25:44,SAMSUNGSTORE_1238014,Samsung Store,electro,"65"" Crystal UHD U8000H 4K Vision AI Smart TV +  Barra de Sonido HW-B450 con subwoofer",1699999,0,0,sin_comparable
+2026-12-26 18:25:45,SONYSTORE_2499,Sony Store,electro,Auriculares con Noise Cancelling inalámbricos WH-CH730N | WHCH730N/B UC,239999,0,0,sin_comparable
+2026-12-26 18:25:46,TIENDALG_204,Tienda LG,electro,Lavasecarropas carga frontal 13/8 KG  WD13BVC2S6C │ Inverter Direct Drive │ AI DD │ T,1899999,1999999,1,BUG_requiere_2comp
+2026-12-26 18:25:46,TECNOCOMPRO_1612,Tecnocompro,electro,Celular Apple iPhone 17 (256+8GB) Black Negro,2599999,3199999,2,caro_vs_min
+2026-12-26 18:25:47,YUHMAK_18114,Yuhmak,electro,"Bicicleta MTB VOLTA Razz G3 Aluminio Shimano Cues 18V R29"" Rojo Negro",924471,0,0,sin_comparable
+2026-12-26 18:25:47,EASY_9009429,Easy,electro,Inodoro con Depósito 3003 Vessanti,199000,32999,1,BUG_requiere_2comp
+2026-12-26 18:25:48,MASONLINE_248253,MasOnline,electro,Plancha A Vapor Oster Gcstac7001,103999,0,0,sin_comparable
+2026-12-26 18:25:49,MOTOROLA_297,Motorola,electro,Cargador de pared 68W - Tipo C Negro,51999,19999,1,BUG_requiere_2comp
+2026-12-26 18:25:49,SAMSUNGSTORE_1237900,Samsung Store,electro,"65"" Mini Led M70H 4K Vision AI Smart TV",1999999,1999999,7,caro_vs_min
+2026-12-26 18:25:50,SONYSTORE_2498,Sony Store,electro,Auriculares inalámbricos WH-CH530 | WH-CH530/B UC,109999,19999,2,caro_vs_min
+2026-12-26 18:25:50,TECNOCOMPRO_1235,Tecnocompro,electro,Celular Samsung Galaxy A17 (128+4GB) Light Blue Light Blue,499999,499999,5,caro_vs_min
+2026-12-26 18:25:51,TIENDALG_196,Tienda LG,electro,"SMART TV 43"" │ FHD │ Procesador Alpha 5 6ta gen con Inteligencia Artificial │ 43LR675",499999,109999,1,BUG_requiere_2comp
+2026-12-26 18:25:52,YUHMAK_17963,Yuhmak,electro,"Bicicleta MTB VOLTA Razz G3 Aluminio Shimano Cues 18V R29"" Negro Celeste",924471,0,0,sin_comparable
+2026-12-26 18:25:52,OSTER_208,Oster,electro,"Oster Licuadora Profesional, XTREME MIX, Motor de 1500 W, Tecnología Reversible, Vaso",431999,0,0,sin_comparable
+2026-12-26 18:25:53,MOTOROLA_517,Motorola,electro,Motorola Signature 512 GB,2699999,1948000,2,caro_vs_min
+2026-12-26 18:25:53,SAMSUNGSTORE_1237899,Samsung Store,electro,"55"" Mini Led M70H 4K Vision AI Smart TV",1079999,1095439,4,caro_vs_min
+2026-12-26 18:25:53,SONYSTORE_2426,Sony Store,electro,Control Inalámbrico DualSense™ Midnight Black + cable USB para PC PS5 DUALSENSE CFI-Z,199999,149999,3,caro_vs_min
+2026-12-26 18:25:54,TECNOCOMPRO_1230,Tecnocompro,electro,Celular Xiaomi Redmi 15 (256+8GB) Gris Titanio Gris,599999,109999,2,caro_vs_min
+2026-12-26 18:25:56,SONYSTORE_2424,Sony Store,electro,Control Inalámbrico DualSense™ Rhythm Blue – Hyperpop Collection,209999,169999,4,caro_vs_min
+2026-12-26 18:25:56,YUHMAK_17712,Yuhmak,electro,"Bicicleta MTB VENZO Thorn Shadow 2.4 R29"" Negro Verde",1050790,0,0,sin_comparable
+2026-12-26 18:25:56,SAMSUNGSTORE_1237877,Samsung Store,electro,"43"" Crystal UHD U8000H 4K Samsung Vision AI Smart TV",779999,0,0,sin_comparable
+2026-12-26 18:25:57,OSTER_196,Oster,electro,"Cafetera Oster® Compacta, Prepara hasta 2 Espressos por Ciclo, 15 Bar, Tubo de Vapor ",369999,0,0,sin_comparable
+2026-12-26 18:25:57,TIENDALG_280,Tienda LG,electro,"TV NANO UHD 4K AI 50"" │ Procesador α7 AI 4K Gen9 con inteligencia artificial │50NU855",899999,0,0,sin_comparable
+2026-12-26 18:25:57,MOTOROLA_511,Motorola,electro,Moto Buds 2 Pantone Gray Mist,99999,0,0,sin_comparable
+2026-12-26 18:25:57,TECNOCOMPRO_1192,Tecnocompro,electro,Celular Motorola G47 (128+4GB) Pantone Fuchsia Red Rosa,549999,649999,4,caro_vs_min
+2026-12-26 18:25:59,MOTOROLA_507,Motorola,electro,Motorola Razr 70 Ultra,2899999,2899999,1,BUG_requiere_2comp
+2026-12-26 18:25:59,YUHMAK_17284,Yuhmak,electro,Bicicleta VENZO Ahead 2.1 R29 Negro Blanco Disc Mec. C/Bloqueo,724390,0,0,sin_comparable
+2026-12-26 18:26:00,TECNOCOMPRO_945,Tecnocompro,electro,Celular Motorola G67 (256+4GB) Pantone Artic Seal Gris,699999,699999,8,caro_vs_min
+2026-12-26 18:26:00,SONYSTORE_2420,Sony Store,electro,1000X Series | Auriculares inalámbricos con noise cancelling WF-1000XM6 | WF1000XM6/S,569999,109999,1,BUG_requiere_2comp
+2026-12-26 18:26:00,SAMSUNGSTORE_1237835,Samsung Store,electro,Carga Frontal Lavasecarropas Digital Inverter con Ecobubble | 11kg + 7kg,1549999,1511999,2,caro_vs_min
+2026-12-26 18:26:01,OSTER_191,Oster,electro,"Oster® Licuadora con Programas Automáticos, Tecnología Reversible, Pantalla Táctil, i",296999,0,0,sin_comparable
+2026-12-26 18:26:02,TIENDALG_254,Tienda LG,electro,Lavarropas carga frontal 12 KG WM12WVC4S6 │ Blanco │ Inverter Direct Drive │AI DD │ T,1499999,1349999,2,caro_vs_min
+2026-12-26 18:26:03,MOTOROLA_502,Motorola,electro,Moto G06 64GB NFC,279999,279999,1,BUG_requiere_2comp
+2026-12-26 18:26:04,SAMSUNGSTORE_1237721,Samsung Store,electro,Galaxy Buds4 Black,319999,274159,5,caro_vs_min
+2026-12-26 18:26:04,OSTER_183,Oster,electro,"Oster® Freidora de Aire Digital con Recubrimiento Oster® DiamondForce, 4L de Capacida",167999,0,0,sin_comparable
+2026-12-26 18:26:04,SONYSTORE_2404,Sony Store,electro,Cámara Digital Mirrorless Full Frame ILCE-7M5 A7V (Solo body) | ILCE-7M5 E38,4499999,4949999,1,BUG_requiere_2comp
+2026-12-26 18:26:04,YUHMAK_16769,Yuhmak,electro,Casco Rebatible LS2 FF908 Strobe II Solid Negro Mate,487690,0,0,sin_comparable
+2026-12-26 18:26:05,TIENDALG_252,Tienda LG,electro,Lavasecarropas carga frontal 12/7 KG WD12WVC4S6 │ Blanco │ Inverter Direct Drive │ AI,1749999,1749999,2,caro_vs_min
+2026-12-26 18:26:05,TECNOCOMPRO_441,Tecnocompro,electro,Celular Samsung Galaxy A16 (128+4GB) Light Green Verde,399999,69999,2,caro_vs_min
+2026-12-26 18:26:05,SAMSUNGSTORE_1237509,Samsung Store,electro,Galaxy A07,299999,49999,2,caro_vs_min
+2026-12-26 18:26:05,MOTOROLA_476,Motorola,electro,Moto G17 128GB,449999,359999,9,caro_vs_min
+2026-12-26 18:26:07,SONYSTORE_2386,Sony Store,electro,Combo: Cámara Digital Mirrorless Vlogger APS-C ZV-E10 + Lente Kit 16-50mm II + Bateri,1629999,0,0,sin_comparable
+2026-12-26 18:26:07,YUHMAK_16446,Yuhmak,electro,"Bicicleta MTB TOPMEGA Regal R29"" Aluminio Blanco Rojo Naranja",467991,0,0,sin_comparable
+2026-12-26 18:26:07,OSTER_168,Oster,electro,Sandwichera Oster® compacta con platos hondos CKSTSM400,49999,0,0,sin_comparable
+2026-12-26 18:26:08,SAMSUNGSTORE_1236346,Samsung Store,electro,Carga Frontal Lavarropas Digital Inverter con Ecobubble | 9.5kg,1372999,1199000,5,caro_vs_min
+2026-12-26 18:26:09,TECNOCOMPRO_2317,Tecnocompro,electro,Aire Acondicionado Split Enova 3400W 2924 FG Frío/Calor Blanco,850999,0,0,sin_comparable
+2026-12-26 18:26:10,SONYSTORE_2188,Sony Store,electro,Reproductor Portatil Sony Playstation Portal Consola Ps5 PS5 PlayStation Portal Midni,849999,829999,2,caro_vs_min
+2026-12-26 18:26:10,MOTOROLA_475,Motorola,electro,Moto G17 256GB,499999,429999,8,caro_vs_min
+2026-12-26 18:26:10,YUHMAK_12404,Yuhmak,electro,Cubierta Drook 909018 57L Tt 6Pr Snake 3,52790,0,0,sin_comparable
+2026-12-26 18:26:11,TIENDALG_228,Tienda LG,electro,"TV UHD AI 75"" │  UHD 4K │ Procesador Alpha 7 8va Gen con inteligencia artificial │ 75",1699999,0,0,sin_comparable
+2026-12-26 18:26:11,OSTER_303,Oster,electro,"Oster Plancha de Asar XL, Negro, CKSTGD10MBKD",149999,0,0,sin_comparable
+2026-12-26 18:26:12,SAMSUNGSTORE_1236179,Samsung Store,electro,Freezer Inferior Heladera No Frost Digital Inverter 328L,1899999,1599999,6,caro_vs_min
+2026-12-26 18:26:13,MOTOROLA_471,Motorola,electro,Moto Watch Black - Volcanic Ash (Silicona),212499,214999,4,caro_vs_min
+2026-12-26 18:26:13,YUHMAK_10433,Yuhmak,electro,Juego De Juntas Motor Honda Cg 150 Titan MV Hamp,27590,0,0,sin_comparable
+2026-12-26 18:26:14,SONYSTORE_2176,Sony Store,electro,"Auriculares Inalámbricos ""True Wireless"" WF-C510 | WF-C510/LZ   UC",119999,19999,2,caro_vs_min
+2026-12-26 18:26:14,TIENDALG_185,Tienda LG,electro,Heladera VB33BPY │ Plateado │ 335 L │Smart Inverter Compressor│ ThinQ,1614999,0,0,sin_comparable
+2026-12-26 18:26:14,TECNOCOMPRO_2316,Tecnocompro,electro,Aire Acondicionado de Ventana BGH Silent Air 3400W BC35WFQ Blanco,850999,0,0,sin_comparable
+2026-12-26 18:26:14,OSTER_263,Oster,electro,"Vaporizador de Telas Portátil Oster®, con Cable de 2,5 mts, Capacidad de 240 ml, Negr",96999,0,0,sin_comparable
+2026-12-26 18:26:16,MOTOROLA_463,Motorola,electro,Moto G06 64GB,269999,49999,1,BUG_requiere_2comp
+2026-12-26 18:26:17,SONYSTORE_2152,Sony Store,electro,Auriculares inalámbricos con Noise Cancelling ULT WEAR | WHULT900N/WZUC,359999,54999,2,caro_vs_min
+2026-12-26 18:26:18,TECNOCOMPRO_2283,Tecnocompro,electro,Celular Motorola Edge 70 Pro (512+12GB) Pantone Titan Gris,1599999,1799999,2,caro_vs_min
+2026-12-26 18:26:18,MOTOROLA_443,Motorola,electro,Cargador de pared 33W - Tipo C Negro,39999,0,0,sin_comparable
+2026-12-26 18:26:18,TIENDALG_18,Tienda LG,electro,AIRE ACONDICIONADO ARTCOOL 5275 W │ S4-W18KLRPA │ DUAL INVERTER │ 70% DE AHORRO │ THI,2199999,0,0,sin_comparable
+2026-12-26 18:26:20,WHIRLPOOL_1292,Whirlpool,electro,Heladera Whirlpool Inox Inverter No Frost 407 / 386 Lts WRM42MKDIM,1249999,1147499,8,caro_vs_min
+2026-12-26 18:26:21,ARREDO_16470,Arredo,electro,Toallón con Rombos Color Terracota - 70X135,22492,0,0,sin_comparable
+2026-12-26 18:26:21,OSTER_198,Oster,electro,"Oster Cafetera Perfect Brew, de Espresso, con Molinillo de Muelas, Tubo de Vapor Temp",1343999,0,0,sin_comparable
+2026-12-26 18:26:21,TECNOCOMPRO_2259,Tecnocompro,electro,Torre de Sonido Aiwa AW-T862 Bluetooth con Luces LED Negro NEGRO,299999,239994,5,caro_vs_min
+2026-12-26 18:26:22,MOTOROLA_428,Motorola,electro,Moto Buds Loop Pantone Trekking Green,179999,32999,2,caro_vs_min
+2026-12-26 18:26:22,BGH_834,BGH,electro,Aire Acondicionado BGH Split Frio/Calor 3100F,859999,849999,4,caro_vs_min
+2026-12-26 18:26:23,SONYSTORE_1864,Sony Store,electro,Lente Zoom Estándar 24-70mm F2.8 Serie GMaster Versión 2 Full Frame | SEL2470GM2.SOLA,3699999,4476999,1,BUG_requiere_2comp
+2026-12-26 18:26:24,ARREDO_14919,Arredo,electro,Juego de Sábanas Algodón Peinado Soul Color Verde - TWIN,107992,0,0,sin_comparable
+2026-12-26 18:26:24,TIENDALG_285,Tienda LG,electro,"TV StanbyME 2 27"" | QHD Táctil | Pantalla Portátil con Batería | Procesador α8 con IA",2699999,0,0,sin_comparable
+2026-12-26 18:26:25,WHIRLPOOL_1288,Whirlpool,electro,Heladera Whirlpool Inox Xpert Inverter No Frost 403 / 383 Lts WRM46MKDIM,1299999,1299999,5,caro_vs_min
+2026-12-26 18:26:25,OSTER_192,Oster,electro,"Oster® Batidora Planetaria, 12 velocidades, Tazón de Acero Inoxidable, Capacidad de 4",259999,0,0,sin_comparable
+2026-12-26 18:26:25,ELECTROLUX_856906839,Electrolux,electro,Cocina a Gas Electrolux Experience 5 Hornallas PerfectCook y VaporBake Inox F5ETM,1316653,1256018,6,caro_vs_min
+2026-12-26 18:26:26,BGH_1590,BGH,electro,Aire Acondicionado BGH Split Inverter Frío/Calor 2300F,859999,1029999,4,caro_vs_min
+2026-12-26 18:26:26,ARREDO_17268,Arredo,electro,Juego de Sábanas Con Cordón Liso Color Rojo - 1PL,52990,0,0,sin_comparable
+2026-12-26 18:26:27,MOTOROLA_372,Motorola,electro,Moto Tag 2 Pantone Arabesque,49999,19999,1,BUG_requiere_2comp
+2026-12-26 18:26:28,PUPPIS_631,Puppis,electro,Alimento para Perro Adulto Mediano y Grande Maintenance Criadores 22 kg 22 kg,41300,19999,2,caro_vs_min
+2026-12-26 18:26:28,OSTER_184,Oster,electro,"Oster® Freidora de Aire Digital, Recubrimiento Oster® DiamondForce, 7.5L de Capacidad",259979,0,0,sin_comparable
+2026-12-26 18:26:29,ELECTROLUX_856906836,Electrolux,electro,"Cocina a Gas Electrolux Experience 4 Hornallas Doble Horno, PerfectCook y VaporBake N",1396727,1332404,3,caro_vs_min
+2026-12-26 18:26:29,ARREDO_17027,Arredo,electro,Juego de Sábanas con Faja Liso Color Beige - QUEEN,99990,0,0,sin_comparable
+2026-12-26 18:26:30,BGH_1547,BGH,electro,Aire Acondicionado Portátil BGH Frío 3000F,729999,729999,4,caro_vs_min
+2026-12-26 18:26:30,WHIRLPOOL_884,Whirlpool,electro,Horno Empotrable Eléctrico Whirlpool WCollection 60 CM Inox WOC73AS,1849999,1904999,5,caro_vs_min
+2026-12-26 18:26:32,MOTOROLA_565,Motorola,electro,Moto Buds 2 Ultra Pantone Reflecting Pond,399999,69999,1,BUG_requiere_2comp
+2026-12-26 18:26:32,OSTER_165,Oster,electro,Cafetera programable de 12 tazas con pantalla táctil Oster® BVSTDC4403,129599,0,0,sin_comparable
+2026-12-26 18:26:32,ARREDO_16373,Arredo,electro,Juego de Sábanas Pétalos Rayados Color Gris - 1PL,52990,0,0,sin_comparable
+2026-12-26 18:26:32,PUPPIS_11101,Puppis,electro,Alimento Mini Adult 8+ para Perro Royal Canin 3 kg 3 kg,49500,19999,1,BUG_requiere_2comp
+2026-12-26 18:26:33,ELECTROLUX_856906747,Electrolux,electro,"Lavarropas Inteligente Carga Frontal Electrolux 10,5kg Gris Inverter con Agua Calient",975782,620399,4,caro_vs_min
+2026-12-26 18:26:34,BGH_1153,BGH,electro,Aire Acondicionado Likon Split Inverter Frío/Calor 3000F,839999,999999,1,BUG_requiere_2comp
+2026-12-26 18:26:35,WHIRLPOOL_624,Whirlpool,electro,Heladera Side By Side Whirlpool No Frost Inverter de 518 Lts WRS955FWMS,2599999,2689999,5,caro_vs_min
+2026-12-26 18:26:35,PUPPIS_10852,Puppis,electro,"Antipulgas Y Garrapatas Simparica TRIO 2,5 - 5 Kg",26500,0,0,sin_comparable
+2026-12-26 18:26:35,ARREDO_16027,Arredo,electro,Juego de Sábanas Con Cordón Liso Color Rosa natural - 1PL,52990,0,0,sin_comparable
+2026-12-26 18:26:36,MOTOROLA_553,Motorola,electro,Moto Watch Ultra Pantone Gunmetal,809999,0,0,sin_comparable
+2026-12-26 18:26:37,OSTER_142,Oster,electro,Licuadora clásica Oster® cromo con perilla ergonómica de 3 velocidades BLST4655,215999,0,0,sin_comparable
+2026-12-26 18:26:38,BGH_1139,BGH,electro,"TV BGH Full HD 43"" Google TV",559999,109999,2,caro_vs_min
+2026-12-26 18:26:38,PUPPIS_10290,Puppis,electro,Alimento Excellent Perro Adulto Mediano Grande - 20+2 Kg 20+2Kg,105200,0,0,sin_comparable
+2026-12-26 18:26:38,ELECTROLUX_856906615,Electrolux,electro,Aspiradora Robot Electrolux 4 en 1 Wi-Fi Experience Mapeo Inteligente y Base Autolimp,590120,532439,2,caro_vs_min
+2026-12-26 18:26:39,ARREDO_15576,Arredo,electro,Juego de Sábanas Rayita Classic Color GRIS HIERRO - 1PL,52990,0,0,sin_comparable
+2026-12-26 18:26:40,WHIRLPOOL_411,Whirlpool,electro,Cocina Whirlpool Multigas 56 CM Inox WFX57DI,1319999,1099999,9,caro_vs_min
+2026-12-26 18:26:42,ARREDO_17493,Arredo,electro,Cubrecama  Reversible Lunares Color Rojo - KING,79990,0,0,sin_comparable
+2026-12-26 18:26:43,BGH_870,BGH,electro,"TV BGH 4K QLED 60"" Google TV",1149999,959999,5,caro_vs_min
+2026-12-26 18:26:43,OSTER_80,Oster,electro,Pava eléctrica Oster® BVSTKT8970,119999,0,0,sin_comparable
+2026-12-26 18:26:43,PUPPIS_9405,Puppis,electro,"Antipulgas Y Garrapatas Simparica Para Perros 1,3 - 2,5 Kg",23500,19999,1,BUG_requiere_2comp
+2026-12-26 18:26:43,ELECTROLUX_856906301,Electrolux,electro,Pava Eléctrica Electrolux Efficient 2L EEK50,82649,80561,5,caro_vs_min
+2026-12-26 18:26:45,WHIRLPOOL_72,Whirlpool,electro,Anafe Empotrable a Gas Whirlpool 60 CM GMA6422X,659999,659999,6,caro_vs_min
+2026-12-26 18:26:45,BGH_1533,BGH,electro,"Lavarropas BGH Inverter Automático Silver 6,5kg",679999,689999,4,caro_vs_min
+2026-12-26 18:26:46,ARREDO_17360,Arredo,electro,Cubrecama Reversible Heatpress Punteado Color Crudo - TWIN,79990,0,0,sin_comparable
+2026-12-26 18:26:46,OSTER_58,Oster,electro,Stick mixer Oster® con accesorios FPSTHB2800,199999,0,0,sin_comparable
+2026-12-26 18:26:47,ELECTROLUX_856906292,Electrolux,electro,Heladera Electrolux Top Freezer No Frost 424L Plata IW46S,1329999,1333187,3,caro_vs_min
+2026-12-26 18:26:47,WHIRLPOOL_1374,Whirlpool,electro,Heladera Whirlpool Inox No Frost 3 Puertas French Door 470 L WRO78AKDIM,1899999,1749999,4,caro_vs_min
+2026-12-26 18:26:48,PUPPIS_9238,Puppis,electro,Alimento Novel Senior Cordero para Perro Mediano y Grande Old Prince 15 kg 15 kg,100500,19999,1,BUG_requiere_2comp
+2026-12-26 18:26:48,BGH_1505,BGH,electro,Microondas BGH QuickChef Digital Inverter con Grill Negro 28L,349999,279999,6,caro_vs_min
+2026-12-26 18:26:49,ARREDO_17256,Arredo,electro,Toallón Trama Sofia Color Blanco - 70X135,24742,0,0,sin_comparable
+2026-12-26 18:26:50,OSTER_267,Oster,electro,"Oster® Extractor de Jugos, con 2 Velocidades + Pulso, y Fácil de Limpiar, Negro y Pla",189999,0,0,sin_comparable
+2026-12-26 18:26:51,PUPPIS_7550,Puppis,electro,Alimento Fawna Adulto Mediano Grande Bonus Bag - 15+3 Kg 15+3 kg,120100,19999,2,caro_vs_min
+2026-12-26 18:26:51,BGH_1143,BGH,electro,Combo Aire Acondicionado BGH Split Inverter Frio/Calor 3100F + Aire Acondicionado BGH,1899999,969999,5,caro_vs_min
+2026-12-26 18:26:52,SMARTLIFE_242,Smartlife,electro,Lavarropas Automático SL-WMI081400W Inverter 8Kg Blanco,892999,857279,2,caro_vs_min
+2026-12-26 18:26:52,WHIRLPOOL_1353,Whirlpool,electro,Lavarropas Whirlpool Carga Frontal 7 kg Xpert Inverter Titanium WNQ07ATWZA,899999,807499,9,caro_vs_min
+2026-12-26 18:26:53,ARREDO_17254,Arredo,electro,Juego de Toalla y Toallón Guarda Olivia Lisa Color Azul - 48X80 70X135,35992,0,0,sin_comparable
+2026-12-26 18:26:53,ELECTROLUX_856906276,Electrolux,electro,"Lavarropas Carga Frontal Electrolux 8,5kg Gris Ónix Inverter ELAF208S",879532,879999,1,BUG_requiere_2comp
+2026-12-26 18:26:55,BGH_1009,BGH,electro,"TV BGH 4K UHD 60"" Google TV",989999,1049999,3,caro_vs_min
+2026-12-26 18:26:55,SMARTLIFE_213,Smartlife,electro,Lavarropas Automático Smartlife 6kg  Slim Design,627899,499999,4,caro_vs_min
+2026-12-26 18:26:55,EXO_6,Exo,electro,"Tablet EXO WAVE I101U MicroHDMI Quad Core 4GB 64GB 10"" Android",270999,308999,1,BUG_requiere_2comp
+2026-12-26 18:26:56,PUPPIS_7440,Puppis,electro,Piedras Sanitarias Silica Puppis Family Pack,32000,19999,1,BUG_requiere_2comp
+2026-12-26 18:26:56,EXO_146,Exo,electro,Cargador Notebook EXO R3/Q9/S3 Cargador Notebook EXO R3/Q9,49999,0,0,sin_comparable
+2026-12-26 18:26:57,WHIRLPOOL_1325,Whirlpool,electro,Lavasecarropas Whirlpool Carga Frontal 11/8 Kg Inverter WNC11ASDNA,1899999,1719999,7,caro_vs_min
+2026-12-26 18:26:57,ELECTROLUX_856906275,Electrolux,electro,"Lavarropas Carga Frontal Electrolux 8,5kg blanco Inverter ELAF208W",836577,798050,3,caro_vs_min
+2026-12-26 18:26:57,BGH_868,BGH,electro,Aire Acondicionado BGH Split Frio/Calor 4600F,1329999,1299999,4,caro_vs_min
+2026-12-26 18:26:58,TRAMONTINA_66905084,Tramontina,electro,Juego de Cubiertos Havaí Tramontina de Acero Inoxidable con Cuchillos para Asado 16 P,25879,19999,2,caro_vs_min
+2026-12-26 18:26:59,SMARTLIFE_59,Smartlife,electro,Batidora Planetaria Digital Smartlife SB0037 1100W Beige/ Roja Batidora Planetaria Di,239999,191997,5,caro_vs_min
+2026-12-26 18:26:59,PUPPIS_7293,Puppis,electro,"Alimento Novel Cordero para Perro Adulto Mediano y Grande Old Prince 7,5 kg 7,5 kg",50400,19999,2,caro_vs_min
+2026-12-26 18:26:59,ARREDO_17253,Arredo,electro,Juego de Toalla y Toallón Guarda Clásica Color Celeste - 45X80 70X140,29990,0,0,sin_comparable
+2026-12-26 18:27:01,WHIRLPOOL_1320,Whirlpool,electro,Heladera Whirlpool Negra Xpert AI No Frost Inverter 472 / 518 Lts WRE68AEDIM,2549999,2299999,6,caro_vs_min
+2026-12-26 18:27:01,ELECTROLUX_856900456,Electrolux,electro,Horno Empotrable Electrolux Eléctrico 80L OE8EF,1133889,1081670,4,caro_vs_min
+2026-12-26 18:27:01,EXO_114,Exo,electro,"Notebook EXO Amd Ryzen 3 3200u Ram 8gb Ssd 480gb 15,6 W11",963999,881459,1,BUG_requiere_2comp
+2026-12-26 18:27:02,TRAMONTINA_62655208,Tramontina,electro,"Olla Allegra con Fondo Triple y tapa de vidrio de 20 cm y 4,4 L Olla Allegra de acero",58769,19999,2,caro_vs_min
+2026-12-26 18:27:02,BGH_856,BGH,electro,Aire Acondicionado Samsung Split Inverter Frío/Calor 2580F,1099999,899000,5,caro_vs_min
+2026-12-26 18:27:02,ARREDO_17227,Arredo,electro,Juego de Sábanas Liso Composé Color Azul - TWIN,64990,0,0,sin_comparable
+2026-12-26 18:27:02,EXO_73,Exo,electro,Filtro HEPA H13 Para Purificador EXO,143999,0,0,sin_comparable
+2026-12-26 18:27:04,PUPPIS_6509,Puppis,electro,Alimento Medium Adult para Perro Royal Canin 15 kg 15 kg,147400,32999,1,BUG_requiere_2comp
+2026-12-26 18:27:04,SMARTLIFE_13,Smartlife,electro,"Licuadora 1,5 litros Jarra Vidrio Pica Hielo 600W SL-BL1055PN",84629,89646,3,caro_vs_min
+2026-12-26 18:27:04,WHIRLPOOL_1318,Whirlpool,electro,"Lavarropas Whirlpool 6,5kg Carga Superior con Eco Friendly Blanco WWI06AWZWA",699999,674999,6,caro_vs_min
+2026-12-26 18:27:04,EXO_57,Exo,electro,Ventilador De Cuello Portatil Recargable Usb 3 Velocidades,21999,0,0,sin_comparable
+2026-12-26 18:27:05,BGH_731,BGH,electro,Lavarropas BGH Inverter Carga Frontal Silver 8kg,959999,839999,5,caro_vs_min
+2026-12-26 18:27:05,TRAMONTINA_62517248,Tramontina,electro,"Olla para Spaghetti Astro Silicone Fondo Triple Acero Inoxidable 24 cm 7,6",141929,32999,2,caro_vs_min
+2026-12-26 18:27:05,ARREDO_17132,Arredo,electro,Toallón Playero con Flecos y Rayas Horizontales Color Rojo - 90X160,29990,0,0,sin_comparable
+2026-12-26 18:27:06,ELECTROLUX_856900455,Electrolux,electro,Horno Empotrable a Gas 80L Efficient OE8GH,1084607,982925,4,caro_vs_min
+2026-12-26 18:27:07,PUPPIS_3265,Puppis,electro,"Antipulgas Y Garrapatas Bravecto Para Perros 2 a 4,5 Kg",45000,0,0,sin_comparable
+2026-12-26 18:27:08,SMARTLIFE_5,Smartlife,electro,"Licuadora con Vaso Mix & Go 1,75 Litros Jarra Vidrio Pica Hielo 1000W SL-BL1402PN",189999,162990,5,caro_vs_min
+2026-12-26 18:27:08,WHIRLPOOL_1306,Whirlpool,electro,Heladera Whirlpool Inox Xpert AI No Frost Inverter 496 / 530 Lts WRE66AKDIM,2479999,2099999,8,caro_vs_min
+2026-12-26 18:27:08,ARREDO_16416,Arredo,electro,Juego de Sábanas Hojas Escondidas Color Azul - QUEEN,84990,0,0,sin_comparable
+2026-12-26 18:27:08,BGH_730,BGH,electro,Lavarropas BGH Inverter Carga Frontal Silver 6kg,749999,569499,3,caro_vs_min
+2026-12-26 18:27:09,EXO_32,Exo,electro,Tablet EXO Industrial 10 8gb Ip66 4g Gps Nfc Escanér Facial,1568999,1435899,1,BUG_requiere_2comp
+2026-12-26 18:27:10,TRAMONTINA_62501200,Tramontina,electro,Olla Solar de Acero Inoxidable con Fondo Triple 20 cm Olla Solar de acero inoxidable ,85699,19999,2,caro_vs_min
+2026-12-26 18:27:10,ELECTROLUX_856900136,Electrolux,electro,Anafe a Gas Electrolux GC75M 75cm,861290,746858,4,caro_vs_min
+2026-12-26 18:27:11,EXO_91,Exo,electro,Totem Terminal De Autogestion EXO T19 Neo,4682999,0,0,sin_comparable
+2026-12-26 18:27:11,ARREDO_16397,Arredo,electro,Juego de Sábanas Flores Sol Color Marron - 1PL,52990,0,0,sin_comparable
+2026-12-26 18:27:12,SMARTLIFE_360,Smartlife,electro,Batidora Planetaria Smartlife Digital 8 Velocidades 5L,167999,32999,2,caro_vs_min
+2026-12-26 18:27:12,WHIRLPOOL_1283,Whirlpool,electro,Lavarropas Whirlpool Carga Frontal 7kg Inverter Blanco WNQ07ABDNA,849999,790499,8,caro_vs_min
+2026-12-26 18:27:13,PUPPIS_3187,Puppis,electro,Alimento Adult Medium Breed para Perro Eukanuba 15 kg 15 kg,99600,19999,1,BUG_requiere_2comp
+2026-12-26 18:27:13,BGH_707,BGH,electro,"TV Telefunken 43"" Android TV",469000,109999,2,caro_vs_min
+2026-12-26 18:27:14,TRAMONTINA_25099940,Tramontina,electro,Juego de Tablas Mix Color de Polipropileno con soporte 4 piezas,56849,19999,2,caro_vs_min
+2026-12-26 18:27:14,ELECTROLUX_856907542,Electrolux,electro,Heladera Electrolux No Frost Inverter 400L Efficient Rapid Freeze Plata IB6S,1407580,1342757,7,caro_vs_min
+2026-12-26 18:27:14,ARREDO_16389,Arredo,electro,Juego de Sábanas Raya Junta Color Beige claro - 1PL,52990,0,0,sin_comparable
+2026-12-26 18:27:15,SMARTLIFE_327,Smartlife,electro,Aspiradora Robot Smartlife RVCL050 Laser Barre y Trapea,415999,353599,2,caro_vs_min
+2026-12-26 18:27:15,WHIRLPOOL_1224,Whirlpool,electro,Lavarropas Whirlpool Carga Frontal 8 kg - 1200 rpm Blanco Inverter WNQ80BBDNA,1019999,1019999,6,caro_vs_min
+2026-12-26 18:27:15,EXO_143,Exo,electro,Teclado Gamer EXO Mecánico Retroiluminado Mk806,55999,0,0,sin_comparable
+2026-12-26 18:27:17,ARREDO_16388,Arredo,electro,Juego de Sábanas Flor Loto Color Gris paloma - TWIN,64990,0,0,sin_comparable
+2026-12-26 18:27:17,ELECTROLUX_856906838,Electrolux,electro,Cocina a Gas Electrolux Efficient 4 Hornallas PerfectCook y FastClean Negra F4EGB Coc,915921,873740,5,caro_vs_min
+2026-12-26 18:27:17,TRAMONTINA_23798046,Tramontina,electro,Juego de Cubiertos Malibu Tramontina de Acero Inoxidable 24 Pzas,28749,30543,3,caro_vs_min
+2026-12-26 18:27:18,BGH_704,BGH,electro,"TV Telefunken 32"" Android TV",299999,49999,2,caro_vs_min
+2026-12-26 18:27:18,PUPPIS_639,Puppis,electro,Nexgard Para Perros Chicos En Comprimidos 2-4kg,22500,19999,1,BUG_requiere_2comp
+2026-12-26 18:27:18,SMARTLIFE_317,Smartlife,electro,Heladera Smartlife Cycle Defrost RFH220WH 206,669999,535000,4,caro_vs_min
+2026-12-26 18:27:19,EXO_140,Exo,electro,Pack 32 unidades Pallet Plastico Tarima Plastica Reforzada Gris Oscuro,2457799,0,0,sin_comparable
+2026-12-26 18:27:20,ELECTROLUX_856906835,Electrolux,electro,Cocina a Gas Electrolux Experience 4 Hornallas PerfectCook y VaporBake Inox F4ETM,1144833,1092110,4,caro_vs_min
+2026-12-26 18:27:21,PUPPIS_143,Puppis,electro,Alimento Excellent Formula Perro Adulto - 20 Kg 20 Kg,80300,80300,1,BUG_requiere_2comp
+2026-12-26 18:27:21,TRAMONTINA_22299011,Tramontina,electro,Juego de cubiertos Churrasco de madera y acero inoxidable para asado 14 piezas,70909,65959,3,caro_vs_min
+2026-12-26 18:27:22,SMARTLIFE_316,Smartlife,electro,Cafetera Smartlife expreso digital lechera SL-ECDM5406N,299999,269999,2,caro_vs_min
+2026-12-26 18:27:23,ELECTROLUX_856906632,Electrolux,electro,Lavavajillas Electrolux 10 Cubiertos con Programa Rápido y Modo ECO Acero Inoxidable ,943341,868191,3,caro_vs_min
+2026-12-26 18:27:23,PUPPIS_92,Puppis,electro,Alimento Mini Adult para Perro Royal Canin 3 kg 3 kg,46400,19999,2,caro_vs_min
+2026-12-26 18:27:23,EXO_137,Exo,electro,All In One EXO Style X6.4 7785 Intel I7-14 8gb Ssd 480gb W11,3219999,2696669,1,BUG_requiere_2comp
+2026-12-26 18:27:24,EXO_118,Exo,electro,Cargador EXO Tablet,39999,0,0,sin_comparable
+2026-12-26 18:27:24,SMARTLIFE_313,Smartlife,electro,Cafetera Smartlife Expreso 20 Bar Digital Molido y Cápsula,169999,169999,2,caro_vs_min
+2026-12-26 18:27:24,TRAMONTINA_66906840,Tramontina,electro,Juego de cubiertos Tramontina Laguna de acero inoxidable con cuchillos para Asado de ,71829,71829,2,caro_vs_min
+2026-12-26 18:27:24,PUPPIS_10528,Puppis,electro,"Nexgard Pipeta Gato 0,6 a 2,5 Kg",25000,0,0,sin_comparable
+2026-12-26 18:27:26,EXO_116,Exo,electro,Notebook EXO Clever Amd Ryzen 7 16gb Ssd 480gb W11 Gris,2633999,2411149,1,BUG_requiere_2comp
+2026-12-26 18:27:26,SMARTLIFE_312,Smartlife,electro,Cafetera Smartlife Expreso Digital 20 BAR SL-ECD5403N,179999,170999,2,caro_vs_min
+2026-12-26 18:27:27,TRAMONTINA_66905847,Tramontina,electro,Juego de Cubiertos Havaí Tramontina de Acero Inoxidable con Cuchillos para Asado 24 p,70759,19999,1,BUG_requiere_2comp
+2026-12-26 18:27:27,EXO_111,Exo,electro,"Pc EXO Intel I5-9400 8gb Ssd 256gb Wifi Win11 Monitor 24""",1473999,0,0,sin_comparable
+2026-12-26 18:27:29,TRAMONTINA_63960188,Tramontina,electro,Cuchillo para asado Tramontina Amazonas de Acero Inoxidable 12 pzas,44449,19999,1,BUG_requiere_2comp
+2026-12-26 18:27:30,EXO_110,Exo,electro,"Pc EXO Intel I5-9400 8gb Ssd 256gb Wifi Win11 Monitor 18""",1430999,1308909,1,BUG_requiere_2comp
+2026-12-26 18:27:31,SMARTLIFE_310,Smartlife,electro,Cafetera Smartlife Expreso digital con molinillo ECGDM5750,599999,509999,2,caro_vs_min
+2026-12-26 18:27:31,TRAMONTINA_62655248,Tramontina,electro,"Olla Allegra con Fondo Triple y tapa de vidrio de 24 cm y 7,5 L Tramontina Olla Alleg",85339,85395,2,caro_vs_min
+2026-12-26 18:27:32,EXO_109,Exo,electro,Pc EXO Intel Core I5-9400 Ram 8gb Ssd 256gb Wifi Win11,1133999,1037499,1,BUG_requiere_2comp
+2026-12-26 18:27:33,SMARTLIFE_309,Smartlife,electro,Horno Electrico Smartlife TO0050 con Conveccion 50,219999,197000,4,caro_vs_min
+2026-12-26 18:27:33,TRAMONTINA_62505280,Tramontina,electro,"Olla alta de Acero Inoxidable con Fondo Triple 28 cm y 11,9 L Olla alta acero inoxida",168009,32999,2,caro_vs_min
+2026-12-26 18:27:34,EXO_107,Exo,electro,Netbook EXOLITE W1,921999,843279,1,BUG_requiere_2comp
+2026-12-26 18:27:35,EXO_106,Exo,electro,Netbook EXOLITE L1,921999,843279,1,BUG_requiere_2comp
+2026-12-26 18:27:35,TRAMONTINA_62505200,Tramontina,electro,Olla alta Solar de Acero Inoxidable con Fondo Triple 20 cm Olla alta Solar de acero i,89139,19999,2,caro_vs_min
+2026-12-26 18:27:36,SMARTLIFE_307,Smartlife,electro,Batidora de mesa Planetaria SMARTLIFE 1200W 6 vel bowl inoxidable 5 litros negro,179999,179999,2,caro_vs_min
+2026-12-26 18:27:37,TRAMONTINA_22399028,Tramontina,electro,Juego de cubiertos Pampa de madera y acero inoxidable para asado 15 piezas,67999,56429,3,caro_vs_min
+2026-12-26 18:27:39,TRAMONTINA_21198961,Tramontina,electro,Juego para asado Tramontina Polywood de Acero Inoxidable Mango Castaño 3 pzas,73149,19999,2,caro_vs_min
+2026-12-26 18:27:39,SMARTLIFE_299,Smartlife,electro,Horno Electrico Smartlife Con Conveccion 40 Litros 1600W,159999,159999,5,caro_vs_min
+2026-12-26 18:27:39,EXO_101,Exo,electro,Multi Stand EXO Móvil TV6585,4660999,0,0,sin_comparable
+2026-12-26 18:27:40,TRAMONTINA_96950113,Tramontina,electro,Juego de Plato Playo Valentina de Porcelana Decorada de 28 cm 6 Piezas Juego de Plato,129549,19999,2,caro_vs_min
+2026-12-26 18:27:41,EXO_100,Exo,electro,Pantalla Interactiva EXO Touch HD75,9432999,0,0,sin_comparable
+2026-12-26 18:27:41,SMARTLIFE_249,Smartlife,electro,Lavarropas Smartlife SL-WMI1151400G Inverter 11.5KG Gris,1102999,860339,2,caro_vs_min
+2026-12-26 18:27:42,EXO_96,Exo,electro,CIAA EXO - Placa lógica de automatización y control industrial,265999,0,0,sin_comparable
+2026-12-26 18:27:43,TRAMONTINA_96950040,Tramontina,electro,Juego de Taza y Plato para Té Paola de Porcelana Decorada 240 ml 12 Piezas Juego de T,73629,19999,2,caro_vs_min
+2026-12-26 18:27:43,SMARTLIFE_243,Smartlife,electro,Lavarropas Automático SL-WMI081400G Inverter 8kg Gris,902999,762999,3,caro_vs_min
+2026-12-26 18:27:44,TRAMONTINA_78124801,Tramontina,electro,Kit de Herramientas para Jardín con Bolsa de Tela 13 Pzas Kit de Herramientas para Ja,129319,19999,2,caro_vs_min
+2026-12-26 18:27:45,SMARTLIFE_234,Smartlife,electro,Lavasecarropas SL-WDI11581400W Inverter 11.5KG Blanco,1308999,1021019,2,caro_vs_min
+2026-12-26 18:27:46,TRAMONTINA_63960010,Tramontina,electro,Cuchara de mesa Tramontina Amazonas de Acero Inoxidable 12 pzas,22219,19999,2,caro_vs_min
+2026-12-26 18:27:48,TRAMONTINA_62501240,Tramontina,electro,Olla Solar de Acero Inoxidable con Fondo Triple 24 cm Olla Solar de acero inoxidable ,113709,19999,2,caro_vs_min
+2026-12-26 18:27:49,SMARTLIFE_219,Smartlife,electro,Freidora de Aire Digital 11 Lts SL-AFTO0110DB,250799,280499,2,caro_vs_min
