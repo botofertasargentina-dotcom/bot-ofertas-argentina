@@ -27,11 +27,9 @@ RUBROS_VARIOS = {
 }
 
 # Umbrales para rubros varios
-DESCUENTO_MIN_GENERAL = 60
-DESCUENTO_MIN_BARATO = 70           # Ticket < $20.000
+DESCUENTO_MIN_GENERAL = 50
 DESCUENTO_MIN_MODA_VALIJAS = 65     # XL, valijas, mochilas, blanquería
 DESCUENTO_MIN_SELLER_EXTERNO = 75   # Marketplace con seller != 1
-UMBRAL_TICKET_BAJO = 20_000
 CUBIERTA_MAX_PRECIO = 100_000
 
 BASURA_RE = re.compile(
@@ -106,13 +104,6 @@ def parchear_filtros_varios():
         if MODA_VALIJAS_RE.search(nombre) and info["descuento"] < DESCUENTO_MIN_MODA_VALIJAS:
             return None
 
-        # Tickets bajos (< $20.000) exigen descuento fuerte
-        if info["precio"] < UMBRAL_TICKET_BAJO and info["descuento"] < DESCUENTO_MIN_BARATO:
-            return None
-
-        if info["descuento"] < DESCUENTO_MIN_GENERAL:
-            return None
-
         return info
 
     core.extraer_candidatos_oferta = filtrado
@@ -128,7 +119,7 @@ def main():
         print("🧹 Estado de Varios reiniciado.", flush=True)
 
     core.DESCUENTO_MINIMO = DESCUENTO_MIN_GENERAL
-    core.DESCUENTO_MIN_SIN_COMP_GENERAL = DESCUENTO_MIN_GENERAL
+    core.DESCUENTO_MIN_SIN_COMP_GENERAL = 60
     parchear_filtros_varios()
 
     activas = [
