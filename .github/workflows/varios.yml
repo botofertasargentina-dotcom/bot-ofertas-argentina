@@ -79,7 +79,9 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python -u resumen_top.py --horas 4
+        run: |
+          git pull --rebase --autostash origin main || true
+          python -u resumen_top.py --horas 4
 
       - name: Guardar historial Varios y Coleccionables
         if: always() && github.event.inputs.solo_resumen != 'true'

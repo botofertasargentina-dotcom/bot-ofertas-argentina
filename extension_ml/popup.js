@@ -47,6 +47,7 @@ let filteredItems = [];
 let selectedUids = new Set();
 let vistosMap = {};
 let tgConfig = { token: "", chatId: "" };
+let affConfig = { mattWord: "", mattTool: "", requireAff: false };
 
 const els = {};
 
@@ -325,6 +326,69 @@ function setStatus(msg, kind = "info") {
   els.statusBar.className = "status-bar" + (kind === "err" ? " err" : kind === "ok" ? " ok" : "");
 }
 
+function parseAffiliateSample(rawUrl) {
+  const txt = String(rawUrl || "").trim();
+  if (!txt) return { mattWord: "", mattTool: "", isShortlink: false };
+  try {
+    const u = new URL(txt);
+    const host = u.hostname.toLowerCase();
+    const path = u.pathname.toLowerCase();
+    const isShortlink =
+      (host.includes("mercadolibre.") && path.startsWith("/sec/")) ||
+      host === "meli.la" ||
+      host.endsWith(".meli.la");
+    if (isShortlink) {
+      return { mattWord: "", mattTool: "", isShortlink: true };
+    }
+    const mattWord = (u.searchParams.get("matt_word") || "").trim();
+    const mattTool = (u.searchParams.get("matt_tool") || "").trim();
+    return { mattWord, mattTool, isShortlink: false };
+  } catch (_) {
+    return { mattWord: "", mattTool: "", isShortlink: false };
+  }
+}
+
+function buildAffiliateLink(rawLink, cfg, customAffLink = "") {
+  const custom = String(customAffLink || "").trim();
+  if (/^https?:\/\//i.test(custom)) {
+    return custom;
+  }
+  const baseLink = String(rawLink || "").trim();
+  if (!baseLink) return "";
+  const mattWord = String((cfg && cfg.mattWord) || "").trim();
+  const mattTool = String((cfg && cfg.mattTool) || "").trim();
+  if (!mattWord && !mattTool) return baseLink;
+  try {
+    const u = new URL(baseLink);
+    if (mattWord) u.searchParams.set("matt_word", mattWord);
+    if (mattTool) u.searchParams.set("matt_tool", mattTool);
+    return u.toString();
+  } catch (_) {
+    return baseLink;
+  }
+}
+
+function getFinalLink(item) {
+  return buildAffiliateLink(item && item.link, affConfig, item && item._affLink);
+}
+
+function hasAffiliate(item) {
+  const custom = String((item && item._affLink) || "").trim();
+  if (/^https?:\/\//i.test(custom)) return true;
+  return Boolean((affConfig.mattWord || "").trim() || (affConfig.mattTool || "").trim());
+}
+
+function ensureAffiliateAllowed(items) {
+  if (!affConfig.requireAff) return true;
+  const faltan = (items || []).filter((it) => !hasAffiliate(it));
+  if (faltan.length === 0) return true;
+  if (!affConfig.mattWord && !affConfig.mattTool && els.configPanel) {
+    els.configPanel.classList.remove("hidden");
+  }
+  setStatus("Falta configurar tu referido ML en ⚙️ Config o pegar el link 🔗 en la publicación.", "err");
+  return false;
+}
+
 function buildTextForX(item) {
   const lines = [
     "🔥 Oferta en Mercado Libre",
@@ -337,7 +401,7 @@ function buildTextForX(item) {
   }
 
   let cuerpo = lines.join("\n");
-  const link = item.link || "";
+  const link = getFinalLink(item);
   const sufijo = link ? `\n\n👉 ${link}` : "";
   const largoEnX = cuerpo.length + (link ? "\n\n👉 ".length + 23 : 0);
   if (largoEnX > 275 && link) {
@@ -360,6 +424,7 @@ function cleanSellerDisplay(raw) {
 function buildTelegramHtml(item) {
   const preset = PRESETS[els.presetSelect.value] || PRESETS.auto;
   const tag = item._regla ? item._regla : preset.label;
+  const finalLink = getFinalLink(item);
   const lines = [
     `🛒 <b>Oferta en Mercado Libre</b>`,
     `📂 ${escapeHtml(tag)}`,
@@ -376,7 +441,7 @@ function buildTelegramHtml(item) {
     lines.push(`🏪 ${badge}: ${escapeHtml(vendedor)}`);
   }
   lines.push(``);
-  lines.push(`🔗 <a href='${escapeHtml(item.link)}'>Ver en Mercado Libre</a>`);
+  lines.push(`🔗 <a href='${escapeHtml(finalLink)}'>Ver en Mercado Libre</a>`);
   return lines.join("\n");
 }
 
@@ -696,9 +761,14 @@ function renderList() {
       ? `<span class="badge-oficial">✔ Oficial</span>${sellerClean ? ` <span>${escapeHtml(sellerClean)}</span>` : ""}`
       : `<span>${escapeHtml(sellerClean || "Vendedor común")}</span>`;
     const sentBadge = sent ? `<span class="badge-sent">Ya enviado (48h)</span>` : "";
+    const refOk = hasAffiliate(it);
+    const refBadge = refOk
+      ? `<span class="badge-ref">💰 Ref OK</span>`
+      : `<span class="badge-noref">⚠️ Sin ref</span>`;
     const thumbHtml = it.imagen
       ? `<img class="thumb" src="${escapeHtml(it.imagen)}" alt="" loading="lazy" />`
       : `<div class="thumb"></div>`;
+    const affBtnClass = it._affLink ? "btn-aff-one has-link" : "btn-aff-one";
 
     return `
       <div class="card${sent ? " sent" : ""}" data-uid="${escapeHtml(it.uid)}">
@@ -713,10 +783,14 @@ function renderList() {
           <div class="card-meta">
             ${ruleBadge}
             ${sellerBadge}
+            ${refBadge}
             ${sentBadge}
           </div>
         </div>
-        <button class="btn-copy-one" data-uid="${escapeHtml(it.uid)}" title="Copiar Listo para X">📋</button>
+        <div class="card-actions">
+          <button class="${affBtnClass}" data-uid="${escapeHtml(it.uid)}" title="Pegar link corto de afiliado ML (/sec/... o meli.la/...)">🔗</button>
+          <button class="btn-copy-one" data-uid="${escapeHtml(it.uid)}" title="Copiar Listo para X">📋</button>
+        </div>
       </div>
     `;
   }).join("");
@@ -730,10 +804,34 @@ function renderList() {
     });
   });
 
+  els.resultsList.querySelectorAll(".btn-aff-one").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const uid = btn.dataset.uid;
+      const item = rawItems.find((i) => i.uid === uid);
+      if (!item) return;
+      const input = window.prompt(
+        "Pegá tu link corto de afiliado ML (mercadolibre.com/sec/... o meli.la/...):",
+        item._affLink || ""
+      );
+      if (input === null) return;
+      const limpio = input.trim();
+      if (limpio && !/^https?:\/\//i.test(limpio)) {
+        setStatus("El link de afiliado debe empezar con https://", "err");
+        return;
+      }
+      item._affLink = limpio;
+      const fItem = filteredItems.find((i) => i.uid === uid);
+      if (fItem) fItem._affLink = limpio;
+      renderList();
+      setStatus(limpio ? "✅ Link de afiliado guardado para esta publicación." : "Link de afiliado quitado de esta publicación.", "ok");
+    });
+  });
+
   els.resultsList.querySelectorAll(".btn-copy-one").forEach((btn) => {
     btn.addEventListener("click", async () => {
       const item = filteredItems.find((i) => i.uid === btn.dataset.uid);
       if (!item) return;
+      if (!ensureAffiliateAllowed([item])) return;
       try {
         await navigator.clipboard.writeText(buildTextForX(item));
         setStatus(`Copiado para X: ${item.titulo.slice(0, 42)}...`, "ok");
@@ -870,6 +968,7 @@ async function handleSendTelegram() {
 
   const chosen = filteredItems.filter((i) => selectedUids.has(i.uid));
   if (chosen.length === 0) return;
+  if (!ensureAffiliateAllowed(chosen)) return;
 
   els.sendTelegramBtn.disabled = true;
   els.copySelectedBtn.disabled = true;
@@ -903,6 +1002,7 @@ async function handleSendTelegram() {
 async function handleCopySelected() {
   const chosen = filteredItems.filter((i) => selectedUids.has(i.uid));
   if (chosen.length === 0) return;
+  if (!ensureAffiliateAllowed(chosen)) return;
   const text = chosen.map(buildTextForX).join("\n\n");
   try {
     await navigator.clipboard.writeText(text);
@@ -913,11 +1013,21 @@ async function handleCopySelected() {
 }
 
 async function loadStorage() {
-  const data = await chrome.storage.local.get(["tgToken", "tgChatId", "vistos_ml_ext"]);
+  const data = await chrome.storage.local.get([
+    "tgToken", "tgChatId", "vistos_ml_ext",
+    "mlMattWord", "mlMattTool", "mlRequireAff",
+  ]);
   tgConfig.token = (data.tgToken || "").trim();
   tgConfig.chatId = (data.tgChatId || "").trim();
   els.tgTokenInput.value = tgConfig.token;
   els.tgChatIdInput.value = tgConfig.chatId;
+
+  affConfig.mattWord = (data.mlMattWord || "").trim();
+  affConfig.mattTool = (data.mlMattTool || "").trim();
+  affConfig.requireAff = Boolean(data.mlRequireAff);
+  if (els.mattWordInput) els.mattWordInput.value = affConfig.mattWord;
+  if (els.mattToolInput) els.mattToolInput.value = affConfig.mattTool;
+  if (els.requireAffCheck) els.requireAffCheck.checked = affConfig.requireAff;
 
   const now = Date.now();
   const rawV = data.vistos_ml_ext || {};
@@ -931,6 +1041,7 @@ if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", async () => {
     [
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
+      "affSampleInput", "mattWordInput", "mattToolInput", "requireAffCheck", "openLinkBuilderBtn",
       "saveConfigBtn", "clearHistoryBtn", "presetSelect", "precioMaxInput",
       "soloBotCheck", "soloOficialCheck", "excluirBasuraCheck", "keywordInput",
       "counterLabel", "selectAllBtn", "selectNoneBtn", "scan4Btn", "reloadBtn",
@@ -943,12 +1054,43 @@ if (typeof document !== "undefined") {
       els.configPanel.classList.toggle("hidden");
     });
 
+    if (els.affSampleInput) {
+      els.affSampleInput.addEventListener("input", () => {
+        const parsed = parseAffiliateSample(els.affSampleInput.value);
+        if (parsed.isShortlink) {
+          setStatus("Ese es un link corto firmado (/sec/ o meli.la). Usá el botón 🔗 en cada publicación o abrí ese link en Chrome y pegá la URL expandida con matt_word/matt_tool.", "info");
+          return;
+        }
+        if (parsed.mattWord || parsed.mattTool) {
+          if (parsed.mattWord && els.mattWordInput) els.mattWordInput.value = parsed.mattWord;
+          if (parsed.mattTool && els.mattToolInput) els.mattToolInput.value = parsed.mattTool;
+          setStatus("✅ Parámetros de referido ML detectados. Apretá Guardar.", "ok");
+        }
+      });
+    }
+
+    if (els.openLinkBuilderBtn) {
+      els.openLinkBuilderBtn.addEventListener("click", () => {
+        chrome.tabs.create({ url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder" });
+      });
+    }
+
     els.saveConfigBtn.addEventListener("click", async () => {
       tgConfig.token = els.tgTokenInput.value.trim();
       tgConfig.chatId = els.tgChatIdInput.value.trim();
-      await chrome.storage.local.set({ tgToken: tgConfig.token, tgChatId: tgConfig.chatId });
+      affConfig.mattWord = els.mattWordInput ? els.mattWordInput.value.trim() : "";
+      affConfig.mattTool = els.mattToolInput ? els.mattToolInput.value.trim() : "";
+      affConfig.requireAff = els.requireAffCheck ? Boolean(els.requireAffCheck.checked) : false;
+      await chrome.storage.local.set({
+        tgToken: tgConfig.token,
+        tgChatId: tgConfig.chatId,
+        mlMattWord: affConfig.mattWord,
+        mlMattTool: affConfig.mattTool,
+        mlRequireAff: affConfig.requireAff,
+      });
       els.configPanel.classList.add("hidden");
-      setStatus("✅ Datos de Telegram guardados en el navegador.", "ok");
+      renderList();
+      setStatus("✅ Configuración guardada en el navegador.", "ok");
     });
 
     els.clearHistoryBtn.addEventListener("click", async () => {
@@ -993,5 +1135,5 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { evaluarReglasBot, buildTextForX, detectPresetFromUrl };
+  module.exports = { evaluarReglasBot, buildTextForX, detectPresetFromUrl, buildAffiliateLink, parseAffiliateSample };
 }

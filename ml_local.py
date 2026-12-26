@@ -74,11 +74,28 @@ def _limpiar_url_busqueda(url):
     return url.split("#", 1)[0].strip()
 
 
+def _aplicar_afiliado_ml(url):
+    if not url or not url.startswith(("http://", "https://")):
+        return url
+    matt_word = os.getenv("ML_MATT_WORD", "").strip()
+    matt_tool = os.getenv("ML_MATT_TOOL", "").strip()
+    if not matt_word and not matt_tool:
+        return url
+    parts = urllib.parse.urlsplit(url)
+    params = dict(urllib.parse.parse_qsl(parts.query, keep_blank_values=True))
+    if matt_word:
+        params["matt_word"] = matt_word
+    if matt_tool:
+        params["matt_tool"] = matt_tool
+    return urllib.parse.urlunsplit((parts.scheme, parts.netloc, parts.path, urllib.parse.urlencode(params), ""))
+
+
 def _limpiar_link_producto(url):
     if not url:
         return ""
     sin_frag = url.split("#", 1)[0]
-    return sin_frag.split("?", 1)[0].strip()
+    limpio = sin_frag.split("?", 1)[0].strip()
+    return _aplicar_afiliado_ml(limpio)
 
 
 def _extraer_mla_id(url):

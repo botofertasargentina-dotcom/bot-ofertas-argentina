@@ -12,7 +12,7 @@
       <span class="logo">🛒</span>
       <h1>Bot Ofertas ML</h1>
     </div>
-    <button id="toggleConfigBtn" class="btn-icon" title="Configurar Telegram">⚙️ Telegram</button>
+    <button id="toggleConfigBtn" class="btn-icon" title="Configurar Telegram y afiliado ML">⚙️ Config</button>
   </header>
 
   <section id="configPanel" class="panel-config hidden">
@@ -24,6 +24,26 @@
       TELEGRAM_CHAT_ID
       <input type="text" id="tgChatIdInput" placeholder="-100... o tu chat id" />
     </label>
+    <div class="config-divider">Afiliado Mercado Libre</div>
+    <label>
+      Autocompletar desde 1 link tuyo
+      <input type="text" id="affSampleInput" placeholder="Pegá 1 link tuyo de referido ML (autocompleta)" />
+    </label>
+    <div class="config-row">
+      <label>
+        matt_word
+        <input type="text" id="mattWordInput" placeholder="tu_tag" />
+      </label>
+      <label>
+        matt_tool
+        <input type="text" id="mattToolInput" placeholder="12345678" />
+      </label>
+    </div>
+    <label class="check-label config-check">
+      <input type="checkbox" id="requireAffCheck" />
+      Exigir link de referido antes de enviar/copiar
+    </label>
+    <button id="openLinkBuilderBtn" type="button" class="btn-secondary btn-compact">🔗 Abrir Link Builder ML</button>
     <div class="config-actions">
       <button id="saveConfigBtn" class="btn-primary">Guardar</button>
       <button id="clearHistoryBtn" class="btn-danger" title="Borrar historial de 48h">Limpiar vistos</button>
