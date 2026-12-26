@@ -22,6 +22,7 @@ MARCAS_TOP_RE = re.compile(
     r"samsung|lg|sony|apple|iphone|xiaomi|motorola|lenovo|hp|asus|dell|acer|"
     r"philips|whirlpool|electrolux|bosch|bgh|surrey|drean|jbl|logitech|razer|"
     r"ps5|playstation|xbox|nintendo|rtx|ryzen|intel|corsair|kingston|"
+    r"nvidia|geforce|radeon|amd|gigabyte|msi|asrock|ktc|arkham|fantech|atk|glorious|"
     r"banpresto|funko|bandai|mcfarlane|blokees|iron\s+studios|minico|"
     r"bullpadel|babolat|head|nox|siux|wilson|yonex|"
     r"versace|dior|chanel|rabanne|carolina\s+herrera|calvin\s+klein|givenchy|"
@@ -29,6 +30,35 @@ MARCAS_TOP_RE = re.compile(
     r"reebok|converse|fila|mizuno|montagne|the\s+north\s+face)\b",
     re.IGNORECASE,
 )
+
+MARCAS_ZAPA_TIER1_RE = re.compile(
+    r"\b(nike|adidas|asics|new\s+balance|under\s+armour|salomon|vans|puma)\b",
+    re.IGNORECASE,
+)
+MARCAS_ZAPA_TIER2_RE = re.compile(
+    r"\b(reebok|converse|skechers|fila|mizuno|saucony|topper|dc\s+shoes|"
+    r"olympikus|diadora|umbro|lotto)\b",
+    re.IGNORECASE,
+)
+MARCAS_PERFUME_TOP_RE = re.compile(
+    r"\b(versace|dior|chanel|rabanne|carolina\s+herrera|calvin\s+klein|ck\s+one|"
+    r"givenchy|armani|lanc[oô]me|jean\s+paul\s+gaultier|hugo\s+boss|"
+    r"boss\s+the\s+scent|moschino|ysl|yves\s+saint\s+laurent|tom\s+ford|"
+    r"bulgari|bvlgari|kenzo|issey\s+miyake|dolce)\b",
+    re.IGNORECASE,
+)
+MARCAS_OUTDOOR_TOP_RE = re.compile(
+    r"\b(montagne|the\s+north\s+face|columbia|salomon)\b",
+    re.IGNORECASE,
+)
+MARCAS_PADEL_TENIS_TOP_RE = re.compile(
+    r"\b(bullpadel|babolat|head|adidas|nox|siux|wilson|dunlop|yonex|tecnifibre|prince)\b",
+    re.IGNORECASE,
+)
+TIENDAS_MODA_INFLADA = {
+    "tascani", "47 street", "equus", "legacy", "portsaid",
+    "ayres", "cuesta blanca", "desiderata", "mimo",
+}
 
 RUBRO_LABELS = {
     "electro": "⚡ Electro y Tecnología",
@@ -38,6 +68,11 @@ RUBRO_LABELS = {
 }
 RUBRO_ORDEN = ("electro", "hardware", "deportes", "varios")
 
+EXCLUIR_TOP_GLOBAL_RE = re.compile(
+    r"\b(outlet|usado|usada|reacondicionado|refurbished|exhibici[oó]n|"
+    r"exhibicion|caja\s+abierta|vencimiento)\b",
+    re.IGNORECASE,
+)
 EXCLUIR_TOP_ELECTRO_RE = re.compile(
     r"\b(zapatillas?|bot[ií]n(?:es)?|sandalias?|ojotas?|cable|cargador|funda|"
     r"vidrio|templado|exprimidor|pava\s+silbadora|secador\s+de\s+pelo|"
@@ -49,7 +84,13 @@ EXCLUIR_TOP_HARDWARE_RE = re.compile(
     re.IGNORECASE,
 )
 EXCLUIR_TOP_DEPORTES_RE = re.compile(
-    r"\b(ojotas?|medias?|soquetes?|gorras?|cordones?)\b",
+    r"\b(ojotas?|medias?|soquetes?|gorras?|cordones?|botinetas?|melissa|"
+    r"lipstick|labial|highlighter|iluminador|eye\s+palette|foundation|"
+    r"base\s+de\s+maquillaje|maquillaje|lip\s+trio|set\s+set)\b",
+    re.IGNORECASE,
+)
+NOTEBOOK_CPU_VIEJA_RE = re.compile(
+    r"\b(ryzen\s*5\s*3500u|ryzen\s*3\s*3250u|celeron|pentium|athlon)\b",
     re.IGNORECASE,
 )
 
@@ -88,15 +129,30 @@ def _es_solo_talle_chico_texto(titulo):
     return False
 
 
+def _contar_talles_adulto(titulo):
+    """Cuenta cuántos talles numéricos de adulto (>= 36) aparecen en el título."""
+    m = re.search(r"\((?:talles?|t\.?)\s*([^)]+)\)", str(titulo or ""), re.IGNORECASE)
+    if not m:
+        return 0
+    nums = [float(x.replace(",", ".")) for x in re.findall(r"\b(\d{2}(?:[.,]5)?)\b", m.group(1))]
+    adultos = {n for n in nums if 36 <= n <= 49}
+    return len(adultos)
+
+
 def _es_elegible_top(it):
     rubro = str(it.get("rubro") or "").lower()
     tit = str(it.get("titulo") or "")
     precio = int(it.get("precio") or 0)
 
+    if EXCLUIR_TOP_GLOBAL_RE.search(tit):
+        return False
+
     if rubro == "electro":
         if precio < 40_000:
             return False
         if EXCLUIR_TOP_ELECTRO_RE.search(tit):
+            return False
+        if re.search(r"\b(notebook|laptop)\b", tit, re.IGNORECASE) and NOTEBOOK_CPU_VIEJA_RE.search(tit) and precio > 450_000:
             return False
     elif rubro == "hardware":
         if precio < 25_000:
@@ -125,7 +181,7 @@ def _subcategoria_top(titulo, rubro):
             ("monitor", r"\bmonitor\b"),
             ("gpu", r"\b(?:rtx|rx\s*\d{4}|placa\s+de\s+video|geforce|radeon)\b"),
             ("cpu", r"\b(?:ryzen|core\s*i\d|ultra\s*\d|procesador)\b"),
-            ("mother", r"\b(?:mother|motherboard|b550|b650|b760|b860|h810|x670|z790)\b"),
+            ("mother", r"\b(?:mother|motherboard|b550|b650|b760|b860|h810|x670|x870|z790)\b"),
             ("ram", r"\b(?:ddr4|ddr5|sodimm|so-dimm|\bram\b)\b"),
             ("ssd", r"\b(?:nvme|ssd|m\.2)\b"),
             ("gabinete", r"\bgabinete\b"),
@@ -146,7 +202,7 @@ def _subcategoria_top(titulo, rubro):
             ("aire", r"\b(?:aire\s+acondicionado|split|caloventor)\b"),
             ("tv", r"\b(?:smart\s*tv|televisor|\btv\b|qled|oled|miniled)\b"),
             ("notebook", r"\b(?:notebook|laptop|macbook)\b"),
-            ("celular", r"\b(?:celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|edge\s*\d+)\b"),
+            ("celular", r"\b(?:celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|edge\s*\d+|camon\s*\d+|oppo\s*[a-z]?\d+)\b"),
             ("monitor", r"\bmonitor\b"),
             ("tablet", r"\b(?:tablet|ipad)\b"),
             ("consola", r"\b(?:ps5|playstation\s*5|xbox\s+series|nintendo\s+switch)\b"),
@@ -160,11 +216,13 @@ def _subcategoria_top(titulo, rubro):
         return "otro"
 
     if r == "deportes":
-        # Agrupar por modelo base para no repetir 2 variantes de la misma zapatilla (ej. Puma Carina)
+        if re.search(r"\b(?:edp|edt|parfum|eau\s+de)\b", t):
+            return "perfume"
         if re.search(r"\b(?:paleta|padel|p[aá]del)\b", t):
             return "padel"
         if re.search(r"\braqueta\b", t):
             return "tenis"
+        # Agrupar por modelo base para no repetir 2 variantes de la misma zapatilla (ej. Puma Carina)
         t_clean = re.sub(r"\([^)]*\)", "", t)
         t_clean = re.sub(
             r"\b(?:zapatillas?|running|urbanas?|urbano|mujer|hombre|unisex|training|deportivas?|"
@@ -195,30 +253,265 @@ def _subcategoria_top(titulo, rubro):
     return "otro"
 
 
+def _techo_monitor(t):
+    m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
+    if m_hz:
+        hz = int(m_hz.group(1))
+        if hz > 310:
+            return 350_000
+        if 240 <= hz <= 309:
+            return 200_000
+        if 180 <= hz <= 239:
+            return 175_000
+    if re.search(r"\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b", t):
+        return 400_000
+    if re.search(r"\b(qhd|wqhd|2k|1440p?|2560\s*x\s*1440|3440\s*x\s*1440)\b", t):
+        return 300_000
+    if re.search(r"\b(2[0-4]|1[5-9])\s*(?:\"|\'\'|pulg|in\b)", t):
+        return 80_000
+    return 0
+
+
+def _bonus_margen_target(titulo, precio, rubro):
+    """Puntaje según cuánto por debajo del techo canónico quedó el precio ([-25, 45])."""
+    if precio <= 0:
+        return 0
+    t = str(titulo or "").lower()
+    r = str(rubro or "").lower()
+    techo = 0
+
+    if r == "electro":
+        if "monitor" in t:
+            techo = _techo_monitor(t)
+        elif "frigobar" in t:
+            techo = 200_000
+        elif "heladera" in t or "freezer" in t:
+            m_l = re.search(r"\b(\d{3})\s*(?:l|lt|lts|litros)\b", t)
+            litros = int(m_l.group(1)) if m_l else 0
+            es_nfi = ("inverter" in t) and bool(re.search(r"\b(no\s*frost|n/f)\b", t))
+            if litros >= 300 and es_nfi:
+                techo = 1_000_000 if re.search(r"\b(samsung|lg|whirlpool|electrolux|bosch)\b", t) else 900_000
+            elif litros >= 200:
+                techo = 500_000
+        elif "lavasecarropas" in t or "lavaseca" in t:
+            techo = 900_000
+        elif "lavarropas" in t:
+            techo = 500_000
+        elif ("aire acondicionado" in t or "split" in t) and "inverter" in t:
+            m_fg = re.search(r"\b(\d{4,5})\s*(?:fg|frig|f)\b", t)
+            fg = int(m_fg.group(1)) if m_fg else 0
+            if fg >= 4000:
+                techo = 900_000
+            elif fg >= 3000:
+                techo = 700_000
+            else:
+                techo = 600_000
+        elif re.search(r"\b(smart\s*tv|televisor|\btv\b)\b", t) and re.search(r"\b(4k|uhd|qled|oled|miniled)\b", t):
+            m_p = re.search(r"\b(50|55|58|60|65|70|75|85)\s*(?:\"|\'\'|pulg|\b)", t)
+            pulg = int(m_p.group(1)) if m_p else 0
+            if pulg >= 65:
+                techo = 1_100_000
+            elif pulg >= 55:
+                techo = 650_000
+            elif pulg >= 50:
+                techo = 550_000
+        elif re.search(r"\b(celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|edge\s*\d+|camon\s*\d+|oppo\s*[a-z]?\d+)\b", t):
+            if re.search(r"\b(iphone\s*(?:14|15|16|17)|galaxy\s*s2[3-6]|galaxy\s*z\s*(?:flip|fold)|edge\s*50\s*ultra|razr\s*(?:50|60))\b", t) and not re.search(r"\bfe\b", t):
+                techo = 1_150_000
+            elif re.search(r"\b(galaxy\s*a5[56]|galaxy\s*s2[3-5]\s*fe|edge\s*(?:50|60)\s*(?:pro|fusion|neo)|poco\s*(?:x6\s*pro|x7\s*pro|f6|f7)|redmi\s*note\s*(?:13|14)\s*pro)\b", t):
+                techo = 680_000
+            elif re.search(r"\b(4\s*[+/]\s*256|256\s*[+/]\s*4|4\s*gb\s+ram)\b", t):
+                techo = 230_000
+            elif "camon 30s pro" in t or (re.search(r"\b(120|144)\s*hz\b", t) and "256" in t):
+                techo = 420_000
+            elif "256" in t and "8" in t:
+                techo = 380_000
+        elif re.search(r"\b(notebook|laptop)\b", t):
+            if re.search(r"\b(i7|ryzen\s*7|ultra\s*7)\b", t):
+                techo = 1_200_000
+            elif re.search(r"\b(i5|ryzen\s*5|ultra\s*5)\b", t):
+                techo = 900_000
+            elif re.search(r"\b(i3|ryzen\s*3)\b", t):
+                techo = 650_000
+            else:
+                techo = 300_000
+        elif re.search(r"\b(ps5|playstation\s*5|xbox\s+series\s*x)\b", t):
+            techo = 1_500_000
+        elif "xbox series s" in t:
+            techo = 850_000
+
+    elif r == "hardware":
+        if "monitor" in t:
+            techo = _techo_monitor(t)
+        elif re.search(r"\b5070\s*ti\b", t):
+            techo = 2_200_000
+        elif re.search(r"\b9070\s*xt\b", t):
+            techo = 1_500_000
+        elif re.search(r"\b5060\s*ti\b", t) and "16g" in t:
+            techo = 1_400_000
+        elif re.search(r"\b5060\s*ti\b", t):
+            techo = 1_000_000
+        elif re.search(r"\b(5060|4060)\b", t):
+            techo = 900_000
+        elif re.search(r"\b9060\s*xt\b", t):
+            techo = 850_000
+        elif re.search(r"\b7600\b", t):
+            techo = 600_000
+        elif re.search(r"\b(ultra\s*7|ryzen\s*7|core\s*i7)\b", t):
+            techo = 550_000
+        elif re.search(r"\b(ultra\s*5|ryzen\s*5|core\s*i5)\b", t):
+            techo = 380_000
+        elif re.search(r"\b(x870|x670)\b", t):
+            techo = 400_000
+        elif "b860" in t:
+            techo = 160_000
+        elif "b760" in t:
+            techo = 155_000
+        elif "h810" in t:
+            techo = 150_000
+        elif "b650" in t:
+            techo = 130_000
+        elif "b550" in t:
+            techo = 120_000
+        elif "nvme" in t and "2tb" in t:
+            techo = 420_000
+        elif "nvme" in t and "1tb" in t:
+            techo = 250_000
+        elif "ssd" in t and "1tb" in t:
+            techo = 190_000
+        elif "ddr5" in t and "16gb" in t:
+            techo = 400_000
+        elif "ddr4" in t and "16gb" in t:
+            techo = 200_000
+        elif "teclado" in t and re.search(r"\b(magn[eé]tico|hall\s*effect|magnetic|he\d*)\b", t):
+            techo = 45_000
+        elif "mouse" in t and "3950" in t:
+            techo = 70_000
+        elif "mouse" in t and "3395" in t:
+            techo = 50_000
+        elif re.search(r"\b(watercool|water\s+cool|refrigeraci[oó]n\s+l[ií]quida)\b", t):
+            techo = 70_000
+        elif "fuente" in t:
+            techo = 60_000
+
+    if techo <= 0:
+        return 0
+    margen = round(((techo - precio) / techo) * 100)
+    return max(-25, min(45, margen))
+
+
 def calcular_score(it):
     rubro = str(it.get("rubro") or "").lower()
     tit = str(it.get("titulo") or "")
+    t_low = tit.lower()
+    tienda_low = str(it.get("tienda") or "").strip().lower()
     precio = int(it.get("precio") or 0)
     desc = int(it.get("descuento") or 0)
+    cat = _subcategoria_top(tit, rubro)
 
+    if rubro == "electro":
+        score = 0
+        if cat in ("heladera", "lavado", "aire", "tv", "consola"):
+            score += 45
+        elif cat in ("celular", "notebook"):
+            score += 40
+        elif cat in ("monitor", "tablet", "bici"):
+            score += 35
+        elif cat in ("audio", "pequeno"):
+            score += 18
+
+        if it.get("es_target"):
+            score += 30
+        if it.get("es_bug") and precio >= 40_000:
+            score += 20
+
+        score += _bonus_margen_target(tit, precio, rubro)
+
+        if cat == "heladera":
+            m_l = re.search(r"\b(\d{3})\s*(?:l|lt|lts|litros)\b", t_low)
+            litros = int(m_l.group(1)) if m_l else 0
+            if litros >= 330 or re.search(r"\binox(?:idable)?\b", t_low):
+                score += 6
+        elif cat == "lavado" and ("lavasecarropas" in t_low or "lavaseca" in t_low):
+            m_kg = re.search(r"\b(1[0-4])\s*(?:/|kg)", t_low)
+            if m_kg:
+                score += 5
+
+        if MARCAS_TOP_RE.search(tit):
+            score += 15
+        score += min(45, desc)
+        if "provincia compras" in tienda_low:
+            score -= 12
+        return score
+
+    if rubro == "hardware":
+        score = 0
+        if cat in ("gpu", "cpu", "monitor"):
+            score += 75
+        elif cat in ("mother", "ssd", "ram"):
+            score += 55
+        elif cat == "teclado" and re.search(r"\b(magn[eé]tico|hall\s*effect|magnetic|he\d*)\b", t_low):
+            score += 45
+        elif cat == "mouse" and re.search(r"\b(3395|3950|3955)\b", t_low):
+            score += 45
+        elif cat in ("teclado", "mouse", "fuente", "cooling"):
+            score += 38
+        else:
+            score += 15
+
+        if it.get("es_target"):
+            score += 20
+        if it.get("es_bug") and precio >= 25_000:
+            score += 15
+
+        score += _bonus_margen_target(tit, precio, rubro)
+        if MARCAS_TOP_RE.search(tit):
+            score += 12
+        score += min(20, int(desc * 0.4))
+        return score
+
+    if rubro == "deportes":
+        score = 0
+        es_chico = _es_solo_talle_chico_texto(tit)
+        es_zapa = "zapatilla" in t_low
+        es_perfume = bool(re.search(r"\b(edp|edt|parfum|eau\s+de)\b", t_low)) and not bool(re.search(r"\b30\s*ml\b", t_low))
+        es_padel_tenis = bool(re.search(r"\b(paleta|pala)\b.*\bpadel\b|\braqueta\b.*\btenis\b", t_low)) and bool(MARCAS_PADEL_TENIS_TOP_RE.search(tit))
+        es_outdoor = "campera" in t_low and bool(MARCAS_OUTDOOR_TOP_RE.search(tit))
+        talles_adulto = _contar_talles_adulto(tit)
+        es_marca_top_dep = bool(MARCAS_ZAPA_TIER1_RE.search(tit) or MARCAS_PERFUME_TOP_RE.search(tit) or es_padel_tenis)
+
+        if es_zapa and not es_chico and MARCAS_ZAPA_TIER1_RE.search(tit):
+            score += 75 + (10 if talles_adulto >= 2 else 0)
+        elif es_zapa and not es_chico and MARCAS_ZAPA_TIER2_RE.search(tit):
+            score += 55 + (8 if talles_adulto >= 2 else 0)
+        elif es_perfume and MARCAS_PERFUME_TOP_RE.search(tit):
+            score += 60
+        elif es_padel_tenis or es_outdoor:
+            score += 55
+        elif MARCAS_ZAPA_TIER1_RE.search(tit):
+            score += 30
+
+        if it.get("es_bug") and es_marca_top_dep and tienda_low not in TIENDAS_MODA_INFLADA:
+            score += 15
+
+        if tienda_low in TIENDAS_MODA_INFLADA:
+            score += min(35, desc)
+        else:
+            score += min(75, desc)
+
+        if es_chico:
+            score -= 55
+        return score
+
+    # varios
     score = 0
     if it.get("es_target"):
         score += 40
     if it.get("es_bug") and precio >= 25_000:
         score += 35
-
-    if rubro == "electro" and ANCLA_ELECTRO_RE.search(tit):
-        score += 45
-    elif rubro == "hardware" and ANCLA_HARDWARE_RE.search(tit):
-        score += 30
-
-    score += min(80, desc)
+    score += min(70, desc)
     if MARCAS_TOP_RE.search(tit):
         score += 15
-
-    if rubro == "deportes" and _es_solo_talle_chico_texto(tit):
-        score -= 45
-
     return score
 
 
@@ -271,19 +564,23 @@ def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
     claves_elegidas = set()
     cats_usadas = set()
     tiendas_usadas = set()
+    pc_usadas = 0
     talle_chico_usados = 0
 
-    # Pasada 1: máxima diversidad (1 por subcategoría / modelo base, 1 por tienda en deportes, máx 1 talle chico único)
+    # Pasada 1: máxima diversidad (1 por subcategoría/modelo, 1 por tienda en deportes, máx 1 Provincia Compras en electro, máx 1 talle chico)
     for it in ofertas_rubro:
         if len(elegidos) >= limite:
             break
         clave = str(it.get("link") or it.get("titulo") or "")
         cat = _subcategoria_top(it.get("titulo", ""), rubro)
         tienda_key = str(it.get("tienda") or "").strip().lower()
+        es_pc = rubro == "electro" and "provincia compras" in tienda_key
         es_chico = rubro == "deportes" and _es_solo_talle_chico_texto(it.get("titulo", ""))
         if cat in cats_usadas:
             continue
         if rubro == "deportes" and tienda_key and tienda_key in tiendas_usadas:
+            continue
+        if es_pc and pc_usadas >= 1:
             continue
         if es_chico and talle_chico_usados >= 1:
             continue
@@ -292,6 +589,8 @@ def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
         cats_usadas.add(cat)
         if tienda_key:
             tiendas_usadas.add(tienda_key)
+        if es_pc:
+            pc_usadas += 1
         if es_chico:
             talle_chico_usados += 1
 

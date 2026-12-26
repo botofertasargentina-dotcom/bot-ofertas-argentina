@@ -27,7 +27,7 @@
     <div class="config-divider">Afiliado Mercado Libre</div>
     <label>
       Autocompletar desde 1 link tuyo
-      <input type="text" id="affSampleInput" placeholder="Pegá 1 link tuyo de referido ML (autocompleta)" />
+      <input type="text" id="affSampleInput" placeholder="Pegá cualquier link tuyo ML (incluso /sec/... o meli.la)" />
     </label>
     <div class="config-row">
       <label>
@@ -40,10 +40,17 @@
       </label>
     </div>
     <label class="check-label config-check">
+      <input type="checkbox" id="autoSecCheck" checked />
+      Auto-generar link corto oficial (/sec/...) al enviar
+    </label>
+    <label class="check-label config-check">
       <input type="checkbox" id="requireAffCheck" />
       Exigir link de referido antes de enviar/copiar
     </label>
-    <button id="openLinkBuilderBtn" type="button" class="btn-secondary btn-compact">🔗 Abrir Link Builder ML</button>
+    <div class="config-actions">
+      <button id="detectAffTagBtn" type="button" class="btn-secondary btn-compact">⚡ Detectar mi tag ML</button>
+      <button id="openLinkBuilderBtn" type="button" class="btn-secondary btn-compact">🔗 Link Builder</button>
+    </div>
     <div class="config-actions">
       <button id="saveConfigBtn" class="btn-primary">Guardar</button>
       <button id="clearHistoryBtn" class="btn-danger" title="Borrar historial de 48h">Limpiar vistos</button>
