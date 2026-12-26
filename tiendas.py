@@ -376,6 +376,87 @@ def formatear_para_x(mensaje_html: str) -> str:
 
     return cuerpo + sufijo_link
 
+def _registrar_oferta_reciente(mensaje_html: str, texto_x: str):
+    ruta_log = (os.environ.get("OFERTAS_LOG_FILE") or "").strip()
+    if not ruta_log:
+        return
+    try:
+        ahora = time.time()
+        rubro = (os.environ.get("OFERTAS_RUBRO") or "general").strip().lower()
+        plano = html.unescape(re.sub(r"<[^>]+>", " ", mensaje_html))
+        plano_norm = re.sub(r"\s+", " ", plano).strip()
+
+        m_link = re.search(r"👉\s*(https?://\S+)", texto_x)
+        link = m_link.group(1).strip() if m_link else ""
+
+        lineas_x = [l.strip() for l in (texto_x or "").splitlines() if l.strip()]
+        tienda = ""
+        titulo = ""
+        if lineas_x:
+            m_t = re.search(r"Oferta en\s+(.+)$", lineas_x[0])
+            tienda = m_t.group(1).strip() if m_t else lineas_x[0].replace("🔥", "").strip()
+        if len(lineas_x) >= 2:
+            titulo = lineas_x[1][:110]
+
+        precio = 0
+        m_p = re.search(r"💰\s*\$([\d\.]+)", texto_x or "")
+        if m_p:
+            precio = int(m_p.group(1).replace(".", ""))
+
+        precio_lista = precio
+        descuento = 0
+        m_l = re.search(r"(?:lista|antes)\s*\$([\d\.]+)", texto_x or "", re.I)
+        if m_l:
+            pl = int(m_l.group(1).replace(".", ""))
+            if pl > precio > 0:
+                precio_lista = pl
+                descuento = round(((pl - precio) / pl) * 100)
+        if descuento == 0:
+            m_d = re.search(r"-(\d{2})%", plano_norm)
+            if m_d:
+                descuento = int(m_d.group(1))
+
+        low = plano_norm.lower()
+        es_bug = ("posible bug" in low) or ("baja fuerte" in low) or ("error de precio" in low)
+        es_target = ("precio objetivo" in low) or ("cumple:" in low) or ("target:" in low)
+
+        reg = {
+            "ts": ahora,
+            "rubro": rubro,
+            "tienda": tienda,
+            "titulo": titulo or plano_norm[:90],
+            "precio": precio,
+            "precio_lista": precio_lista,
+            "descuento": descuento,
+            "es_bug": es_bug,
+            "es_target": es_target,
+            "link": link,
+        }
+
+        # Mantener ventana liviana de 24h
+        previas = []
+        if os.path.exists(ruta_log):
+            with open(ruta_log, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                        if isinstance(obj, dict) and (ahora - float(obj.get("ts", 0))) < 24 * 3600:
+                            previas.append(obj)
+                    except Exception:
+                        pass
+        previas.append(reg)
+        tmp = f"{ruta_log}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            for obj in previas:
+                f.write(json.dumps(obj, ensure_ascii=False) + "\n")
+        os.replace(tmp, ruta_log)
+    except Exception:
+        pass
+
+
 def enviar_copia_x_telegram(mensaje_html: str):
     """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
@@ -385,6 +466,7 @@ def enviar_copia_x_telegram(mensaje_html: str):
     texto_x = formatear_para_x(mensaje_html)
     if not texto_x:
         return
+    _registrar_oferta_reciente(mensaje_html, texto_x)
     try:
         requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
@@ -1261,7 +1343,9 @@ def _es_monitor_accesorio(texto):
     return bool(re.search(
         r"\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|"
         r"fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|"
-        r"audio|altavoz|studio)\b",
+        r"audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|"
+        r"conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|"
+        r"para\s+\d*\s*monitores?|\d+\s+monitores)\b",
         t,
     ))
 
@@ -1593,7 +1677,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return "Consola Xbox Series S <= $850k"
 
     # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" < $80k
-    if "monitor" in t and not _es_monitor_accesorio(tc):
+    if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
             return "Monitor >310Hz < $350k"
@@ -3011,7 +3095,7 @@ def _hg_coincide_categoria(query, t_low):
         tokens_q = query.split()
         return all(tok in t_norm for tok in tokens_q)
     if "monitor" in query:
-        if "monitor" not in t_norm or _es_monitor_accesorio(t_norm):
+        if not re.search(r"\bmonitor\b", t_norm) or _es_monitor_accesorio(t_norm):
             return False
         if "qhd" in query or "2k" in query:
             return _es_monitor_qhd_real(t_norm)

@@ -5,24 +5,42 @@ const QUICK_URLS = {
   funko: "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/funko-pop_OrderId_PRICE_PriceRange_6000-19999_NoIndex_True",
   mcfarlane: "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/mcfarlane_OrderId_PRICE_PriceRange_10000-29999_NoIndex_True",
   minico: "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/minico-iron-studios_OrderId_PRICE_PriceRange_8000-27999_NoIndex_True",
-  aire: "https://listado.mercadolibre.com.ar/electrodomesticos/climatizacion/aires-acondicionados/split/nuevo/aire-acondicionado-split-inverter_OrderId_PRICE_PriceRange_280000-699999_NoIndex_True",
+  aire: "https://listado.mercadolibre.com.ar/electrodomesticos/climatizacion/aires-acondicionados/split/nuevo/aire-acondicionado-split-inverter_OrderId_PRICE_PriceRange_250000-899999_NoIndex_True",
+  lavaseca: "https://listado.mercadolibre.com.ar/electrodomesticos/lavado/lavasecarropas/nuevo/lavasecarropas_OrderId_PRICE_PriceRange_300000-900000_NoIndex_True",
+  heladera: "https://listado.mercadolibre.com.ar/electrodomesticos/refrigeracion/heladeras/nuevo/heladera-no-frost-inverter_OrderId_PRICE_PriceRange_250000-1000000_NoIndex_True",
+  monitor: "https://listado.mercadolibre.com.ar/computacion/monitores-accesorios/monitores/nuevo/monitor_OrderId_PRICE_NoIndex_True",
+  notebook: "https://listado.mercadolibre.com.ar/computacion/laptops-accesorios/notebooks/nuevo/notebook_OrderId_PRICE_PriceRange_150000-1200000_NoIndex_True",
+  nike: "https://listado.mercadolibre.com.ar/ropa-accesorios/calzado/zapatillas/nuevo/zapatillas-nike_OrderId_PRICE_PriceRange_15000-65000_NoIndex_True",
 };
 
 const PRESETS = {
-  libre: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, incluir: [], excluirExtra: [] },
-  banpresto: { label: "BANPRESTO ORIGINALES", precioMax: 39999, soloOficial: true, incluir: ["banpresto", "bandai"], excluirExtra: [] },
-  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: true, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "bitty pop", "protector", "funda", "caja dañada"] },
-  mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: true, incluir: ["mcfarlane"], excluirExtra: [] },
-  blokees: { label: "BLOKEES", precioMax: 17999, soloOficial: false, incluir: ["blokees"], excluirExtra: [] },
-  minico: { label: "MINICO IRON STUDIOS", precioMax: 27999, soloOficial: true, incluir: ["minico", "iron studios"], excluirExtra: [] },
-  aire: { label: "AIRE SPLIT INVERTER", precioMax: 699999, soloOficial: false, incluir: ["inverter"], excluirExtra: ["portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula", "reacondicionado"] },
+  auto: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
+  libre: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: false, incluir: [], excluirExtra: [] },
+  banpresto: { label: "BANPRESTO ORIGINALES", precioMax: 39999, soloOficial: true, soloBot: false, incluir: ["banpresto", "bandai"], excluirExtra: [] },
+  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: true, soloBot: false, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "bitty pop", "protector", "funda", "caja dañada"] },
+  mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: true, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
+  blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
+  minico: { label: "MINICO IRON STUDIOS", precioMax: 27999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
+  aire: { label: "AIRE SPLIT INVERTER", precioMax: 899999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
+  lavarropas: { label: "LAVADO", precioMax: 900000, soloOficial: false, soloBot: true, incluir: ["lavarropas", "lavasecarropas", "lavaseca"], excluirExtra: ["semiautomatico", "semiautomático", "repuesto", "funda", "juguete"] },
+  monitor: { label: "MONITOR", precioMax: 399999, soloOficial: false, soloBot: true, incluir: ["monitor"], excluirExtra: [] },
+  deportes: { label: "DEPORTES / CALZADO", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
 };
 
 const EXCLUIR_BASE = [
   "bootleg", "replica", "réplica", "generico", "genérico",
   "sin caja", "impreso 3d", "impresion 3d", "impresión 3d",
-  "usado", "usada", "exhibicion", "exhibición", "reacondicionado",
+  "usado", "usada", "exhibicion", "exhibición", "reacondicionado", "refurbished",
 ];
+
+const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|toddler|infant|youth|preescolar|colegial|boys?|girls?|gs|ps|td|baby)\b/i;
+
+const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
+
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|protector|funda|acrilico|acrílico|base\s+sola|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+
+const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
+const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
 
 let rawItems = [];
 let filteredItems = [];
@@ -34,6 +52,17 @@ const els = {};
 
 function $(id) {
   return document.getElementById(id);
+}
+
+function norm(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function tieneMarca(tNorm, lista) {
+  return lista.some((m) => new RegExp(`\\b${m.replace(/\s+/g, "\\s+")}\\b`, "i").test(tNorm));
 }
 
 function pesos(val) {
@@ -49,6 +78,244 @@ function escapeHtml(str) {
     .replace(/'/g, "&#39;");
 }
 
+function extraerFrigorias(tNorm) {
+  const mFg = tNorm.match(/\b(\d{4,5})\s*(?:fg|frig(?:orias)?|f)\b/);
+  if (mFg) {
+    const val = parseInt(mFg[1], 10);
+    if (val >= 2000 && val <= 12000) return val;
+  }
+  const mW = tNorm.match(/\b(\d{4,5})\s*w(?:atts)?\b/);
+  if (mW) {
+    const watts = parseInt(mW[1], 10);
+    if (watts >= 2000 && watts <= 14000) {
+      const fg = Math.round(watts * 0.86);
+      if (fg >= 2000 && fg <= 12000) return fg;
+    }
+  }
+  return 0;
+}
+
+function pulgadasMonitor(tNorm) {
+  const m = tNorm.match(/\b(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\s*(?:"|''|´´|”|″|pulg(?:adas)?\.?|in\b)/);
+  if (m) return m[2] ? parseFloat(`${m[1]}.${m[2]}`) : parseFloat(m[1]);
+  const m2 = tNorm.match(/\bmonitor\s+(?:gamer\s+|led\s+|ips\s+|va\s+|fhd\s+|curvo\s+){0,3}(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\b(?!\s*(?:hz|ms|w|v|k|p))/);
+  if (m2) return m2[2] ? parseFloat(`${m2[1]}.${m2[2]}`) : parseFloat(m2[1]);
+  return null;
+}
+
+function esFHD(tNorm) {
+  return /\b(fhd|full\s*hd|1080p?|1920\s*x\s*1080)\b/.test(tNorm);
+}
+
+// Motor unificado con TODAS las reglas canónicas de los .py del repo
+function evaluarReglasBot(item) {
+  const t = norm(item.titulo);
+  const p = Number(item.precio) || 0;
+  const desc = Number(item.descuento) || 0;
+  if (p <= 0) return null;
+
+  // 1. Coleccionables / Juguetes
+  if (!EXCLUIR_COL_RE.test(item.titulo)) {
+    if (t.includes("funko") && t.includes("pop") && p >= 6000 && p <= 19999) {
+      return "Funko Pop < $20k";
+    }
+    if (t.includes("banpresto") && p >= 10000 && p <= 39999) {
+      return "Banpresto < $40k";
+    }
+    if (t.includes("mcfarlane")) {
+      const esChico = /\b(3|5)\s*(?:"|''|pulg|in\b)|\b(mini|pocket|retro\s*66|super\s+powers|dc\s+retro)\b/.test(t);
+      if (esChico && p >= 4000 && p <= 11999) return "McFarlane chico < $12k";
+      if (!esChico && p >= 10000 && p <= 29999) return "McFarlane grande < $30k";
+    }
+    if (t.includes("blokees")) {
+      if (/\b(defender|galaxy|blind\s*box|mini|pocket|[5-9]\s*cm|10\s*cm)\b/.test(t)) {
+        if (p >= 2000 && p <= 6499) return "Blokees chico < $6.5k";
+      } else if (/\b(action\s+edition|master|deluxe|18\s*cm|20\s*cm|22\s*cm)\b/.test(t)) {
+        if (p >= 18000 && p <= 44999) return "Blokees grande < $45k";
+      } else if (p >= 6500 && p <= 17999) {
+        return "Blokees mediano < $18k";
+      }
+    }
+    if ((t.includes("minico") || t.includes("iron studios")) && p >= 8000 && p <= 27999) {
+      return "MiniCo / Iron Studios < $28k";
+    }
+  }
+
+  // 2. Monitores (excluye KVM / switches / splitters / "2 monitores" / parlantes estudio)
+  if (/\bmonitor\b/.test(t) && !MON_ACC_RE.test(t)) {
+    const mHz = t.match(/\b(\d{3})\s*hz\b/);
+    if (mHz) {
+      const hz = parseInt(mHz[1], 10);
+      if (hz > 310 && p <= 349999) return `Monitor ${hz}Hz < $350k`;
+      if (hz >= 240 && hz <= 309 && p <= 199999) return `Monitor ${hz}Hz < $200k`;
+      if (hz >= 180 && hz <= 239 && p <= 174999) return `Monitor ${hz}Hz < $175k`;
+    }
+    if (!esFHD(t) && /\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b/.test(t) && p <= 399999) {
+      return "Monitor 4K < $400k";
+    }
+    if (!esFHD(t) && /\b(qhd|wqhd|2k|1440p?|2560\s*x\s*1440|3440\s*x\s*1440)\b/.test(t) && p <= 299999) {
+      return "Monitor QHD/2K < $300k";
+    }
+    const pulg = pulgadasMonitor(t);
+    if (pulg !== null && pulg <= 24.5 && p >= 25000 && p <= 79999) {
+      return `Monitor <=24" < $80k`;
+    }
+  }
+
+  // 3. Aires Split Inverter por frigorías reales
+  if ((t.includes("aire acondicionado") || t.includes("split")) && t.includes("inverter") &&
+      !/\b(portatil|ventana|control\s+remoto|soporte|mensula|kit\s+instalacion|cano|funda|repuesto|deflector|motor|placa|turbina)\b/.test(t)) {
+    const fg = extraerFrigorias(t);
+    if (fg >= 4000 && p <= 899999) return `Aire Inv ${fg}fg < $900k`;
+    if (fg >= 3000 && fg < 4000 && p <= 699999) return `Aire Inv ${fg}fg < $700k`;
+    if (fg >= 2000 && fg < 3000 && p <= 599999) return `Aire Inv ${fg}fg < $600k`;
+  }
+
+  // 4. Lavasecarropas y Lavarropas (< $500k)
+  if ((t.includes("lavasecarropas") || t.includes("lavaseca")) && p >= 300000 && p <= 900000) {
+    return "Lavasecarropas <= $900k";
+  }
+  if (t.includes("lavarropas") && !t.includes("lavaseca") &&
+      !/\b(semiautomatico|semi\s+automatico|paleta|centrifugador|infantil|juguete|repuesto|funda)\b/.test(t)) {
+    if (t.includes("inverter") && p >= 200000 && p <= 499999) return "Lavarropas Inverter < $500k";
+    if (/\b(carga\s+superior|c\/superior)\b/.test(t) && p >= 150000 && p <= 360000) return "Lavarropas Carga Sup <= $360k";
+    if (p >= 180000 && p <= 430000) return "Lavarropas Auto <= $430k";
+    if (/\b(samsung|lg|whirlpool|bosch)\b/.test(t) && p >= 200000 && p <= 499999) return "Lavarropas Top < $500k";
+  }
+
+  // 5. Heladeras / Frigobares
+  if ((t.includes("heladera") || t.includes("frigobar")) &&
+      !/\b(anaquel|estante|repuesto|burlete|cajon|funda|iman|juguete|infantil)\b/.test(t)) {
+    if (t.includes("frigobar") && p >= 70000 && p <= 200000) return "Frigobar <= $200k";
+    const mL = t.match(/\b(\d{2,3})\s*(?:lt|lts|l|litros)?\b/);
+    const litros = mL ? parseInt(mL[1], 10) : 0;
+    const topFrio = /\b(samsung|lg|whirlpool|electrolux|bosch|general\s+electric|ariston)\b/.test(t);
+    if (litros >= 300 && t.includes("inverter") && t.includes("no frost")) {
+      if (topFrio && p >= 400000 && p <= 1000000) return "Heladera NFI >=300L Top <= $1M";
+      if (p >= 400000 && p <= 900000) return "Heladera NFI >=300L <= $900k";
+    }
+    if (litros >= 200 && t.includes("inverter") && p >= 250000 && p <= 620000) return "Heladera Inv >=200L <= $620k";
+    if (litros >= 200 && p >= 180000 && p <= 500000) return "Heladera >=200L <= $500k";
+  }
+
+  // 6. Smart TV 4K / QLED
+  if (/\b(tv|televisor|smart\s*tv)\b/.test(t) && !/\b(soporte|control|rack|mesa|deco|box)\b/.test(t)) {
+    const es4k = /\b(4k|uhd|qled|oled|miniled|mini\s*led)\b/.test(t);
+    const esQled = /\b(qled|oled|miniled|mini\s*led)\b/.test(t);
+    const mP = t.match(/\b(50|55|58|60|65|70|75|85)\s*(?:pulg|"|''|\b)/);
+    if (es4k && mP) {
+      const pulg = parseInt(mP[1], 10);
+      if (pulg >= 65 && esQled && p >= 350000 && p <= 1200000) return `TV ${pulg}" QLED <= $1.2M`;
+      if (pulg >= 65 && p >= 280000 && p <= 950000) return `TV ${pulg}" 4K <= $950k`;
+      if (pulg >= 55 && pulg < 65 && esQled && p >= 250000 && p <= 650000) return `TV ${pulg}" QLED <= $650k`;
+      if (pulg >= 55 && pulg < 65 && p >= 220000 && p <= 580000) return `TV ${pulg}" 4K <= $580k`;
+      if (pulg >= 50 && pulg < 55 && esQled && p >= 200000 && p <= 550000) return `TV ${pulg}" QLED <= $550k`;
+      if (pulg >= 50 && p >= 180000 && p <= 480000) return `TV ${pulg}" 4K <= $480k`;
+    }
+  }
+
+  // 7. Pequeños electro & cocinas
+  if (/\b(freidora\s+de\s+aire|air\s*fryer)\b/.test(t) && /\b(6|6\.5|7|7\.5|8|9|10)\s*(?:l|lt|lts|litros)\b|\bdoble\b/.test(t) && p >= 30000 && p <= 80000) {
+    return "Air Fryer >=6L <= $80k";
+  }
+  if (t.includes("microondas") && !/\b(plato|soporte|mueble|repuesto|porta)\b/.test(t) && p >= 45000 && p <= 100000) {
+    const mL = t.match(/\b(\d{2})\s*(?:l|lt|lts|litros)\b/);
+    if (!mL || parseInt(mL[1], 10) > 20) return "Microondas >20L <= $100k";
+  }
+  if (t.includes("caloventor") && /\b2000\s*w/.test(t) && p >= 5000 && p <= 17999) {
+    return "Caloventor 2000W < $18k";
+  }
+  if (/\bcocina\b/.test(t) && p >= 120000 && p <= 340000 &&
+      !/\b(anafe|horno|campana|extractor|repuesto|juguete|infantil|mesada|mueble|bajo\s+mesada|griferia|bacha|sarten|olla|cuchillo|cortina|toalla)\b/.test(t)) {
+    return "Cocina <= $340k";
+  }
+
+  // 8. Notebooks / Celulares / Tablets / Consolas
+  if (/\b(notebook|laptop)\b/.test(t) && !/\b(cargador|fuente|bateria|mochila|base|cooler|funda|estuche|repuesto|teclado|pantalla|chromebook|cable|adaptador|soporte)\b/.test(t)) {
+    if (/\b(i7|ryzen\s*7|ultra\s*7)\b/.test(t) && p >= 500000 && p <= 1200000) return "Notebook i7/R7 <= $1.2M";
+    if (/\b(i5|ryzen\s*5|ultra\s*5)\b/.test(t) && p >= 350000 && p <= 900000) return "Notebook i5/R5 <= $900k";
+    if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 250000 && p <= 650000) return "Notebook i3/R3 <= $650k";
+    if (p >= 150000 && p <= 300000) return "Notebook básica <= $300k";
+  }
+  if (/\b(celular|smartphone)\b/.test(t) && !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria)\b/.test(t)) {
+    if (/\b8\s*(?:gb)?\s*(?:\/|\s)\s*256\s*(?:gb)?\b/.test(t) && p >= 150000 && p <= 420000) {
+      return "Celular 8/256 <= $420k";
+    }
+  }
+  if (/\btablet\b/.test(t) && !/\b(funda|vidrio|templado|cable|teclado|lapiz|soporte)\b/.test(t)) {
+    if (t.includes("120hz") && p >= 150000 && p <= 450000) return "Tablet 120Hz <= $450k";
+    if (t.includes("90hz") && p >= 100000 && p <= 300000) return "Tablet 90Hz <= $300k";
+  }
+  if (/\bconsola\b/.test(t) && !/\b(joystick|control|dualsense|juego|funda|soporte|dock|cargador)\b/.test(t)) {
+    if (/\b(ps5|playstation\s*5)\b/.test(t) && p >= 500000 && p <= 1499999) return "Consola PS5 < $1.5M";
+    if (t.includes("xbox series x") && p >= 450000 && p <= 1500000) return "Xbox Series X <= $1.5M";
+    if (t.includes("xbox series s") && p >= 250000 && p <= 850000) return "Xbox Series S <= $850k";
+  }
+
+  // 9. Hardware PC (HardGamers / Compra Gamer)
+  const tg = t.replace(/\b(\d{4})(ti|xt|xtx|super|gre)\b/g, "$1 $2");
+  const hwChecks = [
+    [() => tg.includes("nvme") && tg.includes("2tb"), 420000, "NVMe 2TB <= $420k"],
+    [() => tg.includes("nvme") && tg.includes("1tb"), 250000, "NVMe 1TB <= $250k"],
+    [() => tg.includes("ssd") && tg.includes("1tb") && !tg.includes("nvme") && !tg.includes("externo"), 190000, "SSD 1TB <= $190k"],
+    [() => /so-?\s?dimm/.test(tg) && tg.includes("ddr4") && tg.includes("8gb"), 85000, "SO-DIMM DDR4 8GB <= $85k"],
+    [() => tg.includes("ddr5") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 400000, "RAM DDR5 16GB <= $400k"],
+    [() => tg.includes("ddr4") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 200000, "RAM DDR4 16GB <= $200k"],
+    [() => tg.includes("mother") && tg.includes("b550"), 120000, "Mother B550 <= $120k"],
+    [() => tg.includes("mother") && tg.includes("b650"), 129999, "Mother B650 <= $130k"],
+    [() => tg.includes("mother") && tg.includes("b760"), 155000, "Mother B760 <= $155k"],
+    [() => tg.includes("mother") && tg.includes("b860"), 159999, "Mother B860 <= $160k"],
+    [() => tg.includes("rx 7600") && !/\bxt\b/.test(tg), 600000, "RX 7600 <= $600k"],
+    [() => tg.includes("rx 9060") && /\bxt\b/.test(tg), 850000, "RX 9060 XT <= $850k"],
+    [() => tg.includes("rx 9070") && /\bxt\b/.test(tg), 1500000, "RX 9070 XT <= $1.5M"],
+    [() => tg.includes("rtx 4060") && !/\bti\b/.test(tg), 900000, "RTX 4060 <= $900k"],
+    [() => tg.includes("rtx 5060") && !/\bti\b/.test(tg), 900000, "RTX 5060 <= $900k"],
+    [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && tg.includes("16gb"), 1400000, "RTX 5060 Ti 16GB <= $1.4M"],
+    [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && !tg.includes("16gb"), 1000000, "RTX 5060 Ti 8GB <= $1M"],
+    [() => tg.includes("rtx 5070") && /\bti\b/.test(tg), 2200000, "RTX 5070 Ti <= $2.2M"],
+    [() => tg.includes("teclado") && (/\b(magnetico|hall\s*effect|magnetic)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 45000, "Teclado HE <= $45k"],
+    [() => tg.includes("teclado") && /\b(mecanico|mechanical)\b/.test(tg) && !/\b(magnetico|hall)\b/.test(tg), 26000, "Teclado mecánico <= $26k"],
+    [() => tg.includes("mouse") && tg.includes("3955"), 89999, "Mouse 3955 <= $90k"],
+    [() => tg.includes("mouse") && tg.includes("3950"), 69999, "Mouse 3950 <= $70k"],
+    [() => tg.includes("mouse") && tg.includes("3395se"), 35000, "Mouse 3395SE <= $35k"],
+    [() => tg.includes("mouse") && tg.includes("3395") && !tg.includes("3395se"), 50000, "Mouse 3395 <= $50k"],
+    [() => /\b(watercool|water\s+cool|refrigeracion\s+liquida)\b/.test(tg), 70000, "Watercooler <= $70k"],
+    [() => tg.includes("fuente") && tg.includes("80 plus") && tg.includes("bronze"), 60000, "Fuente 80+ Bronze <= $60k"],
+    [() => tg.includes("fuente") && tg.includes("80 plus") && tg.includes("white"), 55000, "Fuente 80+ White <= $55k"],
+    [() => tg.includes("router") && tg.includes("ax3000"), 55000, "Router AX3000 <= $55k"],
+    [() => tg.includes("router") && (tg.includes("ax1500") || tg.includes("ax1800")), 38000, "Router AX1500/1800 <= $38k"],
+  ];
+  for (const [pred, tope, label] of hwChecks) {
+    if (pred() && p <= tope) return label;
+  }
+
+  // 10. Deportes / Calzado (reglas tiendas_resto.py; excluye kids y talles <=34)
+  if (!KIDS_RE.test(item.titulo)) {
+    const esNike = tieneMarca(t, ["nike"]);
+    const esTop = tieneMarca(t, MARCAS_TOP_DEPORTE);
+    const esResto = tieneMarca(t, MARCAS_RESTO_DEPORTE);
+    const esTopper = tieneMarca(t, ["topper"]);
+
+    if (/\bbotin(?:es)?\b/.test(t) && desc >= 66) return `Botines -${desc}%`;
+    if (/\b(ojotas?|sandalias?|chinelas?|zuecos?|mochilas?|bolsos?|rinoneras?|gorras?|medias?|soquetes?)\b/.test(t) && desc >= 75) {
+      return `Accesorio/Ojota -${desc}%`;
+    }
+    if (/\bzapatillas?\b/.test(t) && !/\b(ojota|sandalia|chinela|zueco|botin|bota|borcego|bolso|mochila|media|soquete|plantilla|cordon|limpiador)\b/.test(t)) {
+      if (esNike && (p < 65000 || desc >= 60)) return p < 65000 ? "Zapa Nike < $65k" : `Zapa Nike -${desc}%`;
+      if (esTop && (p < 50000 || desc >= 60)) return p < 50000 ? "Zapa Top < $50k" : `Zapa Top -${desc}%`;
+      if (esResto && (p < 30000 || desc >= 60)) return p < 30000 ? "Zapa < $30k" : `Zapa -${desc}%`;
+      if (esTopper && (p < 25000 || desc >= 65)) return p < 25000 ? "Zapa Topper < $25k" : `Zapa Topper -${desc}%`;
+      if (!esNike && !esTop && !esResto && !esTopper && desc >= 75) return `Zapa -${desc}%`;
+    }
+    if (/\b(remeras?|buzos?|hoodies?|camperas?|pantalon(?:es)?|joggers?|shorts?|bermudas?|calzas?|conjuntos?)\b/.test(t)) {
+      if (esTop && desc >= 60) return `Indumentaria Top -${desc}%`;
+      if (!esTop && desc >= 70) return `Indumentaria -${desc}%`;
+    }
+  }
+
+  return null;
+}
+
 function setStatus(msg, kind = "info") {
   if (!msg) {
     els.statusBar.classList.add("hidden");
@@ -59,37 +326,54 @@ function setStatus(msg, kind = "info") {
 }
 
 function buildTextForX(item) {
-  const vendedorTxt = item.vendedor ? ` (${item.vendedor})` : "";
   const lines = [
-    `🔥 En Mercado Libre${vendedorTxt}`,
+    "🔥 Oferta en Mercado Libre",
     item.titulo,
   ];
   if (item.precio_lista > item.precio && item.descuento >= 5) {
-    lines.push(`💰 ${pesos(item.precio)} (antes ${pesos(item.precio_lista)}, -${item.descuento}%)`);
+    lines.push(`💰 ${pesos(item.precio)} (lista ${pesos(item.precio_lista)}, -${item.descuento}%)`);
   } else {
     lines.push(`💰 ${pesos(item.precio)}`);
   }
-  if (item.link) {
-    lines.push(item.link);
+
+  let cuerpo = lines.join("\n");
+  const link = item.link || "";
+  const sufijo = link ? `\n\n👉 ${link}` : "";
+  const largoEnX = cuerpo.length + (link ? "\n\n👉 ".length + 23 : 0);
+  if (largoEnX > 275 && link) {
+    const margen = 275 - ("\n\n👉 ".length + 23) - 3;
+    if (margen > 30) {
+      cuerpo = cuerpo.slice(0, margen).trimEnd() + "...";
+    }
   }
-  return lines.join("\n");
+  return cuerpo + sufijo;
+}
+
+function cleanSellerDisplay(raw) {
+  if (!raw) return "";
+  return String(raw)
+    .replace(/^\s*por\s+/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function buildTelegramHtml(item) {
-  const preset = PRESETS[els.presetSelect.value] || PRESETS.libre;
+  const preset = PRESETS[els.presetSelect.value] || PRESETS.auto;
+  const tag = item._regla ? item._regla : preset.label;
   const lines = [
-    `🛒 <b>Hallazgo Mercado Libre</b>`,
-    `📂 ${escapeHtml(preset.label)}`,
+    `🛒 <b>Oferta en Mercado Libre</b>`,
+    `📂 ${escapeHtml(tag)}`,
     ``,
     `📦 <b>${escapeHtml(item.titulo)}</b>`,
   ];
   if (item.precio_lista > item.precio) {
-    lines.push(`💸 Antes: <s>${pesos(item.precio_lista)}</s> (-${item.descuento}%)`);
+    lines.push(`💸 Lista: <s>${pesos(item.precio_lista)}</s> (-${item.descuento}%)`);
   }
   lines.push(`💰 <b>Precio: ${pesos(item.precio)}</b>`);
-  if (item.vendedor) {
+  const vendedor = cleanSellerDisplay(item.vendedor);
+  if (vendedor) {
     const badge = item.es_tienda_oficial ? "✔ Tienda Oficial" : "Vendedor";
-    lines.push(`🏪 ${badge}: ${escapeHtml(item.vendedor)}`);
+    lines.push(`🏪 ${badge}: ${escapeHtml(vendedor)}`);
   }
   lines.push(``);
   lines.push(`🔗 <a href='${escapeHtml(item.link)}'>Ver en Mercado Libre</a>`);
@@ -104,13 +388,17 @@ function detectPresetFromUrl(url) {
   if (low.includes("blokees")) return "blokees";
   if (low.includes("minico") || low.includes("iron-studios") || low.includes("iron studios")) return "minico";
   if (low.includes("inverter")) return "aire";
-  return "libre";
+  if (low.includes("lavaseca") || low.includes("lavarropa")) return "lavarropas";
+  if (low.includes("monitor")) return "monitor";
+  if (low.includes("zapatilla") || low.includes("botin")) return "deportes";
+  return "auto";
 }
 
 function applyPresetInputs(presetKey) {
-  const p = PRESETS[presetKey] || PRESETS.libre;
+  const p = PRESETS[presetKey] || PRESETS.auto;
   els.precioMaxInput.value = p.precioMax !== "" ? String(p.precioMax) : "";
   els.soloOficialCheck.checked = Boolean(p.soloOficial);
+  els.soloBotCheck.checked = Boolean(p.soloBot);
 }
 
 // Función inyectada en la pestaña activa de Mercado Libre
@@ -246,7 +534,7 @@ function extraerDePaginaML() {
     items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
   }
 
-  // Modo 2: Publicación individual (si no había cards de listado)
+  // Modo 2: Publicación individual (fallback)
   if (items.length === 0) {
     const h1 = document.querySelector("h1.ui-pdp-title");
     if (h1) {
@@ -283,8 +571,9 @@ function isSentRecently(uid) {
 
 function applyFiltersAndRender() {
   const presetKey = els.presetSelect.value;
-  const preset = PRESETS[presetKey] || PRESETS.libre;
+  const preset = PRESETS[presetKey] || PRESETS.auto;
   const precioMax = parseInt(els.precioMaxInput.value, 10) || 0;
+  const soloBot = els.soloBotCheck.checked;
   const soloOficial = els.soloOficialCheck.checked;
   const excluirBasura = els.excluirBasuraCheck.checked;
   const kwRaw = (els.keywordInput.value || "").trim().toLowerCase();
@@ -292,19 +581,26 @@ function applyFiltersAndRender() {
 
   const exclList = excluirBasura ? [...EXCLUIR_BASE, ...(preset.excluirExtra || [])] : [];
 
-  filteredItems = rawItems.filter((it) => {
-    const tLow = it.titulo.toLowerCase();
-    if (precioMax > 0 && it.precio > precioMax) return false;
-    if (soloOficial && !it.es_tienda_oficial) return false;
-    if (exclList.some((bad) => tLow.includes(bad))) return false;
-    if (preset.incluir.length > 0 && !preset.incluir.some((inc) => tLow.includes(inc))) return false;
-    if (kwTerms.length > 0 && !kwTerms.every((k) => tLow.includes(k))) return false;
-    return true;
+  filteredItems = rawItems
+    .map((it) => ({ ...it, _regla: evaluarReglasBot(it) }))
+    .filter((it) => {
+      const tLow = it.titulo.toLowerCase();
+      if (precioMax > 0 && it.precio > precioMax) return false;
+      if (soloOficial && !it.es_tienda_oficial) return false;
+      if (soloBot && !it._regla) return false;
+      if (exclList.some((bad) => tLow.includes(bad))) return false;
+      if (preset.incluir.length > 0 && !preset.incluir.some((inc) => tLow.includes(inc))) return false;
+      if (kwTerms.length > 0 && !kwTerms.every((k) => tLow.includes(k))) return false;
+      return true;
+    });
+
+  filteredItems.sort((a, b) => {
+    const ra = a._regla ? 0 : 1;
+    const rb = b._regla ? 0 : 1;
+    if (ra !== rb) return ra - rb;
+    return a.precio - b.precio;
   });
 
-  filteredItems.sort((a, b) => a.precio - b.precio);
-
-  // Mantener selección solo de visibles
   const visibleUids = new Set(filteredItems.map((i) => i.uid));
   for (const uid of Array.from(selectedUids)) {
     if (!visibleUids.has(uid)) selectedUids.delete(uid);
@@ -324,7 +620,7 @@ function updateButtons() {
 function renderList() {
   els.counterLabel.textContent = `Mostrando ${filteredItems.length} de ${rawItems.length} publicaciones`;
   if (filteredItems.length === 0) {
-    els.resultsList.innerHTML = `<div class="empty-msg">No hay publicaciones que coincidan con los filtros.<br/>Probá bajar restricciones o cambiar de preset.</div>`;
+    els.resultsList.innerHTML = `<div class="empty-msg">No hay publicaciones que coincidan con las reglas.<br/>Destildá <b>Solo reglas del bot 🎯</b> si querés ver toda la página.</div>`;
     updateButtons();
     return;
   }
@@ -335,9 +631,11 @@ function renderList() {
     const oldHtml = it.precio_lista > it.precio
       ? `<span class="price-old">${pesos(it.precio_lista)}</span><span class="badge-off">-${it.descuento}%</span>`
       : "";
+    const ruleBadge = it._regla ? `<span class="badge-rule">🎯 ${escapeHtml(it._regla)}</span>` : "";
+    const sellerClean = cleanSellerDisplay(it.vendedor);
     const sellerBadge = it.es_tienda_oficial
-      ? `<span class="badge-oficial">✔ Oficial</span>${it.vendedor ? ` <span>${escapeHtml(it.vendedor)}</span>` : ""}`
-      : `<span>${escapeHtml(it.vendedor || "Vendedor común")}</span>`;
+      ? `<span class="badge-oficial">✔ Oficial</span>${sellerClean ? ` <span>${escapeHtml(sellerClean)}</span>` : ""}`
+      : `<span>${escapeHtml(sellerClean || "Vendedor común")}</span>`;
     const sentBadge = sent ? `<span class="badge-sent">Ya enviado (48h)</span>` : "";
     const thumbHtml = it.imagen
       ? `<img class="thumb" src="${escapeHtml(it.imagen)}" alt="" loading="lazy" />`
@@ -354,6 +652,7 @@ function renderList() {
             ${oldHtml}
           </div>
           <div class="card-meta">
+            ${ruleBadge}
             ${sellerBadge}
             ${sentBadge}
           </div>
@@ -420,7 +719,6 @@ async function scanActiveTab(autoPreset = false) {
     rawItems = payload.items || [];
     selectedUids.clear();
     applyFiltersAndRender();
-    // Auto-seleccionar los no enviados si hay hasta 5
     const noEnviados = filteredItems.filter((i) => !isSentRecently(i.uid));
     if (noEnviados.length > 0 && noEnviados.length <= 5) {
       noEnviados.forEach((i) => selectedUids.add(i.uid));
@@ -438,7 +736,8 @@ async function scanActiveTab(autoPreset = false) {
 async function sendOneToTelegram(item) {
   const base = `https://api.telegram.org/bot${tgConfig.token}`;
   const captionHtml = buildTelegramHtml(item);
-  const listoX = `📋 <b>Listo para X:</b>\n<code>${escapeHtml(buildTextForX(item))}</code>`;
+  // <pre> habilita el botón nativo de copiar en 1 clic en Telegram (igual que tiendas.py)
+  const listoX = `📋 <b>Listo para X:</b>\n<pre>${escapeHtml(buildTextForX(item))}</pre>`;
 
   let ok = false;
   if (item.imagen) {
@@ -554,63 +853,70 @@ async function loadStorage() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", async () => {
-  [
-    "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
-    "saveConfigBtn", "clearHistoryBtn", "presetSelect", "precioMaxInput",
-    "soloOficialCheck", "excluirBasuraCheck", "keywordInput",
-    "counterLabel", "selectAllBtn", "selectNoneBtn", "reloadBtn",
-    "resultsList", "statusBar", "copySelectedBtn", "sendTelegramBtn",
-  ].forEach((id) => { els[id] = $(id); });
+if (typeof document !== "undefined") {
+  document.addEventListener("DOMContentLoaded", async () => {
+    [
+      "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
+      "saveConfigBtn", "clearHistoryBtn", "presetSelect", "precioMaxInput",
+      "soloBotCheck", "soloOficialCheck", "excluirBasuraCheck", "keywordInput",
+      "counterLabel", "selectAllBtn", "selectNoneBtn", "reloadBtn",
+      "resultsList", "statusBar", "copySelectedBtn", "sendTelegramBtn",
+    ].forEach((id) => { els[id] = $(id); });
 
-  await loadStorage();
+    await loadStorage();
 
-  els.toggleConfigBtn.addEventListener("click", () => {
-    els.configPanel.classList.toggle("hidden");
-  });
-
-  els.saveConfigBtn.addEventListener("click", async () => {
-    tgConfig.token = els.tgTokenInput.value.trim();
-    tgConfig.chatId = els.tgChatIdInput.value.trim();
-    await chrome.storage.local.set({ tgToken: tgConfig.token, tgChatId: tgConfig.chatId });
-    els.configPanel.classList.add("hidden");
-    setStatus("✅ Datos de Telegram guardados en el navegador.", "ok");
-  });
-
-  els.clearHistoryBtn.addEventListener("click", async () => {
-    vistosMap = {};
-    await chrome.storage.local.set({ vistos_ml_ext: {} });
-    renderList();
-    setStatus("🧹 Historial de 48h limpiado.", "ok");
-  });
-
-  document.querySelectorAll(".chip[data-quick]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const url = QUICK_URLS[btn.dataset.quick];
-      if (url) chrome.tabs.create({ url });
+    els.toggleConfigBtn.addEventListener("click", () => {
+      els.configPanel.classList.toggle("hidden");
     });
-  });
 
-  els.presetSelect.addEventListener("change", () => {
-    applyPresetInputs(els.presetSelect.value);
-    applyFiltersAndRender();
-  });
-  els.precioMaxInput.addEventListener("input", applyFiltersAndRender);
-  els.soloOficialCheck.addEventListener("change", applyFiltersAndRender);
-  els.excluirBasuraCheck.addEventListener("change", applyFiltersAndRender);
-  els.keywordInput.addEventListener("input", applyFiltersAndRender);
+    els.saveConfigBtn.addEventListener("click", async () => {
+      tgConfig.token = els.tgTokenInput.value.trim();
+      tgConfig.chatId = els.tgChatIdInput.value.trim();
+      await chrome.storage.local.set({ tgToken: tgConfig.token, tgChatId: tgConfig.chatId });
+      els.configPanel.classList.add("hidden");
+      setStatus("✅ Datos de Telegram guardados en el navegador.", "ok");
+    });
 
-  els.selectAllBtn.addEventListener("click", () => {
-    filteredItems.forEach((i) => selectedUids.add(i.uid));
-    renderList();
-  });
-  els.selectNoneBtn.addEventListener("click", () => {
-    selectedUids.clear();
-    renderList();
-  });
-  els.reloadBtn.addEventListener("click", () => scanActiveTab(false));
-  els.copySelectedBtn.addEventListener("click", handleCopySelected);
-  els.sendTelegramBtn.addEventListener("click", handleSendTelegram);
+    els.clearHistoryBtn.addEventListener("click", async () => {
+      vistosMap = {};
+      await chrome.storage.local.set({ vistos_ml_ext: {} });
+      renderList();
+      setStatus("🧹 Historial de 48h limpiado.", "ok");
+    });
 
-  await scanActiveTab(true);
-});
+    document.querySelectorAll(".chip[data-quick]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const url = QUICK_URLS[btn.dataset.quick];
+        if (url) chrome.tabs.create({ url });
+      });
+    });
+
+    els.presetSelect.addEventListener("change", () => {
+      applyPresetInputs(els.presetSelect.value);
+      applyFiltersAndRender();
+    });
+    els.precioMaxInput.addEventListener("input", applyFiltersAndRender);
+    els.soloBotCheck.addEventListener("change", applyFiltersAndRender);
+    els.soloOficialCheck.addEventListener("change", applyFiltersAndRender);
+    els.excluirBasuraCheck.addEventListener("change", applyFiltersAndRender);
+    els.keywordInput.addEventListener("input", applyFiltersAndRender);
+
+    els.selectAllBtn.addEventListener("click", () => {
+      filteredItems.forEach((i) => selectedUids.add(i.uid));
+      renderList();
+    });
+    els.selectNoneBtn.addEventListener("click", () => {
+      selectedUids.clear();
+      renderList();
+    });
+    els.reloadBtn.addEventListener("click", () => scanActiveTab(false));
+    els.copySelectedBtn.addEventListener("click", handleCopySelected);
+    els.sendTelegramBtn.addEventListener("click", handleSendTelegram);
+
+    await scanActiveTab(true);
+  });
+}
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { evaluarReglasBot, buildTextForX, detectPresetFromUrl };
+}

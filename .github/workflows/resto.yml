@@ -17,6 +17,10 @@ concurrency:
   group: bot-ofertas-resto
   cancel-in-progress: false
 
+env:
+  OFERTAS_LOG_FILE: recientes_deportes.jsonl
+  OFERTAS_RUBRO: deportes
+
 jobs:
   resto:
     runs-on: ubuntu-latest
@@ -33,6 +37,10 @@ jobs:
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
+
+      - name: Limpiar log reciente si reset=true
+        if: github.event.inputs.reset == 'true'
+        run: rm -f recientes_deportes.jsonl
 
       - name: Ejecutar scanner Resto VTEX (Deportes / Perfumería / Juguetería)
         timeout-minutes: 20
@@ -93,7 +101,8 @@ jobs:
           for f in vistos_resto.json historial_resto.json turnos_resto.json decisiones.csv \
                    stockcenter_v2.db \
                    vistos_magento_deportes.json historial_magento_deportes.json \
-                   vistos_apis_deportes.json historial_apis_deportes.json; do
+                   vistos_apis_deportes.json historial_apis_deportes.json \
+                   recientes_deportes.jsonl; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 3. Deportes, Calzado y Moda"

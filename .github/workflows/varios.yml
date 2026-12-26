@@ -9,6 +9,10 @@ on:
         description: 'Borrar vistos e historial de Varios y Coleccionables antes de correr'
         type: boolean
         default: false
+      solo_resumen:
+        description: 'Solo enviar Resumen Top 10 + Top 3 por rubro (sin escanear tiendas)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,6 +20,10 @@ permissions:
 concurrency:
   group: bot-ofertas-varios
   cancel-in-progress: false
+
+env:
+  OFERTAS_LOG_FILE: recientes_varios.jsonl
+  OFERTAS_RUBRO: varios
 
 jobs:
   varios:
@@ -34,7 +42,12 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
+      - name: Limpiar log reciente si reset=true
+        if: github.event.inputs.reset == 'true' && github.event.inputs.solo_resumen != 'true'
+        run: rm -f recientes_varios.jsonl
+
       - name: Ejecutar scanner Varios VTEX
+        if: github.event.inputs.solo_resumen != 'true'
         timeout-minutes: 15
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -47,6 +60,7 @@ jobs:
           fi
 
       - name: Ejecutar Tiendanube Coleccionables (Club del Cómic / Sector 2814 / Crossover / Somos Los Juguetes)
+        if: github.event.inputs.solo_resumen != 'true'
         continue-on-error: true
         timeout-minutes: 8
         env:
@@ -59,13 +73,21 @@ jobs:
             python -u tiendanube.py
           fi
 
-      - name: Guardar historial Varios y Coleccionables
+      - name: Enviar Resumen Top 3 por rubro + Top 10 Global
         if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -u resumen_top.py --horas 4
+
+      - name: Guardar historial Varios y Coleccionables
+        if: always() && github.event.inputs.solo_resumen != 'true'
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
           for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl decisiones.csv \
-                   vistos_tn.json historial_tn.json; do
+                   vistos_tn.json historial_tn.json recientes_varios.jsonl; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 4. Varios y Coleccionables"

@@ -17,6 +17,10 @@ concurrency:
   group: bot-ofertas-electro
   cancel-in-progress: false
 
+env:
+  OFERTAS_LOG_FILE: recientes_electro.jsonl
+  OFERTAS_RUBRO: electro
+
 jobs:
   electro:
     runs-on: ubuntu-latest
@@ -33,6 +37,10 @@ jobs:
 
       - name: Instalar dependencias
         run: pip install -r requirements.txt
+
+      - name: Limpiar log reciente si reset=true
+        if: github.event.inputs.reset == 'true'
+        run: rm -f recientes_electro.jsonl
 
       - name: Ejecutar ingestor manual ML (Telegram)
         continue-on-error: true
@@ -104,7 +112,7 @@ jobs:
           for f in vistos_electro.json historial_electro.json turnos_electro.json decisiones.csv ml_manual_offset.txt \
                    vistos_magento_electro.json historial_magento_electro.json \
                    vistos_apis_electro.json historial_apis_electro.json \
-                   novtex_electro.db; do
+                   novtex_electro.db recientes_electro.jsonl; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 1. Electro y Tecnologia"

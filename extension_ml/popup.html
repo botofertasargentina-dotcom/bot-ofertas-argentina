@@ -31,38 +31,51 @@
   </section>
 
   <section class="quick-links">
-    <button class="chip" data-quick="banpresto">Banpresto &lt;$40k</button>
-    <button class="chip" data-quick="funko">Funko &lt;$20k</button>
-    <button class="chip" data-quick="mcfarlane">McFarlane &lt;$30k</button>
-    <button class="chip" data-quick="minico">MiniCo &lt;$28k</button>
-    <button class="chip" data-quick="aire">Aires Inv &lt;$700k</button>
+    <button class="chip" data-quick="banpresto">Banpresto</button>
+    <button class="chip" data-quick="funko">Funko</button>
+    <button class="chip" data-quick="mcfarlane">McFarlane</button>
+    <button class="chip" data-quick="minico">MiniCo</button>
+    <button class="chip" data-quick="aire">Aires Inv</button>
+    <button class="chip" data-quick="lavaseca">Lavaseca</button>
+    <button class="chip" data-quick="heladera">Heladeras</button>
+    <button class="chip" data-quick="monitor">Monitores</button>
+    <button class="chip" data-quick="notebook">Notebooks</button>
+    <button class="chip" data-quick="nike">Zapas Nike</button>
   </section>
 
   <section class="filters">
     <div class="filter-row">
       <select id="presetSelect" title="Preset de categoría">
-        <option value="libre">Libre (todo)</option>
+        <option value="auto">⚡ Reglas del bot (Auto)</option>
+        <option value="libre">Libre (ver todo)</option>
         <option value="banpresto">Banpresto &lt; $40k</option>
         <option value="funko">Funko Pop &lt; $20k</option>
-        <option value="mcfarlane">McFarlane &lt; $30k</option>
-        <option value="blokees">Blokees &lt; $18k</option>
+        <option value="mcfarlane">McFarlane &lt; $30k / $12k</option>
+        <option value="blokees">Blokees &lt; $6.5k / $18k / $45k</option>
         <option value="minico">MiniCo &lt; $28k</option>
-        <option value="aire">Aire Inverter &lt; $700k</option>
+        <option value="aire">Aire Inverter (fg)</option>
+        <option value="lavarropas">Lavarropas / Lavaseca</option>
+        <option value="monitor">Monitores (todos)</option>
+        <option value="deportes">Zapatillas / Botines</option>
       </select>
       <input type="number" id="precioMaxInput" placeholder="Precio máx ($)" min="0" step="500" />
     </div>
     <div class="filter-row checks">
       <label class="check-label">
+        <input type="checkbox" id="soloBotCheck" checked />
+        Solo reglas del bot 🎯
+      </label>
+      <label class="check-label">
         <input type="checkbox" id="soloOficialCheck" />
-        Solo Tienda Oficial ✔
+        Solo Oficial ✔
       </label>
       <label class="check-label">
         <input type="checkbox" id="excluirBasuraCheck" checked />
-        Sin bootlegs/usados
+        Sin basura
       </label>
     </div>
     <div class="filter-row">
-      <input type="text" id="keywordInput" placeholder="Palabra clave opcional (ej: goku, inverter)" />
+      <input type="text" id="keywordInput" placeholder="Palabra clave opcional (ej: goku, inverter, 240hz)" />
     </div>
   </section>
 

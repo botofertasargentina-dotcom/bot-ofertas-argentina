@@ -271,19 +271,25 @@ def evaluar_item_ml(item, cfg):
 
 
 def construir_texto_x(item, etiqueta):
-    """Genera bloque limpio para X: sin hashtags, sin muletillas y sin gancho de 6 cuotas."""
-    vendedor_txt = f" ({item['vendedor']})" if item.get("vendedor") else ""
+    """Genera bloque limpio igual a tiendas.py: sin hashtags, sin muletillas y sin 6 cuotas."""
     lineas = [
-        f"🔥 En Mercado Libre{vendedor_txt}",
+        "🔥 Oferta en Mercado Libre",
         item["titulo"],
     ]
     if item["precio_lista"] > item["precio"] and item["descuento"] >= 5:
-        lineas.append(f"💰 {pesos(item['precio'])} (antes {pesos(item['precio_lista'])}, -{item['descuento']}%)")
+        lineas.append(f"💰 {pesos(item['precio'])} (lista {pesos(item['precio_lista'])}, -{item['descuento']}%)")
     else:
         lineas.append(f"💰 {pesos(item['precio'])}")
-    if item.get("link"):
-        lineas.append(item["link"])
-    return "\n".join(lineas)
+
+    cuerpo = "\n".join(lineas)
+    link = item.get("link") or ""
+    sufijo = f"\n\n👉 {link}" if link else ""
+    largo_x = len(cuerpo) + (len("\n\n👉 ") + 23 if link else 0)
+    if largo_x > 275 and link:
+        margen = 275 - (len("\n\n👉 ") + 23) - 3
+        if margen > 30:
+            cuerpo = cuerpo[:margen].rstrip() + "..."
+    return cuerpo + sufijo
 
 
 def enviar_telegram_ml(token, chat_id, item, cfg):
@@ -306,7 +312,7 @@ def enviar_telegram_ml(token, chat_id, item, cfg):
         f"{vendedor_line}\n"
         f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en Mercado Libre</a>"
     )
-    listo_x = f"<code>{html.escape(construir_texto_x(item, etiqueta))}</code>"
+    listo_x = f"<pre>{html.escape(construir_texto_x(item, etiqueta))}</pre>"
 
     foto = item.get("imagen")
     ok = False

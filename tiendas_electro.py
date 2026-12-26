@@ -749,7 +749,7 @@ def clasificar_consolas(p):
 
 def clasificar_monitores(p):
     nombre = normalizar(p.get("productName", ""))
-    if "monitor" not in nombre:
+    if not re.search(r"\bmonitor\b", nombre):
         return None, "no_coincide"
     if core._es_monitor_accesorio(nombre):
         return None, "accesorio_monitor"
