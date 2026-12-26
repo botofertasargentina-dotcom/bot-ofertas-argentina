@@ -519,9 +519,245 @@ async function fetchMlLinkBuilderContext() {
   return { csrf, detectedTag, loggedIn: true };
 }
 
+function waitTabComplete(tabId, timeoutMs = 15000) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      try { chrome.tabs.onUpdated.removeListener(listener); } catch (_) {}
+      clearTimeout(timer);
+      resolve(ok);
+    };
+    const listener = (updatedId, changeInfo) => {
+      if (updatedId === tabId && changeInfo && changeInfo.status === "complete") {
+        done(true);
+      }
+    };
+    const timer = setTimeout(() => done(false), timeoutMs);
+    try {
+      chrome.tabs.onUpdated.addListener(listener);
+      chrome.tabs.get(tabId, (t) => {
+        if (t && t.status === "complete") done(true);
+      });
+    } catch (_) {
+      done(false);
+    }
+  });
+}
+
+async function inPageCreateAffiliateLinks(urls, tag) {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const limpias = (urls || []).map((u) => String(u || "").trim()).filter(Boolean);
+  if (limpias.length === 0) return { map: {}, okCount: 0, method: "none", reason: "empty" };
+
+  const curLow = (location.href || "").toLowerCase();
+  if (curLow.includes("/login") || curLow.includes("account-verification")) {
+    return { map: {}, okCount: 0, method: "none", reason: "not_logged_in" };
+  }
+
+  // Extraer CSRF y tag desde la página real del Link Builder
+  let csrf = "";
+  const metaCsrf = document.querySelector('meta[name="csrf-token"]');
+  if (metaCsrf && metaCsrf.content) csrf = metaCsrf.content.trim();
+  const rawHtml = document.documentElement ? document.documentElement.innerHTML : "";
+  if (!csrf && rawHtml) {
+    const pats = [
+      /"csrfToken"\s*:\s*"([^"]+)"/,
+      /"csrf_token"\s*:\s*"([^"]+)"/,
+      /"x-csrf-token"\s*:\s*"([^"]+)"/i,
+    ];
+    for (const re of pats) {
+      const m = rawHtml.match(re);
+      if (m && m[1]) {
+        csrf = m[1].trim();
+        break;
+      }
+    }
+  }
+  if (!csrf && window.__PRELOADED_STATE__ && typeof window.__PRELOADED_STATE__ === "object") {
+    try {
+      const st = JSON.stringify(window.__PRELOADED_STATE__);
+      const m = st.match(/"csrf(?:Token|_token)"\s*:\s*"([^"]+)"/);
+      if (m && m[1]) csrf = m[1].trim();
+    } catch (_) {}
+  }
+
+  const badTags = new Set(["div", "span", "script", "input", "button", "null", "true", "false", "string", "object", "undefined", "default", "header", "footer", "main", "body", "html"]);
+  let useTag = String(tag || "").trim();
+  if (!useTag && rawHtml) {
+    const tagPats = [
+      /"selectedTag"\s*:\s*"([a-zA-Z0-9_-]{3,40})"/,
+      /"matt_word"\s*:\s*"([a-zA-Z0-9_-]{3,40})"/,
+      /"tag"\s*:\s*"([a-zA-Z0-9_-]{3,40})"/,
+    ];
+    for (const re of tagPats) {
+      const m = rawHtml.match(re);
+      if (m && m[1] && !badTags.has(m[1].toLowerCase())) {
+        useTag = m[1].trim();
+        break;
+      }
+    }
+  }
+
+  const isShortAffiliate = (u) => /^https?:\/\/(?:www\.)?(?:mercadolibre\.com(?:\.ar)?\/sec\/[A-Za-z0-9]+|meli\.la\/[A-Za-z0-9]+)/i.test(String(u || "").trim());
+
+  // Path A: API interna same-origin
+  let apiError = "";
+  if (useTag) {
+    try {
+      const headers = {
+        "content-type": "application/json",
+        "accept": "application/json, text/plain, */*",
+      };
+      if (csrf) headers["x-csrf-token"] = csrf;
+      const resp = await fetch("https://www.mercadolibre.com.ar/affiliate-program/api/v2/affiliates/createLink", {
+        method: "POST",
+        credentials: "include",
+        headers,
+        body: JSON.stringify({ urls: limpias, tag: useTag }),
+      });
+      if (resp.ok) {
+        const data = await resp.json().catch(() => null);
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.urls) ? data.urls : []);
+        const map = {};
+        let okCount = 0;
+        list.forEach((entry, idx) => {
+          if (!entry || typeof entry !== "object") return;
+          const orig = String(entry.origin_url || entry.original_url || limpias[idx] || "").trim();
+          const candShort = String(entry.short_url || entry.shortUrl || entry.url || "").trim();
+          if (orig && isShortAffiliate(candShort)) {
+            map[orig] = candShort;
+            okCount++;
+          }
+        });
+        if (okCount > 0) {
+          return { map, okCount, method: "api", reason: "ok", tagUsed: useTag };
+        }
+        apiError = "api_empty";
+      } else {
+        apiError = `api_http_${resp.status}`;
+      }
+    } catch (_) {
+      apiError = "api_network";
+    }
+  } else {
+    apiError = "no_tag";
+  }
+
+  // Path B: Fallback DOM en la página real del Link Builder
+  const shortRe = /https?:\/\/(?:www\.)?(?:mercadolibre\.com(?:\.ar)?\/sec\/[A-Za-z0-9]+|meli\.la\/[A-Za-z0-9]+)/gi;
+  const collectShortLinks = () => {
+    const found = [];
+    const txt = (document.body && document.body.innerText) ? document.body.innerText : "";
+    for (const m of txt.matchAll(shortRe)) found.push(m[0]);
+    document.querySelectorAll("input, textarea").forEach((el) => {
+      const val = String(el.value || "");
+      for (const m of val.matchAll(shortRe)) found.push(m[0]);
+    });
+    return Array.from(new Set(found));
+  };
+  const beforeSet = new Set(collectShortLinks());
+
+  let inputEl = null;
+  for (let i = 0; i < 16; i++) {
+    inputEl = document.querySelector("textarea, input[type='url'], input[type='text']");
+    if (inputEl && !inputEl.disabled) break;
+    await sleep(250);
+  }
+  if (!inputEl) {
+    return { map: {}, okCount: 0, method: "dom", reason: apiError || "dom_no_input" };
+  }
+
+  const proto = inputEl.tagName === "TEXTAREA"
+    ? window.HTMLTextAreaElement.prototype
+    : window.HTMLInputElement.prototype;
+  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+  if (setter) setter.call(inputEl, limpias.join("\n"));
+  else inputEl.value = limpias.join("\n");
+  inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+  inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+  await sleep(250);
+
+  const buttons = Array.from(document.querySelectorAll("button"));
+  const genBtn = buttons.find((b) => !b.disabled && /generar|crear|acortar/i.test((b.innerText || b.textContent || "").trim()));
+  if (!genBtn) {
+    return { map: {}, okCount: 0, method: "dom", reason: apiError || "dom_no_button" };
+  }
+  genBtn.click();
+
+  const map = {};
+  let okCount = 0;
+  for (let i = 0; i < 20; i++) {
+    await sleep(300);
+    const fresh = collectShortLinks().filter((u) => !beforeSet.has(u));
+    if (fresh.length > 0) {
+      limpias.forEach((orig, idx) => {
+        if (fresh[idx]) {
+          map[orig] = fresh[idx];
+          okCount++;
+        }
+      });
+      if (okCount > 0) {
+        return { map, okCount, method: "dom", reason: "ok", tagUsed: useTag };
+      }
+    }
+  }
+  return { map: {}, okCount: 0, method: "dom", reason: apiError || "dom_timeout" };
+}
+
 async function generarLinksAfiliadoML(urls, tag) {
   const limpias = (urls || []).map((u) => String(u || "").trim()).filter(Boolean);
   if (limpias.length === 0) return { map: {}, okCount: 0, reason: "empty" };
+
+  // Runtime real de extensión: ejecutar same-origin dentro de una pestaña oculta del Link Builder
+  if (
+    typeof chrome !== "undefined" &&
+    chrome.tabs &&
+    typeof chrome.tabs.create === "function" &&
+    typeof chrome.tabs.query === "function" &&
+    chrome.scripting &&
+    typeof chrome.scripting.executeScript === "function"
+  ) {
+    let tabId = null;
+    let createdTabId = null;
+    try {
+      const existing = await chrome.tabs.query({
+        url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder*",
+      });
+      if (existing && existing[0] && existing[0].id) {
+        tabId = existing[0].id;
+      } else {
+        const created = await chrome.tabs.create({
+          url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder",
+          active: false,
+        });
+        createdTabId = created && created.id ? created.id : null;
+        tabId = createdTabId;
+        if (tabId) {
+          await waitTabComplete(tabId, 15000);
+          await new Promise((r) => setTimeout(r, 800));
+        }
+      }
+      if (!tabId) return { map: {}, okCount: 0, reason: "no_tab" };
+      const execRes = await chrome.scripting.executeScript({
+        target: { tabId },
+        func: inPageCreateAffiliateLinks,
+        args: [limpias, String(tag || "").trim()],
+      });
+      const payload = execRes && execRes[0] ? execRes[0].result : null;
+      if (!payload) return { map: {}, okCount: 0, reason: "empty_script_result" };
+      return payload;
+    } catch (e) {
+      return { map: {}, okCount: 0, reason: `tab_err_${(e && e.message ? e.message.slice(0, 24) : "unknown")}` };
+    } finally {
+      if (createdTabId) {
+        try { await chrome.tabs.remove(createdTabId); } catch (_) {}
+      }
+    }
+  }
+
+  // Fallback para entornos sin chrome.tabs (ej. tests en Node VM)
   let ctx;
   try {
     ctx = await fetchMlLinkBuilderContext();
@@ -576,7 +812,7 @@ async function prepararLinksAfiliado(items) {
     if (pendientes.length > 0) {
       const urls = pendientes.map((it) => it.link);
       const res = await generarLinksAfiliadoML(urls, affConfig.mattWord);
-      summary.reason = res.reason;
+      summary.reason = res.reason || "unknown";
       if (res.okCount > 0) {
         pendientes.forEach((it) => {
           const gen = res.map[it.link];
@@ -720,15 +956,18 @@ async function extraerDePaginaML(maxPaginas = 1) {
 
   const detectOfficial = (el) => {
     const sellerEl = el.querySelector(
-      ".poly-component__seller, .ui-search-official-store-label, .poly-component__brand, .ui-pdp-seller__header__title, .ui-pdp-media__title"
+      ".poly-component__seller, .ui-search-official-store-label, .ui-pdp-seller__header__title, .ui-pdp-media__title"
     );
+    const brandEl = el.querySelector(".poly-component__brand");
     const sellerTxt = sellerEl ? (sellerEl.innerText || sellerEl.textContent || "").replace(/\s+/g, " ").trim() : "";
-    const vendedor = sellerTxt.replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
+    const brandTxt = brandEl ? (brandEl.innerText || brandEl.textContent || "").replace(/\s+/g, " ").trim() : "";
+    const vendedor = (sellerTxt || brandTxt).replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
     const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
-    const fullHtml = el.innerHTML.toLowerCase();
+    const fullHtml = (el.innerHTML || "").toLowerCase();
 
     let isOfficial = [
       "poly-component__verified",
+      "poly-verified",
       "verified-badge",
       "official-store",
       "official_store",
@@ -736,14 +975,33 @@ async function extraerDePaginaML(maxPaginas = 1) {
       "ui-search-official-store-label",
       "poly_verified",
       "icon-verified",
+      "verified_icon",
     ].some((tok) => sellerHtml.includes(tok) || fullHtml.includes(tok));
 
     if (!isOfficial && sellerEl) {
-      if (sellerEl.querySelector("svg, img[alt*='oficial' i], img[alt*='verific' i]")) {
+      if (sellerEl.querySelector("svg, use, img")) {
+        isOfficial = true;
+      }
+    }
+    if (!isOfficial && el.querySelector) {
+      if (el.querySelector("[aria-label*='oficial' i], [aria-label*='verific' i], [class*='verified' i]")) {
         isOfficial = true;
       }
     }
     return { es_tienda_oficial: isOfficial, vendedor };
+  };
+
+  const buildNextDesdeUrl = (curUrl, nextOffset) => {
+    const clean = String(curUrl || "").split("#")[0];
+    if (!clean) return "";
+    if (/_Desde_\d+/i.test(clean)) {
+      return clean.replace(/_Desde_\d+/i, `_Desde_${nextOffset}`);
+    }
+    const m = clean.match(/_(OrderId|PriceRange|NoIndex|SHIPPING)/i);
+    if (m && typeof m.index === "number") {
+      return `${clean.slice(0, m.index)}_Desde_${nextOffset}${clean.slice(m.index)}`;
+    }
+    return "";
   };
 
   const items = [];
@@ -814,7 +1072,7 @@ async function extraerDePaginaML(maxPaginas = 1) {
       items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
       added++;
     }
-    const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a.andes-pagination__link[title*='Siguiente' i]");
+    const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a.andes-pagination__link[title*='Siguiente' i], a.andes-pagination__link[rel='next'], a[rel='next']");
     const nextUrl = nextEl ? (nextEl.getAttribute("href") || "").split("#")[0].trim() : "";
     return { cardsCount: cards.length, added, nextUrl };
   };
@@ -824,10 +1082,11 @@ async function extraerDePaginaML(maxPaginas = 1) {
   let stoppedReason = "";
   let res = parseListingDoc(document);
 
-  // Páginas 2..limitPages (solo bajo demanda y con pausa cortés)
+  // Páginas 2..limitPages (con fallback _Desde_ y pausa cortés)
   if (limitPages > 1 && res.cardsCount > 0) {
-    let nextUrl = res.nextUrl;
-    const visitedUrls = new Set([location.href.split("#")[0]]);
+    let curPageUrl = location.href.split("#")[0];
+    let nextUrl = res.nextUrl || (res.cardsCount >= 30 ? buildNextDesdeUrl(curPageUrl, 49) : "");
+    const visitedUrls = new Set([curPageUrl]);
     for (let p = 2; p <= limitPages; p++) {
       if (!nextUrl) break;
       let absNext = "";
@@ -839,7 +1098,7 @@ async function extraerDePaginaML(maxPaginas = 1) {
       if (visitedUrls.has(absNext)) break;
       visitedUrls.add(absNext);
 
-      await sleep(1800 + Math.floor(Math.random() * 700));
+      await sleep(1100 + Math.floor(Math.random() * 500));
       let resp;
       try {
         resp = await fetch(absNext, { credentials: "include" });
@@ -857,18 +1116,19 @@ async function extraerDePaginaML(maxPaginas = 1) {
         break;
       }
       const htmlText = await resp.text();
-      if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText)) {
-        stoppedReason = `ML pidió verificación en pág ${p}`;
-        break;
-      }
       const parsedDoc = new DOMParser().parseFromString(htmlText, "text/html");
       const rNext = parseListingDoc(parsedDoc);
       if (rNext.cardsCount === 0) {
-        stoppedReason = `sin más resultados en pág ${p}`;
+        if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText)) {
+          stoppedReason = `ML pidió verificación en pág ${p}`;
+        } else {
+          stoppedReason = `sin más resultados en pág ${p}`;
+        }
         break;
       }
       pagesRead = p;
-      nextUrl = rNext.nextUrl;
+      curPageUrl = absNext;
+      nextUrl = rNext.nextUrl || (rNext.cardsCount >= 30 ? buildNextDesdeUrl(curPageUrl, 1 + p * 48) : "");
     }
   }
 
@@ -1225,9 +1485,9 @@ async function handleSendTelegram() {
   } else if (failMsg) {
     setStatus(`Enviadas ${okCount}/${chosen.length}. Último error: ${failMsg}`, "err");
   } else if (affSummary.secCount > 0) {
-    setStatus(`✅ Enviadas ${okCount} oferta(s) a Telegram con link de afiliado (/sec/...).`, "ok");
+    setStatus(`✅ Enviadas ${okCount} oferta(s) a Telegram con link oficial (/sec/...).`, "ok");
   } else if (affSummary.paramCount > 0) {
-    setStatus(`✅ Enviadas ${okCount} oferta(s) a Telegram con matt_word/matt_tool.`, "ok");
+    setStatus(`⚠️ Auto /sec/ falló (${affSummary.reason}) — enviadas ${okCount} con matt_word.`, "info");
   } else {
     setStatus(`✅ Enviadas ${okCount} oferta(s) a Telegram con Listo para X.`, "ok");
   }
@@ -1245,8 +1505,8 @@ async function handleCopySelected() {
   try {
     await navigator.clipboard.writeText(text);
     const suf = affSummary.secCount > 0
-      ? " (con link /sec/...)"
-      : (affSummary.paramCount > 0 ? " (con matt_word/matt_tool)" : "");
+      ? " (con link oficial /sec/...)"
+      : (affSummary.paramCount > 0 ? ` (matt_word; auto /sec/: ${affSummary.reason})` : "");
     setStatus(`✅ Copiadas ${chosen.length} oferta(s)${suf} en formato Listo para X.`, "ok");
   } catch (_) {
     setStatus("No se pudo copiar al portapapeles.", "err");
@@ -1408,7 +1668,15 @@ if (typeof document !== "undefined") {
     els.copySelectedBtn.addEventListener("click", handleCopySelected);
     els.sendTelegramBtn.addEventListener("click", handleSendTelegram);
 
-    await scanActiveTab(true, 1);
+    let autoPages = 1;
+    try {
+      const [initTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const initUrl = (initTab && initTab.url) ? initTab.url.toLowerCase() : "";
+      if (initUrl.includes("mercadolibre.com.ar") && !initUrl.includes("/p/mla")) {
+        autoPages = 4;
+      }
+    } catch (_) {}
+    await scanActiveTab(true, autoPages);
   });
 }
 

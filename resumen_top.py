@@ -205,12 +205,14 @@ def _subcategoria_top(titulo, rubro):
             ("celular", r"\b(?:celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|edge\s*\d+|camon\s*\d+|oppo\s*[a-z]?\d+)\b"),
             ("monitor", r"\bmonitor\b"),
             ("tablet", r"\b(?:tablet|ipad)\b"),
-            ("consola", r"\b(?:ps5|playstation\s*5|xbox\s+series|nintendo\s+switch)\b"),
+            ("consola", r"(?<!\bjuego\s)\b(?:ps5|playstation\s*5|xbox\s+series|nintendo\s+switch)\b"),
             ("bici", r"\b(?:bicicleta|mountain\s*bike|mtb)\b"),
             ("audio", r"\b(?:auricular|buds|parlante|soundbar|barra\s+de\s+sonido|jbl)\b"),
             ("pequeno", r"\b(?:air\s*fryer|freidora|microondas|cafetera|pava|licuadora|aspiradora)\b"),
         )
         for cat, pat in reglas:
+            if cat == "consola" and re.search(r"\b(?:juego|game|joystick|control|dualsense|auricular|funda|soporte)\b", t):
+                continue
             if re.search(pat, t):
                 return cat
         return "otro"
@@ -335,9 +337,9 @@ def _bonus_margen_target(titulo, precio, rubro):
                 techo = 650_000
             else:
                 techo = 300_000
-        elif re.search(r"\b(ps5|playstation\s*5|xbox\s+series\s*x)\b", t):
+        elif not re.search(r"\b(?:juego|game|joystick|control|dualsense|auricular|funda|soporte)\b", t) and re.search(r"\b(ps5|playstation\s*5|xbox\s+series\s*x)\b", t):
             techo = 1_500_000
-        elif "xbox series s" in t:
+        elif not re.search(r"\b(?:juego|game|joystick|control|dualsense|auricular|funda|soporte)\b", t) and "xbox series s" in t:
             techo = 850_000
 
     elif r == "hardware":
