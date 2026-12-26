@@ -35,7 +35,7 @@ DESCUENTO_MIN_SIN_COMP_ELECTRO = 55   # Sin comparable en retail electro: exige 
 DESCUENTO_MIN_LISTA_INFLADA = 75      # Marcas/tiendas con lista inflada (Liliana, Las Margaritas, etc.): >=75% OFF sin comp
 DESCUENTO_MAXIMO = 93                 # Hasta 93% para errores reales de carga
 DESCUENTO_MIN_ACCESORIOS_ROPA = 65    # Gorras, medias, remeras, blusas, accesorios: mínimo 65% OFF
-DESCUENTO_MIN_CALZADO_BOTINES = 60    # Botines: mínimo 60% OFF
+DESCUENTO_MIN_CALZADO_BOTINES = 66    # Botines: >65% OFF
 DESCUENTO_MIN_CALZADO_SECUNDARIO = 75 # Botas, borcegos, zuecos y marcas raras: mínimo 75% OFF
 DESCUENTO_MIN_SKATE_PATIN = 72        # Skates, longboards, rollers y patines: mínimo 72% OFF
 DESCUENTO_MIN_SMARTWATCH = 60         # Smartwatches y relojes inteligentes: mínimo 60% OFF
@@ -43,7 +43,7 @@ DESCUENTO_MIN_MAQUILLAJE_SET = 65     # Sets de maquillaje, brochas y cosmética
 DESCUENTO_MIN_JUGUETES_NO_TOP = 65    # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
 DESCUENTO_MIN_BLANQUERIA = 65         # Sábanas, acolchados, cubrecamas, manteles: mínimo 65% OFF
 DESCUENTO_MIN_NESPRESSO = 65          # Cafeteras Nespresso: mínimo 65% OFF
-DESCUENTO_MIN_TRIMMERS = 75           # Máquinas de corte / trimmers peluquería: mínimo 75% OFF sin comp
+DESCUENTO_MIN_TRIMMERS = 80           # Máquinas de corte / trimmers / cortadoras de pelo: mínimo 80% OFF
 DESCUENTO_MIN_CONSTRUCCION_EASY = 65  # Cerámicas, ladrillos, placas, ferretería en Easy: mínimo 65% OFF
 DESCUENTO_MIN_TIENDA_LUJO = 75        # La Martina / indumentaria cara / Volf: solo bugs o liquidación >=75% OFF
 DESCUENTO_MIN_SUPERMERCADO = 75       # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
@@ -243,6 +243,13 @@ def formatear_para_x(mensaje_html: str) -> str:
         if not ls:
             continue
 
+        # 0. Encabezados explícitos de VTEX / HardGamers (antes del filtro genérico de emojis)
+        if ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ")):
+            m_t = re.search(r"\ben\s+(.+?)(?:\s*\([^)]*\))?$", ls)
+            if m_t:
+                lineas_limpias.append(f"🔥 Oferta en {m_t.group(1).strip()}")
+            continue
+
         # Ignorar líneas internas de Telegram que no van en X
         if ls.startswith((
             "🔎 Chequear afuera:",
@@ -278,16 +285,10 @@ def formatear_para_x(mensaje_html: str) -> str:
         # 2. Encabezado de tiendas_resto.py: "👟 [ZAPA TOP -60%] Under Armour" -> "🔥 Oferta en Under Armour"
         elif re.match(r"^(?:👟|👕|🧥|🩳|🎒|⚽|🏃)\s+\[[^\]]+\]\s+", ls):
             ls = re.sub(r"^(?:👟|👕|🧥|🩳|🎒|⚽|🏃)\s+\[[^\]]+\]\s+", "🔥 Oferta en ", ls).strip()
-        # 3. Encabezados de VTEX / HardGamers -> "🔥 Oferta en <Tienda>"
+        # 3. Encabezados de HardGamers target -> "🔥 Oferta en <Tienda>"
         elif ls.startswith("🎯 Precio objetivo en "):
             ls = re.sub(r"^🎯 Precio objetivo en\s+", "🔥 Oferta en ", ls)
             ls = re.sub(r"\s*\([^)]*\)\s*$", "", ls).strip()
-        elif ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ")):
-            m_t = re.search(r"\ben\s+(.+?)(?:\s*\([^)]*\))?$", ls)
-            if m_t:
-                ls = f"🔥 Oferta en {m_t.group(1).strip()}"
-            else:
-                continue
 
         # Guardar lista tienda para juntarla con 💰 Precio
         if ls.startswith("💸 Lista tienda:"):
@@ -296,9 +297,9 @@ def formatear_para_x(mensaje_html: str) -> str:
                 lista_precio = m_lp.group(0)
             continue
 
-        # Guardar talle (soporta "📏 Talles en stock: ..." y "Talles: ...")
-        if ls.startswith("📏") or re.match(r"^Talles?:\s*", ls, re.I):
-            talle = re.sub(r"^(?:📏\s*)?Talles?(?:\s+en\s+stock)?:\s*", "", ls, flags=re.I)
+        # Guardar talle o presentación (soporta "📏 Talles en stock: ...", "📏 Presentación en oferta: ..." y "Talles: ...")
+        if ls.startswith("📏") or re.match(r"^(?:Talles?|Presentaci[oó]n(?:\s+en\s+oferta)?):\s*", ls, re.I):
+            talle = re.sub(r"^(?:📏\s*)?(?:Talles?(?:\s+en\s+stock)?|Presentaci[oó]n(?:\s+en\s+oferta)?):\s*", "", ls, flags=re.I)
             talle = re.sub(r"\s*\(único talle\)", "", talle, flags=re.I).strip()
             continue
 
@@ -314,9 +315,12 @@ def formatear_para_x(mensaje_html: str) -> str:
 
         lineas_limpias.append(ls)
 
-    # Pegar talle al título si existía
+    # Pegar talle o presentación (ml/cc/gr/oz) al título si existía
     if talle and len(lineas_limpias) >= 2:
-        suf = f" (talle {talle})" if "," not in talle else f" (talles {talle})"
+        if re.search(r"\b\d+\s*(?:ml|cc|gr|g|oz)\b", talle, re.I):
+            suf = f" ({talle})"
+        else:
+            suf = f" (talle {talle})" if "," not in talle else f" (talles {talle})"
         lineas_limpias[1] = lineas_limpias[1] + suf
 
     # Agregar "(lista $X, -Y%)" o sumar ", -Y%" si ya venía "(lista $X)" sin porcentaje
@@ -520,8 +524,8 @@ HG_BUSQUEDAS = [
     ("monitor 2k", 299_999, "Monitor QHD/2K < $300k"),
     ("monitor 180hz", 200_000, "Monitor 180Hz-200Hz <= $200k"),
     ("monitor 240hz", 300_000, "Monitor 240Hz <= $300k"),
-    ("monitor 300hz", 399_999, "Monitor >=300Hz < $400k"),
-    ("monitor 360hz", 399_999, "Monitor >=360Hz < $400k"),
+    ("monitor 320hz", 399_999, "Monitor >310Hz < $400k"),
+    ("monitor 360hz", 399_999, "Monitor >310Hz < $400k"),
     ("fuente 80 plus white", 55_000, "Fuente 80 Plus White <= $55k"),
     ("fuente 80 plus bronze", 60_000, "Fuente 80 Plus Bronze <= $60k"),
     ("fuente 500w 80", 55_000, "Fuente 500W+ 80 Plus <= $55k"),
@@ -587,6 +591,9 @@ PALABRAS_BLANQUERIA = (
 
 PALABRAS_TRIMMERS = (
     "trimmer", "patillera", "maquina de corte", "máquina de corte", "clipper",
+    "cortadora de pelo", "cortapelo", "corta pelo", "cortadora de barba",
+    "cortabarba", "corta barba", "maquina de cortar pelo", "máquina de cortar pelo",
+    "cortadora profesional", "barbero", "shaver", "wmark", "kemei", "vgr",
 )
 
 PALABRAS_ESMALTES_UNAS = (
@@ -1458,10 +1465,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores >=300Hz / 360Hz < $400k y QHD/2K < $300k (sin soportes/brazos)
+    # 17. Monitores >310Hz < $400k y QHD/2K < $300k (sin soportes/brazos)
     if "monitor" in t and not any(w in tc for w in ("soporte", "brazo", "base", "cable", "adaptador", "funda", "protector")):
-        if any(w in t for w in ("300hz", "360hz", "380hz", "480hz", "500hz", "540hz")) and precio <= 399_999:
-            return "Monitor >=300Hz < $400k"
+        m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
+        if m_hz and int(m_hz.group(1)) > 310 and precio <= 399_999:
+            return "Monitor >310Hz < $400k"
         if any(w in t for w in ("qhd", "2k", "1440p", "2560x1440")) and precio <= 299_999:
             return "Monitor QHD/2K < $300k"
 
@@ -2153,7 +2161,7 @@ def extraer_talle_item(item, titulo_base):
 
 
 def limpiar_talle_de_titulo(titulo):
-    t = re.sub(r"\s*(?:-|\|)?\s*(?:talle\s*)?([0-9]{2}(?:[.,]5)?|xs|s|m|l|xl|xxl|xxxl)$", "", titulo, flags=re.I).strip()
+    t = re.sub(r"(?:\s+[-|]?\s*|\s*[-|]\s*)(?:talle\s*)?([0-9]{2}(?:[.,]5)?|xs|s|m|l|xl|xxl|xxxl)$", "", titulo, flags=re.I).strip()
     return t or titulo
 
 
@@ -2173,6 +2181,7 @@ def extraer_candidatos_oferta(producto, base_url):
 
     mejor = None
     talles_disponibles = []
+    skus_talles = []
 
     for item in (producto.get("items") or []):
         if not isinstance(item, dict):
@@ -2206,8 +2215,10 @@ def extraer_candidatos_oferta(producto, base_url):
             continue
 
         talle = extraer_talle_item(item, titulo_base)
-        if talle and talle not in talles_disponibles:
-            talles_disponibles.append(talle)
+        if talle:
+            if talle not in talles_disponibles:
+                talles_disponibles.append(talle)
+            skus_talles.append((talle, precio))
 
         descuento = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
         cuotas_csi = extraer_cuotas_sin_interes(oferta)
@@ -2223,18 +2234,27 @@ def extraer_candidatos_oferta(producto, base_url):
             "link": link_sku, "imagen": imagen, "categoria": categoria,
             "precio": precio, "precio_lista": precio_lista, "descuento": descuento,
             "cuotas_csi": cuotas_csi, "precio_1pago": precio_1pago, "pct_1pago": pct_1pago,
-            "cupon": cupon, "stock": stock, "talles": [],
+            "cupon": cupon, "stock": stock, "talles": [], "talle_oferta": talle or "",
         }
         if mejor is None or descuento > mejor["descuento"] or (descuento == mejor["descuento"] and precio < mejor["precio"]):
             mejor = candidato
 
     if mejor and talles_disponibles:
         def clave_talle(x):
-            try:
-                return (0, float(x.replace(",", ".")))
-            except ValueError:
-                return (1, x)
-        mejor["talles"] = sorted(talles_disponibles, key=clave_talle)
+            m_num = re.match(r"^(\d+(?:[.,]\d+)?)", x.strip())
+            if m_num:
+                try:
+                    return (0, float(m_num.group(1).replace(",", ".")))
+                except ValueError:
+                    pass
+            return (1, x)
+        tol = max(50, mejor["precio"] * 0.02)
+        talles_en_oferta = []
+        for t, p_sku in skus_talles:
+            if abs(p_sku - mejor["precio"]) <= tol and t not in talles_en_oferta:
+                talles_en_oferta.append(t)
+        base_talles = talles_en_oferta if talles_en_oferta else talles_disponibles
+        mejor["talles"] = sorted(base_talles, key=clave_talle)
         mejor["titulo"] = limpiar_talle_de_titulo(mejor["titulo"])
 
     return mejor
@@ -2281,7 +2301,10 @@ def enviar_alerta_telegram(alerta):
     linea_cupon = f"🎟️ Cupón detectado: <code>{html.escape(info['cupon'])}</code>\n" if info.get("cupon") else ""
     if info.get("talles"):
         if len(info["talles"]) == 1:
-            linea_talles = f"📏 Talle en stock: <b>{html.escape(info['talles'][0])}</b> (único talle)\n"
+            if rubro == "PERFUMERIA" or re.search(r"\b\d+\s*(?:ml|cc|gr|g|oz)\b", info["talles"][0], re.I):
+                linea_talles = f"📏 Presentación en oferta: <b>{html.escape(info['talles'][0])}</b>\n"
+            else:
+                linea_talles = f"📏 Talle en stock: <b>{html.escape(info['talles'][0])}</b> (único talle)\n"
         else:
             linea_talles = f"📏 Talles en stock: <b>{html.escape(', '.join(info['talles']))}</b>\n"
     else:

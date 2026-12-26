@@ -609,9 +609,9 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
             return True, f"Accesorio/Ojota -{mejor_off}%"
         return False, ""
 
-    # 3. Botines -> >= 65%
+    # 3. Botines -> >65%
     if any(re.search(rf"\b{re.escape(p)}\b", nombre_low) for p in PALABRAS_BOTINES):
-        if mejor_off >= 65:
+        if mejor_off >= 66:
             return True, f"Botines -{mejor_off}%"
         return False, ""
 

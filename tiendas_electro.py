@@ -102,7 +102,7 @@ PRECIOS_CONSOLAS = {
 }
 
 PRECIOS_MONITORES = {
-    "mon_300hz": {"label": "MONITOR >=300Hz", "min": 150_000, "max": 399_999},
+    "mon_300hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 399_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
 }
 
@@ -765,14 +765,14 @@ def clasificar_monitores(p):
         return None, "accesorio_monitor"
 
     texto = texto_completo_producto(p)
-    m_hz = re.search(r"\b(300|360|380|400|480|500|540)\s*hz\b", texto)
-    if m_hz:
+    m_hz = re.search(r"\b(\d{3})\s*hz\b", texto)
+    if m_hz and int(m_hz.group(1)) > 310:
         return "mon_300hz", f"Monitor {m_hz.group(1)}Hz <$400k"
 
     if re.search(r"\b(qhd|wqhd|2k|2560\s*x\s*1440)\b", texto):
         return "mon_qhd", "Monitor QHD/2K <$300k"
 
-    return None, "monitor_sin_300hz_ni_2k"
+    return None, "monitor_sin_310hz_ni_2k"
 
 
 def clasificar_bicis(p):
@@ -1123,8 +1123,8 @@ def main():
         clasificar_consolas, PRECIOS_CONSOLAS, "consola_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "MONITORES GAMER (>=300Hz / QHD)", "🖥️",
-        (("monitor 300hz", 100), ("monitor 360hz", 100), ("monitor qhd", 100), ("monitor 2k", 100)),
+        activas, vistos, "MONITORES GAMER (>310Hz / QHD)", "🖥️",
+        (("monitor 320hz", 100), ("monitor 360hz", 100), ("monitor qhd", 100), ("monitor 2k", 100)),
         clasificar_monitores, PRECIOS_MONITORES, "mon_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(

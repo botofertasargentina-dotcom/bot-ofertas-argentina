@@ -459,7 +459,7 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "rtx 5060" in t and bool(re.search(r"\bti\b", t)) and "16gb" not in t, 1_000_000, "RTX 5060 Ti 8GB <= $1M"),
         (lambda: "rtx 5070" in t and bool(re.search(r"\bti\b", t)), 2_200_000, "RTX 5070 Ti <= $2.2M"),
         # Monitores
-        (lambda: "monitor" in t and bool(re.search(r"\b(300|360|380|400|480|500|540)\s*hz\b", t)), 399_999, "Monitor >=300Hz < $400k"),
+        (lambda: "monitor" in t and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 399_999, "Monitor >310Hz < $400k"),
         (lambda: "monitor" in t and bool(re.search(r"\b(qhd|wqhd|2k|2560\s*x\s*1440)\b", t)), 299_999, "Monitor QHD/2K < $300k"),
         (lambda: "monitor" in t and bool(re.search(r"\b240\s*hz\b", t)), 300_000, "Monitor 240Hz <= $300k"),
         (lambda: "monitor" in t and bool(re.search(r"\b180\s*hz\b", t)), 200_000, "Monitor 180Hz <= $200k"),
@@ -500,6 +500,8 @@ def evaluar_producto(prod, precio_anterior, rubro):
     if prod.get("tipo_fuente") == "compragamer":
         if EXCLUIR_HARDWARE_RE.search(nombre_low) or EXCLUIR_CG_EXTRA_RE.search(nombre_low):
             return False, "", 0
+        if re.search(r"\b(?:celeron|pentium)\b", nombre_low) and "notebook" not in nombre_low:
+            return False, "", 0
         off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
         baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
         outlet_tag = " [OUTLET]" if prod.get("es_outlet") else ""
@@ -526,7 +528,7 @@ def evaluar_producto(prod, precio_anterior, rubro):
         if any(re.search(rf"\b{re.escape(p)}(?:s|es)?\b", nombre_low) for p in PALABRAS_ALTO_OFF_75):
             return (True, f"Accesorio/Ojota -{mejor_off}%", mejor_off) if mejor_off >= 75 else (False, "", 0)
         if any(re.search(rf"\b{re.escape(p)}\b", nombre_low) for p in PALABRAS_BOTINES):
-            return (True, f"Botines -{mejor_off}%", mejor_off) if mejor_off >= 65 else (False, "", 0)
+            return (True, f"Botines -{mejor_off}%", mejor_off) if mejor_off >= 66 else (False, "", 0)
         if ("zapatilla" in nombre_low or "zapatillas" in nombre_low) and not NO_ES_ZAPATILLA_RE.search(nombre_low):
             texto_marca = f"{marca_low} {nombre_low}"
             if _tiene_marca(texto_marca, ("nike",)) and precio < 65000:

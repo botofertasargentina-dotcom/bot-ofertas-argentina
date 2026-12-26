@@ -27,6 +27,7 @@ QUERIES_ELIMINAR = {
     "rtx 4070",
     "rtx 4070 super",
     "gamepad hall effect",
+    "monitor 300hz",
 }
 
 # Topes máximos exactos (por query en minúsculas)
@@ -64,8 +65,8 @@ QUERIES_AGREGAR = [
     ("watercooler", 70_000, "Watercooler <= $70k"),
     ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
     ("teclado he", 45_000, "Teclado HE <= $45k"),
-    ("monitor 300hz", 399_999, "Monitor >=300Hz < $400k"),
-    ("monitor 360hz", 399_999, "Monitor >=360Hz < $400k"),
+    ("monitor 320hz", 399_999, "Monitor >310Hz < $400k"),
+    ("monitor 360hz", 399_999, "Monitor >310Hz < $400k"),
 ]
 
 
@@ -191,7 +192,7 @@ def parchear_filtro_hg():
             if "monitor" not in t_norm:
                 return False
             m_hz = re.search(r"\b(\d{3})\s*hz\b", t_norm)
-            return bool(m_hz and int(m_hz.group(1)) >= 300)
+            return bool(m_hz and int(m_hz.group(1)) > 310)
 
         # GPUs con soporte para sufijos pegados (5070ti, 9070xt, etc.) y límites de palabra
         if "rtx" in q_low or "rx " in q_low:

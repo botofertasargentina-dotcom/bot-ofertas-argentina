@@ -9,10 +9,10 @@ core.ARCHIVO_VISTOS = "vistos_resto.json"
 core.ARCHIVO_HISTORIAL = "historial_resto.json"
 core.ARCHIVO_TURNOS = "turnos_resto.json"
 core.MINUTOS_MAXIMOS = 16
-core.MAX_ALERTAS_POR_TIENDA = 20  # tope 20 (Rossetti, Rouge, Juleriaque, Shop Gallery, etc.)
+core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop Gallery, etc.)
 
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
-MAX_ALERTAS_DIRECTO_POR_TIENDA = 20
+MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
 
 RUBROS_EXCLUIDOS_RESTO = {
     "electro",
@@ -35,7 +35,7 @@ DESC_MIN_ZAPA_RESTO = 60        # asics, new balance, reebok, mizuno, saucony, f
 DESC_MIN_ZAPA_TOPPER = 65
 DESC_MIN_MARCA_COMUN = 75       # marcas genéricas de zapatería (Claris, etc.)
 DESC_MIN_SANDALIA_ZUECO = 80    # zuecos, ojotas, sandalias, pantuflas
-DESC_MIN_BOTIN = 65
+DESC_MIN_BOTIN = 66             # >65% OFF
 DESC_MIN_ACCESORIO = 80
 DESC_MIN_KIDS = 75
 
@@ -307,9 +307,11 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 es_marca_resto = _tiene_marca(texto_marca, MARCAS_RESTO_DEPORTE)
 
                 motivo_ok = None
+                prio = 9
                 if es_botin:
                     if desc >= DESC_MIN_BOTIN:
                         motivo_ok = f"BOTÍN -{desc}%"
+                        prio = 4
                 else:
                     es_zapa_valida = (
                         "zapatilla" in n_low
@@ -318,14 +320,19 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     if es_zapa_valida:
                         if es_nike and price < PRECIO_MAX_ZAPA_NIKE:
                             motivo_ok = f"NIKE -{desc}%" if desc > 0 else "NIKE"
+                            prio = 0
                         elif es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
                             motivo_ok = f"ZAPA TOP -{desc}%" if desc > 0 else "ZAPA TOP"
+                            prio = 1
                         elif es_marca_top and desc >= DESC_MIN_ZAPA_TOP:
                             motivo_ok = f"ZAPA TOP -{desc}%"
+                            prio = 1
                         elif es_marca_resto and (price < PRECIO_MAX_ZAPA_RESTO or desc >= DESC_MIN_ZAPA_RESTO):
                             motivo_ok = f"ZAPA -{desc}%" if desc > 0 else "ZAPA"
+                            prio = 2
                         elif es_topper and (price < PRECIO_MAX_ZAPA_TOPPER or desc >= DESC_MIN_ZAPA_TOPPER):
                             motivo_ok = f"ZAPA TOPPER -{desc}%" if desc > 0 else "ZAPA TOPPER"
+                            prio = 3
 
                 if not motivo_ok:
                     continue
@@ -339,12 +346,12 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     continue
 
                 candidatos_t.append((
-                    desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id
+                    prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id
                 ))
 
-        # Ordenar por mayor descuento primero y menor precio segundo, y cortar en 20
-        candidatos_t.sort(key=lambda x: (-x[0], x[1]))
-        for desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id in candidatos_t:
+        # Priorizar marcas top a bajo precio + buen descuento, y cortar en 15
+        candidatos_t.sort(key=lambda x: (x[0], -1 if x[1] >= 65 else 0, x[2], -x[1]))
+        for prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id in candidatos_t:
             if env_t >= MAX_ALERTAS_DIRECTO_POR_TIENDA:
                 break
 
