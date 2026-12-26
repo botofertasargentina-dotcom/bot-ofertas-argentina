@@ -238,9 +238,59 @@ function evaluarReglasBot(item) {
     if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 250000 && p <= 650000) return "Notebook i3/R3 <= $650k";
     if (p >= 150000 && p <= 300000) return "Notebook básica <= $300k";
   }
-  if (/\b(celular|smartphone)\b/.test(t) && !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria)\b/.test(t)) {
-    if (/\b8\s*(?:gb)?\s*(?:\/|\s)\s*256\s*(?:gb)?\b/.test(t) && p >= 150000 && p <= 420000) {
-      return "Celular 8/256 <= $420k";
+  if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
+      !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad)\b/.test(t)) {
+    const tSinVirt = t
+      .replace(/(?:expandible|virtual|fusion|extendida|dinamica|ram\s*plus|ram\s*boost)\s*(?:de|a|hasta)?\s*\d{1,2}\s*gb/g, " ")
+      .replace(/\bhasta\s+\d{1,2}\s*gb(?:\s+de\s+ram)?\b/g, " ");
+    const es4gbFisica = /\b4\s*(?:gb)?\s*[/+]\s*(?:64|128|256)\s*(?:gb)?\b|\b(?:64|128|256)\s*(?:gb)?\s*[/+]\s*4\s*(?:gb)?\b|\b4\s*gb\s*\+\s*(?:2|4|6|8)\s*gb\b|\b4\s*gb\s+(?:de\s+)?ram\b|\bram\s*(?:de\s*)?4\s*gb\b|\b4\s*gb\s+(?:128|256)\s*gb\b|\b(?:128|256)\s*gb\s+4\s*gb\b/.test(t);
+    if (es4gbFisica) {
+      if ((/\b256\s*gb\b|\b256\s*[+/]/.test(t)) && p >= 110000 && p <= 230000) {
+        return "4GB física / 256GB <= $230k";
+      }
+      // Bloquea 4GB física cara (ej. (256+4GB) > $230k)
+    } else {
+      const esGamaAlta = (
+        (/\biphone\s*(?:14|15|16|17)\b/.test(t) && !/\b(?:se|11|12|13)\b/.test(t)) ||
+        (/\bgalaxy\s*s2[3-6]\b/.test(t) && !/\bfe\b/.test(t)) ||
+        /\bgalaxy\s*z\s*(?:flip|fold)\b/.test(t) ||
+        /\b(?:edge\s*50\s*ultra|razr\s*(?:50|60))\b/.test(t) ||
+        (/\bxiaomi\s*(?:14|15)\b/.test(t) && !/\b(?:redmi|lite)\b/.test(t)) ||
+        (/\bpixel\s*(?:8|9|10)\b/.test(t) && !/\bpixel\s*(?:8|9|10)a\b/.test(t))
+      );
+      if (esGamaAlta && p >= 550000 && p <= 1150000) {
+        return "Celular Gama Alta <= $1.15M";
+      }
+      const tiene12_256 = (
+        /\b(?:12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:12|16)\s*gb\b/.test(tSinVirt) ||
+        (/\b(?:12|16)\s*gb\b/.test(tSinVirt) && /\b(?:256|512)\s*gb\b/.test(tSinVirt))
+      );
+      const esMediaAlta = (
+        /\bgalaxy\s*a5[56]\b/.test(t) ||
+        /\bgalaxy\s*s2[3-5]\s*fe\b/.test(t) ||
+        /\bedge\s*(?:50|60)\s*(?:pro|fusion|neo)\b/.test(t) ||
+        /\bpoco\s*(?:x6\s*pro|x7\s*pro|f6|f7)\b/.test(t) ||
+        /\bredmi\s*note\s*(?:13\s*pro\+|14\s*pro(?:\+)?)\b/.test(t) ||
+        /\bxiaomi\s*(?:13|14)t\b/.test(t) ||
+        /\bhonor\s*200\b/.test(t) ||
+        /\bnothing\s*phone\b/.test(t) ||
+        /\bpixel\s*[78]a\b/.test(t) ||
+        (tiene12_256 && t.includes("5g") && /\b(?:amoled|oled|poled|snapdragon|dimensity)\b/.test(t))
+      );
+      if (esMediaAlta && p >= 350000 && p <= 680000) {
+        return "Celular Gama Media-Alta <= $680k";
+      }
+      const tiene8_256 = (
+        /\b(?:8|12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:8|12|16)\s*gb\b/.test(tSinVirt) ||
+        (/\b(?:8|12|16)\s*gb\b/.test(tSinVirt) && /\b(?:256|512)\s*gb\b/.test(tSinVirt))
+      );
+      const tiene120hz = /\b(?:120|144)\s*hz\b/.test(t);
+      if ((t.includes("camon 30s pro") || tiene8_256) && tiene120hz && p >= 150000 && p <= 420000) {
+        return "8GB/256GB + 120Hz <= $420k";
+      }
+      if (tiene8_256 && p >= 150000 && p <= 380000) {
+        return "8GB/256GB <= $380k";
+      }
     }
   }
   if (/\btablet\b/.test(t) && !/\b(funda|vidrio|templado|cable|teclado|lapiz|soporte)\b/.test(t)) {
@@ -290,8 +340,22 @@ function evaluarReglasBot(item) {
     if (pred() && p <= tope) return label;
   }
 
-  // 10. Deportes / Calzado (reglas tiendas_resto.py; excluye kids y talles <=34)
+  // 10. Deportes / Calzado / Pádel & Tenis (reglas tiendas_resto.py; excluye kids)
   if (!KIDS_RE.test(item.titulo)) {
+    // Paletas de pádel y raquetas de tenis adulto (solo marcas top y ganga)
+    const excluirPR = /\b(funda|grip|overgrip|cubregrip|pelota|tubo|bolso|paletero|mochila|cuerda|antivibrador|protector|munequera|junior|jr|nino|nina|kids|infantil|19"|21"|23"|25"|26")\b/.test(t);
+    if (!excluirPR) {
+      const marcasPadelTop = /\b(babolat|bullpadel|head|adidas|nox|siux|wilson|dunlop|drop\s*shot|royal\s*padel|varlion|starvie|kuikma|oda|steel\s*custom|sane)\b/.test(t);
+      const marcasTenisTop = /\b(babolat|wilson|head|yonex|tecnifibre|dunlop|prince)\b/.test(t);
+      if (/\b(paleta|pala)\b/.test(t) && /\bpadel\b/.test(t) && marcasPadelTop) {
+        if (/\b(carbono|carbon|3k|12k|18k)\b/.test(t) && p >= 35000 && p <= 150000) return "Paleta Pádel Carbono <= $150k";
+        if (p >= 30000 && p <= 120000) return "Paleta Pádel Marca Top <= $120k";
+      }
+      if (/\braqueta\b/.test(t) && /\btenis\b/.test(t) && marcasTenisTop && p >= 35000 && p <= 130000) {
+        return "Raqueta Tenis Marca Top <= $130k";
+      }
+    }
+
     const esNike = tieneMarca(t, ["nike"]);
     const esTop = tieneMarca(t, MARCAS_TOP_DEPORTE);
     const esResto = tieneMarca(t, MARCAS_RESTO_DEPORTE);

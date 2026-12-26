@@ -180,7 +180,20 @@ PLAN_FIBRA_RE = re.compile(
 # Categorías de electro con tope duro en pesos (NO pueden entrar solo por % OFF tachado inflado)
 CATEGORIAS_CON_TOPE_ESTRICTO_RE = re.compile(
     r"\b(aire\s+acondicionado|split|lavarropas|lavasecarropas|heladera|frigobar|freezer|"
-    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone)\b",
+    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone|bicicleta)\b",
+    re.IGNORECASE,
+)
+
+EXCLUIR_ELECTRO_RE = re.compile(
+    r"\b(?:funda|vidrio|templado|cable|malla|correa|repuesto|adaptador|protector|"
+    r"cargador|film|exprimidor(?:\s+(?:port[aá]til|con\s+usb|usb))?|pava\s+silbadora|"
+    r"set\s+de\s+herramientas)\b",
+    re.IGNORECASE,
+)
+
+TIENDAS_LISTA_INFLADA_MAG = {"tienda newsan", "gadnic"}
+MARCAS_LISTA_INFLADA_RE = re.compile(
+    r"\b(?:atma|philco|noblex|sansei|liliana|peabody|gadnic|kanji|suono|dinax)\b",
     re.IGNORECASE,
 )
 
@@ -658,7 +671,16 @@ def evaluar_producto(item, rubro, previo_ult):
             return True, "PLAN_FIBRA", max(desc, 50)
         return False, "", 0
 
-    if TIENE_CORE and core is not None:
+    if EXCLUIR_ELECTRO_RE.search(t_low):
+        return False, "", 0
+
+    es_acc_electro_grande = bool(re.search(
+        r"\b(?:carrito|soporte|base\s+(?:extensible|con\s+ruedas|para|m[oó]vil|ajustable)|"
+        r"ruedas?|tapa|manguera|estante|para\s+(?:heladera|lavarropas|freezer|aire|tv|televisor|monitor|notebook|celular))\b",
+        t_low,
+    ))
+
+    if not es_acc_electro_grande and TIENE_CORE and core is not None:
         tag_target = core.detectar_precio_target(titulo, precio, cat)
         if tag_target:
             return True, f"TARGET: {tag_target}", 120 + desc
@@ -668,7 +690,7 @@ def evaluar_producto(item, rubro, previo_ult):
         except Exception:
             pass
 
-    # Categorías grandes con tope estricto: NO pasan por % OFF inflado
+    # Categorías grandes con tope estricto: NO pasan solo por % OFF inflado
     if CATEGORIAS_CON_TOPE_ESTRICTO_RE.search(titulo):
         return False, "", 0
 
@@ -677,7 +699,18 @@ def evaluar_producto(item, rubro, previo_ult):
             return True, f"TRIMMER -{max(desc, caida_hist)}%", max(desc, caida_hist)
         return False, "", 0
 
-    if desc >= 55 or caida_hist >= 30:
+    if precio < 20_000:
+        return False, "", 0
+
+    tienda_low = (item.get("tienda") or "").strip().lower()
+    es_inflada = (
+        tienda_low in TIENDAS_LISTA_INFLADA_MAG
+        or bool(MARCAS_LISTA_INFLADA_RE.search(t_low))
+        or precio < 30_000
+    )
+    desc_req = 75 if es_inflada else 70
+    hist_req = 40 if es_inflada else 35
+    if desc >= desc_req or caida_hist >= hist_req:
         return True, f"ELECTRO -{max(desc, caida_hist)}%", max(desc, caida_hist)
     return False, "", 0
 

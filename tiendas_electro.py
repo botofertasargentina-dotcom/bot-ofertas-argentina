@@ -72,10 +72,13 @@ PRECIOS_PEQUENOS = {
     "microondas_20l": {"label": "MICROONDAS >20L", "min": 45_000, "max": 100_000},
 }
 
-# Celulares y Tablets (piso de specs reales; tablets 90Hz separadas de 120Hz)
+# Celulares (4 tiers sin engaño de RAM virtual) y Tablets
 PRECIOS_MOVILES = {
+    "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
+    "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 680_000},
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
-    "celu_bueno": {"label": "CELULAR GAMA MEDIA/BUEN SPEC", "min": 150_000, "max": 400_000},
+    "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
+    "celu_4_256": {"label": "CELULAR 4/256 ECONÓMICO", "min": 110_000, "max": 230_000},
     "tablet_120hz": {"label": "TABLET 120Hz BUENA", "min": 150_000, "max": 450_000},
     "tablet_90hz": {"label": "TABLET 90Hz", "min": 100_000, "max": 300_000},
 }
@@ -233,6 +236,10 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
     Si falla la foto o no hay token directo en core, cae a core.enviar_telegram.
     Incluye 1 reintento automático ante cortes de conexión (ej: ConnectionResetError 104).
     """
+    m_low = (mensaje_html or "").lower()
+    if ("provinciacompras.com.ar" in m_low or "provincia compras" in m_low) and "caba" not in m_low:
+        mensaje_html = mensaje_html.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
+
     token = getattr(core, "TELEGRAM_TOKEN", None) or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN", "")
     chat_id = getattr(core, "CHAT_ID", None) or os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID", "")
 
@@ -609,34 +616,42 @@ def clasificar_pequenos(p):
 
 def clasificar_moviles(p):
     nombre = normalizar(p.get("productName", ""))
-    if BASURA_GENERAL_RE.search(nombre) or re.search(r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|malla|correa)\b", nombre):
+    if BASURA_GENERAL_RE.search(nombre) or re.search(
+        r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
+        r"malla|correa|usado|usada|reacondicionado|refurbished|exhibicion|caja\s+abierta)\b",
+        nombre,
+    ):
         return None, "accesorio"
 
     es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|moto tab)\b", nombre))
-    es_celu = bool(re.search(r"\b(celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|motorola edge|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|bgh)\b", nombre))
+    es_celu = bool(re.search(
+        r"\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola edge|"
+        r"razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|bgh|pixel\s*\d+)\b",
+        nombre,
+    ))
     if not es_tablet and not es_celu:
         return None, "no_coincide"
 
     texto = texto_completo_producto(p)
 
-    if re.search(
-        r"\b4\s*/\s*(64|128|256)\b|"
-        r"\b(64|128|256)\s*(?:gb)?\s*/\s*4\s*(?:gb)?\b|"
-        r"\b4\s*\+\s*(4|6|8)\s*gb\b|"
-        r"\b4\s*gb\s+256\s*gb\b|"
-        r"\b256\s*gb\s+4\s*gb\b",
-        nombre,
-    ):
+    # Detectar 4GB física en el título (ej: (256+4GB), 4+4GB, 4/256, 4GB RAM)
+    if es_celu and not es_tablet and core.es_celular_4gb_fisica(nombre):
+        if re.search(r"\b256\s*gb\b|\b256\s*[+/]", nombre):
+            return "celu_4_256", "4GB física / 256GB (económico <=$230k)"
         return None, "4gb_fisica_bloqueada"
 
     if re.search(r"\b4\s*/\s*64\b|\b4\s*gb\b.{0,20}\b64\s*gb\b|\b64\s*gb\b.{0,20}\b4\s*gb\b", texto):
         return None, "4_64_bloqueado"
 
-    texto_sin_expandible = re.sub(r"(expandible|virtual|fusion|extendida|dinamica).{0,25}\b\d+\s*gb\b", "", texto)
+    texto_sin_expandible = core.texto_sin_ram_virtual(texto)
 
+    tiene_12_256_plus = bool(
+        re.search(r"\b(?:12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:12|16)\s*gb\b", texto_sin_expandible)
+        or (re.search(r"\b(?:12|16)\s*gb\b", texto_sin_expandible) and re.search(r"\b(?:256|512)\s*gb\b", texto_sin_expandible))
+    )
     tiene_8_256 = bool(
-        re.search(r"\b(8|12|16)\s*/\s*(256|512)\b|\b(256|512)\s*\+\s*(8|12|16)\s*gb\b", texto_sin_expandible)
-        or (re.search(r"\b(8|12|16)\s*gb\b", texto_sin_expandible) and re.search(r"\b(256|512)\s*gb\b", texto_sin_expandible))
+        re.search(r"\b(?:8|12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:8|12|16)\s*gb\b", texto_sin_expandible)
+        or (re.search(r"\b(?:8|12|16)\s*gb\b", texto_sin_expandible) and re.search(r"\b(?:256|512)\s*gb\b", texto_sin_expandible))
     )
     tiene_90hz = bool(re.search(r"\b90\s*hz\b", texto))
     tiene_120hz = bool(re.search(r"\b(120|144)\s*hz\b", texto))
@@ -656,6 +671,34 @@ def clasificar_moviles(p):
                 return None, "tablet_90hz_64gb_descartada"
             return "tablet_90hz", "Tablet 90Hz <=$300k"
         return None, "tablet_sin_hz_o_ram"
+
+    # Tier 1: Gama Alta / Flagship ($550k - $1.15M)
+    es_gama_alta = bool(
+        (re.search(r"\biphone\s*(?:14|15|16|17)\b", nombre) and not re.search(r"\b(?:se|11|12|13)\b", nombre))
+        or (re.search(r"\bgalaxy\s*s2[3-6]\b", nombre) and not re.search(r"\bfe\b", nombre))
+        or re.search(r"\bgalaxy\s*z\s*(?:flip|fold)\b", nombre)
+        or re.search(r"\b(?:edge\s*50\s*ultra|razr\s*(?:50|60))\b", nombre)
+        or (re.search(r"\bxiaomi\s*(?:14|15)\b", nombre) and not re.search(r"\b(?:redmi|lite)\b", nombre))
+        or (re.search(r"\bpixel\s*(?:8|9|10)\b", nombre) and not re.search(r"\bpixel\s*(?:8|9|10)a\b", nombre))
+    )
+    if es_gama_alta:
+        return "celu_gama_alta", "Celular Gama Alta <=$1.15M"
+
+    # Tier 2: Gama Media-Alta ($350k - $680k)
+    es_media_alta = bool(
+        re.search(r"\bgalaxy\s*a5[56]\b", nombre)
+        or re.search(r"\bgalaxy\s*s2[3-5]\s*fe\b", nombre)
+        or re.search(r"\bedge\s*(?:50|60)\s*(?:pro|fusion|neo)\b", nombre)
+        or re.search(r"\bpoco\s*(?:x6\s*pro|x7\s*pro|f6|f7)\b", nombre)
+        or re.search(r"\bredmi\s*note\s*(?:13\s*pro\+|14\s*pro(?:\+)?)\b", nombre)
+        or re.search(r"\bxiaomi\s*(?:13|14)t\b", nombre)
+        or re.search(r"\bhonor\s*200\b", nombre)
+        or re.search(r"\bnothing\s*phone\b", nombre)
+        or re.search(r"\bpixel\s*[78]a\b", nombre)
+        or (tiene_12_256_plus and "5g" in texto and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", texto))
+    )
+    if es_media_alta:
+        return "celu_media_alta", "Celular Gama Media-Alta <=$680k"
 
     if es_celu and "camon 30s pro" in nombre:
         return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"
@@ -1111,7 +1154,13 @@ def main():
     )
     alertas += escanear_categoria_directa(
         activas, vistos, "CELULARES / TABLETS", "📱",
-        (("celular", 200), ("smartphone", 150), ("tecno", 150), ("tablet", 150)),
+        (
+            ("celular", 200), ("smartphone", 150),
+            ("galaxy s24", 100), ("galaxy s25", 100),
+            ("galaxy a55", 100), ("galaxy a56", 100),
+            ("iphone 15", 100), ("iphone 16", 100),
+            ("motorola edge", 100), ("tecno", 100), ("tablet", 150),
+        ),
         clasificar_moviles, PRECIOS_MOVILES, "mov_directo", dry_run=args.dry_run, flexible_oferton=True,
     )
     alertas += escanear_categoria_directa(

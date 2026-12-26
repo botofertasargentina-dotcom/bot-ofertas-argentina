@@ -210,14 +210,22 @@ EXCLUIR_GLOBAL_RE = re.compile(
 )
 
 EXCLUIR_ELECTRO_RE = re.compile(
-    r"\b(?:funda|vidrio|templado|cable|malla|correa|repuesto|adaptador|protector|cargador|film)\b",
+    r"\b(?:funda|vidrio|templado|cable|malla|correa|repuesto|adaptador|protector|"
+    r"cargador|film|exprimidor(?:\s+(?:port[aá]til|con\s+usb|usb))?|pava\s+silbadora|"
+    r"set\s+de\s+herramientas)\b",
+    re.IGNORECASE,
+)
+
+TIENDAS_LISTA_INFLADA_HTML = {"tienda newsan", "gadnic"}
+MARCAS_LISTA_INFLADA_RE = re.compile(
+    r"\b(?:atma|philco|noblex|sansei|liliana|peabody|gadnic|kanji|suono|dinax)\b",
     re.IGNORECASE,
 )
 
 # Categorías de electro con tope duro en pesos (NO pasan solo por % OFF tachado inflado)
 CATEGORIAS_CON_TOPE_ESTRICTO_RE = re.compile(
     r"\b(aire\s+acondicionado|split|lavarropas|lavasecarropas|heladera|frigobar|freezer|"
-    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone)\b",
+    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone|bicicleta)\b",
     re.IGNORECASE,
 )
 
@@ -1174,7 +1182,18 @@ def evaluar_producto(item, rubro, previo_ult):
             return True, f"TRIMMER -{max(desc, caida_hist)}%", max(desc, caida_hist)
         return False, "", 0
 
-    if precio >= 15_000 and (desc >= 55 or caida_hist >= 30):
+    if precio < 20_000:
+        return False, "", 0
+
+    tienda_low = (item.get("tienda") or "").strip().lower()
+    es_inflada = (
+        tienda_low in TIENDAS_LISTA_INFLADA_HTML
+        or bool(MARCAS_LISTA_INFLADA_RE.search(t_low))
+        or precio < 30_000
+    )
+    desc_req = 75 if es_inflada else 70
+    hist_req = 40 if es_inflada else 35
+    if desc >= desc_req or caida_hist >= hist_req:
         return True, f"ELECTRO -{max(desc, caida_hist)}%", max(desc, caida_hist)
     return False, "", 0
 
@@ -1248,6 +1267,7 @@ def ejecutar_html(dry_run=False, solo_rubro="", solo_tienda=""):
 
     total_enviadas = 0
     total_revisados = 0
+    melissa_enviadas = 0
 
     with requests.Session() as session:
         for tienda in tiendas_corrida:
@@ -1292,12 +1312,17 @@ def ejecutar_html(dry_run=False, solo_rubro="", solo_tienda=""):
             for _, item, etiqueta, previo_ult in candidatos:
                 if enviadas_tienda >= MAX_ALERTAS_POR_TIENDA:
                     break
+                es_melissa = bool(re.search(r"\bmelissa\b", item["titulo"], re.IGNORECASE))
+                if es_melissa and melissa_enviadas >= 1:
+                    continue
                 clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
                 if clave_tit in titulos_enviados:
                     continue
                 try:
                     if _enviar_alerta(item, etiqueta, previo_ult, dry_run=dry_run):
                         titulos_enviados.add(clave_tit)
+                        if es_melissa:
+                            melissa_enviadas += 1
                         if not dry_run:
                             vistos[item["uid"]] = {"exp": ahora + TTL_ENVIADO, "precio": item["precio"]}
                         enviadas_tienda += 1

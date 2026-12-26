@@ -360,6 +360,11 @@ def formatear_para_x(mensaje_html: str) -> str:
                 pass
             break
 
+    # Aviso de envío limitado en Provincia Compras
+    es_provincia = ("provincia compras" in texto.lower()) or ("provinciacompras.com.ar" in (link_final or "").lower())
+    if es_provincia and not any("caba" in ln.lower() for ln in lineas_limpias):
+        lineas_limpias.append("📍 Solo CABA y Bs. As.")
+
     # Limpiar parámetros utm_ de HardGamers (o cualquier otra tienda)
     if link_final and "utm_" in link_final:
         link_final = re.sub(r"[?&]utm_[^&]+", "", link_final).rstrip("?&")
@@ -495,6 +500,10 @@ def enviar_copia_x_telegram(mensaje_html: str):
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
+
+    m_low = (mensaje or "").lower()
+    if ("provinciacompras.com.ar" in m_low or "provincia compras" in m_low) and "caba" not in m_low:
+        mensaje = mensaje.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
 
     for i in range(intentos):
         try:
@@ -983,7 +992,9 @@ RUBROS_FILTRO = {
 PALABRAS_EXCLUIDAS_GLOBAL = (
     "sticker", "calcomania", "templado", "vidrio templado", "carcasa",
     "protector de pantalla", "film", "correa para", "estuche para",
-    "repuesto", "accesorio para", "cable usb", "adaptador", "soporte para",
+    "repuesto", "accesorio para", "cable usb", "cable de datos", "cable usb-c",
+    "cable tipo c", "cable lightning", "cable hdmi", "cable auxiliar",
+    "cable cargador", "cable micro usb", "adaptador", "soporte para",
     "porta celular", "portacelular", "soporte celular",
     "cuadro", "portarretrato", "vinilo decorativo", "adorno",
     "control remoto", "bolsa para", "filtro para", "cuchilla de repuesto",
@@ -1480,6 +1491,142 @@ def detectar_coleccionable_target(titulo, precio):
     return None
 
 
+def texto_sin_ram_virtual(texto):
+    """Elimina menciones de RAM virtual/expandible para no confundir 4+4GB con 8GB reales."""
+    t = normalizar_texto(texto or "")
+    t = re.sub(r"(?:expandible|virtual|fusion|extendida|dinamica|ram\s*plus|ram\s*boost)\s*(?:de|a|hasta)?\s*\d{1,2}\s*gb", " ", t)
+    t = re.sub(r"\bhasta\s+\d{1,2}\s*gb(?:\s+de\s+ram)?\b", " ", t)
+    return t
+
+
+def es_celular_4gb_fisica(texto):
+    """True si el texto indica explícitamente 4GB de RAM física (ej: (256+4GB), 4+4GB, 4/256, 4GB RAM)."""
+    t = normalizar_texto(texto or "")
+    return bool(re.search(
+        r"\b4\s*(?:gb)?\s*[/+]\s*(?:64|128|256)\s*(?:gb)?\b|"
+        r"\b(?:64|128|256)\s*(?:gb)?\s*[/+]\s*4\s*(?:gb)?\b|"
+        r"\b4\s*gb\s*\+\s*(?:2|4|6|8)\s*gb\b|"
+        r"\b4\s*gb\s+(?:de\s+)?ram\b|"
+        r"\bram\s*(?:de\s*)?4\s*gb\b|"
+        r"\b4\s*gb\s+(?:128|256)\s*gb\b|"
+        r"\b(?:128|256)\s*gb\s+4\s*gb\b",
+        t,
+    ))
+
+
+def detectar_celular_target(nombre, texto_extra, precio):
+    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual."""
+    n = normalizar_texto(nombre or "")
+    if re.search(
+        r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
+        r"malla|correa|carcasa|modulo|display|bateria|repuesto|usado|usada|"
+        r"reacondicionado|refurbished|exhibicion|caja\s+abierta|tablet|ipad)\b",
+        n,
+    ):
+        return None, None
+    es_celu = bool(re.search(
+        r"\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|"
+        r"razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b",
+        n,
+    ))
+    if not es_celu:
+        return None, None
+
+    t_full = normalizar_texto(f"{nombre or ''} {texto_extra or ''}")
+    t_sin_virt = texto_sin_ram_virtual(t_full)
+
+    # Tier 4 (entrada): 4GB física — solo pasa si tiene 256GB y precio <= $230k
+    if es_celular_4gb_fisica(n):
+        if re.search(r"\b256\s*gb\b|\b256\s*[+/]", n) and 110_000 <= precio <= 230_000:
+            return "celu_4_256", "4GB física / 256GB <= $230k"
+        return None, "4gb_fisica_bloqueada"
+
+    # Tier 1: Gama Alta / Flagship ($550k - $1.15M)
+    es_gama_alta = bool(
+        (re.search(r"\biphone\s*(?:14|15|16|17)\b", n) and not re.search(r"\b(?:se|11|12|13)\b", n))
+        or (re.search(r"\bgalaxy\s*s2[3-6]\b", n) and not re.search(r"\bfe\b", n))
+        or re.search(r"\bgalaxy\s*z\s*(?:flip|fold)\b", n)
+        or re.search(r"\b(?:edge\s*50\s*ultra|razr\s*(?:50|60))\b", n)
+        or (re.search(r"\bxiaomi\s*(?:14|15)\b", n) and not re.search(r"\b(?:redmi|lite)\b", n))
+        or (re.search(r"\bpixel\s*(?:8|9|10)\b", n) and not re.search(r"\bpixel\s*(?:8|9|10)a\b", n))
+    )
+    if es_gama_alta:
+        if 550_000 <= precio <= 1_150_000:
+            return "celu_gama_alta", "Celular Gama Alta <= $1.15M"
+        if precio > 1_150_000:
+            return None, "gama_alta_caro"
+
+    # Tier 2: Gama Media-Alta ($350k - $680k)
+    tiene_12_256_plus = bool(
+        re.search(r"\b(?:12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:12|16)\s*gb\b", t_sin_virt)
+        or (re.search(r"\b(?:12|16)\s*gb\b", t_sin_virt) and re.search(r"\b(?:256|512)\s*gb\b", t_sin_virt))
+    )
+    es_media_alta = bool(
+        re.search(r"\bgalaxy\s*a5[56]\b", n)
+        or re.search(r"\bgalaxy\s*s2[3-5]\s*fe\b", n)
+        or re.search(r"\bedge\s*(?:50|60)\s*(?:pro|fusion|neo)\b", n)
+        or re.search(r"\bpoco\s*(?:x6\s*pro|x7\s*pro|f6|f7)\b", n)
+        or re.search(r"\bredmi\s*note\s*(?:13\s*pro\+|14\s*pro(?:\+)?)\b", n)
+        or re.search(r"\bxiaomi\s*(?:13|14)t\b", n)
+        or re.search(r"\bhonor\s*200\b", n)
+        or re.search(r"\bnothing\s*phone\b", n)
+        or re.search(r"\bpixel\s*[78]a\b", n)
+        or (tiene_12_256_plus and "5g" in t_full and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", t_full))
+    )
+    if es_media_alta:
+        if 350_000 <= precio <= 680_000:
+            return "celu_media_alta", "Celular Gama Media-Alta <= $680k"
+        if precio > 680_000:
+            return None, "media_alta_caro"
+
+    # Tier 3: Gama Media 8GB+ física / 256GB+ ($150k - $420k si 120Hz, $380k resto)
+    tiene_8_256 = bool(
+        re.search(r"\b(?:8|12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:8|12|16)\s*gb\b", t_sin_virt)
+        or (re.search(r"\b(?:8|12|16)\s*gb\b", t_sin_virt) and re.search(r"\b(?:256|512)\s*gb\b", t_sin_virt))
+    )
+    tiene_120hz = bool(re.search(r"\b(?:120|144)\s*hz\b", t_full))
+    if ("camon 30s pro" in n or tiene_8_256) and tiene_120hz:
+        return ("celu_8_256_120hz", "8GB/256GB + 120Hz <= $420k") if 150_000 <= precio <= 420_000 else (None, "8_256_caro")
+    if tiene_8_256:
+        return ("celu_bueno", "8GB/256GB <= $380k") if 150_000 <= precio <= 380_000 else (None, "8_256_caro")
+
+    return None, "celu_sin_specs_minimas"
+
+
+MARCAS_PADEL_TOP_RE = re.compile(
+    r"\b(?:babolat|bullpadel|head|adidas|nox|siux|wilson|dunlop|drop\s*shot|"
+    r"royal\s*padel|varlion|starvie|kuikma|oda|steel\s*custom|sane)\b",
+    re.IGNORECASE,
+)
+MARCAS_TENIS_TOP_RE = re.compile(
+    r"\b(?:babolat|wilson|head|yonex|tecnifibre|dunlop|prince)\b",
+    re.IGNORECASE,
+)
+EXCLUIR_PALETA_RAQUETA_RE = re.compile(
+    r"\b(?:funda|grip|overgrip|cubregrip|pelota|tubo|bolso|paletero|mochila|"
+    r"cuerda|antivibrador|protector|mu[ñn]equera|junior|jr|ni[ñn][oa]|kids|"
+    r"infantil|19\"|21\"|23\"|25\"|26\")\b",
+    re.IGNORECASE,
+)
+
+
+def detectar_paleta_raqueta_target(titulo, precio):
+    """Detecta únicamente gangas de paletas de pádel o raquetas de tenis adulto de marca top."""
+    t = normalizar_texto(titulo or "")
+    if EXCLUIR_PALETA_RAQUETA_RE.search(t):
+        return None
+    if re.search(r"\b(?:paleta|pala)\b", t) and re.search(r"\bpadel\b", t):
+        if MARCAS_PADEL_TOP_RE.search(t):
+            if re.search(r"\b(?:carbono|carbon|3k|12k|18k)\b", t) and 35_000 <= precio <= 150_000:
+                return "Paleta Pádel Carbono <= $150k"
+            if 30_000 <= precio <= 120_000:
+                return "Paleta Pádel Marca Top <= $120k"
+    if re.search(r"\braqueta\b", t) and re.search(r"\btenis\b", t):
+        if MARCAS_TENIS_TOP_RE.search(t) and 35_000 <= precio <= 130_000:
+            return "Raqueta Tenis Marca Top <= $130k"
+    return None
+
+
 def detectar_precio_target(titulo, precio, categoria=""):
     t = normalizar_texto(titulo)
     tc = normalizar_texto(f"{titulo} {categoria}")
@@ -1650,15 +1797,10 @@ def detectar_precio_target(titulo, precio, categoria=""):
     ):
         return "Caloventor 2000W <= $18k"
 
-    # 14. Celulares 8GB+ RAM y 256GB+ <= $300.000 (ej. Tecno Camon 30S Pro)
-    if (
-        any(w in tc for w in ("celular", "smartphone", "tecno", "motorola", "samsung", "xiaomi", "redmi", "poco", "infinix"))
-        and not any(w in tc for w in ("funda", "templado", "vidrio", "protector", "carcasa", "cable", "cargador", "auricular", "soporte", "reacondicionado", "usado"))
-        and bool(re.search(r"\b(?:8|12|16)gb\b", t))
-        and bool(re.search(r"\b(?:256|512)gb\b", t))
-        and precio <= 300_000
-    ):
-        return "Celular 8GB+ / 256GB+ <= $300k"
+    # 14. Celulares (4 tiers: Gama Alta, Media-Alta, 8/256 real, 4/256 económico)
+    tier_celu, label_celu = detectar_celular_target(titulo, categoria, precio)
+    if tier_celu:
+        return label_celu
 
     # 15. Impresora 3D de marca <= $250.000 (sin EXO, filamentos ni accesorios)
     if (
@@ -1719,6 +1861,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
     tag_col = detectar_coleccionable_target(titulo, precio)
     if tag_col:
         return tag_col
+
+    # 19. Paletas de pádel / Raquetas de tenis (solo gangas de marca top, sin accesorios ni junior)
+    tag_pal = detectar_paleta_raqueta_target(titulo, precio)
+    if tag_pal:
+        return tag_pal
 
     return None
 

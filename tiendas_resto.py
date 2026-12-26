@@ -13,6 +13,8 @@ core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop G
 
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
+MAX_SOLO_TALLE_CHICO_POR_TIENDA = 3  # Máx 3 ofertas solo talle 34/34.5/35 por tienda
+MAX_MELISSA_POR_CORRIDA = 1          # Máx 1 zapatilla/calzado Melissa por pasada
 
 RUBROS_EXCLUIDOS_RESTO = {
     "electro",
@@ -81,6 +83,7 @@ TODAS_MARCAS_DEPORTE = MARCAS_TOP_DEPORTE + MARCAS_RESTO_DEPORTE + ("topper",)
 
 _dedup_lock = threading.Lock()
 _enviados_resto = set()
+_melissa_enviadas = 0
 
 
 def _limpiar_html(texto: str) -> str:
@@ -147,6 +150,18 @@ def _es_solo_talles_ninos(talles: list[str]) -> bool:
     return bool(nums) and max(nums) <= 34
 
 
+def _es_solo_talles_chicos_35(talles: list[str]) -> bool:
+    """True si todos los talles numéricos disponibles son <= 35.5 (ej. 34, 34.5, 35)."""
+    nums = []
+    for t in talles:
+        m = re.match(r"^(\d{2}(?:[.,]5)?)$", t.strip())
+        if m:
+            val = float(m.group(1).replace(",", "."))
+            if 20 <= val <= 49:
+                nums.append(val)
+    return bool(nums) and max(nums) <= 35.5
+
+
 def _pasa_filtros_resto(txt: str):
     t_norm = _normalizar(txt)
     titulo, precio, desc = _extraer_titulo_y_precio(txt)
@@ -168,14 +183,25 @@ def _pasa_filtros_resto(txt: str):
     if ("botin" in tit_norm or "botín" in tit_norm) and "botineta" not in tit_norm and desc and desc < DESC_MIN_BOTIN:
         return False, f"botin_desc_bajo({desc}%)"
 
-    # 5) Si es explícitamente infantil, exigir descuento mucho más alto
+    # 5) Paletas de pádel / raquetas de tenis: solo gangas reales (target o marca top >=65%), sin accesorios ni junior
+    es_pal_raq = bool(re.search(r"\b(?:paleta|pala)\b.*\bpadel\b|\braqueta\b.*\btenis\b", tit_norm))
+    if es_pal_raq:
+        if core.EXCLUIR_PALETA_RAQUETA_RE.search(tit_norm):
+            return False, "paleta_raqueta_accesorio_o_jr"
+        es_target_pr = bool(core.detectar_paleta_raqueta_target(titulo, precio))
+        es_marca_pr = bool(core.MARCAS_PADEL_TOP_RE.search(tit_norm) or core.MARCAS_TENIS_TOP_RE.search(tit_norm))
+        if not (es_target_pr or (es_marca_pr and desc >= 65)):
+            return False, f"paleta_raqueta_no_ganga({desc}%)"
+
+    # 6) Si es explícitamente infantil, exigir descuento mucho más alto
     if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
         return False, f"kids_desc_bajo({desc}%)"
 
-    # 6) Si es tienda de deportes/calzado (excepto Style Store) y NO es marca deportiva conocida, exigir >=75% OFF
+    # 7) Si es tienda de deportes/calzado (excepto Style Store) y NO es marca deportiva conocida, exigir >=75% OFF
     if (
         "deportes" in t_norm
         and "style store" not in t_norm
+        and not es_pal_raq
         and not _tiene_marca(tit_norm, TODAS_MARCAS_DEPORTE)
     ):
         if desc and desc < DESC_MIN_MARCA_COMUN:
@@ -188,6 +214,7 @@ def parchear_filtros_resto():
     orig_enviar = core.enviar_telegram_seguro
 
     def enviar_filtrado(mensaje, *args, **kwargs):
+        global _melissa_enviadas
         txt = mensaje if isinstance(mensaje, str) else str(mensaje)
 
         ok, motivo = _pasa_filtros_resto(txt)
@@ -197,21 +224,31 @@ def parchear_filtros_resto():
             return False
 
         titulo, precio, _ = _extraer_titulo_y_precio(txt)
+        es_melissa = bool(re.search(r"\bmelissa\b", titulo, re.IGNORECASE))
         clave = (_normalizar(titulo), precio)
         if titulo and precio:
             with _dedup_lock:
+                if es_melissa and _melissa_enviadas >= MAX_MELISSA_POR_CORRIDA:
+                    print(f"   🚫 Melissa omitida (máx {MAX_MELISSA_POR_CORRIDA}/corrida): {titulo[:50]}", flush=True)
+                    return False
                 if clave in _enviados_resto:
                     print(f"   ⏭️ Duplicado omitido: {titulo[:55]} | ${precio}", flush=True)
                     return False
                 _enviados_resto.add(clave)
+                if es_melissa:
+                    _melissa_enviadas += 1
 
-        return orig_enviar(mensaje, *args, **kwargs)
+        res = orig_enviar(mensaje, *args, **kwargs)
+        if res is False and es_melissa:
+            with _dedup_lock:
+                _melissa_enviadas = max(0, _melissa_enviadas - 1)
+        return res
 
     core.enviar_telegram_seguro = enviar_filtrado
 
 
 def escanear_gangas_deportes(tiendas_deporte, vistos):
-    """Barrido directo VTEX ordenado por mejor descuento y menor precio (máx 20 por tienda)."""
+    """Barrido directo VTEX ordenado por mejor descuento y menor precio (máx 15 por tienda)."""
     import requests
 
     sess = requests.Session()
@@ -222,6 +259,8 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
         ("zapatilla", "OrderByPriceASC"),
         ("zapatilla", "OrderByBestDiscountDESC"),
         ("botin", "OrderByBestDiscountDESC"),
+        ("paleta padel", "OrderByBestDiscountDESC"),
+        ("raqueta tenis", "OrderByBestDiscountDESC"),
     ]
 
     print("\n👟 === BARRIDO DIRECTO ZAPATILLAS / BOTINES ===", flush=True)
@@ -232,6 +271,7 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
         if not base:
             continue
         env_t = 0
+        env_chico = 0
         prods_t = 0
         vistos_prod = set()
         candidatos_t = []
@@ -259,6 +299,7 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 nombre_prod = (p.get("productName") or "").strip()
                 link = link_check
                 n_low = nombre_prod.lower()
+                n_norm = core.normalizar_texto(nombre_prod)
                 link_low = link.lower()
                 brand_low = (p.get("brand") or "").lower()
                 if not nombre_prod:
@@ -300,6 +341,8 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     continue
 
                 texto_marca = f"{n_low} {brand_low}"
+                es_paleta_padel = bool(re.search(r"\b(?:paleta|pala)\b", n_norm) and re.search(r"\bpadel\b", n_norm))
+                es_raqueta_tenis = bool(re.search(r"\braqueta\b", n_norm) and re.search(r"\btenis\b", n_norm))
                 es_botin = ("botin" in n_low or "botín" in n_low) and "botineta" not in n_low
                 es_nike = _tiene_marca(texto_marca, ("nike",))
                 es_marca_top = _tiene_marca(texto_marca, MARCAS_TOP_DEPORTE)
@@ -308,7 +351,20 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
 
                 motivo_ok = None
                 prio = 9
-                if es_botin:
+                if es_paleta_padel or es_raqueta_tenis:
+                    if not core.EXCLUIR_PALETA_RAQUETA_RE.search(n_norm):
+                        target_pr = core.detectar_paleta_raqueta_target(nombre_prod, price)
+                        if target_pr:
+                            motivo_ok = target_pr
+                            prio = 1
+                        elif desc >= 65 and (
+                            (es_paleta_padel and core.MARCAS_PADEL_TOP_RE.search(texto_marca))
+                            or (es_raqueta_tenis and core.MARCAS_TENIS_TOP_RE.search(texto_marca))
+                        ):
+                            tipo_pr = "PALETA PÁDEL" if es_paleta_padel else "RAQUETA TENIS"
+                            motivo_ok = f"{tipo_pr} -{desc}%"
+                            prio = 2
+                elif es_botin:
                     if desc >= DESC_MIN_BOTIN:
                         motivo_ok = f"BOTÍN -{desc}%"
                         prio = 4
@@ -345,15 +401,18 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 elif isinstance(previo, (int, float)) and (time.time() - previo) < TTL_RESTO:
                     continue
 
+                solo_chico = _es_solo_talles_chicos_35(talles_ordenados) if not (es_paleta_padel or es_raqueta_tenis) else False
                 candidatos_t.append((
-                    prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id
+                    solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id
                 ))
 
-        # Priorizar marcas top a bajo precio + buen descuento, y cortar en 15
-        candidatos_t.sort(key=lambda x: (x[0], -1 if x[1] >= 65 else 0, x[2], -x[1]))
-        for prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id in candidatos_t:
+        # Priorizar talles >= 36 sobre solo 34/34.5/35, luego marcas top a bajo precio + buen descuento
+        candidatos_t.sort(key=lambda x: (1 if x[0] else 0, x[1], -1 if x[2] >= 65 else 0, x[3], -x[2]))
+        for solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id in candidatos_t:
             if env_t >= MAX_ALERTAS_DIRECTO_POR_TIENDA:
                 break
+            if solo_chico and env_chico >= MAX_SOLO_TALLE_CHICO_POR_TIENDA:
+                continue
 
             lista_num = f"${list_price:,.0f}".replace(",", ".")
             if list_price > price and desc > 0:
@@ -378,13 +437,15 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     if prod_id:
                         vistos[f"{prefijo}_{prod_id}"] = dict(reg)
                     env_t += 1
+                    if solo_chico:
+                        env_chico += 1
                     enviadas += 1
                     print(f"   👟 ENVIADA [{motivo_ok}] ({nom}): {nombre_prod[:50]} | {precio_txt}{lista_txt}", flush=True)
             except Exception as e:
                 print(f"   ⚠️ Error enviando {nombre_prod[:35]}: {e}", flush=True)
 
         if prods_t > 0:
-            print(f"   · {nom}: {prods_t} prods | env {env_t}", flush=True)
+            print(f"   · {nom}: {prods_t} prods | env {env_t} (solo <=35: {env_chico})", flush=True)
 
     print(f"👟 === FIN BARRIDO DIRECTO DEPORTES: {enviadas} enviadas ===\n", flush=True)
     return enviadas
@@ -417,6 +478,8 @@ def main():
     core._fallos_dominio.clear()
     core._enviados_titulo_precio.clear()
     _enviados_resto.clear()
+    global _melissa_enviadas
+    _melissa_enviadas = 0
 
     alertas_totales = 0
     alertas_totales += escanear_gangas_deportes(tiendas_deporte, vistos)

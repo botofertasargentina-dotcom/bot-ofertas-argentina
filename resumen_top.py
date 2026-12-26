@@ -10,18 +10,23 @@ import requests
 from dotenv import load_dotenv
 
 # ==============================================================================
-# RESUMEN AUTOMÁTICO: TOP 3 POR RUBRO + TOP 10 GLOBAL
+# RESUMEN AUTOMÁTICO: TOP 3 POR RUBRO (SIN BASURA NI REPETIDOS)
 # ------------------------------------------------------------------------------
 # Lee todos los recientes_*.jsonl generados por los 4 workflows por rubro,
-# puntúa cada oferta (BUG / baja fuerte / target / % OFF / marca top) y manda
-# un único mensaje súper escaneable a Telegram para elegir qué publicar en X.
+# descarta ruido/bajo valor/rubros cruzados, puntúa por impacto precio/calidad
+# (anclas + target + bug real + % OFF + marca top) y diversifica por tipo de
+# producto para mandar 1 solo mensaje ultra escaneable a Telegram.
 # ==============================================================================
 MARCAS_TOP_RE = re.compile(
     r"\b(nike|adidas|puma|new\s+balance|asics|salomon|vans|under\s+armour|"
     r"samsung|lg|sony|apple|iphone|xiaomi|motorola|lenovo|hp|asus|dell|acer|"
     r"philips|whirlpool|electrolux|bosch|bgh|surrey|drean|jbl|logitech|razer|"
     r"ps5|playstation|xbox|nintendo|rtx|ryzen|intel|corsair|kingston|"
-    r"banpresto|funko|bandai|mcfarlane|blokees|iron\s+studios|minico)\b",
+    r"banpresto|funko|bandai|mcfarlane|blokees|iron\s+studios|minico|"
+    r"bullpadel|babolat|head|nox|siux|wilson|yonex|"
+    r"versace|dior|chanel|rabanne|carolina\s+herrera|calvin\s+klein|givenchy|"
+    r"armani|lanc[oô]me|jean\s+paul\s+gaultier|hugo\s+boss|"
+    r"reebok|converse|fila|mizuno|montagne|the\s+north\s+face)\b",
     re.IGNORECASE,
 )
 
@@ -33,20 +38,187 @@ RUBRO_LABELS = {
 }
 RUBRO_ORDEN = ("electro", "hardware", "deportes", "varios")
 
+EXCLUIR_TOP_ELECTRO_RE = re.compile(
+    r"\b(zapatillas?|bot[ií]n(?:es)?|sandalias?|ojotas?|cable|cargador|funda|"
+    r"vidrio|templado|exprimidor|pava\s+silbadora|secador\s+de\s+pelo|"
+    r"tostadora|mousepad|repuesto|silla\s+plegable|set\s+de\s+herramientas)\b",
+    re.IGNORECASE,
+)
+EXCLUIR_TOP_HARDWARE_RE = re.compile(
+    r"\b(cable|adaptador|pad|mousepad|pasta\s+t[eé]rmica|soporte)\b",
+    re.IGNORECASE,
+)
+EXCLUIR_TOP_DEPORTES_RE = re.compile(
+    r"\b(ojotas?|medias?|soquetes?|gorras?|cordones?)\b",
+    re.IGNORECASE,
+)
+
+ANCLA_ELECTRO_RE = re.compile(
+    r"\b(heladera|freezer|lavasecarropas|lavaseca|lavarropas|aire\s+acondicionado|"
+    r"split|smart\s*tv|tv\s*4k|qled|oled|miniled|televisor|notebook|laptop|"
+    r"celular|smartphone|iphone|galaxy|motorola|monitor|ps5|playstation\s*5|"
+    r"xbox\s+series|tablet|ipad|bicicleta|paleta\s+.*padel|raqueta\s+.*tenis)\b",
+    re.IGNORECASE,
+)
+ANCLA_HARDWARE_RE = re.compile(
+    r"\b(rtx|rx\s*\d{4}|placa\s+de\s+video|ryzen|intel|procesador|monitor|"
+    r"nvme|ssd|mother|motherboard|ddr4|ddr5|ram|teclado|mouse|fuente|"
+    r"gabinete|auricular(?:es)?|micr[oó]fono)\b",
+    re.IGNORECASE,
+)
+
 
 def pesos(val):
     return f"${round(val):,.0f}".replace(",", ".")
 
 
+def _es_solo_talle_chico_texto(titulo):
+    """True si el título menciona únicamente talles 34/34.5/35 o solo XXS/XS."""
+    m = re.search(r"\((?:talles?|t\.?)\s*([^)]+)\)", str(titulo or ""), re.IGNORECASE)
+    if not m:
+        return False
+    raw = m.group(1)
+    nums = [float(x.replace(",", ".")) for x in re.findall(r"\b(\d{2}(?:[.,]5)?)\b", raw)]
+    nums = [n for n in nums if 20 <= n <= 49]
+    if nums:
+        return max(nums) <= 35.5
+    letras = [w.upper() for w in re.findall(r"\b(XXS|XS|S|M|L|XL|XXL|XXXL)\b", raw, re.IGNORECASE)]
+    if letras:
+        return all(t in ("XXS", "XS") for t in letras)
+    return False
+
+
+def _es_elegible_top(it):
+    rubro = str(it.get("rubro") or "").lower()
+    tit = str(it.get("titulo") or "")
+    precio = int(it.get("precio") or 0)
+
+    if rubro == "electro":
+        if precio < 40_000:
+            return False
+        if EXCLUIR_TOP_ELECTRO_RE.search(tit):
+            return False
+    elif rubro == "hardware":
+        if precio < 25_000:
+            return False
+        if EXCLUIR_TOP_HARDWARE_RE.search(tit):
+            return False
+    elif rubro == "deportes":
+        if precio < 15_000:
+            return False
+        if EXCLUIR_TOP_DEPORTES_RE.search(tit):
+            return False
+    elif rubro == "varios":
+        if precio < 6_000:
+            return False
+    return True
+
+
+def _subcategoria_top(titulo, rubro):
+    t = str(titulo or "").lower()
+    r = str(rubro or "").lower()
+
+    if r == "hardware":
+        reglas = (
+            ("mouse", r"\bmouse\b"),
+            ("teclado", r"\bteclado\b"),
+            ("monitor", r"\bmonitor\b"),
+            ("gpu", r"\b(?:rtx|rx\s*\d{4}|placa\s+de\s+video|geforce|radeon)\b"),
+            ("cpu", r"\b(?:ryzen|core\s*i\d|ultra\s*\d|procesador)\b"),
+            ("mother", r"\b(?:mother|motherboard|b550|b650|b760|b860|h810|x670|z790)\b"),
+            ("ram", r"\b(?:ddr4|ddr5|sodimm|so-dimm|\bram\b)\b"),
+            ("ssd", r"\b(?:nvme|ssd|m\.2)\b"),
+            ("gabinete", r"\bgabinete\b"),
+            ("fuente", r"\bfuente\b"),
+            ("audio", r"\b(?:auricular|headset|micr[oó]fono|parlante)\b"),
+            ("cooling", r"\b(?:watercool|cooler|refrigeraci[oó]n)\b"),
+            ("router", r"\b(?:router|wifi|ax1500|ax1800|ax3000)\b"),
+        )
+        for cat, pat in reglas:
+            if re.search(pat, t):
+                return cat
+        return "otro"
+
+    if r == "electro":
+        reglas = (
+            ("heladera", r"\b(?:heladera|freezer|frigobar)\b"),
+            ("lavado", r"\b(?:lavasecarropas|lavaseca|lavarropas)\b"),
+            ("aire", r"\b(?:aire\s+acondicionado|split|caloventor)\b"),
+            ("tv", r"\b(?:smart\s*tv|televisor|\btv\b|qled|oled|miniled)\b"),
+            ("notebook", r"\b(?:notebook|laptop|macbook)\b"),
+            ("celular", r"\b(?:celular|smartphone|iphone|galaxy\s*[sa]\d+|moto\s*[ge]\d+|edge\s*\d+)\b"),
+            ("monitor", r"\bmonitor\b"),
+            ("tablet", r"\b(?:tablet|ipad)\b"),
+            ("consola", r"\b(?:ps5|playstation\s*5|xbox\s+series|nintendo\s+switch)\b"),
+            ("bici", r"\b(?:bicicleta|mountain\s*bike|mtb)\b"),
+            ("audio", r"\b(?:auricular|buds|parlante|soundbar|barra\s+de\s+sonido|jbl)\b"),
+            ("pequeno", r"\b(?:air\s*fryer|freidora|microondas|cafetera|pava|licuadora|aspiradora)\b"),
+        )
+        for cat, pat in reglas:
+            if re.search(pat, t):
+                return cat
+        return "otro"
+
+    if r == "deportes":
+        # Agrupar por modelo base para no repetir 2 variantes de la misma zapatilla (ej. Puma Carina)
+        if re.search(r"\b(?:paleta|padel|p[aá]del)\b", t):
+            return "padel"
+        if re.search(r"\braqueta\b", t):
+            return "tenis"
+        t_clean = re.sub(r"\([^)]*\)", "", t)
+        t_clean = re.sub(
+            r"\b(?:zapatillas?|running|urbanas?|urbano|mujer|hombre|unisex|training|deportivas?|"
+            r"negro|negra|blanco|blanca|rosa|gris|azul|rojo|roja|beige|verde|adp|street|pearl|"
+            r"\d+\.\d+)\b",
+            " ",
+            t_clean,
+        )
+        tokens = [w for w in re.findall(r"[a-z0-9]+", t_clean) if len(w) >= 2]
+        if len(tokens) >= 2:
+            return f"calz:{tokens[0]}_{tokens[1]}"
+        if tokens:
+            return f"calz:{tokens[0]}"
+        return "otro"
+
+    if r == "varios":
+        for cat, pat in (
+            ("funko", r"\bfunko\b"),
+            ("banpresto", r"\bbanpresto\b"),
+            ("mcfarlane", r"\bmcfarlane\b"),
+            ("blokees", r"\bblokees\b"),
+            ("minico", r"\b(?:minico|iron\s+studios)\b"),
+        ):
+            if re.search(pat, t):
+                return cat
+        return "otro"
+
+    return "otro"
+
+
 def calcular_score(it):
+    rubro = str(it.get("rubro") or "").lower()
+    tit = str(it.get("titulo") or "")
+    precio = int(it.get("precio") or 0)
+    desc = int(it.get("descuento") or 0)
+
     score = 0
-    if it.get("es_bug"):
-        score += 50
     if it.get("es_target"):
+        score += 40
+    if it.get("es_bug") and precio >= 25_000:
         score += 35
-    score += min(95, int(it.get("descuento") or 0))
-    if MARCAS_TOP_RE.search(str(it.get("titulo") or "")):
+
+    if rubro == "electro" and ANCLA_ELECTRO_RE.search(tit):
+        score += 45
+    elif rubro == "hardware" and ANCLA_HARDWARE_RE.search(tit):
+        score += 30
+
+    score += min(80, desc)
+    if MARCAS_TOP_RE.search(tit):
         score += 15
+
+    if rubro == "deportes" and _es_solo_talle_chico_texto(tit):
+        score -= 45
+
     return score
 
 
@@ -79,6 +251,8 @@ def cargar_recientes(horas=4.0, patron="recientes_*.jsonl"):
                     if clave in vistos:
                         continue
                     vistos.add(clave)
+                    if not _es_elegible_top(obj):
+                        continue
                     obj["_score"] = calcular_score(obj)
                     ofertas.append(obj)
         except OSError:
@@ -86,6 +260,69 @@ def cargar_recientes(horas=4.0, patron="recientes_*.jsonl"):
 
     ofertas.sort(key=lambda x: (-x["_score"], -int(x.get("descuento") or 0), int(x.get("precio") or 0)))
     return ofertas
+
+
+def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
+    """Elige hasta `limite` ofertas diversificadas por subcategoría/modelo."""
+    if not ofertas_rubro:
+        return []
+
+    elegidos = []
+    claves_elegidas = set()
+    cats_usadas = set()
+    tiendas_usadas = set()
+    talle_chico_usados = 0
+
+    # Pasada 1: máxima diversidad (1 por subcategoría / modelo base, 1 por tienda en deportes, máx 1 talle chico único)
+    for it in ofertas_rubro:
+        if len(elegidos) >= limite:
+            break
+        clave = str(it.get("link") or it.get("titulo") or "")
+        cat = _subcategoria_top(it.get("titulo", ""), rubro)
+        tienda_key = str(it.get("tienda") or "").strip().lower()
+        es_chico = rubro == "deportes" and _es_solo_talle_chico_texto(it.get("titulo", ""))
+        if cat in cats_usadas:
+            continue
+        if rubro == "deportes" and tienda_key and tienda_key in tiendas_usadas:
+            continue
+        if es_chico and talle_chico_usados >= 1:
+            continue
+        elegidos.append(it)
+        claves_elegidas.add(clave)
+        cats_usadas.add(cat)
+        if tienda_key:
+            tiendas_usadas.add(tienda_key)
+        if es_chico:
+            talle_chico_usados += 1
+
+    # Pasada 2: completar si quedaron menos de 3 válidas (sin repetir link ni exceder 1 talle chico en lo posible)
+    if len(elegidos) < limite:
+        for it in ofertas_rubro:
+            if len(elegidos) >= limite:
+                break
+            clave = str(it.get("link") or it.get("titulo") or "")
+            if clave in claves_elegidas:
+                continue
+            es_chico = rubro == "deportes" and _es_solo_talle_chico_texto(it.get("titulo", ""))
+            if es_chico and talle_chico_usados >= 1:
+                continue
+            elegidos.append(it)
+            claves_elegidas.add(clave)
+            if es_chico:
+                talle_chico_usados += 1
+
+    # Pasada 3 (último recurso): si aún faltan, completar con el mejor remanente
+    if len(elegidos) < limite:
+        for it in ofertas_rubro:
+            if len(elegidos) >= limite:
+                break
+            clave = str(it.get("link") or it.get("titulo") or "")
+            if clave in claves_elegidas:
+                continue
+            elegidos.append(it)
+            claves_elegidas.add(clave)
+
+    return elegidos
 
 
 def _formatear_linea(idx, it):
@@ -109,17 +346,16 @@ def construir_mensajes_resumen(ofertas, horas):
         return []
 
     total = len(ofertas)
-    # 1) Top 3 por rubro
     partes_rubro = [f"🏆 <b>TOP 3 POR RUBRO (últimas {int(horas) if float(horas).is_integer() else horas}h · {total} ofertas)</b>"]
     for rubro in RUBRO_ORDEN:
-        grupo = [o for o in ofertas if str(o.get("rubro") or "").lower() == rubro][:3]
+        pool = [o for o in ofertas if str(o.get("rubro") or "").lower() == rubro]
+        grupo = seleccionar_top_rubro(pool, rubro, limite=3)
         if not grupo:
             continue
         partes_rubro.append(f"\n<b>{RUBRO_LABELS.get(rubro, rubro)}</b>")
         for i, it in enumerate(grupo, 1):
             partes_rubro.append(_formatear_linea(i, it))
 
-    # Otros rubros si hubiera
     otros = [o for o in ofertas if str(o.get("rubro") or "").lower() not in RUBRO_ORDEN][:3]
     if otros:
         partes_rubro.append("\n<b>📦 Otros</b>")
@@ -169,7 +405,7 @@ def main():
         return
 
     mensajes = construir_mensajes_resumen(ofertas, args.horas)
-    print(f"📊 Resumen armado con {len(ofertas)} ofertas recientes ({len(mensajes)} mensajes).")
+    print(f"📊 Resumen armado con {len(ofertas)} ofertas elegibles ({len(mensajes)} mensajes).")
 
     if args.dry_run or not token or not chat_id:
         for i, m in enumerate(mensajes, 1):
