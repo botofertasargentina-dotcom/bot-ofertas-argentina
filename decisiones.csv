@@ -2535,3 +2535,141 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-26 13:14:42,TASCANI_17438,Tascani,deportes,Bermuda B-Tarok Negro,29000,115000,0,SIN_COMP_FUERTE_75pct
 2026-12-26 13:14:46,TASCANI_19807,Tascani,deportes,Camisa Mc Oliza Lila,29000,115000,0,SIN_COMP_FUERTE_75pct
 2026-12-26 13:14:48,TASCANI_19646,Tascani,deportes,Bermuda B-Tea Blanco,29000,115000,0,SIN_COMP_FUERTE_75pct
+2026-12-26 13:33:34,NATURALLIFE_359,Natural Life,varios,PIPETA POWER ULTRA DE 5 A 10 KG,6315,0,0,sin_comparable
+2026-12-26 13:33:35,RANDERS_721,Randers,varios,Tobillera de Compresion XL 36-40cm Adidas ADSU-12414WH ADSU-12414WH,40784,0,0,sin_comparable
+2026-12-26 13:33:36,SCANDINAVIAN_6930,Scandinavian,outdoor,Nexxt Performance Zapatillas Arven Impermeable Mujer - Madder Brown,121550,0,0,sin_comparable
+2026-12-26 13:33:36,NATURALLIFE_160,Natural Life,varios,Royal Canin Perro Adulto Mini Weight Care X 3 Kg,55289,49100,2,caro_vs_min
+2026-12-26 13:33:36,SCANDINAVIAN_6929,Scandinavian,outdoor,Nexxt Performance Zapatillas Arven Impermeable Mujer - Olive,121550,0,0,sin_comparable
+2026-12-26 13:33:36,SCANDINAVIAN_6922,Scandinavian,outdoor,Spyder Antiparras Venom Lite Unisex - Orange,146702,0,0,sin_comparable
+2026-12-26 13:33:36,SBSLIBRERÍAINTERNACIONAL_48181,SBS Librería Internacional,libreria,DIAS DE CAMPO - LAS AVENTURAS DE FERNAN - N/E - MARGARITA MA,22950,0,0,sin_comparable
+2026-12-26 13:33:36,SCANDINAVIAN_6921,Scandinavian,outdoor,Spyder Antiparras Venom Lite Unisex - Grey,146702,0,0,sin_comparable
+2026-12-26 13:33:36,XLEXTRALARGE_31295,XL Extra Large,accesorios,CINTO DANI II,39000,0,0,sin_comparable
+2026-12-26 13:33:37,XLEXTRALARGE_31285,XL Extra Large,accesorios,MAAT FICHERO NARANJA,36000,0,0,sin_comparable
+2026-12-26 13:33:37,SCANDINAVIAN_6920,Scandinavian,outdoor,Spyder Antiparras Titan Pro Unisex - Black,259930,0,0,sin_comparable
+2026-12-26 13:33:37,RANDERS_716,Randers,varios,Vincha Blanca Antideslizante Adidas ADAC-16211BK-NL ADAC-16211WH-NL,50980,34170,2,caro_vs_min
+2026-12-26 13:33:37,XLEXTRALARGE_31273,XL Extra Large,accesorios,MISOL FICHERO ROSA,35000,0,0,sin_comparable
+2026-12-26 13:33:37,SCANDINAVIAN_6916,Scandinavian,outdoor,Nexxt Performance Zapatillas Flow Waterproof  Hombre - Iron,137258,0,0,sin_comparable
+2026-12-26 13:33:37,XLEXTRALARGE_31258,XL Extra Large,accesorios,LUMA FICHERO BLANCO,40000,0,0,sin_comparable
+2026-12-26 13:33:37,SCANDINAVIAN_6914,Scandinavian,outdoor,Nexxt Performance Zapatillas Apex Pro Impermeable Hombre - Leaf,139222,0,0,sin_comparable
+2026-12-26 13:33:37,NATURALLIFE_88,Natural Life,varios,PIPETA FRONTLINE PLUS PERRO HASTA 10 KG,14350,0,0,sin_comparable
+2026-12-26 13:33:37,XLEXTRALARGE_31256,XL Extra Large,accesorios,MISOL FICHERO CELESTE,35000,0,0,sin_comparable
+2026-12-26 13:33:37,XLEXTRALARGE_31245,XL Extra Large,accesorios,MINA FICHERO CON SOLAPA HUESO,43000,0,0,sin_comparable
+2026-12-26 13:33:38,XLEXTRALARGE_31244,XL Extra Large,accesorios,LUMA FICHERO NEGRO,40000,0,0,sin_comparable
+2026-12-26 13:33:38,SBSLIBRERÍAINTERNACIONAL_48179,SBS Librería Internacional,libreria,DIAS DE PLAYA - LAS AVENTURAS DE FERNAN - N/E - MARGARITA MA,22950,0,0,sin_comparable
+2026-12-26 13:33:38,XLEXTRALARGE_31231,XL Extra Large,accesorios,ATENEA FICHERO NEGRO,49000,0,0,sin_comparable
+2026-12-26 13:33:38,XLEXTRALARGE_31197,XL Extra Large,accesorios,GLEDA FICHERO NEGRO,32000,0,0,sin_comparable
+2026-12-26 13:33:38,XLEXTRALARGE_31144,XL Extra Large,accesorios,DALIA PORTACOSMETICO NEGRO,48000,0,0,sin_comparable
+2026-12-26 13:33:38,SCANDINAVIAN_6912,Scandinavian,outdoor,Nexxt Performance Chaleco Alistar Mujer - Black,83496,0,0,sin_comparable
+2026-12-26 13:33:38,NATURALLIFE_51,Natural Life,varios,PIPETA ADVANTAGE GATOS HASTA 4 KG BAYER,12587,0,0,sin_comparable
+2026-12-26 13:33:39,SBSLIBRERÍAINTERNACIONAL_46640,SBS Librería Internacional,libreria,TEAM TOGETHER 4 - PUPIL'S BOOK + DIGITAL RESOURCES,80000,0,1,BUG_requiere_2comp
+2026-12-26 13:33:39,SCANDINAVIAN_6910,Scandinavian,outdoor,Nexxt Performance Chaleco Venture Hombre - Black,79008,0,0,sin_comparable
+2026-12-26 13:33:39,RANDERS_715,Randers,varios,Power Rack Adidas 14 posiciones 240kg ADBE-10302 ADBE-10302,1425416,0,0,sin_comparable
+2026-12-26 13:33:39,SCANDINAVIAN_6909,Scandinavian,outdoor,Nexxt Performance Polar Ultimate Fleece Mujer - Pink,76483,0,0,sin_comparable
+2026-12-26 13:33:39,SCANDINAVIAN_6908,Scandinavian,outdoor,Nexxt Performance Polar Ultimate Fleece Mujer - Cherry,71434,0,0,sin_comparable
+2026-12-26 13:33:40,NATURALLIFE_35,Natural Life,varios,Whiskas En Lata Sabor Carne X 340 Grs Adulto,4340,3900,3,caro_vs_min
+2026-12-26 13:33:40,SCANDINAVIAN_6907,Scandinavian,outdoor,Nexxt Performance Polar Ultimate Fleece Mujer - Black,71434,0,0,sin_comparable
+2026-12-26 13:33:41,RANDERS_714,Randers,varios,Multigimnasio Adidas 70kg ADBE-10304 ADBE-10304,3955251,0,1,BUG_requiere_2comp
+2026-12-26 13:33:41,SCANDINAVIAN_6906,Scandinavian,outdoor,Nexxt Performance Polar Ultimate Fleece Hombre - Aero,74987,0,0,sin_comparable
+2026-12-26 13:33:41,SBSLIBRERÍAINTERNACIONAL_45898,SBS Librería Internacional,libreria,GOLD EXPERIENCE B1 (2ND.EDITION) - WORKBOOK,52000,0,1,BUG_requiere_2comp
+2026-12-26 13:33:41,SCANDINAVIAN_6905,Scandinavian,outdoor,Nexxt Performance Polar Ultimate Fleece Hombre - Ash,74987,0,0,sin_comparable
+2026-12-26 13:33:41,NATURALLIFE_19,Natural Life,varios,Pro Plan Gato Adulto x 3 Kg,64523,0,0,sin_comparable
+2026-12-26 13:33:41,SCANDINAVIAN_6904,Scandinavian,outdoor,Nexxt Performance Polar Ultimate Fleece Hombre - Black,74987,0,0,sin_comparable
+2026-12-26 13:33:41,SCANDINAVIAN_6903,Scandinavian,outdoor,Nexxt Performance Polar Cuddly Fleece Mujer - Crea,85085,0,0,sin_comparable
+2026-12-26 13:33:42,SCANDINAVIAN_6902,Scandinavian,outdoor,Nexxt Performance Polar Cuddly Fleece Mujer - Cherry,79475,0,0,sin_comparable
+2026-12-26 13:33:42,SBSLIBRERÍAINTERNACIONAL_45895,SBS Librería Internacional,libreria,TEAM TOGETHER 1 - PUPIL'S BOOK + DIGITAL RESOURCES,80000,0,1,BUG_requiere_2comp
+2026-12-26 13:33:42,NATURALLIFE_24446,Natural Life,varios,Pedigree Adulto Razas Pequeñas x 21 Kg,72665,0,0,sin_comparable
+2026-12-26 13:33:42,SCANDINAVIAN_6901,Scandinavian,outdoor,Nexxt Performance Polar Cuddly Fleece Mujer - Black,85085,0,0,sin_comparable
+2026-12-26 13:33:42,RANDERS_712,Randers,varios,Mangas de Compresión Climacool Blanco L/XL 30-40 cm Adidas ADSL-13012WH ADSL-13012WH,67978,0,1,BUG_requiere_2comp
+2026-12-26 13:33:42,SCANDINAVIAN_6900,Scandinavian,outdoor,Nexxt Performance Polar Cozy Fleece Hombre - Green,84337,0,0,sin_comparable
+2026-12-26 13:33:42,SCANDINAVIAN_6899,Scandinavian,outdoor,Nexxt Performance Polar Cozy Fleece Hombre - Grey,84337,0,0,sin_comparable
+2026-12-26 13:33:43,NATURALLIFE_24418,Natural Life,varios,Vitalcan Balanced Natural Recipe Perro Cordero x 15+2 Kg,94409,0,0,sin_comparable
+2026-12-26 13:33:43,SBSLIBRERÍAINTERNACIONAL_45850,SBS Librería Internacional,libreria,B1 PRELIMINARY PRACTICE TESTS PLUS NO KEY (2020 EXAM) CAMB.E,82000,0,1,BUG_requiere_2comp
+2026-12-26 13:33:43,RANDERS_711,Randers,varios,Mangas de Compresión Climacool Blanco S/M 20-30cm Adidas ADSL-13011WH ADSL-13011WH,67978,45563,2,caro_vs_min
+2026-12-26 13:33:44,NATURALLIFE_24380,Natural Life,varios,Royal Canin Cat Ageing 11+ X 2 Kg,62212,0,0,sin_comparable
+2026-12-26 13:33:45,SBSLIBRERÍAINTERNACIONAL_44279,SBS Librería Internacional,libreria,CUENTOS CORTITOS PARA LEER EN UN RATITO - TORRE DE PAPEL ROJ,21600,24000,0,parlante_torre_sin_comp
+2026-12-26 13:33:46,NATURALLIFE_24183,Natural Life,varios,Mon Ami Alimento Natural Cordero x 12 Kg,97316,0,0,sin_comparable
+2026-12-26 13:33:46,RANDERS_707,Randers,varios,Mangas de Compresión Climacool Negro L/XL 30-40 cm Adidas ADSL-13012BK ADSL-13012BK,67978,0,1,BUG_requiere_2comp
+2026-12-26 13:33:47,NATURALLIFE_24132,Natural Life,varios,Old Prince Premium Gato Adulto Cordero x 3 Kg,26045,0,0,sin_comparable
+2026-12-26 13:33:47,SBSLIBRERÍAINTERNACIONAL_42104,SBS Librería Internacional,libreria,FEROZ FEROZ! - BUENAS NOCHES,24650,0,0,sin_comparable
+2026-12-26 13:33:48,XLEXTRALARGE_30751,XL Extra Large,accesorios,VOLTA PORTACOSMETICO VERDE,45000,0,0,sin_comparable
+2026-12-26 13:33:48,NATURALLIFE_24131,Natural Life,varios,Old Prince Premium Gato Urinario x 7.5 Kg,48231,0,0,sin_comparable
+2026-12-26 13:33:48,XLEXTRALARGE_30750,XL Extra Large,accesorios,VOLTA PORTACOSMETICO LILA,45000,0,0,sin_comparable
+2026-12-26 13:33:48,RANDERS_691,Randers,varios,Kit Funcional Disco Equilibrio + Mat de Yoga 10mm + Aro Flexible Pilates ARG-KIT-FUNC,146148,77087,3,caro_vs_min
+2026-12-26 13:33:48,XLEXTRALARGE_30698,XL Extra Large,accesorios,VOLTA PORTACOSMETICO NEGRO,45000,0,0,sin_comparable
+2026-12-26 13:33:48,XLEXTRALARGE_30603,XL Extra Large,accesorios,ADA PORTACOSMETICO KHAKI,36000,0,0,sin_comparable
+2026-12-26 13:33:49,NORAUTOAR_1353,Norauto AR,varios,Batería Eurorepar Cajón 65 12V 60Ah 500A para Auto,122870,0,0,sin_comparable
+2026-12-26 13:33:49,XLEXTRALARGE_30415,XL Extra Large,accesorios,HAYDEN PORTACOSMETICO AZUL,30000,0,0,sin_comparable
+2026-12-26 13:33:49,XLEXTRALARGE_30385,XL Extra Large,accesorios,HAYDEN PORTACOSMETICO VERDE,30000,0,0,sin_comparable
+2026-12-26 13:33:49,NATURALLIFE_24110,Natural Life,varios,Vitalcan Balanced Natural Recipe Filetes Salmon y Cordero Perro Adulto x 340 gr,4089,0,0,sin_comparable
+2026-12-26 13:33:49,XLEXTRALARGE_29493,XL Extra Large,accesorios,MASH SOBRE HABANO,31000,0,0,sin_comparable
+2026-12-26 13:33:49,SBSLIBRERÍAINTERNACIONAL_30491,SBS Librería Internacional,libreria,EL CABALLERO DE LA MANCHA CONTRA LOS MOLINOS,15750,0,0,sin_comparable
+2026-12-26 13:33:49,XLEXTRALARGE_29491,XL Extra Large,accesorios,MASH SOBRE ROSA,31000,0,0,sin_comparable
+2026-12-26 13:33:49,RANDERS_689,Randers,varios,Kit Funcional Disco Equilibrio + Mat de Yoga 4mm + Aro Flexible Pilates ARG-KIT-FUNC-,125818,62940,4,caro_vs_min
+2026-12-26 13:33:49,XLEXTRALARGE_29471,XL Extra Large,accesorios,MELIA PORTACOSMETICO GRANDE AZUL,31000,0,0,sin_comparable
+2026-12-26 13:33:50,XLEXTRALARGE_28246,XL Extra Large,accesorios,MILU PORTACOSMETICOS VERDE,20900,0,0,sin_comparable
+2026-12-26 13:33:50,NATURALLIFE_24107,Natural Life,varios,Vitalcan Balanced Natural Recipe Filetes Cordero Perro Adulto x 340 gr,4089,0,0,sin_comparable
+2026-12-26 13:33:50,NORAUTOAR_1147,Norauto AR,varios,Compresor Inflador Portátil 12V Aire Rueda Auto Moto Camioneta,24200,0,1,BUG_requiere_2comp
+2026-12-26 13:33:50,SBSLIBRERÍAINTERNACIONAL_25913,SBS Librería Internacional,libreria,LA MUJER ROTA (BOLSILLO) - SIMONE DE BEAUVOIR,32399,0,0,sin_comparable
+2026-12-26 13:33:51,RANDERS_686,Randers,varios,Kit de 3 Bandas Elásticas Resistencia Tela Randers Coral Set Calm Collection ARG-BANT,31570,21160,2,caro_vs_min
+2026-12-26 13:33:51,NATURALLIFE_24001,Natural Life,varios,Eukanuba Gato Adulto Top Condition x 3 Kg,40467,0,0,sin_comparable
+2026-12-26 13:33:51,NORAUTOAR_1097,Norauto AR,varios,Estéreo Boss 480BRGB,97515,0,0,sin_comparable
+2026-12-26 13:33:51,SBSLIBRERÍAINTERNACIONAL_24982,SBS Librería Internacional,libreria,DIOSES Y HEROES DE LA MITOLOGIA GRIEGA - LOQUELEO NARANJA,25110,0,0,sin_comparable
+2026-12-26 13:33:52,RANDERS_684,Randers,varios,Cinta Motorizada T-25 AVUS-10750 19Km/h adidas AVUS-10750,6002386,3863046,2,caro_vs_min
+2026-12-26 13:33:52,KELEDICIONES_28089,Kel Ediciones,libreria,COMPLETE ECONOMICS FOR CAMBRIDGE IGCSE & O LEVEL -  ST *4Ed,72774,0,0,sin_comparable
+2026-12-26 13:33:53,SBSLIBRERÍAINTERNACIONAL_24981,SBS Librería Internacional,libreria,CUIDADO CON EL PERRO! - LOQUELEO MORADA - LILIANA CINETTO,24210,0,0,sin_comparable
+2026-12-26 13:33:53,NATURALLIFE_23831,Natural Life,varios,Vitalcan Balanced Soufflé De Pollo Gato Adulto x 340 gr,4443,0,1,BUG_requiere_2comp
+2026-12-26 13:33:53,NORAUTOAR_655,Norauto AR,varios,Amortiguador Delantero Eurorepar Volkswagen Amarok,46000,0,0,sin_comparable
+2026-12-26 13:33:54,SBSLIBRERÍAINTERNACIONAL_20405,SBS Librería Internacional,libreria,CROCODILE IN THE HOUSE - READ AND IMAGINE BEGINNER,22300,0,1,BUG_requiere_2comp
+2026-12-26 13:33:54,RANDERS_683,Randers,varios,Cinta Motorizada T-1 AVUS-10100 15Km/h adidas AVUS-10100,3512303,2248301,2,caro_vs_min
+2026-12-26 13:33:54,KELEDICIONES_27883,Kel Ediciones,libreria,CAMBRIDGE IGCSE & O LEVEL COMPLETE PHYSICS : STUDENT BOOK *4th Edition*,70664,0,0,sin_comparable
+2026-12-26 13:33:54,NORAUTOAR_5974,Norauto AR,varios,Servicio de montaje de 1 neumático para Auto o camioneta,11804,0,0,sin_comparable
+2026-12-26 13:33:55,KELEDICIONES_27776,Kel Ediciones,libreria,CAMBRIDGE IGCSE & O LEVEL COMPLETE BIOLOGY : STUDENT BOOK *4rth Edition*,70664,0,1,BUG_requiere_2comp
+2026-12-26 13:33:55,NATURALLIFE_23819,Natural Life,varios,Vitalcan Balanced Soufflé De Carne Perro Senior x 340 gr,4443,0,1,BUG_requiere_2comp
+2026-12-26 13:33:56,RANDERS_679,Randers,varios,Corrector Postural Randers ARG-CP-L,15339,0,0,sin_comparable
+2026-12-26 13:33:56,NORAUTOAR_5888,Norauto AR,varios,Disco de Freno Ventilado Toro/Renegade FREMAX[BD3608] DIAM:305MM ALTURA:40MM,359500,0,0,sin_comparable
+2026-12-26 13:33:56,SBSLIBRERÍAINTERNACIONAL_16668,SBS Librería Internacional,libreria,EL SECRETO DEL TANQUE DE AGUA - LOQUELEO NARANJA - FALCONI,26910,0,0,sin_comparable
+2026-12-26 13:33:56,NATURALLIFE_23410,Natural Life,varios,BIOORGANIC PIEDRAS SANITARIAS DIATOMEA X 7 KG,13358,0,0,sin_comparable
+2026-12-26 13:33:56,KELEDICIONES_27739,Kel Ediciones,libreria,CAMBRIDGE IGCSE & O LEVEL ESSENTIAL BIOLOGY - Student's Book *3rd Edition*,65389,0,0,sin_comparable
+2026-12-26 13:33:57,SBSLIBRERÍAINTERNACIONAL_15755,SBS Librería Internacional,libreria,EL INVENTOR DE JUEGOS - LOQUELEO,27810,0,0,sin_comparable
+2026-12-26 13:33:57,RANDERS_678,Randers,varios,Kit de 3 Bandas Elásticas Resistencia Tela Randers Beige Set Calm Collection ARG-BANT,31570,21160,2,caro_vs_min
+2026-12-26 13:33:57,KELEDICIONES_26489,Kel Ediciones,libreria,ENGLISH B FOR THE IB DIPLOMA Pack w/Online Course Book *New,139239,0,1,BUG_requiere_2comp
+2026-12-26 13:33:57,NATURALLIFE_9051,Natural Life,varios,Wild Dog Patagonian Blend Raza Mediana Grande X 7.5 KG,73324,0,0,sin_comparable
+2026-12-26 13:33:58,NORAUTOAR_5887,Norauto AR,varios,Disco de Freno Ventilado Cordoba/Galaxy/Ibiza/Toledo/Gol/Polo/Caddy/Passat/Quantum/Sa,9000,0,0,sin_comparable
+2026-12-26 13:33:58,KELEDICIONES_3570003,Kel Ediciones,libreria,ANIMAL FARM - Dyslexia Friendly Classics - Barrington Stoke,28948,0,1,BUG_requiere_2comp
+2026-12-26 13:33:58,SBSLIBRERÍAINTERNACIONAL_15752,SBS Librería Internacional,libreria,PEQUEÑO DRAGON APRENDE A VOLAR - PEQUELETRA - PEREZ AGUILAR,17910,0,0,sin_comparable
+2026-12-26 13:33:59,KELEDICIONES_661500,Kel Ediciones,libreria,DIARY OF ANNE FRANK - Dramascripts *N/E*,25299,0,1,BUG_requiere_2comp
+2026-12-26 13:33:59,SBSLIBRERÍAINTERNACIONAL_15508,SBS Librería Internacional,libreria,GET READY FOR FLYERS (2ND.EDITION) - STUDENT'S BOOK + MULTIR,47795,0,1,BUG_requiere_2comp
+2026-12-26 13:33:59,NATURALLIFE_8547,Natural Life,varios,Old Prince Equilibrium Gato Adulto X 3 Kg,30962,0,0,sin_comparable
+2026-12-26 13:33:59,RANDERS_667,Randers,varios,Tabla de Pilates Randers ARG-920VC ARG-920VC,107457,52769,3,caro_vs_min
+2026-12-26 13:33:59,SBSLIBRERÍAINTERNACIONAL_13677,SBS Librería Internacional,libreria,CAN YOU SEE LIONS + MP3 AUDIO - READ AND IMAGINE 2,22300,0,1,BUG_requiere_2comp
+2026-12-26 13:34:00,NORAUTOAR_5886,Norauto AR,varios,Disco de Freno Solido Renault Kwid FREMAX[BD3103] DIAM:215MM ALTURA:40MM,250000,0,0,sin_comparable
+2026-12-26 13:34:00,KELEDICIONES_560444,Kel Ediciones,libreria,"NEW WIDER WORLD, THE - Third Edition",86489,0,0,sin_comparable
+2026-12-26 13:34:00,SBSLIBRERÍAINTERNACIONAL_8209,SBS Librería Internacional,libreria,FACE,26927,0,1,BUG_requiere_2comp
+2026-12-26 13:34:00,RANDERS_665,Randers,varios,Rack Jaula Smith Randers ARG-63200 ARG-63200,3551550,2220350,2,caro_vs_min
+2026-12-26 13:34:01,NORAUTOAR_5882,Norauto AR,varios,Radiador Eurorepar Chevrolet Corsa 1.0 / 1.4 / 1.6 1996 en Adelante con Aire Acondici,116500,0,0,sin_comparable
+2026-12-26 13:34:01,SBSLIBRERÍAINTERNACIONAL_166089,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 7 - CIELO ARRIBA - CABA,25000,0,0,sin_comparable
+2026-12-26 13:34:01,KELEDICIONES_548000,Kel Ediciones,libreria,STORIES OF OURSELVES Volume 3 *New edition*,53130,0,0,sin_comparable
+2026-12-26 13:34:02,NORAUTOAR_5863,Norauto AR,varios,Urea Automotriz Eurorepar 10 Lt,38500,0,0,sin_comparable
+2026-12-26 13:34:02,KELEDICIONES_547725,Kel Ediciones,libreria,CAMBRIDGE IGCSE & O LEVEL GLOBAL PERSPECTIVES -   Coursebook with Digital Access (2 y,123970,0,0,sin_comparable
+2026-12-26 13:34:03,RANDERS_650,Randers,varios,Rodillo Rolo Yoga Masajeador Randers ARG-018VC Verde Calma Calm Collection ARG-018VC,28068,0,1,BUG_requiere_2comp
+2026-12-26 13:34:04,NORAUTOAR_5855,Norauto AR,varios,Aditivo Limpia Radiador Líquido Liqui Moly Kuhler Reiniger EGS 2506,31000,0,0,sin_comparable
+2026-12-26 13:34:04,KELEDICIONES_547501,Kel Ediciones,libreria,ENGLISH B FOR THE IB DIPLOMA -   Coursebook with Digital Access (2 years)  *2nd Editi,136045,0,0,sin_comparable
+2026-12-26 13:34:04,RANDERS_645,Randers,varios,Banda Cinta de Suspensión TRX Randers ARG-TRXB-001,93497,62667,3,caro_vs_min
+2026-12-26 13:34:05,KELEDICIONES_547432,Kel Ediciones,libreria,CAMBRIDGE IGCSE  PHYSICS -     Coursebook with Digital Access (2 years)  *3rd Edition,120750,0,0,sin_comparable
+2026-12-26 13:34:05,NORAUTOAR_5851,Norauto AR,varios,Optimizador Diésel Bardahl 110 ml,4500,0,0,sin_comparable
+2026-12-26 13:34:06,KELEDICIONES_547420,Kel Ediciones,libreria,CAMBRIDGE GLOBAL  ENGLISH   8 -   Learner's Book with Digital Access (1 Year) *2nd Ed,81305,0,0,sin_comparable
+2026-12-26 13:34:06,NORAUTOAR_5835,Norauto AR,varios,Pack Lavacoche Siliconado + Silicona Aromatizada + Revividor Revigal,25400,35190,3,caro_vs_min
+2026-12-26 13:34:07,KELEDICIONES_546575,Kel Ediciones,libreria,STORIES OF OURSELVES Volume 2,53130,0,0,sin_comparable
+2026-12-26 13:34:07,NORAUTOAR_5826,Norauto AR,varios,3D Trim Care Protectant,63000,0,0,sin_comparable
+2026-12-26 13:34:08,KELEDICIONES_545703,Kel Ediciones,libreria,"TEMPEST, THE - Cambridge School Shakespeare 3rd Edition",26565,0,0,sin_comparable
+2026-12-26 13:34:10,KELEDICIONES_545698,Kel Ediciones,libreria,MACBETH - Cambridge School Shakespeare 3rd Edition,28819,0,0,sin_comparable
+2026-12-26 13:34:11,KELEDICIONES_545441,Kel Ediciones,libreria,"MIDSUMMER NIGHT S DREAM,A-Cambridge School Shakespeare 4th E",28819,0,0,sin_comparable
+2026-12-26 13:34:11,NORAUTOAR_5825,Norauto AR,varios,Cera para auto 3D Poxy,60000,0,0,sin_comparable
+2026-12-26 13:34:12,KELEDICIONES_541004,Kel Ediciones,libreria,ANTONY AND CLEOPATRA - Cambridge School Shakespeare,28819,0,0,sin_comparable
+2026-12-26 13:34:12,NORAUTOAR_5822,Norauto AR,varios,Silicona Acética Transparente Tekfast 50 g,4000,0,0,sin_comparable
+2026-12-26 13:34:13,KELEDICIONES_321300,Kel Ediciones,libreria,IGCSE & O LEVEL ECONOMICS -  STUDENT`S  *3rd Edition*,109480,0,0,sin_comparable
+2026-12-26 13:34:14,NORAUTOAR_5821,Norauto AR,varios,Silicona Acética Transparente Tekfast 25 g,3500,0,0,sin_comparable
+2026-12-26 13:34:14,KELEDICIONES_321277,Kel Ediciones,libreria,CAMBRIDGE IGCSE MATHEMATICS Core and Extended -  *5th Edition,109480,0,1,BUG_requiere_2comp
+2026-12-26 13:34:15,NORAUTOAR_5820,Norauto AR,varios,Pistola Selladores Canoa Negra para cartuchos de 310 ml,22500,0,0,sin_comparable
+2026-12-26 13:34:17,NORAUTOAR_5816,Norauto AR,varios,Pintura en Aerosol Uso General Azul 350 ml / 250 g,12500,0,0,sin_comparable
+2026-12-26 13:34:19,NORAUTOAR_5815,Norauto AR,varios,Pintura en Aerosol Uso General Amarillo 350 ml / 250 g,12500,0,0,sin_comparable
