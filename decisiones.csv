@@ -1466,3 +1466,123 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-26 10:05:06,TASCANI_19133,Tascani,deportes,Camisa ML Andes Morado,29000,129000,0,SIN_COMP_FUERTE_78pct
 2026-12-26 10:05:07,TASCANI_19526,Tascani,deportes,Camisas Ml Asturia Negro,29000,125000,0,SIN_COMP_FUERTE_77pct
 2026-12-26 10:05:09,TASCANI_19343,Tascani,deportes,Pantalon Prince Rojo,29000,125000,0,SIN_COMP_FUERTE_77pct
+2026-12-26 10:21:16,NATURALLIFE_7816,Natural Life,varios,Collar Seresto Contra Pulgas Y Garrapatas Perro + De 8 Kg,77605,0,0,sin_comparable
+2026-12-26 10:21:18,NATURALLIFE_7497,Natural Life,varios,"Royal Canin Gato Indoor Long Hair 1,5Kg",36654,0,1,BUG_requiere_2comp
+2026-12-26 10:21:18,KELEDICIONES_1770885,Kel Ediciones,libreria,"HUNGER GAMES , THE 5 : Sunrise on the Reaping  *Hardback*",73360,0,0,sin_comparable
+2026-12-26 10:21:19,NATURALLIFE_6406,Natural Life,varios,Vitalcan Balanced Perro Adulto Mediano X 20 + 2 Kg,95015,0,0,sin_comparable
+2026-12-26 10:21:20,NATURALLIFE_6343,Natural Life,varios,MAINTENANCE CRIADORES PERRO ADULTO X 22 KG + 2 KG,43829,0,1,BUG_requiere_2comp
+2026-12-26 10:21:20,NATURALLIFE_6246,Natural Life,varios,Pro Plan Active Mind 7+ Perro Raza Mediana Y Grande x 15 Kg,170125,0,0,sin_comparable
+2026-12-26 10:21:21,SBSLIBRERÍAINTERNACIONAL_103398,SBS Librería Internacional,libreria,SOMOS GENIALES EN MATEMATICA 4,31800,0,0,sin_comparable
+2026-12-26 10:21:21,NATURALLIFE_6188,Natural Life,varios,Royal Canin Perro Medium Adulto X 15 + 3 Kg,156561,0,0,sin_comparable
+2026-12-26 10:21:21,SBSLIBRERÍAINTERNACIONAL_91459,SBS Librería Internacional,libreria,"OCTUBRE, UN CRIMEN - TORRE AMARILLA - NORMA HUIDOBRO",25200,28000,0,parlante_torre_sin_comp
+2026-12-26 10:21:21,NATURALLIFE_5891,Natural Life,varios,Royal Canin Perro Mini Adulto Ageing 12 + X 3 Kg,52440,0,0,sin_comparable
+2026-12-26 10:21:22,SBSLIBRERÍAINTERNACIONAL_90093,SBS Librería Internacional,libreria,BEEHIVE 4 - STUDENT'S BOOK + WORKBOOK PACK - 2 LIBROS,104995,0,0,sin_comparable
+2026-12-26 10:21:22,NATURALLIFE_4289,Natural Life,varios,Nutrique Gato Adulto Joven Healthy Maint. X 7.5 Kg,126063,0,0,sin_comparable
+2026-12-26 10:21:22,SBSLIBRERÍAINTERNACIONAL_90092,SBS Librería Internacional,libreria,BEEHIVE 3 - STUDENT'S BOOK + WORKBOOK PACK - 2 LIBROS,104995,0,0,sin_comparable
+2026-12-26 10:21:22,NATURALLIFE_3842,Natural Life,varios,Excellent Smart Perro Adulto Skin Care x 15 Kg,93773,0,0,sin_comparable
+2026-12-26 10:21:22,SBSLIBRERÍAINTERNACIONAL_90091,SBS Librería Internacional,libreria,BEEHIVE 2 - STUDENT'S BOOK + WORKBOOK PACK - 2 LIBROS,100230,0,0,sin_comparable
+2026-12-26 10:21:23,NATURALLIFE_3840,Natural Life,varios,Excellent Smart Perro Adulto Skin Care x 3 Kg,26989,0,0,sin_comparable
+2026-12-26 10:21:23,SBSLIBRERÍAINTERNACIONAL_89856,SBS Librería Internacional,libreria,MY ENGLISH TRIP 2 (2ND.EDITION) STUDENT'S BOOK + WORKBOOK +,39800,0,1,BUG_requiere_2comp
+2026-12-26 10:21:23,SBSLIBRERÍAINTERNACIONAL_89130,SBS Librería Internacional,libreria,SHINE ON PLUS 2 - STUDENT'S BOOK + ONLINE PRACTICE PACK,42300,0,1,BUG_requiere_2comp
+2026-12-26 10:21:23,NATURALLIFE_3595,Natural Life,varios,Royal Canin Gatitos 1.5 Kg,43222,0,1,BUG_requiere_2comp
+2026-12-26 10:21:24,SBSLIBRERÍAINTERNACIONAL_89120,SBS Librería Internacional,libreria,BEEHIVE 2 - WORKBOOK,38730,0,1,BUG_requiere_2comp
+2026-12-26 10:21:24,XLEXTRALARGE_30708,XL Extra Large,accesorios,BETH BANDOLERA DE CUERO NEGRO,185000,0,0,sin_comparable
+2026-12-26 10:21:24,XLEXTRALARGE_30663,XL Extra Large,accesorios,MALAIKA BANDOLERA DE CUERO SUELA,200000,0,0,sin_comparable
+2026-12-26 10:21:24,XLEXTRALARGE_30630,XL Extra Large,accesorios,SABRINA BANDOLERA MINI VERDE,60000,0,0,sin_comparable
+2026-12-26 10:21:24,NORAUTOAR_1438,Norauto AR,varios,"Cámara DVR Web-Car Auto Full HD 1080p 170° Visión Nocturna 2.4""",21566,0,0,sin_comparable
+2026-12-26 10:21:24,NATURALLIFE_3593,Natural Life,varios,Pouch Royal Canin Medium Adult 140 Gr,5085,0,0,sin_comparable
+2026-12-26 10:21:24,SBSLIBRERÍAINTERNACIONAL_89114,SBS Librería Internacional,libreria,BEEHIVE 3 - STUDENT'S BOOK WITH ONLINE PRACTICE PACK,64500,0,1,BUG_requiere_2comp
+2026-12-26 10:21:24,XLEXTRALARGE_30490,XL Extra Large,accesorios,SABRINA BANDOLERA NEGRO,74000,0,0,sin_comparable
+2026-12-26 10:21:24,KELEDICIONES_44483,Kel Ediciones,libreria,FANTASTIC MR.FOX : A PLAY – Puffin  **New Edition**,25728,0,0,sin_comparable
+2026-12-26 10:21:24,XLEXTRALARGE_30350,XL Extra Large,accesorios,SABRINA BANDOLERA MINI BEIGE,60000,0,0,sin_comparable
+2026-12-26 10:21:25,NORAUTOAR_1228,Norauto AR,varios,Servicio de Revisión de Tren Delantero,23160,0,0,sin_comparable
+2026-12-26 10:21:25,XLEXTRALARGE_30136,XL Extra Large,accesorios,DIMOTTY MORRAL NEGRO,68000,0,0,sin_comparable
+2026-12-26 10:21:25,SBSLIBRERÍAINTERNACIONAL_89113,SBS Librería Internacional,libreria,BEEHIVE 2 - STUDENT'S BOOK WITH ONLINE PRACTICE PACK,61500,0,1,BUG_requiere_2comp
+2026-12-26 10:21:25,XLEXTRALARGE_30602,XL Extra Large,accesorios,ADA SOBRE CHICO KHAKI,34000,0,0,sin_comparable
+2026-12-26 10:21:25,NORAUTOAR_1170,Norauto AR,varios,Batería Moura M24KD 12V 65Ah para Auto y Camioneta,209050,0,0,sin_comparable
+2026-12-26 10:21:25,KELEDICIONES_1373010,Kel Ediciones,libreria,FIRST HUNDRED WORDS IN ENGLISH - Usborne **New Edition**,22642,0,0,sin_comparable
+2026-12-26 10:21:25,XLEXTRALARGE_30622,XL Extra Large,accesorios,ADA SOBRE CHICO TAUPE,34000,0,0,sin_comparable
+2026-12-26 10:21:25,SBSLIBRERÍAINTERNACIONAL_81003,SBS Librería Internacional,libreria,GEOGRAFIA 2 - CABA 2º AÑO (NES) - SERIE MANIFIESTO - ESTADOS,55000,0,0,sin_comparable
+2026-12-26 10:21:25,XLEXTRALARGE_30600,XL Extra Large,accesorios,ADA SOBRE CHICO NEGRO,34000,0,0,sin_comparable
+2026-12-26 10:21:26,XLEXTRALARGE_30578,XL Extra Large,accesorios,ADA SOBRE CHICO AZUL,34000,0,0,sin_comparable
+2026-12-26 10:21:26,SBSLIBRERÍAINTERNACIONAL_76794,SBS Librería Internacional,libreria,RISE AND SHINE IN ENGLISH 1 (IMPRENTA MAYUSCULA) - STUDENT'S,54000,0,1,BUG_requiere_2comp
+2026-12-26 10:21:26,KELEDICIONES_1372766,Kel Ediciones,libreria,BIG BOOK OF ENGLISH WORDS,37762,0,0,sin_comparable
+2026-12-26 10:21:26,NATURALLIFE_2736,Natural Life,varios,Royal Canin Perro Renal X 200 Gr,8199,0,0,sin_comparable
+2026-12-26 10:21:26,XLEXTRALARGE_30728,XL Extra Large,accesorios,OASIS TOTE DE CUERO NEGRO,199000,0,0,sin_comparable
+2026-12-26 10:21:26,XLEXTRALARGE_30671,XL Extra Large,accesorios,VORTEX TOTE TENIS TAUPE,89000,0,0,sin_comparable
+2026-12-26 10:21:26,NORAUTOAR_1113,Norauto AR,varios,Batería Moura M26AD 12V 60Ah para Auto y Camioneta,214720,0,1,BUG_requiere_2comp
+2026-12-26 10:21:26,XLEXTRALARGE_28470,XL Extra Large,accesorios,EDNA TOTE COMBINADO,70000,0,0,sin_comparable
+2026-12-26 10:21:26,SBSLIBRERÍAINTERNACIONAL_76793,SBS Librería Internacional,libreria,RISE AND SHINE IN ENGLISH 1 - (IMPRENTA MAYUSCULA) WORKBOOK,34000,0,1,BUG_requiere_2comp
+2026-12-26 10:21:26,SBSLIBRERÍAINTERNACIONAL_75849,SBS Librería Internacional,libreria,GOLD EXPERIENCE B1 (2/ED.) - STUDENT'S BOOK + INTERACTIVE EB,77000,0,1,BUG_requiere_2comp
+2026-12-26 10:21:27,KELEDICIONES_1110904,Kel Ediciones,libreria,HAVE YOU SEEN MY CAT? - Simon & Schuster,23554,0,0,sin_comparable
+2026-12-26 10:21:27,NORAUTOAR_1074,Norauto AR,varios,"Taza de Rueda Grid 15"" Onix / Prisma 2021 Negro Brillo y Plata",16490,0,0,sin_comparable
+2026-12-26 10:21:27,KELEDICIONES_971211,Kel Ediciones,libreria,"I'M NOT SCARED BOOK, THE - Little Brown",23554,0,1,BUG_requiere_2comp
+2026-12-26 10:21:27,NATURALLIFE_2650,Natural Life,varios,Pro Plan Perro Adulto Raza Pequeña x 3 Kg,50368,0,0,sin_comparable
+2026-12-26 10:21:27,NORAUTOAR_1058,Norauto AR,varios,"Taza de Rueda Grid 14"" Palio / Siena 2009-2010 Plata",15690,0,0,sin_comparable
+2026-12-26 10:21:27,SBSLIBRERÍAINTERNACIONAL_64308,SBS Librería Internacional,libreria,EL MISTERIO DE LA FUENTE - TORRE DE PAPEL AZUL,25200,28000,0,parlante_torre_sin_comp
+2026-12-26 10:21:27,NORAUTOAR_1041,Norauto AR,varios,"Taza de Rueda Grid 14"" Clio / Sandero / Logan 2011-2013 Plata",15690,0,0,sin_comparable
+2026-12-26 10:21:28,SBSLIBRERÍAINTERNACIONAL_61427,SBS Librería Internacional,libreria,EL ESTOFADO DEL LOBO - BUENAS NOCHES - KEIKO KASZA,24650,0,0,sin_comparable
+2026-12-26 10:21:28,KELEDICIONES_163351,Kel Ediciones,libreria,COLLINS FIRST DICTIONARY - Age 5+ *New Edition*,32168,0,0,sin_comparable
+2026-12-26 10:21:28,NORAUTOAR_1033,Norauto AR,varios,"Taza de Rueda Grid 13"" Celta 2012-2015 Plata",14990,0,0,sin_comparable
+2026-12-26 10:21:28,NATURALLIFE_1715,Natural Life,varios,Pro Plan Sterilized Gato Adulto x 7.5 Kg,149166,0,0,sin_comparable
+2026-12-26 10:21:28,SCANDINAVIAN_6007,Scandinavian,outdoor,Bolsa De Dormir Hummer Kruger Env. 200 - Milit Green CNLO0221_DE19028648_MILITGREEN_U,61056,0,0,sin_comparable
+2026-12-26 10:21:28,SCANDINAVIAN_6006,Scandinavian,outdoor,Bolsa De Dormir Hummer Masai Env 200 - Petrol CNLO0121_DE19028647_PETROL_UNICO,55913,0,0,sin_comparable
+2026-12-26 10:21:28,SCANDINAVIAN_2819,Scandinavian,outdoor,Nexxt Performance Carpeta Aislante Carpet 10A CARPET10A_DE19021359_CYAN_UN,29452,0,0,sin_comparable
+2026-12-26 10:21:28,SCANDINAVIAN_2816,Scandinavian,outdoor,Nexxt Performance Colchã³N Autoinflable Pad 35 CNTW0220_DE19021357_BLUE_UN,90134,0,0,sin_comparable
+2026-12-26 10:21:28,NORAUTOAR_508,Norauto AR,varios,Batería Moura M26AD 60Ah + Servicio de Cambio,216705,0,1,BUG_requiere_2comp
+2026-12-26 10:21:28,SCANDINAVIAN_2742,Scandinavian,outdoor,Bolsa De Dormir Kruger E 300 CNLO0321_DE19021344_ST_GREY,66666,0,0,sin_comparable
+2026-12-26 10:21:28,NATURALLIFE_1449,Natural Life,varios,Pipeta Ecthol Gatos Desde 5 Kg,4695,0,0,sin_comparable
+2026-12-26 10:21:28,SBSLIBRERÍAINTERNACIONAL_57918,SBS Librería Internacional,libreria,EL CLUB DE LOS DETECTIVES FEROCES - TORRE DE PAPEL ROJA - LI,21600,24000,0,parlante_torre_sin_comp
+2026-12-26 10:21:28,XLEXTRALARGE_30109,XL Extra Large,accesorios,DOUSE ZAPATILLA,136000,0,0,sin_comparable
+2026-12-26 10:21:28,SCANDINAVIAN_2741,Scandinavian,outdoor,Bolsa De Dormir Kruger E 200 CNLO0221_DE19021343_ST_GREY,61056,0,0,sin_comparable
+2026-12-26 10:21:28,XLEXTRALARGE_28785,XL Extra Large,accesorios,LORETTE ZAPATILLA,109000,0,0,sin_comparable
+2026-12-26 10:21:28,SCANDINAVIAN_2740,Scandinavian,outdoor,Bolsa De Dormir Masai En 200 CNLO0121_DE19021342_ST_PETR,55913,0,0,sin_comparable
+2026-12-26 10:21:29,XLEXTRALARGE_30169,XL Extra Large,accesorios,EMMI ZAPATILLA,125900,0,0,sin_comparable
+2026-12-26 10:21:29,SCANDINAVIAN_2738,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Eagle - 15 - Red CNDX0221_DE19021339_RED_GREY,186439,0,0,sin_comparable
+2026-12-26 10:21:29,NATURALLIFE_1109,Natural Life,varios,PIPETA FRONTLINE GATO SPOT ON,8165,0,0,sin_comparable
+2026-12-26 10:21:29,XLEXTRALARGE_30110,XL Extra Large,accesorios,DOUSE ZAPATILLA,136000,0,0,sin_comparable
+2026-12-26 10:21:29,SCANDINAVIAN_2737,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Eagle 5 - Blue CNDX0121_DE19021338_BLUE,148946,0,0,sin_comparable
+2026-12-26 10:21:29,XLEXTRALARGE_30868,XL Extra Large,accesorios,TIZIANA ZAPATILLA,145000,0,0,sin_comparable
+2026-12-26 10:21:29,SCANDINAVIAN_1971,Scandinavian,outdoor,Bolsa De Dormir Expedition Mum 300D CNLO0721_DE19021348_GREEN/GREY_UN,101448,0,0,sin_comparable
+2026-12-26 10:21:29,SBSLIBRERÍAINTERNACIONAL_51841,SBS Librería Internacional,libreria,PROGRAMA PARA LEERTE MEJOR - LIBRO DE ACTIVIDADES,62900,0,0,sin_comparable
+2026-12-26 10:21:29,XLEXTRALARGE_30861,XL Extra Large,accesorios,TIZIANA ZAPATILLA,145000,0,0,sin_comparable
+2026-12-26 10:21:29,KELEDICIONES_4450011,Kel Ediciones,libreria,ESCAPE ROOM - Nosy Crow,25728,0,0,sin_comparable
+2026-12-26 10:21:29,SCANDINAVIAN_1969,Scandinavian,outdoor,Bolsa De Dormir Compact Mum CNDX0421_DE19021341_ORANGE_ST,101448,0,0,sin_comparable
+2026-12-26 10:21:29,NORAUTOAR_268,Norauto AR,varios,Batería Moura M28KD 12V 75Ah para Auto y Camioneta,246640,0,0,sin_comparable
+2026-12-26 10:21:29,XLEXTRALARGE_30170,XL Extra Large,accesorios,EROS ZAPATILLA,131000,0,0,sin_comparable
+2026-12-26 10:21:29,SCANDINAVIAN_1788,Scandinavian,outdoor,Bolsa De Dormir 300 Tw Pack 300 TW PACK_DE19019773_BLUE_UN,107058,0,0,sin_comparable
+2026-12-26 10:21:29,NORAUTOAR_3288,Norauto AR,varios,Cambio 4 Bujías Eurorepar Gol Trend / Fox / Saveiro + Montaje,60850,0,0,sin_comparable
+2026-12-26 10:21:29,SCANDINAVIAN_1380,Scandinavian,outdoor,Bolsa De Dormir Lamina 0F - 18C Regular 1938441_888663541470_ORANGE_UN,639540,0,0,sin_comparable
+2026-12-26 10:21:29,SBSLIBRERÍAINTERNACIONAL_51102,SBS Librería Internacional,libreria,PROGRAMA LEE COMPRENSIVAMENTE - LIBRO DE ACTIVIDADES,62900,0,0,sin_comparable
+2026-12-26 10:21:29,NATURALLIFE_615,Natural Life,varios,PIPETA POWER ULTRA PARA PERROS 21 A 40 KG,9561,0,0,sin_comparable
+2026-12-26 10:21:30,SCANDINAVIAN_302,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Bivybag Pro - Forest BIVYBAG PRO_7790451001314_FORE,58905,0,0,sin_comparable
+2026-12-26 10:21:30,KELEDICIONES_101659,Kel Ediciones,libreria,"LION, THE WITCH AND THE WARDROBE, THE - Deluxe Collector’s Edition - Harper Collins U",65474,0,0,sin_comparable
+2026-12-26 10:21:30,NORAUTOAR_2679,Norauto AR,varios,Estéreo para Auto Targa TaG-5018BT USB MP3 FM / AM 52W x4,44055,0,0,sin_comparable
+2026-12-26 10:21:30,NATURALLIFE_614,Natural Life,varios,PIPETA POWER ULTRA PARA PERROS 11 A 20 KG,7073,0,0,sin_comparable
+2026-12-26 10:21:30,SCANDINAVIAN_6011,Scandinavian,outdoor,Carpa Hummer Easy Shelter - Petrol CNHS0421_DE19028615_PETROL_UNICO,120896,0,0,sin_comparable
+2026-12-26 10:21:30,SCANDINAVIAN_6010,Scandinavian,outdoor,Carpa Hummer Automatic IIII Dome Tent - Military Green 26SHUCATN04_DE19028614_MILITGR,308830,0,0,sin_comparable
+2026-12-26 10:21:30,KELEDICIONES_70784,Kel Ediciones,libreria,CHRONICLES OF NARNIA 1  : THE MAGICIAN`S NEPHEW,22508,0,0,sin_comparable
+2026-12-26 10:21:30,SBSLIBRERÍAINTERNACIONAL_50480,SBS Librería Internacional,libreria,MI AMIGO MANUEL - LOQUELEO AZUL (FICCION HISTORICA),24210,0,0,sin_comparable
+2026-12-26 10:21:30,SCANDINAVIAN_6009,Scandinavian,outdoor,Carpa Hummer Automatic III Dome Tent - Military Green 26SHUCATN03_DE19028613_MILITGRE,286578,0,0,sin_comparable
+2026-12-26 10:21:30,NORAUTOAR_2592,Norauto AR,varios,Funda Cubre Moto Bicapa UV Impermeable Extra Large,24500,0,0,sin_comparable
+2026-12-26 10:21:30,SCANDINAVIAN_6008,Scandinavian,outdoor,Carpa Hummer Automatic II Dome Tent - Military Green 26SHUCATN02_DE19028612_MILITGREE,223184,0,0,sin_comparable
+2026-12-26 10:21:30,NATURALLIFE_522,Natural Life,varios,Eukanuba Perro Senior Pequeño X 3 Kg,32752,0,0,sin_comparable
+2026-12-26 10:21:31,SCANDINAVIAN_5975,Scandinavian,outdoor,Nexxt Performance Carpa  Mountain Hiking II Unisex - Grey 26SNUCATN02_DE19028616_GREY,390736,0,0,sin_comparable
+2026-12-26 10:21:31,KELEDICIONES_45223,Kel Ediciones,libreria,"SECRET GARDEN, THE - Puffin Classics *New Edition*",28948,0,0,sin_comparable
+2026-12-26 10:21:31,SCANDINAVIAN_3722,Scandinavian,outdoor,Carpa Mountain Hardwear Outpost 2 Tent - Alpine Red 1830051_888663204405_Alpine Red_O,1685150,0,0,sin_comparable
+2026-12-26 10:21:31,NORAUTOAR_1878,Norauto AR,varios,Aromatizante Gel Xtreme California Scents Auto Nuevo,15400,0,0,sin_comparable
+2026-12-26 10:21:31,KELEDICIONES_45196,Kel Ediciones,libreria,PETER PAN - Puffin Classics *New Edition*,28948,0,0,sin_comparable
+2026-12-26 10:21:32,KELEDICIONES_45182,Kel Ediciones,libreria,"WIZARD OF OZ, THE - Puffin Clasics  *New Edition*",28948,0,1,BUG_requiere_2comp
+2026-12-26 10:21:32,NORAUTOAR_1853,Norauto AR,varios,Linga de Remolque Goodyear 5 cm x 3.5m 3000 kg con Estuche,13800,0,1,BUG_requiere_2comp
+2026-12-26 10:21:32,NORAUTOAR_1681,Norauto AR,varios,Servicio de prueba con nitrógeno para aire acondicionado,35240,0,0,sin_comparable
+2026-12-26 10:21:32,KELEDICIONES_44800,Kel Ediciones,libreria,BILLY AND THE MINPINS - Puffin.,25728,0,0,sin_comparable
+2026-12-26 10:21:32,NORAUTOAR_1616,Norauto AR,varios,Crique Carrito Gato Hidráulico 2 Toneladas IAEL CR-004,71500,0,0,sin_comparable
+2026-12-26 10:21:33,KELEDICIONES_3790001,Kel Ediciones,libreria,THREE LITTLE WOLVES AND THE BIG BAD PIG  - Farshore,25728,0,1,BUG_requiere_2comp
+2026-12-26 10:21:33,KELEDICIONES_770037,Kel Ediciones,libreria,LITTLE WOMEN - Bantam,18209,0,0,sin_comparable
+2026-12-26 10:21:33,NORAUTOAR_1518,Norauto AR,varios,Lámpara Xenon Blue Vision Kobo 9005 HB3 12V 60W,11500,0,0,sin_comparable
+2026-12-26 10:21:34,KELEDICIONES_45249,Kel Ediciones,libreria,"LITTLE PRINCESS,A - Puffin Classics *New Edition*",28948,0,0,sin_comparable
+2026-12-26 10:21:34,NORAUTOAR_1497,Norauto AR,varios,Llanta de Aleación PSA Nuevo Peugeot 208,152537,0,0,sin_comparable
+2026-12-26 10:21:34,KELEDICIONES_44411,Kel Ediciones,libreria,ON PHOTOGRAPHY - Penguin Modern Classics,35388,0,0,sin_comparable
+2026-12-26 10:21:34,NORAUTOAR_1461,Norauto AR,varios,Batería Moura ME220PI 12V 220Ah 1150CCA para Camión,424079,0,0,sin_comparable
+2026-12-26 10:21:35,KELEDICIONES_45245,Kel Ediciones,libreria,"PRINCE AND THE PAUPER, THE - Puffin Classics *New Edition*",25728,0,0,sin_comparable
+2026-12-26 10:21:35,KELEDICIONES_45193,Kel Ediciones,libreria,ANNE OF GREEN GABLES -  Puffin Classics * New Edition*,28948,0,1,BUG_requiere_2comp
