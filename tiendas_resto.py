@@ -9,9 +9,10 @@ core.ARCHIVO_VISTOS = "vistos_resto.json"
 core.ARCHIVO_HISTORIAL = "historial_resto.json"
 core.ARCHIVO_TURNOS = "turnos_resto.json"
 core.MINUTOS_MAXIMOS = 16
-core.MAX_ALERTAS_POR_TIENDA = 15  # antes quedaba en 5 por defecto en core
+core.MAX_ALERTAS_POR_TIENDA = 20  # tope 20 (Rossetti, Rouge, Juleriaque, Shop Gallery, etc.)
 
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
+MAX_ALERTAS_DIRECTO_POR_TIENDA = 20
 
 # ── Config cazador de gangas Resto ────────────────────────────────────────────
 PRECIO_MAX_ZAPA_NIKE = 65_000
@@ -77,7 +78,8 @@ def _limpiar_html(texto: str) -> str:
 
 
 def _normalizar(texto: str) -> str:
-    return re.sub(r"\s+", " ", _limpiar_html(texto).lower()).strip()
+    t = _limpiar_html(texto).replace("📦", "").strip()
+    return re.sub(r"\s+", " ", t.lower()).strip()
 
 
 def _tiene_marca(texto: str, marcas) -> bool:
@@ -87,25 +89,26 @@ def _tiene_marca(texto: str, marcas) -> bool:
 
 
 def _extraer_titulo_y_precio(txt: str):
-    """Extrae título del producto y el menor precio encontrado (precio de oferta)."""
+    """Extrae título del producto, precio de oferta y % de descuento."""
     lineas = [l.strip() for l in _limpiar_html(txt).splitlines() if l.strip()]
     titulo = ""
     precios = []
     for l in lineas[1:8]:
+        l_limpia = l.replace("📦", "").strip()
         if (
             not titulo
-            and "$" not in l
-            and "http" not in l
-            and not l.lower().startswith(("talles", "📂", "📏"))
-            and len(l) >= 6
+            and "$" not in l_limpia
+            and "http" not in l_limpia
+            and not l_limpia.lower().startswith(("talles", "📂", "📏", "💸", "💰"))
+            and len(l_limpia) >= 6
         ):
-            titulo = l
+            titulo = l_limpia
         for m in re.findall(r"\$([\d\.]+)", l):
             val = int(m.replace(".", ""))
             if val >= 1000:
                 precios.append(val)
     if not titulo and lineas:
-        titulo = lineas[0]
+        titulo = lineas[0].replace("📦", "").strip()
     precio_actual = min(precios) if precios else 0
     m_desc = re.search(r"-(\d{1,2})%", txt)
     descuento = int(m_desc.group(1)) if m_desc else 0
@@ -116,7 +119,8 @@ def _extraer_talle_sku(sku: dict) -> str:
     for clave in ("Talle", "talle", "Tamaño", "Size", "size"):
         vals = sku.get(clave)
         if isinstance(vals, list) and vals:
-            return str(vals[0]).strip()
+            v = vals[0]
+            return "" if isinstance(v, dict) else str(v).strip()
         if isinstance(vals, str) and vals.strip():
             return vals.strip()
     name = (sku.get("name") or sku.get("nameComplete") or "").strip()
@@ -193,7 +197,7 @@ def parchear_filtros_resto():
 
 
 def escanear_gangas_deportes(tiendas_deporte, vistos):
-    """Barrido directo VTEX por menor precio y mayor descuento."""
+    """Barrido directo VTEX ordenado por mejor descuento y menor precio (máx 20 por tienda)."""
     import requests
 
     sess = requests.Session()
@@ -210,11 +214,13 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
     for t in tiendas_deporte:
         base = (t.get("url") or "").rstrip("/")
         nom = t["nombre"]
+        prefijo = nom.upper().replace(" ", "")
         if not base:
             continue
         env_t = 0
         prods_t = 0
         vistos_prod = set()
+        candidatos_t = []
 
         for q, orden in consultas:
             try:
@@ -227,12 +233,15 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 continue
 
             for p in items:
+                if not isinstance(p, dict):
+                    continue
                 link_check = p.get("link") or ""
                 if not link_check or link_check in vistos_prod:
                     continue
                 vistos_prod.add(link_check)
                 prods_t += 1
 
+                prod_id = str(p.get("productId") or "").strip()
                 nombre_prod = (p.get("productName") or "").strip()
                 link = link_check
                 n_low = nombre_prod.lower()
@@ -247,19 +256,23 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 mejor = None
                 talles_disp = set()
                 for sku in p.get("items") or []:
+                    if not isinstance(sku, dict):
+                        continue
                     talle = _extraer_talle_sku(sku)
                     for seller in sku.get("sellers") or []:
+                        if not isinstance(seller, dict):
+                            continue
                         co = seller.get("commertialOffer") or {}
                         stock = co.get("AvailableQuantity") or 0
                         price = float(co.get("Price") or 0)
                         list_price = float(co.get("ListPrice") or 0)
                         if stock > 0 and price > 0:
                             if talle:
-                                talles_disp.add(talle)
+                                talles_disp.add(str(talle))
                             if mejor is None or price < mejor[0]:
                                 img = ""
                                 imgs = sku.get("images") or []
-                                if imgs:
+                                if imgs and isinstance(imgs[0], dict):
                                     img = imgs[0].get("imageUrl") or ""
                                 mejor = (price, list_price, img)
                 if not mejor:
@@ -303,7 +316,6 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 if not motivo_ok:
                     continue
 
-                # Formato compatible con core.limpiar_vistos_expirados (dict con "exp" y "precio")
                 clave_visto = f"deporte_directo::{link}"
                 previo = vistos.get(clave_visto)
                 if isinstance(previo, dict):
@@ -312,24 +324,41 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 elif isinstance(previo, (int, float)) and (time.time() - previo) < TTL_RESTO:
                     continue
 
-                lista_txt = f" (lista ${list_price:,.0f})".replace(",", ".") if list_price > price else ""
-                precio_txt = f"${price:,.0f}".replace(",", ".")
-                talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if talles_ordenados else ""
-                msg = (
-                    f"👟 <b>[{motivo_ok}] {nom}</b>\n"
-                    f"{nombre_prod}\n"
-                    f"<b>{precio_txt}</b>{lista_txt}{talles_txt}\n"
-                    f"{link}"
-                )
-                try:
-                    ok = core.enviar_telegram_seguro(msg, img) if img else core.enviar_telegram_seguro(msg)
-                    if ok is not False:
-                        vistos[clave_visto] = {"exp": time.time() + TTL_RESTO, "precio": price}
-                        env_t += 1
-                        enviadas += 1
-                        print(f"   👟 ENVIADA [{motivo_ok}] ({nom}): {nombre_prod[:50]} | {precio_txt}{lista_txt}", flush=True)
-                except Exception as e:
-                    print(f"   ⚠️ Error enviando {nombre_prod[:35]}: {e}", flush=True)
+                candidatos_t.append((
+                    desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id
+                ))
+
+        # Ordenar por mayor descuento primero y menor precio segundo, y cortar en 20
+        candidatos_t.sort(key=lambda x: (-x[0], x[1]))
+        for desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id in candidatos_t:
+            if env_t >= MAX_ALERTAS_DIRECTO_POR_TIENDA:
+                break
+
+            lista_txt = (
+                f" (lista ${list_price:,.0f}, -{desc}%)".replace(",", ".")
+                if list_price > price and desc > 0
+                else (f" (lista ${list_price:,.0f})".replace(",", ".") if list_price > price else "")
+            )
+            precio_txt = f"${price:,.0f}".replace(",", ".")
+            talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if talles_ordenados else ""
+            msg = (
+                f"👟 <b>[{motivo_ok}] {nom}</b>\n"
+                f"{nombre_prod}\n"
+                f"<b>{precio_txt}</b>{lista_txt}{talles_txt}\n"
+                f"{link}"
+            )
+            try:
+                ok = core.enviar_telegram_seguro(msg, img) if img else core.enviar_telegram_seguro(msg)
+                if ok is not False:
+                    reg = {"exp": time.time() + TTL_RESTO, "ts": time.time(), "precio": price}
+                    vistos[clave_visto] = dict(reg)
+                    if prod_id:
+                        vistos[f"{prefijo}_{prod_id}"] = dict(reg)
+                    env_t += 1
+                    enviadas += 1
+                    print(f"   👟 ENVIADA [{motivo_ok}] ({nom}): {nombre_prod[:50]} | {precio_txt}{lista_txt}", flush=True)
+            except Exception as e:
+                print(f"   ⚠️ Error enviando {nombre_prod[:35]}: {e}", flush=True)
 
         if prods_t > 0:
             print(f"   · {nom}: {prods_t} prods | env {env_t}", flush=True)
