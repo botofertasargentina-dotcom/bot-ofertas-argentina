@@ -524,10 +524,10 @@ HG_BUSQUEDAS = [
     ("monitor qhd", 299_999, "Monitor QHD/2K < $300k"),
     ("monitor 2k", 299_999, "Monitor QHD/2K < $300k"),
     ("monitor 4k", 399_999, "Monitor 4K < $400k"),
-    ("monitor 180hz", 200_000, "Monitor 180Hz-239Hz <= $200k"),
-    ("monitor 240hz", 300_000, "Monitor 240Hz-309Hz <= $300k"),
-    ("monitor 280hz", 300_000, "Monitor 240Hz-309Hz <= $300k"),
-    ("monitor 300hz", 300_000, "Monitor 240Hz-309Hz <= $300k"),
+    ("monitor 180hz", 174_999, "Monitor 180Hz-239Hz < $175k"),
+    ("monitor 240hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
+    ("monitor 280hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
+    ("monitor 300hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
     ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 24", 79_999, "Monitor <=24\" < $80k"),
@@ -1293,6 +1293,87 @@ def _pulgadas_monitor(texto):
     return None
 
 
+def extraer_frigorias_aire(texto):
+    """Extrae frigorías reales de un aire acondicionado (prioriza F/fg/frigorías; si solo hay watts, convierte * 0.86)."""
+    t = normalizar_texto(texto)
+    # Evitar confundir códigos alfanuméricos tipo "NXIN37HA2AN"
+    m_fg = re.search(r"\b(\d{4,5})\s*(?:fg|frig(?:orias|orías)?|f)\b", t)
+    if m_fg:
+        val = int(m_fg.group(1))
+        if 2000 <= val <= 12000:
+            return val
+    m_w = re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", t)
+    if m_w:
+        watts = int(m_w.group(1))
+        if 2000 <= watts <= 14000:
+            fg = round(watts * 0.86)
+            if 2000 <= fg <= 12000:
+                return fg
+    return 0
+
+
+MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
+    r"\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|kotobukiya|"
+    r"hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|"
+    r"storm\s+collectibles|sideshow|funko|banpresto|mcfarlane|blokees|"
+    r"minico|iron\s+studios)\b",
+    re.IGNORECASE,
+)
+
+EXCLUIR_COLECCIONABLE_RE = re.compile(
+    r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
+    r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|"
+    r"protector|funda|acrilico|acrílico|base\s+sola|sticker|poster|póster|taza|"
+    r"sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b",
+    re.IGNORECASE,
+)
+
+
+def detectar_coleccionable_target(titulo, precio):
+    """Topes estrictos canónicos para figuras y coleccionables originales."""
+    t = normalizar_texto(titulo)
+    if EXCLUIR_COLECCIONABLE_RE.search(t):
+        return None
+
+    # Funko Pop < $20k
+    if "funko" in t and "pop" in t:
+        if 6_000 <= precio <= 19_999:
+            return "Funko Pop < $20k"
+        return None
+
+    # Banpresto < $40k
+    if "banpresto" in t:
+        if 10_000 <= precio <= 39_999:
+            return "Banpresto < $40k"
+        return None
+
+    # McFarlane: pequeños < $12k | grandes < $30k
+    if "mcfarlane" in t:
+        es_chico = bool(re.search(
+            r'\b(3|5)\s*(?:"|\'\'|pulg|in\b)|\b(mini|pocket|retro\s*66|super\s+powers|dc\s+retro)\b',
+            t,
+        ))
+        if es_chico:
+            return "McFarlane chico < $12k" if 4_000 <= precio <= 11_999 else None
+        return "McFarlane grande < $30k" if 10_000 <= precio <= 29_999 else None
+
+    # Blokees: chicos < $6.5k | medianos < $18k | grandes < $45k
+    if "blokees" in t:
+        if re.search(r"\b(defender|galaxy|blind\s*box|mini|pocket|[5-9]\s*cm|10\s*cm)\b", t):
+            return "Blokees chico < $6.5k" if 2_000 <= precio <= 6_499 else None
+        if re.search(r"\b(action\s+edition|master|deluxe|18\s*cm|20\s*cm|22\s*cm)\b", t):
+            return "Blokees grande < $45k" if 18_000 <= precio <= 44_999 else None
+        return "Blokees mediano < $18k" if 6_500 <= precio <= 17_999 else None
+
+    # MiniCo / Iron Studios < $28k
+    if "minico" in t or "iron studios" in t:
+        if 8_000 <= precio <= 27_999:
+            return "MiniCo / Iron Studios < $28k"
+        return None
+
+    return None
+
+
 def detectar_precio_target(titulo, precio, categoria=""):
     t = normalizar_texto(titulo)
     tc = normalizar_texto(f"{titulo} {categoria}")
@@ -1327,14 +1408,14 @@ def detectar_precio_target(titulo, precio, categoria=""):
         es_inverter = "inverter" in tc
         es_carga_superior = any(w in tc for w in ("carga superior", "c/superior", "sup.", "superior"))
         es_marca_top = any(m in tc for m in ("samsung", "lg", "whirlpool", "bosch"))
-        if es_inverter and precio <= 500_000:
-            return "Lavarropas Inverter <= $500k"
+        if es_inverter and precio <= 499_999:
+            return "Lavarropas Inverter < $500k"
         if es_carga_superior and precio <= 360_000:
             return "Lavarropas automático carga superior <= $360k"
         if precio <= 430_000:
             return "Lavarropas automático <= $430k"
-        if es_marca_top and precio <= 550_000:
-            return "Lavarropas marca top <= $550k"
+        if es_marca_top and precio <= 499_999:
+            return "Lavarropas marca top < $500k"
 
     # 4. Cocinas reales ($120.000 a $340.000)
     if (
@@ -1387,18 +1468,21 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")) and precio <= 300_000:
             return "Sommier 2+ plazas <= $300k"
 
-    # 7. Aire Split Inverter (sin controles/soportes/ménsulas)
+    # 7. Aire Split Inverter por FRIGORÍAS reales (sin controles/soportes/ménsulas/portátiles)
     if "aire acondicionado" in tc and "inverter" in tc and not any(
-        w in tc for w in ("control remoto", "soporte", "mensula", "ménsula", "kit instalacion", "caño", "funda", "repuesto")
+        w in tc for w in (
+            "portatil", "portátil", "ventana", "control remoto", "soporte",
+            "mensula", "ménsula", "kit instalacion", "caño", "funda", "repuesto",
+            "deflector", "motor", "placa", "turbina",
+        )
     ):
-        m_fg = re.search(r"\b(\d{4})fg\b", t)
-        fg = int(m_fg.group(1)) if m_fg else 0
-        if fg >= 4000 and precio <= 900_000:
-            return f"Aire Split Inverter {fg}fg <= $900k"
-        if fg >= 3000 and precio <= 750_000:
-            return f"Aire Split Inverter {fg}fg <= $750k"
-        if precio <= 680_000:
-            return "Aire Split Inverter <= $680k"
+        fg = extraer_frigorias_aire(t) or extraer_frigorias_aire(tc)
+        if fg >= 4000 and precio <= 899_999:
+            return f"Aire Split Inverter {fg}fg < $900k"
+        if 3000 <= fg < 4000 and precio <= 699_999:
+            return f"Aire Split Inverter {fg}fg < $700k"
+        if 2000 <= fg < 3000 and precio <= 599_999:
+            return f"Aire Split Inverter {fg}fg < $600k"
 
     # 8. Freidora de aire >=6L <= $90.000
     if any(w in tc for w in ("freidora de aire", "airfryer", "air fryer")) and precio <= 90_000:
@@ -1508,13 +1592,15 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz <= $300k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" < $80k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" < $80k
     if "monitor" in t and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
             return "Monitor >310Hz < $350k"
-        if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 300_000:
-            return "Monitor 240Hz-309Hz <= $300k"
+        if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 199_999:
+            return "Monitor 240Hz-309Hz < $200k"
+        if m_hz and 180 <= int(m_hz.group(1)) <= 239 and precio <= 174_999:
+            return "Monitor 180Hz-239Hz < $175k"
         if _es_monitor_4k_real(t) and precio <= 399_999:
             return "Monitor 4K < $400k"
         if _es_monitor_qhd_real(t) and precio <= 299_999:
@@ -1522,6 +1608,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
         pulg_m = _pulgadas_monitor(t)
         if pulg_m is not None and pulg_m <= 24.5 and 25_000 <= precio <= 79_999:
             return 'Monitor <=24" < $80k'
+
+    # 18. Coleccionables / Figuras originales (Funko, Banpresto, McFarlane, Blokees, MiniCo / Iron Studios)
+    tag_col = detectar_coleccionable_target(titulo, precio)
+    if tag_col:
+        return tag_col
 
     return None
 

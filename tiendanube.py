@@ -21,11 +21,11 @@ except Exception as e:
 # ==============================================================================
 # CONFIGURACIÓN TIENDANUBE (COLECCIONABLES / COMIQUERÍAS / FIGURAS)
 # ==============================================================================
-DESCUENTO_MIN_TIENDANUBE = 45      # Mínimo % sobre precio tachado
-CAIDA_HISTORIAL_TN = 0.75          # Alerta si cayó >=25% vs su propio historial
+DESCUENTO_MIN_TIENDANUBE = 50      # Mínimo % sobre precio tachado (solo marcas coleccionables premium)
+CAIDA_HISTORIAL_TN = 0.70          # Alerta si cayó >=30% vs su propio historial
 REAVISO_CAIDA_EXTRA = 0.80         # Solo reavisa si baja otro >=20%
-PRECIO_MINIMO_ARS = 5_000
-MAX_ALERTAS_POR_TIENDA_TN = 6
+PRECIO_MINIMO_ARS = 2_000          # Permite Blokees chicos < $6.5k
+MAX_ALERTAS_POR_TIENDA_TN = 2      # 0, 1 o máximo 2 joyas difíciles por tienda
 MAX_PAGINAS_POR_RUTA = 2
 PAUSA_REQ = 1.0
 TTL_ENVIADO = 48 * 3600            # 48h cooldown
@@ -141,11 +141,13 @@ def _extraer_imagen_card(card, base):
 
 
 def _es_target_coleccionable(titulo, precio):
+    if TIENE_CORE and core is not None and hasattr(core, "detectar_coleccionable_target"):
+        return core.detectar_coleccionable_target(titulo, precio) or ""
     t = titulo.lower()
-    if any(w in t for w in ("banpresto", "bandai")) and 10_000 <= precio <= 39_999:
-        return "Banpresto/Bandai <= $40k"
-    if "funko" in t and "pop" in t and 8_000 <= precio <= 24_999:
-        return "Funko Pop <= $25k"
+    if "funko" in t and "pop" in t and 6_000 <= precio <= 19_999:
+        return "Funko Pop < $20k"
+    if "banpresto" in t and 10_000 <= precio <= 39_999:
+        return "Banpresto < $40k"
     return ""
 
 
@@ -283,8 +285,12 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False):
                     "dias": (reg_hist.get("dias", {}) if isinstance(reg_hist, dict) else {}),
                 }
 
-                es_desc_ok = item["descuento"] >= DESCUENTO_MIN_TIENDANUBE
-                es_baja_hist = bool(previo_ult and precio <= previo_ult * CAIDA_HISTORIAL_TN)
+                es_premium = bool(
+                    TIENE_CORE and core is not None and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
+                    and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(item["titulo"])
+                )
+                es_desc_ok = es_premium and item["descuento"] >= DESCUENTO_MIN_TIENDANUBE
+                es_baja_hist = bool(es_premium and previo_ult and precio <= previo_ult * CAIDA_HISTORIAL_TN)
                 es_target = bool(item["target"])
 
                 if not (es_desc_ok or es_baja_hist or es_target):

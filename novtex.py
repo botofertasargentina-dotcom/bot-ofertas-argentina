@@ -789,10 +789,20 @@ def escanear_tienda(tienda, conn, dry_run=False):
 
 # --- Main ---
 def main():
+    global DB_PATH
     parser = argparse.ArgumentParser(description="Scraper No-VTEX (SFCC / Demandware)")
     parser.add_argument("--dry-run", action="store_true", help="No envía Telegram ni escribe en SQLite")
     parser.add_argument("--reset", action="store_true", help="Borra la base SQLite antes de correr")
+    parser.add_argument("--solo-rubro", default="", help="Filtrar rubro (ej: deportes, electro)")
     args = parser.parse_args()
+
+    rubros_filtro = {r.strip().lower() for r in args.solo_rubro.split(",") if r.strip()}
+    if rubros_filtro:
+        if "electro" in rubros_filtro and "deportes" not in rubros_filtro:
+            DB_PATH = os.environ.get("NOVTEX_ELECTRO_DB", "novtex_electro.db")
+        tiendas_corrida = [t for t in TIENDAS_NOVTEX if t.get("rubro", "deportes").lower() in rubros_filtro]
+    else:
+        tiendas_corrida = list(TIENDAS_NOVTEX)
 
     if args.reset and not args.dry_run and os.path.exists(DB_PATH):
         os.remove(DB_PATH)
@@ -802,7 +812,7 @@ def main():
     total_revisados = 0
     total_alertas = 0
     try:
-        for tienda in TIENDAS_NOVTEX:
+        for tienda in tiendas_corrida:
             rev, al = escanear_tienda(tienda, conn, dry_run=args.dry_run)
             total_revisados += rev
             total_alertas += al

@@ -151,13 +151,24 @@ EXCLUIR_GLOBAL_RE = re.compile(
     r"inodoro|bidet|bacha|pintura|ladrillo|cemento|vuelo|hotel|paquete\s+tur[ií]stico|"
     r"boca\s+juniors|river\s+plate|club\s+atletico\s+boca|club\s+atletico\s+river|"
     r"camiseta\s+boca|camiseta\s+river|"
-    r"internet\s+movistar|movistar\s+fibra|movistar\s+tv|fibra\s+\d+\s*(?:mb|gb)|"
-    r"abono\s+mensual|portabilidad|plan\s+pospago|plan\s+prepago|chip\s+prepago)\b",
+    r"movistar\s+tv|abono\s+mensual|portabilidad|plan\s+pospago|plan\s+prepago|chip\s+prepago)\b",
+    re.IGNORECASE,
+)
+
+PLAN_FIBRA_RE = re.compile(
+    r"\b(?:internet\s+movistar|movistar\s+fibra|fibra\s+\d+\s*(?:mb|gb))\b",
+    re.IGNORECASE,
+)
+
+# Categorías de electro con tope duro en pesos (NO pueden entrar solo por % OFF tachado inflado)
+CATEGORIAS_CON_TOPE_ESTRICTO_RE = re.compile(
+    r"\b(aire\s+acondicionado|split|lavarropas|lavasecarropas|heladera|frigobar|freezer|"
+    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone)\b",
     re.IGNORECASE,
 )
 
 ACCESORIOS_DEP_RE = re.compile(
-    r"\b(ojotas?|chinelas?|sandalias?\s+de\s+ba[ñn]o|mochilas?|bolsos?|ri[ñn]oneras?|"
+    r"\b(ojotas?|chinelas?|sandalias?\s+de\s+ba[ñn]o|zuecos?|mochilas?|bolsos?|ri[ñn]oneras?|"
     r"medias?|soquetes?|gorras?|gorros?|piluso|viseras?|cuellito|guantes?|bufanda|"
     r"billeteras?|llaveros?|botellas?|vaso\s+t[eé]rmico|mu[ñn]equera|vincha|cintur[oó]n|"
     r"cordones?|plantillas?|canilleras?|pelotas?)\b",
@@ -173,9 +184,14 @@ INDUMENTARIA_RE = re.compile(
     re.IGNORECASE,
 )
 
-MARCAS_TOP_DEPORTES = (
-    "nike", "adidas", "puma", "new balance", "asics", "under armour",
-    "reebok", "salomon", "vans", "converse", "jordan", "mizuno", "saucony",
+MARCAS_TOP_DEPORTE = (
+    "adidas", "nike", "puma", "under armour", "vans", "salomon",
+)
+
+MARCAS_RESTO_DEPORTE = (
+    "asics", "reebok", "new balance", "fila", "converse",
+    "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro",
+    "diadora", "jordan", "skechers", "dc shoes", "lotto",
 )
 
 TRIMMERS_RE = re.compile(
@@ -190,6 +206,11 @@ PRIORIDAD_ELECTRO_RE = re.compile(
     r"monitor|consola|ps5|xbox|nintendo\s+switch|placa\s+de\s+video|procesador|auricular(?:es)?)\b",
     re.IGNORECASE,
 )
+
+
+def _tiene_marca(texto, marcas):
+    t = (texto or "").lower()
+    return any(re.search(rf"\b{re.escape(m)}\b", t) for m in marcas)
 
 
 def pesos(x):
@@ -585,24 +606,41 @@ def evaluar_producto(item, rubro, previo_ult):
             if desc >= 75 or caida_hist >= 40:
                 return True, f"ACCESORIO -{max(desc, caida_hist)}%", max(desc, caida_hist)
             return False, "", 0
+        es_nike = _tiene_marca(t_low, ("nike",))
+        es_top = _tiene_marca(t_low, MARCAS_TOP_DEPORTE)
+        es_resto = _tiene_marca(t_low, MARCAS_RESTO_DEPORTE)
+        es_topper = _tiene_marca(t_low, ("topper",))
         if ZAPATILLA_RE.search(titulo):
-            es_top = any(m in t_low for m in MARCAS_TOP_DEPORTES)
-            if es_top and (precio <= 65_000 or desc >= 50 or caida_hist >= 30):
-                bonus = 25 if precio <= 65_000 else 15
-                return True, ("ZAPA TOP <= $65k" if precio <= 65_000 else f"ZAPA TOP -{max(desc, caida_hist)}%"), max(desc, caida_hist) + bonus
-            if not es_top and (desc >= 60 or caida_hist >= 30):
-                return True, f"ZAPA -{max(desc, caida_hist)}%", max(desc, caida_hist)
+            if es_nike and (precio < 65_000 or desc >= 60):
+                return True, ("ZAPA NIKE < $65k" if precio < 65_000 else f"ZAPA NIKE -{desc}%"), max(desc, 65 if precio < 65_000 else 0) + 20
+            if es_top and (precio < 50_000 or desc >= 60):
+                return True, ("ZAPA TOP < $50k" if precio < 50_000 else f"ZAPA TOP -{desc}%"), max(desc, 62 if precio < 50_000 else 0) + 15
+            if es_resto and (precio < 30_000 or desc >= 60):
+                return True, ("ZAPA < $30k" if precio < 30_000 else f"ZAPA -{desc}%"), max(desc, 60 if precio < 30_000 else 0) + 10
+            if es_topper and (precio < 25_000 or desc >= 65):
+                return True, ("ZAPA TOPPER < $25k" if precio < 25_000 else f"ZAPA TOPPER -{desc}%"), max(desc, caida_hist) + 5
+            if not (es_nike or es_top or es_resto or es_topper) and desc >= 75:
+                return True, f"ZAPA -{desc}%", desc
+            if caida_hist >= 35:
+                return True, f"ZAPA -{caida_hist}% hist", caida_hist
             return False, "", 0
         if INDUMENTARIA_RE.search(titulo):
-            if desc >= 55 or caida_hist >= 30:
-                es_top = any(m in t_low for m in MARCAS_TOP_DEPORTES)
-                return True, f"INDUMENTARIA -{max(desc, caida_hist)}%", max(desc, caida_hist) + (10 if es_top else 0)
+            if es_top and (desc >= 60 or caida_hist >= 35):
+                return True, f"INDUMENTARIA TOP -{max(desc, caida_hist)}%", max(desc, caida_hist) + 10
+            if not es_top and (desc >= 70 or caida_hist >= 35):
+                return True, f"INDUMENTARIA -{max(desc, caida_hist)}%", max(desc, caida_hist)
             return False, "", 0
-        if desc >= 65 or caida_hist >= 35:
+        if desc >= 75 or caida_hist >= 40:
             return True, f"OFERTA -{max(desc, caida_hist)}%", max(desc, caida_hist)
         return False, "", 0
 
     # Rubro electro
+    # Permitir plan de fibra Movistar (luego ejecutar_magento manda máximo 1 por corrida)
+    if PLAN_FIBRA_RE.search(titulo):
+        if desc >= 40 or caida_hist >= 25 or precio <= 25_000:
+            return True, "PLAN_FIBRA", max(desc, 50)
+        return False, "", 0
+
     if TIENE_CORE and core is not None:
         tag_target = core.detectar_precio_target(titulo, precio, cat)
         if tag_target:
@@ -613,22 +651,22 @@ def evaluar_producto(item, rubro, previo_ult):
         except Exception:
             pass
 
+    # Categorías grandes con tope estricto: NO pasan por % OFF inflado
+    if CATEGORIAS_CON_TOPE_ESTRICTO_RE.search(titulo):
+        return False, "", 0
+
     if TRIMMERS_RE.search(titulo):
         if desc >= 80 or caida_hist >= 45:
             return True, f"TRIMMER -{max(desc, caida_hist)}%", max(desc, caida_hist)
         return False, "", 0
 
-    if PRIORIDAD_ELECTRO_RE.search(titulo):
-        if desc >= 35 or caida_hist >= 25:
-            return True, f"ELECTRO -{max(desc, caida_hist)}%", max(desc, caida_hist) + 20
-        return False, "", 0
-
-    if desc >= 45 or caida_hist >= 25:
-        return True, f"OFERTA -{max(desc, caida_hist)}%", max(desc, caida_hist)
+    if desc >= 55 or caida_hist >= 30:
+        return True, f"ELECTRO -{max(desc, caida_hist)}%", max(desc, caida_hist)
     return False, "", 0
 
 
 def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
+    etiqueta_vis = "PLAN FIBRA MOVISTAR" if etiqueta == "PLAN_FIBRA" else etiqueta
     linea_lista = (
         f"💸 Lista: <s>{pesos(item['precio_lista'])}</s> (-{item['descuento']}%)\n"
         if item["precio_lista"] > item["precio"] else ""
@@ -639,7 +677,7 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
     )
     mensaje = (
         f"🛍️ <b>Oferta en {html.escape(item['tienda'])}</b>\n"
-        f"📂 {html.escape(etiqueta)}\n\n"
+        f"📂 {html.escape(etiqueta_vis)}\n\n"
         f"📦 <b>{html.escape(item['titulo'])}</b>\n"
         f"{linea_lista}"
         f"💰 <b>Precio: {pesos(item['precio'])}</b>\n"
@@ -656,10 +694,21 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
     return False
 
 
-def ejecutar_magento(dry_run=False):
-    print(f"\n🏬 Escaneando {len(TIENDAS_MAGENTO)} tiendas Magento (deportes / electro)...", flush=True)
-    vistos = cargar_json(ARCHIVO_VISTOS, {})
-    historial = cargar_json(ARCHIVO_HISTORIAL, {})
+def ejecutar_magento(dry_run=False, solo_rubro=""):
+    rubros_filtro = {r.strip().lower() for r in solo_rubro.split(",") if r.strip()}
+    if rubros_filtro:
+        sufijo = sorted(rubros_filtro)[0]
+        archivo_vistos = f"vistos_magento_{sufijo}.json"
+        archivo_historial = f"historial_magento_{sufijo}.json"
+        tiendas_corrida = [t for t in TIENDAS_MAGENTO if t["rubro"].lower() in rubros_filtro]
+    else:
+        archivo_vistos = ARCHIVO_VISTOS
+        archivo_historial = ARCHIVO_HISTORIAL
+        tiendas_corrida = list(TIENDAS_MAGENTO)
+
+    print(f"\n🏬 Escaneando {len(tiendas_corrida)} tiendas Magento ({solo_rubro or 'todas'})...", flush=True)
+    vistos = cargar_json(archivo_vistos, {})
+    historial = cargar_json(archivo_historial, {})
     ahora = time.time()
 
     vistos = {k: v for k, v in vistos.items() if isinstance(v, dict) and v.get("exp", 0) > ahora}
@@ -672,7 +721,7 @@ def ejecutar_magento(dry_run=False):
     total_revisados = 0
 
     with requests.Session() as session:
-        for tienda in TIENDAS_MAGENTO:
+        for tienda in tiendas_corrida:
             metodo = tienda["metodo"]
             if metodo == "graphql":
                 items, bloqueada = _scrapear_graphql(session, tienda)
@@ -713,15 +762,21 @@ def ejecutar_magento(dry_run=False):
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
             enviadas_tienda = 0
             titulos_enviados = set()
+            fibra_enviada = False
             for _, item, etiqueta, previo_ult in candidatos:
                 if enviadas_tienda >= MAX_ALERTAS_POR_TIENDA:
                     break
+                if etiqueta == "PLAN_FIBRA":
+                    if fibra_enviada:
+                        continue
                 clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
                 if clave_tit in titulos_enviados:
                     continue
                 try:
                     if _enviar_alerta(item, etiqueta, previo_ult, dry_run=dry_run):
                         titulos_enviados.add(clave_tit)
+                        if etiqueta == "PLAN_FIBRA":
+                            fibra_enviada = True
                         if not dry_run:
                             vistos[item["uid"]] = {"exp": ahora + TTL_ENVIADO, "precio": item["precio"]}
                         enviadas_tienda += 1
@@ -733,8 +788,8 @@ def ejecutar_magento(dry_run=False):
                     print(f"   ⚠️ Error Telegram MAG ({item['uid']}): {e}", flush=True)
 
     if not dry_run:
-        guardar_json(ARCHIVO_VISTOS, vistos)
-        guardar_json(ARCHIVO_HISTORIAL, historial)
+        guardar_json(archivo_vistos, vistos)
+        guardar_json(archivo_historial, historial)
 
     print(f"✅ Magento finalizado. Revisados: {total_revisados} | Alertas enviadas: {total_enviadas}", flush=True)
     return total_enviadas
@@ -744,15 +799,23 @@ def main():
     parser = argparse.ArgumentParser(description="Scanner tiendas Magento 2 (Deportes / Electro)")
     parser.add_argument("--reset", action="store_true", help="Borra vistos e historial Magento")
     parser.add_argument("--dry-run", action="store_true", help="No envía a Telegram ni guarda estado")
+    parser.add_argument("--solo-rubro", default="", help="Filtrar rubro (ej: electro, deportes)")
     args = parser.parse_args()
 
+    rubros_filtro = {r.strip().lower() for r in args.solo_rubro.split(",") if r.strip()}
+    if rubros_filtro:
+        sufijo = sorted(rubros_filtro)[0]
+        archivos_reset = (f"vistos_magento_{sufijo}.json", f"historial_magento_{sufijo}.json")
+    else:
+        archivos_reset = (ARCHIVO_VISTOS, ARCHIVO_HISTORIAL)
+
     if args.reset and not args.dry_run:
-        for f in (ARCHIVO_VISTOS, ARCHIVO_HISTORIAL):
+        for f in archivos_reset:
             if os.path.exists(f):
                 os.remove(f)
-        print("🧹 Estado Magento reseteado.", flush=True)
+        print(f"🧹 Estado Magento reseteado ({archivos_reset[0]}).", flush=True)
 
-    ejecutar_magento(dry_run=args.dry_run)
+    ejecutar_magento(dry_run=args.dry_run, solo_rubro=args.solo_rubro)
 
 
 if __name__ == "__main__":

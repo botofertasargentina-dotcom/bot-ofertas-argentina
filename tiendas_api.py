@@ -59,10 +59,15 @@ TIENDAS_API = [
     },
 ]
 
-MARCAS_TOP = (
-    "adidas", "puma", "reebok", "new balance", "under armour",
-    "asics", "fila", "jordan", "vans", "salomon",
+MARCAS_TOP_DEPORTE = (
+    "adidas", "nike", "puma", "under armour", "vans", "salomon",
 )
+MARCAS_RESTO_DEPORTE = (
+    "asics", "reebok", "new balance", "fila", "converse",
+    "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro",
+    "diadora", "jordan", "skechers", "dc shoes", "lotto",
+)
+MARCAS_TOP = MARCAS_TOP_DEPORTE + MARCAS_RESTO_DEPORTE
 PALABRAS_EXCLUIDAS_KIDS = (
     "kids", "kid", "niño", "niña", "niños", "niñas",
     "nino", "nina", "ninos", "ninas", "nene", "nena",
@@ -470,10 +475,10 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "rtx 5070" in t and bool(re.search(r"\bti\b", t)), 2_200_000, "RTX 5070 Ti <= $2.2M"),
         # Monitores (sin accesorios / parlantes de estudio; rechazar FHD en QHD/4K)
         (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 349_999, "Monitor >310Hz < $350k"),
-        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 300_000, "Monitor 240Hz-309Hz <= $300k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 199_999, "Monitor 240Hz-309Hz < $200k"),
         (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
         (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and core._es_monitor_qhd_real(t), 299_999, "Monitor QHD/2K < $300k"),
-        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 200_000, "Monitor 180Hz-239Hz <= $200k"),
+        (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
         (lambda: "monitor" in t and not _es_monitor_accesorio_api(t) and (lambda p: p is not None and p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 79_999, 'Monitor <=24" < $80k'),
         # Fuentes / Cooling / Gabinete
         (lambda: "fuente" in t and "80 plus" in t and "bronze" in t, 60_000, "Fuente 80+ Bronze <= $60k"),
@@ -541,21 +546,31 @@ def evaluar_producto(prod, precio_anterior, rubro):
             return (True, f"Accesorio/Ojota -{mejor_off}%", mejor_off) if mejor_off >= 75 else (False, "", 0)
         if any(re.search(rf"\b{re.escape(p)}\b", nombre_low) for p in PALABRAS_BOTINES):
             return (True, f"Botines -{mejor_off}%", mejor_off) if mejor_off >= 66 else (False, "", 0)
+        texto_marca = f"{marca_low} {nombre_low}"
+        es_nike = _tiene_marca(texto_marca, ("nike",))
+        es_top = _tiene_marca(texto_marca, MARCAS_TOP_DEPORTE)
+        es_resto = _tiene_marca(texto_marca, MARCAS_RESTO_DEPORTE)
+        es_topper = _tiene_marca(texto_marca, ("topper",))
         if ("zapatilla" in nombre_low or "zapatillas" in nombre_low) and not NO_ES_ZAPATILLA_RE.search(nombre_low):
-            texto_marca = f"{marca_low} {nombre_low}"
-            if _tiene_marca(texto_marca, ("nike",)) and precio < 65000:
-                return True, "Zapatilla Nike < $65k", mejor_off
-            if _tiene_marca(texto_marca, MARCAS_TOP) and precio < 50000:
-                return True, "Zapatilla Marca Top < $50k", mejor_off
-            if _tiene_marca(texto_marca, ("topper",)) and precio < 25000:
-                return True, "Zapatilla Topper < $25k", mejor_off
-            if precio < 30000:
-                return True, "Zapatilla < $30k", mejor_off
-            if off_lista >= 60:
+            if es_nike and (precio < 65_000 or off_lista >= 60):
+                return True, ("Zapatilla Nike < $65k" if precio < 65_000 else f"Zapatilla Nike -{off_lista}%"), max(mejor_off, 65 if precio < 65_000 else 0)
+            if es_top and (precio < 50_000 or off_lista >= 60):
+                return True, ("Zapatilla Top < $50k" if precio < 50_000 else f"Zapatilla Top -{off_lista}%"), max(mejor_off, 62 if precio < 50_000 else 0)
+            if es_resto and (precio < 30_000 or off_lista >= 60):
+                return True, ("Zapatilla < $30k" if precio < 30_000 else f"Zapatilla -{off_lista}%"), max(mejor_off, 60 if precio < 30_000 else 0)
+            if es_topper and (precio < 25_000 or off_lista >= 65):
+                return True, ("Zapatilla Topper < $25k" if precio < 25_000 else f"Zapatilla Topper -{off_lista}%"), mejor_off
+            if not (es_nike or es_top or es_resto or es_topper) and off_lista >= 75:
                 return True, f"Zapatilla -{off_lista}%", off_lista
-        if off_lista >= 60:
+            if baja_hist >= 35:
+                return True, f"Bajó -{baja_hist}% vs historial", baja_hist
+            return False, "", 0
+        # Indumentaria y resto de deportes
+        if es_top and off_lista >= 60:
+            return True, f"Deportes Top -{off_lista}%", off_lista
+        if off_lista >= 70:
             return True, f"Deportes -{off_lista}%", off_lista
-        if baja_hist >= 30:
+        if baja_hist >= 35:
             return True, f"Bajó -{baja_hist}% vs historial", baja_hist
         return False, "", 0
 
@@ -635,18 +650,30 @@ def main():
     parser = argparse.ArgumentParser(description="Scanner liviano APIs abiertas (Shopify / WooCommerce / Compra Gamer)")
     parser.add_argument("--dry-run", action="store_true", help="No envía Telegram ni guarda estado")
     parser.add_argument("--reset", action="store_true", help="Borra vistos e historial de APIs")
+    parser.add_argument("--solo-rubro", default="", help="Filtrar rubros separados por coma (ej: electro, hardware, deportes,outdoor)")
     args = parser.parse_args()
 
+    rubros_filtro = {r.strip().lower() for r in args.solo_rubro.split(",") if r.strip()}
+    if rubros_filtro:
+        sufijo = "deportes" if ("deportes" in rubros_filtro) else sorted(rubros_filtro)[0]
+        archivo_vistos = f"vistos_apis_{sufijo}.json"
+        archivo_historial = f"historial_apis_{sufijo}.json"
+        tiendas_corrida = [t for t in TIENDAS_API if t["rubro"].lower() in rubros_filtro]
+    else:
+        archivo_vistos = ARCHIVO_VISTOS
+        archivo_historial = ARCHIVO_HISTORIAL
+        tiendas_corrida = list(TIENDAS_API)
+
     if args.reset and not args.dry_run:
-        for f in (ARCHIVO_VISTOS, ARCHIVO_HISTORIAL):
+        for f in (archivo_vistos, archivo_historial):
             if os.path.exists(f):
                 os.remove(f)
-        print("🧹 Estado de APIs reiniciado.")
+        print(f"🧹 Estado de APIs reiniciado ({archivo_vistos}).")
 
     ahora = time.time()
-    vistos_raw = cargar_json(ARCHIVO_VISTOS, {})
+    vistos_raw = cargar_json(archivo_vistos, {})
     vistos = {k: v for k, v in vistos_raw.items() if isinstance(v, dict) and v.get("exp", 0) > ahora}
-    hist_raw = cargar_json(ARCHIVO_HISTORIAL, {})
+    hist_raw = cargar_json(archivo_historial, {})
     historial = {k: v for k, v in hist_raw.items() if isinstance(v, dict) and (ahora - v.get("ts", 0)) < TTL_HISTORIAL_SEG}
 
     inicio = time.time()
@@ -654,7 +681,7 @@ def main():
     total_alertas = 0
 
     with requests.Session() as session:
-        for tienda in TIENDAS_API:
+        for tienda in tiendas_corrida:
             nombre = tienda["nombre"]
             tipo = tienda["tipo"]
             rubro = tienda["rubro"]
@@ -719,8 +746,8 @@ def main():
             print(f"· {nombre} [{tipo}/{rubro}]: {len(prods)} en stock | cand {len(candidatos)} | env {env_t}/{limite_tienda}")
 
     if not args.dry_run:
-        guardar_json_atomico(ARCHIVO_VISTOS, vistos)
-        guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
+        guardar_json_atomico(archivo_vistos, vistos)
+        guardar_json_atomico(archivo_historial, historial)
 
     print(f"\n✅ APIs finalizado en {round(time.time() - inicio, 1)}s. Productos: {total_prods} | Alertas: {total_alertas}")
 

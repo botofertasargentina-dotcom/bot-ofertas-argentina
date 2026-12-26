@@ -1,12 +1,12 @@
-name: Scanner Varios (VTEX)
+name: "4. Varios y Coleccionables"
 
 on:
   schedule:
-    - cron: '55 */3 * * *'
+    - cron: '45 */3 * * *'
   workflow_dispatch:
     inputs:
       reset:
-        description: 'Borrar vistos e historial de Varios antes de correr'
+        description: 'Borrar vistos e historial de Varios y Coleccionables antes de correr'
         type: boolean
         default: false
 
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   varios:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
 
     steps:
       - name: Descargar código
@@ -34,7 +34,7 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r requirements.txt
 
-      - name: Ejecutar scanner Varios
+      - name: Ejecutar scanner Varios VTEX
         timeout-minutes: 15
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -46,20 +46,29 @@ jobs:
             python -u tiendas_varios.py
           fi
 
-      - name: Resumen de decisiones (diagnóstico)
-        if: always()
+      - name: Ejecutar Tiendanube Coleccionables (Club del Cómic / Sector 2814 / Crossover / Somos Los Juguetes)
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python -c "import csv,collections,os; rows=list(csv.DictReader(open('decisiones.csv',encoding='utf-8'))) if os.path.exists('decisiones.csv') else []; print(collections.Counter(r.get('motivo','sin_motivo').split('_')[0] for r in rows))"
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendanube.py --reset
+          else
+            python -u tiendanube.py
+          fi
 
-      - name: Guardar historial de Varios
+      - name: Guardar historial Varios y Coleccionables
         if: always()
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
-          for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl decisiones.csv; do
+          for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl decisiones.csv \
+                   vistos_tn.json historial_tn.json; do
             [ -f "$f" ] && git add "$f"
           done
-          git diff --cached --quiet || git commit -m "Actualiza vistos e historial Varios"
+          git diff --cached --quiet || git commit -m "Actualiza estado 4. Varios y Coleccionables"
           for i in 1 2 3; do
             git pull --rebase origin main && git push origin main && break
             sleep 5

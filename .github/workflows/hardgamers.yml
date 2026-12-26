@@ -1,12 +1,12 @@
-name: Scanner HardGamers (PC)
+name: "2. Hardware y PC"
 
 on:
   schedule:
-   - cron: '40 */3 * * *'
+    - cron: '15 */3 * * *'
   workflow_dispatch:
     inputs:
       reset:
-        description: 'Borrar vistos e historial de HardGamers antes de correr'
+        description: 'Borrar vistos e historial de Hardware y PC antes de correr'
         type: boolean
         default: false
 
@@ -14,13 +14,13 @@ permissions:
   contents: write
 
 concurrency:
-  group: bot-ofertas-hg
+  group: bot-ofertas-hardgamers
   cancel-in-progress: false
 
 jobs:
   hardgamers:
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
 
     steps:
       - name: Descargar código
@@ -35,6 +35,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Ejecutar HardGamers
+        timeout-minutes: 18
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -45,15 +46,29 @@ jobs:
             python -u hardgamers.py
           fi
 
-      - name: Guardar historial de HardGamers
+      - name: Ejecutar APIs Hardware (Compra Gamer / Acuario Insumos)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_api.py --solo-rubro hardware --reset
+          else
+            python -u tiendas_api.py --solo-rubro hardware
+          fi
+
+      - name: Guardar historial Hardware y PC
         if: always()
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
-          for f in vistos_hg.json historial_hg.json; do
+          for f in vistos_hg.json historial_hg.json \
+                   vistos_apis_hardware.json historial_apis_hardware.json; do
             [ -f "$f" ] && git add "$f"
           done
-          git diff --cached --quiet || git commit -m "Actualiza vistos e historial HG"
+          git diff --cached --quiet || git commit -m "Actualiza estado 2. Hardware y PC"
           for i in 1 2 3; do
             git pull --rebase origin main && git push origin main && break
             sleep 5

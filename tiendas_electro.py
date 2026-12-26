@@ -80,11 +80,11 @@ PRECIOS_MOVILES = {
     "tablet_90hz": {"label": "TABLET 90Hz", "min": 100_000, "max": 300_000},
 }
 
-# Aires Split Inverter (3 escalones alineados con tiendas.py)
+# Reglas de Aires Split Inverter por FRIGORÍAS reales
 PRECIOS_AIRES = {
-    "aire_inv_3000": {"label": "AIRE INVERTER HASTA 3000 FG", "min": 250_000, "max": 680_000},
-    "aire_inv_3500": {"label": "AIRE INVERTER HASTA 3500 FG", "min": 280_000, "max": 750_000},
-    "aire_inv_4000": {"label": "AIRE INVERTER >=4000 FG", "min": 350_000, "max": 900_000},
+    "aire_inv_chico": {"label": "AIRE INVERTER <3000 FG", "min": 250_000, "max": 599_999},
+    "aire_inv_3000": {"label": "AIRE INVERTER 3000-3999 FG", "min": 280_000, "max": 699_999},
+    "aire_inv_4000": {"label": "AIRE INVERTER >=4000 FG", "min": 350_000, "max": 899_999},
 }
 
 PRECIOS_CLIMA_CHICO = {
@@ -103,7 +103,8 @@ PRECIOS_CONSOLAS = {
 
 PRECIOS_MONITORES = {
     "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 349_999},
-    "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 120_000, "max": 300_000},
+    "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 100_000, "max": 199_999},
+    "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
     "mon_barato": {"label": 'MONITOR <=24" < $80k', "min": 25_000, "max": 79_999},
@@ -677,25 +678,14 @@ def clasificar_aires(p):
     if "inverter" not in texto:
         return None, "no_inverter"
 
-    fg = None
-    # Primero en el título (soporta "3182 F", "3200 fg", "3200 frigorias")
-    m_fg = re.search(r"\b(\d{4,5})\s*(?:fg|frigorias|f)\b", nombre) or re.search(r"\b(\d{4,5})\s*(?:fg|frigorias)\b", texto)
-    if m_fg:
-        fg = int(m_fg.group(1))
-    else:
-        m_w = re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", nombre) or re.search(r"\b(\d{4,5})\s*w(?:atts)?\b", texto)
-        if m_w:
-            watts = int(m_w.group(1))
-            if watts >= 2500:
-                fg = round(watts * 0.86)
-
-    if fg is None or fg < 2000 or fg > 12000:
+    fg = core.extraer_frigorias_aire(nombre) or core.extraer_frigorias_aire(texto)
+    if not fg or fg < 2000 or fg > 12000:
         return None, "fg_no_detectadas"
-    if fg <= 3000:
-        return "aire_inv_3000", f"{fg} fg | Split Inverter <=3000 fg"
-    if fg <= 3500:
-        return "aire_inv_3500", f"{fg} fg | Split Inverter <=3500 fg"
-    return "aire_inv_4000", f"{fg} fg | Split Inverter >=4000 fg"
+    if fg < 3000:
+        return "aire_inv_chico", f"{fg} fg | Split Inverter <3000 fg (<$600k)"
+    if fg < 4000:
+        return "aire_inv_3000", f"{fg} fg | Split Inverter 3000-3999 fg (<$700k)"
+    return "aire_inv_4000", f"{fg} fg | Split Inverter >=4000 fg (<$900k)"
 
 
 def clasificar_clima_chico(p):
@@ -771,7 +761,9 @@ def clasificar_monitores(p):
         if hz > 310:
             return "mon_320hz", f"Monitor {hz}Hz <$350k"
         if 240 <= hz <= 309:
-            return "mon_240hz", f"Monitor {hz}Hz <=$300k"
+            return "mon_240hz", f"Monitor {hz}Hz <$200k"
+        if 180 <= hz <= 239:
+            return "mon_180hz", f"Monitor {hz}Hz <$175k"
 
     if core._es_monitor_4k_real(nombre):
         return "mon_4k", "Monitor 4K <$400k"
