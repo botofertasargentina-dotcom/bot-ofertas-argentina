@@ -649,35 +649,45 @@ def _buscar_msstore_por_titulo(session, titulo_steam):
     clave_obj = _clave_juego(titulo_steam)
     if not clave_obj:
         return None
-    q = urllib.parse.quote(re.sub(r"[®™©]", "", titulo_steam).split(":")[0].strip(), safe="")
-    url = (
-        "https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/Games/products"
-        f"?market=AR&languages=es-AR&query={q}&top=6"
-    )
-    headers = {"User-Agent": HEADERS_WEB["User-Agent"], "Accept": "application/json"}
-    try:
-        r = session.get(url, headers=headers, timeout=10)
-        if r.status_code != 200:
-            return None
-        prods = (r.json() or {}).get("Products") or []
-    except Exception:
-        return None
+    base_q = re.sub(r"[®™©]", "", titulo_steam).split(":")[0].strip()
+    palabras_q = base_q.split()
+    queries = [base_q]
+    if len(palabras_q) > 3:
+        queries.append(" ".join(palabras_q[:3]))
 
+    headers = {"User-Agent": HEADERS_WEB["User-Agent"], "Accept": "application/json"}
     match_ids = []
-    for p in prods:
-        if not isinstance(p, dict):
+    prods = []
+    for q_txt in queries:
+        q = urllib.parse.quote(q_txt, safe="")
+        url = (
+            "https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/Games/products"
+            f"?market=AR&languages=es-AR&query={q}&top=12"
+        )
+        try:
+            r = session.get(url, headers=headers, timeout=10)
+            if r.status_code != 200:
+                continue
+            prods = (r.json() or {}).get("Products") or []
+        except Exception:
             continue
-        if "Game" not in str(p.get("ProductBSchema") or p.get("ProductKind") or "Game"):
-            continue
-        lp = (p.get("LocalizedProperties") or [{}])[0] or {}
-        prod_title = str(lp.get("ProductTitle") or "").strip()
-        if not prod_title or XBOX_EXCLUIR_RE.search(prod_title):
-            continue
-        if _clave_juego(prod_title) != clave_obj:
-            continue
-        pid_up = str(p.get("ProductId") or "").strip().upper()
-        if pid_up and pid_up not in match_ids:
-            match_ids.append(pid_up)
+
+        for p in prods:
+            if not isinstance(p, dict):
+                continue
+            if "Game" not in str(p.get("ProductBSchema") or p.get("ProductKind") or "Game"):
+                continue
+            lp = (p.get("LocalizedProperties") or [{}])[0] or {}
+            prod_title = str(lp.get("ProductTitle") or "").strip()
+            if not prod_title or XBOX_EXCLUIR_RE.search(prod_title):
+                continue
+            if _clave_juego(prod_title) != clave_obj:
+                continue
+            pid_up = str(p.get("ProductId") or "").strip().upper()
+            if pid_up and pid_up not in match_ids:
+                match_ids.append(pid_up)
+        if match_ids:
+            break
 
     if not match_ids:
         return None
