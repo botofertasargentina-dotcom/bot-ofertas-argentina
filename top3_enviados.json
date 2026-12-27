@@ -142,5 +142,33 @@
   "https://www.kinderland.com.ar/products/316000064": {
     "ts": 1798366732.115278,
     "precio": 39990
+  },
+  "https://www.rodo.com.ar/smart-tv-65-talent-4k-uhd-65tal4k-android-negro.html": {
+    "ts": 1798378366.066888,
+    "precio": 899999
+  },
+  "https://www.vallejocalzados.com.ar/zapato-mocassino-hombre-slack-genaro-zap1-13211-suela/p?skuId=9262": {
+    "ts": 1798378366.066888,
+    "precio": 49999
+  },
+  "https://www.perfumeriasrouge.com/d-by-diesel-edt-xld552800c/p?skuId=18805": {
+    "ts": 1798378366.066888,
+    "precio": 88375
+  },
+  "https://www.vallejocalzados.com.ar/zpto-mocassino-hombre-slack-genaro-zap1-13211-negro/p?skuId=5963": {
+    "ts": 1798378366.066888,
+    "precio": 49999
+  },
+  "https://www.kinderland.com.ar/products/figura-stan-lee-blue-pow-minico-41721-iron-studios": {
+    "ts": 1798378366.066888,
+    "precio": 32990
+  },
+  "https://www.kinderland.com.ar/products/315500403": {
+    "ts": 1798378366.066888,
+    "precio": 79990
+  },
+  "https://www.kinderland.com.ar/products/figura-minico-magneto-x-men-marcas68922-mc-iron-studios": {
+    "ts": 1798378366.066888,
+    "precio": 32990
   }
 }
