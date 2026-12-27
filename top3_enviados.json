@@ -82,5 +82,53 @@
   "https://www.kinderland.com.ar/products/316000035": {
     "ts": 1798335898.3403392,
     "precio": 29990
+  },
+  "https://www.carrefour.com.ar/smartphone-tecno-camon-30s-pro-1762145/p?skuId=268572": {
+    "ts": 1798346112.5886269,
+    "precio": 389999
+  },
+  "https://www.toledodigital.com.ar/heladera-inverter-no-frost-samsung--321l-blanco-21909/p?skuId=14912": {
+    "ts": 1798346112.5886269,
+    "precio": 919990
+  },
+  "https://www.oncity.com/lavasecarropas-inverter-kanjihome-12kg-8kg-kjh-wm12kd8wt01-blanco-158701/p?skuId=153179": {
+    "ts": 1798346112.5886269,
+    "precio": 799999
+  },
+  "https://www.compufanstore.com.ar/DETALLE/ITEM_ID=6846/compufanstore.aspx": {
+    "ts": 1798346112.5886269,
+    "precio": 276650
+  },
+  "https://noxiestore.com/mother/para-intel/mother-msi-pro-b760m-e-lga1700-ddr5-193018.html": {
+    "ts": 1798346112.5886269,
+    "precio": 147998
+  },
+  "https://gamingpoint.com.ar/componentes-de-pc/memorias-ram/memoria-ram-hiksemi-hiker-16gb-ddr4-udimm-3200mhz--44221.html": {
+    "ts": 1798346112.5886269,
+    "precio": 192560
+  },
+  "https://www.sporting.com.ar/zapatillas-urbanas-asics-ex89-de-hombre-1201a476100-000/p": {
+    "ts": 1798346112.5886269,
+    "precio": 82999
+  },
+  "https://www.rossettideportes.com/zapatillas-urbanas-hombre-fila-fx-33-high-f-f01l00209-397-716/p": {
+    "ts": 1798346112.5886269,
+    "precio": 60000
+  },
+  "https://www.sportotal.com.ar/zapatillas-adidas-hombre-vl-court-mercedes-formula-one-jr1069-1074-ftwbla-semmen-negbas/p?skuId=122929": {
+    "ts": 1798346112.5886269,
+    "precio": 49999
+  },
+  "https://www.kinderland.com.ar/products/315500277": {
+    "ts": 1798346112.5886269,
+    "precio": 39990
+  },
+  "https://www.kinderland.com.ar/products/315500256": {
+    "ts": 1798346112.5886269,
+    "precio": 39990
+  },
+  "https://www.kinderland.com.ar/products/315500257": {
+    "ts": 1798346112.5886269,
+    "precio": 39990
   }
 }
