@@ -535,7 +535,8 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: es_mon and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
         (lambda: es_mon and core._es_monitor_qhd_real(t), 299_999, "Monitor QHD/2K < $300k"),
         (lambda: es_mon and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
-        (lambda: es_mon and (lambda p: p is not None and p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 80_000, 'Monitor <=24" <= $80k'),
+        (lambda: es_mon and (lambda p: p is not None and p <= 22.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 69_999, 'Monitor <=22" < $70k'),
+        (lambda: es_mon and (lambda p: p is not None and 22.5 < p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 84_999, 'Monitor 24" < $85k'),
         # Fuentes / Cooling / Gabinete
         (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "gold" in t, 90_000, "Fuente 80+ Gold <= $90k"),
         (lambda: "fuente" in t and "full modular" in t and "semi" not in t and "gabinete" not in t, 100_000, "Fuente Full Modular <= $100k"),
@@ -574,21 +575,22 @@ def evaluar_producto(prod, precio_anterior, rubro):
     lista = prod["precio_lista"]
 
     if prod.get("tipo_fuente") == "compragamer":
+        if prod.get("es_outlet") or "outlet" in nombre_low:
+            return False, "", 0
         if EXCLUIR_HARDWARE_RE.search(nombre_low) or EXCLUIR_CG_EXTRA_RE.search(nombre_low):
             return False, "", 0
         if re.search(r"\b(?:celeron|pentium)\b", nombre_low) and "notebook" not in nombre_low:
             return False, "", 0
         off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
         baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
-        outlet_tag = " [OUTLET]" if prod.get("es_outlet") else ""
 
         ok_t, label_t, score_t = _match_target_compragamer(nombre_low, precio)
         if ok_t:
-            return True, f"{label_t}{outlet_tag}", score_t
+            return True, label_t, score_t
         if precio >= 15000 and off_lista >= 25:
-            return True, f"Bajó -{off_lista}% vs anterior{outlet_tag}", off_lista
+            return True, f"Bajó -{off_lista}% vs anterior", off_lista
         if precio >= 15000 and baja_hist >= 20:
-            return True, f"Bajó -{baja_hist}% vs historial{outlet_tag}", baja_hist
+            return True, f"Bajó -{baja_hist}% vs historial", baja_hist
         return False, "", 0
 
     off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
@@ -848,6 +850,8 @@ def main():
 
             candidatos.sort(key=lambda x: (-x[0], x[1]))
             modelos_enviados = set()
+            mouses_env = 0
+            mics_env = 0
             env_t = 0
             for mejor_off, precio, prod, motivo, precio_anterior in candidatos:
                 if env_t >= limite_tienda:
@@ -855,12 +859,26 @@ def main():
                 clave_mod = _clave_dedup_modelo(prod["nombre"])
                 if clave_mod in modelos_enviados:
                     continue
+                if tipo == "compragamer":
+                    n_low = prod["nombre"].lower()
+                    es_mouse = bool(re.search(r"\bmouse\b", n_low) and "mousepad" not in n_low)
+                    es_mic = bool(re.search(r"\bmicr[oó]fono\b", n_low))
+                    if es_mouse and mouses_env >= 2:
+                        continue
+                    if es_mic and mics_env >= 1:
+                        continue
                 msg = construir_mensaje(prod, motivo, nombre, rubro, precio_anterior=precio_anterior)
                 try:
                     if enviar_alerta(msg, foto=prod.get("imagen"), dry_run=args.dry_run) is not False:
                         if not args.dry_run:
                             vistos[prod["uid"]] = {"exp": ahora + TTL_ALERTA_SEG, "precio": precio}
                         modelos_enviados.add(clave_mod)
+                        if tipo == "compragamer":
+                            n_low = prod["nombre"].lower()
+                            if re.search(r"\bmouse\b", n_low) and "mousepad" not in n_low:
+                                mouses_env += 1
+                            if re.search(r"\bmicr[oó]fono\b", n_low):
+                                mics_env += 1
                         env_t += 1
                         total_alertas += 1
                         print(f"   📤 ENVIADA [{motivo}] ({nombre}): {prod['nombre'][:48]} | {formatear_precio_ar(precio)}")

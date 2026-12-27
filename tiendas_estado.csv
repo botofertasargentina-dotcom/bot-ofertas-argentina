@@ -136,7 +136,7 @@ Reebok AR,https://www.reebok.com.ar,deportes,shopify,candidata,200,shopify_html,
 Olympikus AR,https://www.olympikus.com.ar,deportes,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:26 UTC
 Gadnic,https://www.gadnic.com.ar,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:27 UTC
 Lenovo AR,https://www.lenovo.com/ar/es,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:27 UTC
-Megatone,https://www.megatone.net,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:26 UTC
+Megatone,https://www.megatone.net,electro,custom,activa_html_solo_ip_ar,ERR_CLOUD,html_jsonld,Connection refused en IPs cloud EE.UU.; funciona local desde AR,2026-12-27 06:00:00 UTC
 Tienda Personal,https://tienda.personal.com.ar,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:28 UTC
 Armytech,https://www.armytech.com.ar,hardware,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:29 UTC
 Gezatek,https://www.gezatek.com.ar,hardware,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:28 UTC
@@ -149,7 +149,7 @@ Converse AR,https://www.converse.com.ar,deportes,custom,candidata,200,html_custo
 Grimoldi,https://www.grimoldi.com,deportes,custom,candidata,200,html_custom,len=249175,2026-12-26 16:34:25 UTC
 Vans AR,https://www.vans.com.ar,deportes,custom,candidata,200,html_custom,len=184761,2026-12-26 16:34:25 UTC
 Drean,https://www.drean.com.ar,electro,custom,candidata,200,html_custom,len=112128,2026-12-26 16:34:27 UTC
-Musimundo,https://www.musimundo.com,electro,custom,candidata,200,html_custom,len=5113,2026-12-26 16:34:26 UTC
+Musimundo,https://www.musimundo.com,electro,custom,mantenimiento_web,200,html_custom,Sitio en mantenimiento y API SSL caída,2026-12-27 06:00:00 UTC
 Nespresso AR,https://www.nespresso.com/ar/es,electro,custom,candidata,200,html_custom,len=256454,2026-12-26 16:34:28 UTC
 Peabody,https://www.peabody.com.ar,electro,custom,candidata,200,html_custom,len=859,2026-12-26 16:34:27 UTC
 Start_,https://www.start.com.ar,electro,custom,candidata,200,html_custom,len=66082,2026-12-26 16:34:27 UTC
@@ -181,3 +181,4 @@ All4Toys,https://www.all4toys.com.ar,coleccionables,tiendanube,activa_tn,200,tie
 Somos Shift,https://www.somosshift.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
 Polybius,https://www.polybiustore.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
 Multiversos,https://www.multiversostoys.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
+Mercado Sitio,https://www.mercadositio.com,electro,billowshop,activa_html,200,mercadositio_html,HTML Billowshop precio transferencia,2026-12-27 06:00:00 UTC

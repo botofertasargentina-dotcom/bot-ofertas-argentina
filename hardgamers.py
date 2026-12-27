@@ -173,8 +173,10 @@ def parchear_filtro_hg():
                 return "monitor_240"
             if "180hz" in q_low:
                 return "monitor_180"
-            if any(sz in q_low for sz in ("monitor 24", "monitor 22")):
-                return "monitor_barato"
+            if "monitor 22" in q_low:
+                return "monitor_22"
+            if "monitor 24" in q_low:
+                return "monitor_24"
             return "monitor_hz"
         if "mousepad" in q_low or "mouse pad" in q_low:
             return "mousepad"

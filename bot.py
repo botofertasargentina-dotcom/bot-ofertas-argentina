@@ -19,3 +19,7 @@ def enviar_telegram(mensaje):
     respuesta = requests.post(url, data=datos, timeout=20)
     respuesta.raise_for_status()
     print("Alerta enviada a Telegram!")
+    try:
+        return (respuesta.json().get("result") or {}).get("message_id") or True
+    except Exception:
+        return True

@@ -186,6 +186,7 @@ _domain_lock = threading.Lock()
 
 _promos_2x1 = {}
 _promos_lock = threading.Lock()
+_telegram_send_lock = threading.Lock()
 REGEX_2X1 = re.compile(r"\b2\s*[xX]\s*1\b")
 
 HEADERS = {
@@ -473,8 +474,8 @@ def _registrar_oferta_reciente(mensaje_html: str, texto_x: str):
         pass
 
 
-def enviar_copia_x_telegram(mensaje_html: str):
-    """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic."""
+def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
+    """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic, encadenado como reply."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
     chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
     if not (token and chat_id):
@@ -490,6 +491,9 @@ def enviar_copia_x_telegram(mensaje_html: str):
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
+    if isinstance(reply_to_message_id, int) and not isinstance(reply_to_message_id, bool) and reply_to_message_id > 0:
+        payload["reply_to_message_id"] = reply_to_message_id
+        payload["allow_sending_without_reply"] = True
     for intento in range(2):
         try:
             r = requests.post(url_msg, data=payload, timeout=10)
@@ -516,56 +520,66 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     if ("provinciacompras.com.ar" in m_low or "provincia compras" in m_low) and "caba" not in m_low:
         mensaje = mensaje.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
 
-    for i in range(intentos):
-        try:
-            if foto:
-                # 1) Intenta usando bot.enviar_telegram si acepta foto=
-                try:
-                    enviar_telegram(mensaje, foto=foto)
-                    enviar_copia_x_telegram(mensaje)
-                    return True
-                except TypeError:
-                    pass
-
-                # 2) Fallback directo a Telegram API (sendPhoto) igual que tiendas_electro.py
-                if token and chat_id:
-                    r = requests.post(
-                        f"https://api.telegram.org/bot{token}/sendPhoto",
-                        data={
-                            "chat_id": chat_id,
-                            "photo": foto,
-                            "caption": mensaje,
-                            "parse_mode": "HTML",
-                        },
-                        timeout=15,
-                    )
-                    if r.status_code == 200:
-                        print("Alerta enviada a Telegram (con foto)!", flush=True)
-                        enviar_copia_x_telegram(mensaje)
+    with _telegram_send_lock:
+        for i in range(intentos):
+            try:
+                if foto:
+                    # 1) Intenta usando bot.enviar_telegram si acepta foto=
+                    try:
+                        res_f = enviar_telegram(mensaje, foto=foto)
+                        rid = res_f if (isinstance(res_f, int) and not isinstance(res_f, bool)) else None
+                        enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
                         return True
-                    if r.status_code == 429 and i < intentos - 1:
-                        try:
-                            wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
-                        except Exception:
-                            wait_s = 3
-                        wait_s = min(15, max(2, wait_s))
-                        print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s ({i+1}/{intentos})", flush=True)
-                        time.sleep(wait_s)
-                        continue
-                    print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
+                    except TypeError:
+                        pass
 
-            # 3) Fallback sin foto
-            enviar_telegram(mensaje)
-            enviar_copia_x_telegram(mensaje)
-            return True
-        except Exception as e:
-            if i == intentos - 1:
-                raise
-            wait_s = 1.5 * (i + 1)
-            if "429" in str(e):
-                wait_s = max(3.0, wait_s)
-            print(f"   ⚠️ Retry Telegram ({i+1}/{intentos}): {e}", flush=True)
-            time.sleep(wait_s)
+                    # 2) Fallback directo a Telegram API (sendPhoto) igual que tiendas_electro.py
+                    if token and chat_id:
+                        r = requests.post(
+                            f"https://api.telegram.org/bot{token}/sendPhoto",
+                            data={
+                                "chat_id": chat_id,
+                                "photo": foto,
+                                "caption": mensaje,
+                                "parse_mode": "HTML",
+                            },
+                            timeout=15,
+                        )
+                        if r.status_code == 200:
+                            print("Alerta enviada a Telegram (con foto)!", flush=True)
+                            msg_id = None
+                            try:
+                                if (r.headers.get("content-type") or "").startswith("application/json"):
+                                    msg_id = (r.json().get("result") or {}).get("message_id")
+                            except Exception:
+                                msg_id = None
+                            rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
+                            enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                            return True
+                        if r.status_code == 429 and i < intentos - 1:
+                            try:
+                                wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+                            except Exception:
+                                wait_s = 3
+                            wait_s = min(15, max(2, wait_s))
+                            print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s ({i+1}/{intentos})", flush=True)
+                            time.sleep(wait_s)
+                            continue
+                        print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
+
+                # 3) Fallback sin foto
+                res_txt = enviar_telegram(mensaje)
+                rid = res_txt if (isinstance(res_txt, int) and not isinstance(res_txt, bool)) else None
+                enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                return True
+            except Exception as e:
+                if i == intentos - 1:
+                    raise
+                wait_s = 1.5 * (i + 1)
+                if "429" in str(e):
+                    wait_s = max(3.0, wait_s)
+                print(f"   ⚠️ Retry Telegram ({i+1}/{intentos}): {e}", flush=True)
+                time.sleep(wait_s)
     return False
 
 
@@ -654,8 +668,8 @@ HG_BUSQUEDAS = [
     ("monitor 300hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
     ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
-    ("monitor 24", 80_000, "Monitor <=24\" <= $80k"),
-    ("monitor 22", 80_000, "Monitor <=24\" <= $80k"),
+    ("monitor 24", 84_999, "Monitor 24\" < $85k"),
+    ("monitor 22", 69_999, "Monitor <=22\" < $70k"),
     ("fuente 80 plus white", 49_999, "Fuente 80 Plus White < $50k"),
     ("fuente 80 plus bronze", 59_999, "Fuente 80 Plus Bronze < $60k"),
     ("fuente 80 plus silver", 62_000, "Fuente 80 Plus Silver <= $62k"),
@@ -918,7 +932,7 @@ TIENDAS_VTEX = [
     {"nombre": "Dash", "url": "https://www.tiendadash.com.ar", "grupo": "dash", "rubro": "deportes", "escanear": True},
     {"nombre": "Grid", "url": "https://www.grid.com.ar", "grupo": "grid", "rubro": "deportes", "escanear": True},
     {"nombre": "Newsport", "url": "https://www.newsport.com.ar", "grupo": "newsport", "rubro": "deportes", "escanear": True},
-    {"nombre": "Vallejo Calzados", "url": "https://www.vallejocalzados.com.ar", "grupo": "vallejo", "rubro": "deportes", "escanear": True},
+    {"nombre": "Vallejo Calzados", "url": "https://www.vallejocalzados.com.ar", "grupo": "vallejo", "rubro": "deportes", "escanear": True, "max_alertas": 3},
     {"nombre": "Sportline", "url": "https://www.sportline.com.ar", "grupo": "sportline", "rubro": "deportes", "escanear": True},
     {"nombre": "Seven Sport", "url": "https://www.sevensport.com.ar", "grupo": "sevensport", "rubro": "deportes", "escanear": True},
     {"nombre": "ShowSport", "url": "https://www.showsport.com.ar", "grupo": "showsport", "rubro": "deportes", "escanear": True},
@@ -977,7 +991,7 @@ TIENDAS_VTEX = [
     {"nombre": "Cuesta Blanca", "url": "https://www.cuestablanca.com", "grupo": "cuestablanca", "rubro": "deportes", "escanear": True},
     {"nombre": "Tommy Hilfiger", "url": "https://ar.tommy.com", "grupo": "tommy", "rubro": "deportes", "escanear": True},
     {"nombre": "Legacy", "url": "https://www.legacy.com.ar", "grupo": "legacy", "rubro": "deportes", "escanear": True},
-    {"nombre": "Tascani", "url": "https://www.tascani.com.ar", "grupo": "tascani", "rubro": "deportes", "escanear": True, "max_alertas": 5},
+    {"nombre": "Tascani", "url": "https://www.tascani.com.ar", "grupo": "tascani", "rubro": "deportes", "escanear": True, "max_alertas": 3},
     {"nombre": "Equus", "url": "https://www.equus.com.ar", "grupo": "equus", "rubro": "deportes", "escanear": True},
     {"nombre": "Desiderata", "url": "https://www.desiderata.com.ar", "grupo": "desiderata", "rubro": "deportes", "escanear": True},
     {"nombre": "Volf", "url": "https://www.volf.com.ar", "grupo": "volf", "rubro": "electro", "escanear": True},
@@ -1899,7 +1913,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" <= $80k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | 24" < $85k | <=22" < $70k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
@@ -1913,8 +1927,10 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if _es_monitor_qhd_real(t) and precio <= 299_999:
             return "Monitor QHD/2K < $300k"
         pulg_m = _pulgadas_monitor(t)
-        if pulg_m is not None and pulg_m <= 24.5 and 25_000 <= precio <= 80_000:
-            return 'Monitor <=24" <= $80k'
+        if pulg_m is not None and pulg_m <= 22.5 and 25_000 <= precio <= 69_999:
+            return 'Monitor <=22" < $70k'
+        if pulg_m is not None and 22.5 < pulg_m <= 24.5 and 25_000 <= precio <= 84_999:
+            return 'Monitor 24" < $85k'
 
     # 18. Coleccionables / Figuras originales (Funko, Banpresto, McFarlane, Blokees, MiniCo / Iron Studios)
     tag_col = detectar_coleccionable_target(titulo, precio)
@@ -2765,7 +2781,7 @@ def enviar_alerta_telegram(alerta):
     )
     with _state_lock:
         if clave_dup in _enviados_titulo_precio:
-            return
+            return False
         _enviados_titulo_precio.add(clave_dup)
 
     if es_bug or diff_comp >= 45:
@@ -2826,7 +2842,7 @@ def enviar_alerta_telegram(alerta):
         f"🔗 <a href='{link_seguro}'>Ver en {html.escape(nombre_tienda)}</a>\n"
         f"🔎 Chequear afuera: <a href='{link_ml}'>Mercado Libre</a> · <a href='{link_google}'>Google Shopping</a>"
     )
-    enviar_telegram_seguro(mensaje, foto=info.get("imagen") or None)
+    return enviar_telegram_seguro(mensaje, foto=info.get("imagen") or None)
 
 
 def enviar_resumen_2x1(vistos):
@@ -3140,18 +3156,19 @@ def evaluar_lote_productos(
 
             if (not defer_para_top) and (es_modo_bug or tag_target or diff_comp >= UMBRAL_SALIDA_DIRECTA) and enviadas_instantaneas[0] < max_al:
                 try:
-                    enviar_alerta_telegram(alerta)
-                    persistir_alerta_enviada(alerta, vistos, historial)
-                    enviadas_instantaneas[0] += 1
-                    enviado_o_encolado = True
-                    motivo_log = "TARGET" if tag_target else ("BUG" if es_modo_bug else "OK")
-                    print(
-                        f"   📤 ENVIADA ({nombre_tienda}) [{motivo_log}]: {info['titulo'][:40]} | "
-                        f"{pesos(precio_real)} (lista {pesos(info['precio_lista'])}) | "
-                        f"-{diff_comp}% vs ref | {cant_grupos} comp",
-                        flush=True,
-                    )
-                    time.sleep(PAUSA_ENTRE_ALERTAS)
+                    ok_env = enviar_alerta_telegram(alerta)
+                    if ok_env is not False:
+                        persistir_alerta_enviada(alerta, vistos, historial)
+                        enviadas_instantaneas[0] += 1
+                        enviado_o_encolado = True
+                        motivo_log = "TARGET" if tag_target else ("BUG" if es_modo_bug else "OK")
+                        print(
+                            f"   📤 ENVIADA ({nombre_tienda}) [{motivo_log}]: {info['titulo'][:40]} | "
+                            f"{pesos(precio_real)} (lista {pesos(info['precio_lista'])}) | "
+                            f"-{diff_comp}% vs ref | {cant_grupos} comp",
+                            flush=True,
+                        )
+                        time.sleep(PAUSA_ENTRE_ALERTAS)
                 except Exception as e:
                     print(f"   ⚠️ Error Telegram ({uid}): {e}", flush=True)
             else:
@@ -3168,17 +3185,18 @@ def despachar_cola(candidatos, enviadas, vistos, historial, max_alertas=None):
     for alerta in candidatos:
         try:
             if enviadas[0] < limite:
-                enviar_alerta_telegram(alerta)
-                persistir_alerta_enviada(alerta, vistos, historial)
-                enviadas[0] += 1
-                motivo_log = "TARGET" if alerta.get("tag_target") else ("BUG" if alerta.get("es_bug") else "OK")
-                print(
-                    f"   📤 ENVIADA ({alerta['tienda']}) [{motivo_log}]: {alerta['info']['titulo'][:40]} | "
-                    f"{pesos(alerta['precio_real'])} (lista {pesos(alerta['info']['precio_lista'])}) | "
-                    f"-{alerta['diff_comp']}% vs ref | {alerta['cant_grupos']} comp",
-                    flush=True,
-                )
-                time.sleep(PAUSA_ENTRE_ALERTAS)
+                ok_env = enviar_alerta_telegram(alerta)
+                if ok_env is not False:
+                    persistir_alerta_enviada(alerta, vistos, historial)
+                    enviadas[0] += 1
+                    motivo_log = "TARGET" if alerta.get("tag_target") else ("BUG" if alerta.get("es_bug") else "OK")
+                    print(
+                        f"   📤 ENVIADA ({alerta['tienda']}) [{motivo_log}]: {alerta['info']['titulo'][:40]} | "
+                        f"{pesos(alerta['precio_real'])} (lista {pesos(alerta['info']['precio_lista'])}) | "
+                        f"-{alerta['diff_comp']}% vs ref | {alerta['cant_grupos']} comp",
+                        flush=True,
+                    )
+                    time.sleep(PAUSA_ENTRE_ALERTAS)
         except Exception as e:
             print(f"   ⚠️ Error Telegram ({alerta['uid']}): {e}", flush=True)
         finally:
@@ -3393,9 +3411,12 @@ def _hg_coincide_categoria(query, t_low):
             return bool(m_hz and 240 <= int(m_hz.group(1)) <= 309)
         if "180hz" in query:
             return bool(m_hz and 180 <= int(m_hz.group(1)) <= 239)
-        if any(sz in query for sz in ("monitor 24", "monitor 22")):
+        if "monitor 22" in query:
             pulg = _pulgadas_monitor(t_norm)
-            return pulg is not None and pulg <= 24.5
+            return pulg is not None and pulg <= 22.5
+        if "monitor 24" in query:
+            pulg = _pulgadas_monitor(t_norm)
+            return pulg is not None and 22.5 < pulg <= 24.5
         return True
     if "watercooling" in query or "refrigeracion" in query:
         return any(w in t_norm for w in ("watercooling", "water cooling", "liquid", "liquida", "líquida", "aio"))

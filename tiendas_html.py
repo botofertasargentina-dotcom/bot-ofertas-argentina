@@ -122,6 +122,18 @@ TIENDAS_HTML = [
         ],
     },
     {
+        "nombre": "Mercado Sitio",
+        "url": "https://www.mercadositio.com",
+        "rubro": "electro",
+        "metodo": "mercadositio",
+        "rutas": [
+            "/productos/ofertas",
+            "/productos/celulares",
+            "/productos/tecnologia",
+            "/productos/electrodomesticos",
+        ],
+    },
+    {
         "nombre": "Montagne",
         "url": "https://www.montagne.com.ar",
         "rubro": "outdoor",
@@ -1233,12 +1245,109 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
     return False
 
 
+def _scrapear_mercadositio(session, tienda):
+    """Scraper HTML SSR para Mercado Sitio (Billowshop): usa precio Transferencia online (NO Efectivo presencial)."""
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos_cod = set()
+    excluir_estado_re = re.compile(r"\b(outlet|exhibicion|exhibici[oó]n|usado|reacondicionado|refurbished)\b", re.I)
+
+    for ruta in tienda["rutas"]:
+        url = f"{base}{ruta}"
+        try:
+            r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+            if r.status_code in (403, 429):
+                print(f"   ⚠️ {tienda['nombre']}: HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                continue
+            if WAF_RE.search(r.text[:4000]):
+                print(f"   ⚠️ {tienda['nombre']}: WAF detectado en {ruta} — corto tienda", flush=True)
+                return productos, True
+        except requests.RequestException as e:
+            print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            continue
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        for card in soup.select("div.module-item"):
+            a = card.select_one("h2.title a.module-item-link, a.module-item-link[href*='/ficha-']")
+            if not a:
+                continue
+            titulo = html.unescape((a.get("data-title") or a.get_text(" ", strip=True)).strip())
+            href = (a.get("href") or "").strip()
+            if not titulo or not href:
+                continue
+            if excluir_estado_re.search(titulo):
+                continue
+
+            card_txt_low = card.get_text(" ", strip=True).lower()
+            if not card.select_one(".js-view-add-to-cart") or "sin stock" in card_txt_low or "agotado" in card_txt_low:
+                continue
+
+            pid = (a.get("data-id") or href).strip()
+            if pid in vistos_cod:
+                continue
+
+            p_old_el = card.select_one(".price-old")
+            precio_old = parsear_precio_ar(p_old_el.get_text()) if p_old_el else 0
+
+            p_card_el = card.select_one("span.price-avanzado")
+            precio_card = parsear_precio_ar(p_card_el.get_text()) if p_card_el else 0
+
+            # Usar SOLO Transferencia online; ignorar "Off Efectivo" (pago billete en sucursal)
+            precio_transf = 0
+            for block in card.select(".lowest-price-container .price-block"):
+                title_el = block.select_one(".price-title")
+                disp_el = block.select_one(".price-display")
+                if not (title_el and disp_el):
+                    continue
+                if "transferencia" in title_el.get_text(" ", strip=True).lower():
+                    val = parsear_precio_ar(disp_el.get_text())
+                    if val > 0:
+                        precio_transf = val
+                        break
+
+            precio = precio_transf if precio_transf > 0 else precio_card
+            if precio <= 0:
+                continue
+            precio_lista = max(precio_old, precio_card, precio)
+            desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+
+            img_el = card.select_one("img[data-default], img[src]")
+            imagen = ""
+            if img_el:
+                raw_img = (img_el.get("data-default") or img_el.get("src") or "").strip()
+                if raw_img.startswith("//"):
+                    imagen = f"https:{raw_img}"
+                elif raw_img.startswith("http"):
+                    imagen = raw_img
+                elif raw_img.startswith("/"):
+                    imagen = urllib.parse.urljoin(base + "/", raw_img)
+
+            vistos_cod.add(pid)
+            productos.append({
+                "uid": f"HTML_{slug_t}_{re.sub(r'[^A-Za-z0-9]+', '_', pid)}",
+                "tienda": tienda["nombre"],
+                "titulo": titulo,
+                "precio": precio,
+                "precio_lista": precio_lista,
+                "descuento": desc,
+                "link": urllib.parse.urljoin(base + "/", href),
+                "imagen": imagen,
+                "categoria": ruta.strip("/").split("/")[-1],
+            })
+
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
     "personal": _scrapear_personal,
     "claro": _scrapear_claro,
     "drean": _scrapear_drean,
+    "mercadositio": _scrapear_mercadositio,
     "montagne": _scrapear_montagne,
     "grimoldi_api": _scrapear_grimoldi_api,
 }

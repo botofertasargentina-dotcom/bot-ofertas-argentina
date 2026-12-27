@@ -110,7 +110,8 @@ PRECIOS_MONITORES = {
     "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
-    "mon_barato": {"label": 'MONITOR <=24" <= $80k', "min": 25_000, "max": 80_000},
+    "mon_22_barato": {"label": 'MONITOR <=22" < $70k', "min": 25_000, "max": 69_999},
+    "mon_24_barato": {"label": 'MONITOR 24" < $85k', "min": 25_000, "max": 84_999},
 }
 
 PRECIOS_BICIS = {
@@ -269,48 +270,62 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
     token = getattr(core, "TELEGRAM_TOKEN", None) or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN", "")
     chat_id = getattr(core, "CHAT_ID", None) or os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID", "")
 
-    if foto_url and token and chat_id:
-        url_photo = f"https://api.telegram.org/bot{token}/sendPhoto"
-        payload = {
-            "chat_id": chat_id,
-            "photo": foto_url,
-            "caption": mensaje_html[:1024],
-            "parse_mode": "HTML",
-        }
+    lock = getattr(core, "_telegram_send_lock", None)
+    if lock is not None:
+        lock.acquire()
+    try:
+        if foto_url and token and chat_id:
+            url_photo = f"https://api.telegram.org/bot{token}/sendPhoto"
+            payload = {
+                "chat_id": chat_id,
+                "photo": foto_url,
+                "caption": mensaje_html[:1024],
+                "parse_mode": "HTML",
+            }
+            for intento in range(2):
+                try:
+                    r = requests.post(url_photo, json=payload, timeout=15)
+                    if r.status_code == 200:
+                        print("Alerta enviada a Telegram (con foto)!", flush=True)
+                        msg_id = None
+                        try:
+                            msg_id = (r.json().get("result") or {}).get("message_id")
+                        except Exception:
+                            msg_id = None
+                        rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
+                        core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
+                        return
+                    if r.status_code == 429 and intento == 0:
+                        try:
+                            wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+                        except Exception:
+                            wait_s = 3
+                        wait_s = min(15, max(2, wait_s))
+                        print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s", flush=True)
+                        time.sleep(wait_s)
+                        continue
+                    break  # si Telegram rechaza la URL de la foto, hacemos fallback a texto
+                except Exception as e:
+                    if intento == 0:
+                        time.sleep(1.0)
+                        continue
+                    print(f"   ⚠️ Fallback foto->texto por error: {e}", flush=True)
+
+        # Fallback a mensaje de texto normal con 1 reintento
         for intento in range(2):
             try:
-                r = requests.post(url_photo, json=payload, timeout=15)
-                if r.status_code == 200:
-                    print("Alerta enviada a Telegram (con foto)!", flush=True)
-                    core.enviar_copia_x_telegram(mensaje_html)
-                    return
-                if r.status_code == 429 and intento == 0:
-                    try:
-                        wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
-                    except Exception:
-                        wait_s = 3
-                    wait_s = min(15, max(2, wait_s))
-                    print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s", flush=True)
-                    time.sleep(wait_s)
-                    continue
-                break  # si Telegram rechaza la URL de la foto, hacemos fallback a texto
+                res_txt = core.enviar_telegram(mensaje_html)
+                rid = res_txt if (isinstance(res_txt, int) and not isinstance(res_txt, bool)) else None
+                core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
+                return
             except Exception as e:
                 if intento == 0:
-                    time.sleep(1.0)
+                    time.sleep(3.0 if "429" in str(e) else 1.0)
                     continue
-                print(f"   ⚠️ Fallback foto->texto por error: {e}", flush=True)
-
-    # Fallback a mensaje de texto normal con 1 reintento
-    for intento in range(2):
-        try:
-            core.enviar_telegram(mensaje_html)
-            core.enviar_copia_x_telegram(mensaje_html)
-            return
-        except Exception as e:
-            if intento == 0:
-                time.sleep(3.0 if "429" in str(e) else 1.0)
-                continue
-            raise
+                raise
+    finally:
+        if lock is not None:
+            lock.release()
 
 
 def texto_completo_producto(p):
@@ -855,8 +870,10 @@ def clasificar_monitores(p):
         return "mon_qhd", "Monitor QHD/2K <$300k"
 
     pulg = core._pulgadas_monitor(nombre)
-    if pulg is not None and pulg <= 24.5:
-        return "mon_barato", f'Monitor {pulg:g}" <=$80k'
+    if pulg is not None and pulg <= 22.5:
+        return "mon_22_barato", f'Monitor {pulg:g}" <$70k'
+    if pulg is not None and 22.5 < pulg <= 24.5:
+        return "mon_24_barato", f'Monitor {pulg:g}" <$85k'
 
     return None, "monitor_fuera_de_reglas"
 
@@ -1222,8 +1239,8 @@ def main():
         clasificar_consolas, PRECIOS_CONSOLAS, "consola_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "MONITORES (>310Hz / 240-309Hz / 4K / QHD / <=24\" <=$80k)", "🖥️",
-        (("monitor 320hz", 100), ("monitor 240hz", 100), ("monitor 300hz", 100), ("monitor 4k", 100), ("monitor qhd", 100), ("monitor 24", 100)),
+        activas, vistos, "MONITORES (>310Hz / 240-309Hz / 4K / QHD / 24\" <$85k / <=22\" <$70k)", "🖥️",
+        (("monitor 320hz", 100), ("monitor 240hz", 100), ("monitor 300hz", 100), ("monitor 4k", 100), ("monitor qhd", 100), ("monitor 24", 100), ("monitor 22", 100)),
         clasificar_monitores, PRECIOS_MONITORES, "mon_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(

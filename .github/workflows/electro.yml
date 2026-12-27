@@ -65,7 +65,7 @@ jobs:
             python -u tiendas_electro.py
           fi
 
-      - name: Ejecutar Magento Electro (Rodó / Movistar / Casa del Audio / HP / Tienda Newsan)
+      - name: Ejecutar Magento Electro (Rodó / Movistar / Casa del Audio / Tienda Newsan)
         continue-on-error: true
         timeout-minutes: 8
         env:
@@ -78,7 +78,7 @@ jobs:
             python -u tiendas_magento.py --solo-rubro electro
           fi
 
-      - name: Ejecutar HTML/JSON Electro (Megatone / Gadnic / Personal / Claro / Drean)
+      - name: Ejecutar HTML/JSON Electro (Megatone / Gadnic / Personal / Claro / Drean / Mercado Sitio)
         continue-on-error: true
         timeout-minutes: 8
         env:

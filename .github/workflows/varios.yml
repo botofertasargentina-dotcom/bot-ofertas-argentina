@@ -2,7 +2,7 @@ name: "4. Varios y Coleccionables"
 
 on:
   schedule:
-    - cron: '45 */3 * * *'
+    - cron: '50 */3 * * *'
   workflow_dispatch:
     inputs:
       reset:

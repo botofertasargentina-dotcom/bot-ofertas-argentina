@@ -14,7 +14,11 @@ core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop G
 
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
-MAX_ROSSETTI_TOTAL = 15              # Tope combinado (directo + VTEX) para Rossetti
+TOPES_TOTAL_TIENDA_RESTO = {
+    "rossetti": 15,
+    "tascani": 3,
+    "vallejo calzados": 3,
+}
 MAX_SOLO_TALLE_CHICO_POR_TIENDA = 3  # Máx 3 ofertas solo talle 34/34.5/35 por tienda
 MAX_MELISSA_POR_CORRIDA = 1          # Máx 1 zapatilla/calzado Melissa por pasada
 
@@ -86,7 +90,7 @@ TODAS_MARCAS_DEPORTE = MARCAS_TOP_DEPORTE + MARCAS_RESTO_DEPORTE + ("topper",)
 _dedup_lock = threading.Lock()
 _enviados_resto = set()
 _melissa_enviadas = 0
-_rossetti_enviadas = 0
+_enviadas_por_tienda_resto = {}
 
 
 def _limpiar_html(texto: str) -> str:
@@ -212,7 +216,9 @@ def _pasa_filtros_resto(txt: str):
             if not (es_target_pr or (es_marca_pr and desc >= 65)):
                 return False, f"paleta_raqueta_no_ganga({desc}%)"
 
-    # 6) Si es explícitamente infantil, exigir descuento mucho más alto
+    # 6) Si es explícitamente infantil (o Melissa Inf/Bb/Mini), exigir descuento mucho más alto o bloquear
+    if re.search(r"\bmelissa\b.*\b(?:inf|bb)\b|\bmini\s+melissa\b", tit_norm):
+        return False, "melissa_kids_inf"
     if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
         return False, f"kids_desc_bajo({desc}%)"
 
@@ -249,7 +255,7 @@ def parchear_filtros_resto():
     orig_enviar = core.enviar_telegram_seguro
 
     def enviar_filtrado(mensaje, *args, **kwargs):
-        global _melissa_enviadas, _rossetti_enviadas
+        global _melissa_enviadas
         txt = mensaje if isinstance(mensaje, str) else str(mensaje)
 
         ok, motivo = _pasa_filtros_resto(txt)
@@ -260,15 +266,19 @@ def parchear_filtros_resto():
 
         titulo, precio, _ = _extraer_titulo_y_precio(txt)
         es_melissa = bool(re.search(r"\bmelissa\b", titulo, re.IGNORECASE))
-        es_rossetti = "rossetti" in _limpiar_html(txt).lower()
+        txt_limpio_low = _limpiar_html(txt).lower()
+        tienda_cap = next((k for k in TOPES_TOTAL_TIENDA_RESTO if k in txt_limpio_low), None)
         clave = (_normalizar(titulo), precio)
         if titulo and precio:
             with _dedup_lock:
                 if es_melissa and _melissa_enviadas >= MAX_MELISSA_POR_CORRIDA:
                     print(f"   🚫 Melissa omitida (máx {MAX_MELISSA_POR_CORRIDA}/corrida): {titulo[:50]}", flush=True)
                     return False
-                if es_rossetti and _rossetti_enviadas >= MAX_ROSSETTI_TOTAL:
-                    print(f"   🚫 Rossetti omitida (tope total {MAX_ROSSETTI_TOTAL}/corrida): {titulo[:50]}", flush=True)
+                if tienda_cap and _enviadas_por_tienda_resto.get(tienda_cap, 0) >= TOPES_TOTAL_TIENDA_RESTO[tienda_cap]:
+                    print(
+                        f"   🚫 {tienda_cap.title()} omitida (tope total {TOPES_TOTAL_TIENDA_RESTO[tienda_cap]}/corrida): {titulo[:50]}",
+                        flush=True,
+                    )
                     return False
                 if clave in _enviados_resto:
                     print(f"   ⏭️ Duplicado omitido: {titulo[:55]} | ${precio}", flush=True)
@@ -276,16 +286,16 @@ def parchear_filtros_resto():
                 _enviados_resto.add(clave)
                 if es_melissa:
                     _melissa_enviadas += 1
-                if es_rossetti:
-                    _rossetti_enviadas += 1
+                if tienda_cap:
+                    _enviadas_por_tienda_resto[tienda_cap] = _enviadas_por_tienda_resto.get(tienda_cap, 0) + 1
 
         res = orig_enviar(mensaje, *args, **kwargs)
         if res is False:
             with _dedup_lock:
                 if es_melissa:
                     _melissa_enviadas = max(0, _melissa_enviadas - 1)
-                if es_rossetti:
-                    _rossetti_enviadas = max(0, _rossetti_enviadas - 1)
+                if tienda_cap:
+                    _enviadas_por_tienda_resto[tienda_cap] = max(0, _enviadas_por_tienda_resto.get(tienda_cap, 0) - 1)
         return res
 
     core.enviar_telegram_seguro = enviar_filtrado
@@ -317,6 +327,7 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
         env_t = 0
         env_chico = 0
         prods_t = 0
+        limite_tienda_dir = int(t.get("max_alertas") or MAX_ALERTAS_DIRECTO_POR_TIENDA)
         vistos_prod = set()
         candidatos_t = []
 
@@ -465,7 +476,7 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
         # Priorizar talles >= 36 sobre solo 34/34.5/35, luego marcas top a bajo precio + buen descuento
         candidatos_t.sort(key=lambda x: (1 if x[0] else 0, x[1], -1 if x[2] >= 65 else 0, x[3], -x[2]))
         for solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id, es_raq_pal in candidatos_t:
-            if env_t >= MAX_ALERTAS_DIRECTO_POR_TIENDA:
+            if env_t >= limite_tienda_dir:
                 break
             if solo_chico and env_chico >= MAX_SOLO_TALLE_CHICO_POR_TIENDA:
                 continue
@@ -535,9 +546,9 @@ def main():
     core._fallos_dominio.clear()
     core._enviados_titulo_precio.clear()
     _enviados_resto.clear()
-    global _melissa_enviadas, _rossetti_enviadas
+    global _melissa_enviadas
     _melissa_enviadas = 0
-    _rossetti_enviadas = 0
+    _enviadas_por_tienda_resto.clear()
 
     alertas_totales = 0
     alertas_totales += escanear_gangas_deportes(tiendas_deporte, vistos)
