@@ -2,5 +2,9 @@
   "MAG_TIENDAMOVISTAR_internet_service_300f": {
     "exp": 1798513245.4161012,
     "precio": 27000
+  },
+  "MAG_TIENDAMOVISTAR_internet_service_tota_300ff": {
+    "exp": 1798515802.0948648,
+    "precio": 16000
   }
 }
