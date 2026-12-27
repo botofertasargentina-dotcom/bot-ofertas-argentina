@@ -94,5 +94,53 @@
   "https://www.kinderland.com.ar/products/315500257": {
     "ts": 1798357204.2972806,
     "precio": 39990
+  },
+  "https://www.oncity.com/celular-oukitel-12gb-512gb-5g-c6-android-15-negro-sin-trafo-151952/p?skuId=152077": {
+    "ts": 1798366732.115278,
+    "precio": 599399
+  },
+  "https://www.rodo.com.ar/lavasecarropas-philco-94phls128-2tn-12l-8s-kg-1400rpm-inverter-titanium.html": {
+    "ts": 1798366732.115278,
+    "precio": 880000
+  },
+  "https://www.rodo.com.ar/lavasecarropas-philco-predicta-phls128-2gsn-12l-8s-kg-1200rpm-inverter-silver-grey.html": {
+    "ts": 1798366732.115278,
+    "precio": 880000
+  },
+  "https://www.compufanstore.com.ar/DETALLE/ITEM_ID=6846/compufanstore.aspx": {
+    "ts": 1798366732.115278,
+    "precio": 276650
+  },
+  "https://noxiestore.com/mother/para-intel/mother-msi-pro-b760m-e-lga1700-ddr5-193018.html": {
+    "ts": 1798366732.115278,
+    "precio": 147998
+  },
+  "https://gamingpoint.com.ar/componentes-de-pc/memorias-ram/memoria-ram-hiksemi-hiker-16gb-ddr4-udimm-3200mhz--44221.html": {
+    "ts": 1798366732.115278,
+    "precio": 192560
+  },
+  "https://www.sporting.com.ar/zapatillas-urbanas-asics-ex89-de-hombre-1201a476100-000/p": {
+    "ts": 1798366732.115278,
+    "precio": 82999
+  },
+  "https://www.rossettideportes.com/zapatillas-urbanas-hombre-fila-fx-33-high-f-f01l00209-5919-726/p": {
+    "ts": 1798366732.115278,
+    "precio": 60000
+  },
+  "https://www.sportotal.com.ar/zapatillas-adidas-hombre-vl-court-mercedes-formula-one-jr1069-1074-ftwbla-semmen-negbas/p?skuId=122929": {
+    "ts": 1798366732.115278,
+    "precio": 49999
+  },
+  "https://www.kinderland.com.ar/products/316000062": {
+    "ts": 1798366732.115278,
+    "precio": 39990
+  },
+  "https://www.kinderland.com.ar/products/315500454": {
+    "ts": 1798366732.115278,
+    "precio": 39990
+  },
+  "https://www.kinderland.com.ar/products/316000064": {
+    "ts": 1798366732.115278,
+    "precio": 39990
   }
 }
