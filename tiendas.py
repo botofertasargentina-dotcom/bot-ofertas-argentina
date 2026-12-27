@@ -9,6 +9,7 @@ import statistics
 import sys
 import threading
 import time
+import unicodedata
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -272,7 +273,7 @@ def formatear_para_x(mensaje_html: str) -> str:
             continue
 
         # 0. Encabezados explícitos de VTEX / HardGamers / Tiendanube (antes del filtro genérico de emojis)
-        if ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ", "🧸 Oferta Tiendanube en ", "🛍️ Oferta en ")):
+        if ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ", "🧸 Oferta Tiendanube en ", "🛍️ Oferta en ", "🎮 Oferta en ")):
             m_t = re.search(r"\ben\s+(.+?)(?:\s*\([^)]*\))?$", ls)
             if m_t:
                 lineas_limpias.append(f"🔥 Oferta en {m_t.group(1).strip()}")
@@ -632,8 +633,8 @@ HG_BUSQUEDAS = [
     ("mother b550", 160_000, "Motherboard AM4 B550 <= $160k"),
     ("mother b650", 230_000, "Motherboard AM5 B650 <= $230k"),
     ("mother x670", 360_000, "Motherboard AM5 X670 <= $360k"),
-    ("mother x870", 400_000, "Motherboard AM5 X870 <= $400k"),
-    ("mother b760", 210_000, "Motherboard Intel B760 <= $210k"),
+    ("mother x870", 382_000, "Motherboard AM5 X870 <= $382k"),
+    ("mother b760", 150_000, "Motherboard Intel B760 <= $150k"),
     ("mother z790", 360_000, "Motherboard Intel Z790 <= $360k"),
     ("mother b860", 280_000, "Motherboard Intel B860 <= $280k"),
     ("ryzen 3 3200g", 85_000, "CPU Ryzen 3 3200G <= $85k"),
@@ -677,8 +678,8 @@ HG_BUSQUEDAS = [
     ("rtx 4070 super", 990_000, "GPU GeForce RTX 4070 Super <= $990k"),
     ("rtx 5070", 1_500_000, "GPU GeForce RTX 5070 <= $1.5M"),
     ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
-    ("monitor qhd", 299_999, "Monitor QHD/2K < $300k"),
-    ("monitor 2k", 299_999, "Monitor QHD/2K < $300k"),
+    ("monitor qhd", 285_000, "Monitor QHD/2K <= $285k"),
+    ("monitor 2k", 285_000, "Monitor QHD/2K <= $285k"),
     ("monitor 4k", 399_999, "Monitor 4K < $400k"),
     ("monitor 180hz", 174_999, "Monitor 180Hz-239Hz < $175k"),
     ("monitor 240hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
@@ -687,7 +688,8 @@ HG_BUSQUEDAS = [
     ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 24", 84_999, "Monitor 24\" < $85k"),
-    ("monitor 22", 69_999, "Monitor <=22\" < $70k"),
+    ("monitor 22", 69_999, "Monitor 21\"-22\" < $70k"),
+    ("monitor 19", 54_999, "Monitor <=20\" < $55k"),
     ("fuente 80 plus white", 49_999, "Fuente 80 Plus White < $50k"),
     ("fuente 80 plus bronze", 59_999, "Fuente 80 Plus Bronze < $60k"),
     ("fuente 80 plus silver", 62_000, "Fuente 80 Plus Silver <= $62k"),
@@ -1009,7 +1011,7 @@ TIENDAS_VTEX = [
     {"nombre": "Cuesta Blanca", "url": "https://www.cuestablanca.com", "grupo": "cuestablanca", "rubro": "deportes", "escanear": True},
     {"nombre": "Tommy Hilfiger", "url": "https://ar.tommy.com", "grupo": "tommy", "rubro": "deportes", "escanear": True},
     {"nombre": "Legacy", "url": "https://www.legacy.com.ar", "grupo": "legacy", "rubro": "deportes", "escanear": True},
-    {"nombre": "Tascani", "url": "https://www.tascani.com.ar", "grupo": "tascani", "rubro": "deportes", "escanear": True, "max_alertas": 3},
+    {"nombre": "Tascani", "url": "https://www.tascani.com.ar", "grupo": "tascani", "rubro": "deportes", "escanear": True, "max_alertas": 2},
     {"nombre": "Equus", "url": "https://www.equus.com.ar", "grupo": "equus", "rubro": "deportes", "escanear": True},
     {"nombre": "Desiderata", "url": "https://www.desiderata.com.ar", "grupo": "desiderata", "rubro": "deportes", "escanear": True},
     {"nombre": "Volf", "url": "https://www.volf.com.ar", "grupo": "volf", "rubro": "electro", "escanear": True},
@@ -1497,6 +1499,62 @@ EXCLUIR_COLECCIONABLE_RE = re.compile(
 )
 
 
+BANPRESTO_MINI_RE = re.compile(
+    r"\b(?:wcf|wci|ewc|awc|world\s+collecta?ble(?:\s+figure)?|mega\s+wcf|"
+    r"tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure)\b",
+    re.IGNORECASE,
+)
+
+BANPRESTO_GRANDE_RE = re.compile(
+    r"\b(?:grandista|masterlise|ichiban\s*kuji|ichibansho|king\s+of\s+artist|"
+    r"maximatic|smsp|super\s+master\s+stars|megahouse|figuarts\s+zero|"
+    r"scale\s*1/[4-8]|(?:2[5-9]|3[0-9])\s*cm)\b",
+    re.IGNORECASE,
+)
+
+MCFARLANE_BENDY_RE = re.compile(
+    r"\b(?:bendy|estirables?|poppy\s+playtime)\b",
+    re.IGNORECASE,
+)
+
+MCFARLANE_CHICO_RE = re.compile(
+    r'\b(?:3|4|5)\s*(?:"|\'\'|pulg|in\b)|\b(?:[5-9]|1[0-4])\s*cm\b|'
+    r"\b(?:mini|pocket|clips?|llavero|keychain|retro\s*66|super\s+powers|dc\s+retro)\b",
+    re.IGNORECASE,
+)
+
+MCFARLANE_GRANDE_EXPLICITO_RE = re.compile(
+    r'\b(?:7|8|9|10|12)\s*(?:"|\'\'|pulg|in\b)|\b(?:1[7-9]|2\d|3\d)\s*cm\b',
+    re.IGNORECASE,
+)
+
+
+def _es_mcfarlane_chico(t):
+    if MCFARLANE_CHICO_RE.search(t):
+        return True
+    if "demon slayer" in t and not MCFARLANE_GRANDE_EXPLICITO_RE.search(t):
+        return True
+    return False
+
+
+def coleccionable_supera_tope_linea(titulo, precio):
+    """True si la figura excede el tope estricto de su línea (impide saltarse el límite por % OFF genérico)."""
+    t = normalizar_texto(titulo or "")
+    if "banpresto" in t:
+        if BANPRESTO_MINI_RE.search(t) and precio >= 14_000:
+            return True
+        if re.search(r"\bq\s*posket\b", t) and precio > 30_000:
+            return True
+        if not BANPRESTO_GRANDE_RE.search(t) and precio > 60_000:
+            return True
+    if "mcfarlane" in t:
+        if MCFARLANE_BENDY_RE.search(t) and precio >= 15_000:
+            return True
+        if _es_mcfarlane_chico(t) and precio >= 12_000:
+            return True
+    return False
+
+
 def detectar_coleccionable_target(titulo, precio):
     """Topes estrictos canónicos para figuras y coleccionables originales."""
     t = normalizar_texto(titulo)
@@ -1509,19 +1567,21 @@ def detectar_coleccionable_target(titulo, precio):
             return "Funko Pop < $20k"
         return None
 
-    # Banpresto < $40k
+    # Banpresto: mini/WCF/EWC/AWC/WCI/TinyTan < $14k | Q Posket normal <= $30k | regular < $40k
     if "banpresto" in t:
+        if BANPRESTO_MINI_RE.search(t):
+            return "Banpresto mini/WCF < $14k" if 4_000 <= precio <= 13_999 else None
+        if re.search(r"\bq\s*posket\b", t):
+            return "Banpresto Q Posket <= $30k" if 8_000 <= precio <= 30_000 else None
         if 10_000 <= precio <= 39_999:
             return "Banpresto < $40k"
         return None
 
-    # McFarlane: pequeños < $12k | grandes < $30k
+    # McFarlane: Bendy/estirable/Poppy Playtime < $15k | pequeños < $12k | grandes < $30k
     if "mcfarlane" in t:
-        es_chico = bool(re.search(
-            r'\b(3|5)\s*(?:"|\'\'|pulg|in\b)|\b(mini|pocket|retro\s*66|super\s+powers|dc\s+retro)\b',
-            t,
-        ))
-        if es_chico:
+        if MCFARLANE_BENDY_RE.search(t):
+            return "McFarlane Bendy/Estirable < $15k" if 4_000 <= precio <= 14_999 else None
+        if _es_mcfarlane_chico(t):
             return "McFarlane chico < $12k" if 4_000 <= precio <= 11_999 else None
         return "McFarlane grande < $30k" if 10_000 <= precio <= 29_999 else None
 
@@ -1533,21 +1593,38 @@ def detectar_coleccionable_target(titulo, precio):
             return "Blokees grande < $45k" if 18_000 <= precio <= 44_999 else None
         return "Blokees mediano < $18k" if 6_500 <= precio <= 17_999 else None
 
-    # MiniCo / Iron Studios < $28k
+    # MiniCo / Iron Studios < $32k
     if "minico" in t or "iron studios" in t:
-        if 8_000 <= precio <= 27_999:
-            return "MiniCo / Iron Studios < $28k"
+        if 8_000 <= precio <= 31_999:
+            return "MiniCo / Iron Studios < $32k"
         return None
 
     return None
 
 
 def texto_sin_ram_virtual(texto):
-    """Elimina menciones de RAM virtual/expandible para no confundir 4+4GB con 8GB reales."""
+    """Elimina menciones de RAM virtual/expandible y almacenamiento externo SD para no inflar specs."""
     t = normalizar_texto(texto or "")
     t = re.sub(r"(?:expandible|virtual|fusion|extendida|dinamica|ram\s*plus|ram\s*boost)\s*(?:de|a|hasta)?\s*\d{1,2}\s*gb", " ", t)
     t = re.sub(r"\bhasta\s+\d{1,2}\s*gb(?:\s+de\s+ram)?\b", " ", t)
+    t = re.sub(r"(?:micro\s*sd|tarjeta\s+sd|memoria\s+externa|expandible\s+(?:hasta|a)|soporta\s+hasta)\s*(?:de|hasta)?\s*\d{2,4}\s*(?:gb|tb)", " ", t)
     return t
+
+
+def es_celular_6gb_o_128gb_en_titulo(nombre):
+    """True si el título declara explícitamente 6GB RAM o 128GB almacenamiento (sin 8/12/16GB ni 256/512GB)."""
+    t = normalizar_texto(nombre or "")
+    if re.search(r"\b6\s*(?:gb)?\s*[/+]\s*128\s*(?:gb)?\b|\b128\s*(?:gb)?\s*[/+]\s*6\s*(?:gb)?\b", t):
+        return True
+    tiene_6gb = bool(re.search(r"\b6\s*gb\b", t))
+    tiene_8_plus = bool(re.search(r"\b(?:8|12|16)\s*gb\b", t))
+    if tiene_6gb and not tiene_8_plus:
+        return True
+    tiene_128gb = bool(re.search(r"\b128\s*gb\b", t))
+    tiene_256_plus = bool(re.search(r"\b(?:256|512)\s*gb\b", t))
+    if tiene_128gb and not tiene_256_plus:
+        return True
+    return False
 
 
 def es_celular_4gb_fisica(texto):
@@ -1566,7 +1643,7 @@ def es_celular_4gb_fisica(texto):
 
 
 def detectar_celular_target(nombre, texto_extra, precio):
-    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual y Moto Care."""
+    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual, 6/128 y Moto Care."""
     n = normalizar_texto(nombre or "")
     if re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
@@ -1630,6 +1707,10 @@ def detectar_celular_target(nombre, texto_extra, precio):
             return "celu_media_alta", "Celular Gama Media-Alta <= $680k"
         if precio > 680_000:
             return None, "media_alta_caro"
+
+    # Rechazar 6GB o 128GB declarados en el título antes de evaluar Tier 3 (8GB/256GB)
+    if es_celular_6gb_o_128gb_en_titulo(n):
+        return None, "6gb_o_128gb_titulo"
 
     # Tier 3: Gama Media 8GB+ física / 256GB+ ($150k - $420k si 120Hz, $380k resto)
     tiene_8_256 = bool(
@@ -1738,28 +1819,40 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if litros >= 230 and precio <= 500_000:
             return "Heladera >=230L económica <= $500k"
 
-    # 2. Lavasecarropas <= $900.000
-    if "lavasecarropas" in tc and precio <= 900_000:
-        return "Lavasecarropas <= $900k"
+    # 2. Lavasecarropas >8kg <= $900.000
+    if ("lavasecarropas" in tc or "lavaseca" in tc) and precio <= 900_000:
+        m_kg = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*(?:kg|k\b|/\d)", t)
+        if not (m_kg and float(m_kg.group(1).replace(",", ".")) <= 8.0):
+            return "Lavasecarropas >8kg <= $900k"
 
-    # 3. Lavarropas automático
-    if "lavarropas" in tc and "lavasecarropas" not in tc and not any(
-        w in tc for w in (
-            "semiautomatico", "semiautomático", "semi automatico", "semi automático",
-            "paleta", "centrifugador", "infantil", "juguete", "niño", "nino", "niña", "nina", "sonido",
-        )
-    ):
-        es_inverter = "inverter" in tc
-        es_carga_superior = any(w in tc for w in ("carga superior", "c/superior", "sup.", "superior"))
-        es_marca_top = any(m in tc for m in ("samsung", "lg", "whirlpool", "bosch"))
-        if es_inverter and precio <= 499_999:
-            return "Lavarropas Inverter < $500k"
-        if es_carga_superior and precio <= 360_000:
-            return "Lavarropas automático carga superior <= $360k"
-        if precio <= 430_000:
-            return "Lavarropas automático <= $430k"
-        if es_marca_top and precio <= 499_999:
-            return "Lavarropas marca top < $500k"
+    # 3. Lavarropas automático (sin semiautomáticos, carga manual, clásicos ni "desagote auto")
+    if "lavarropas" in tc and "lavasecarropas" not in tc and "lavaseca" not in tc:
+        tc_sa = "".join(c for c in unicodedata.normalize("NFKD", tc) if not unicodedata.combining(c))
+        if not re.search(
+            r"\b(semiautomatico|semi\s+automatico|carga\s+manual|manual|clasico|familia|"
+            r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|"
+            r"paleta|centrifugador|tacho|infantil|juguete|nino|nina|sonido|repuesto|funda)\b",
+            tc_sa,
+        ):
+            t_sin_des = re.sub(r"desagote\s+auto(?:matico)?", " ", tc_sa)
+            es_auto = bool(
+                re.search(r"\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b", t_sin_des)
+                and "concept 5.05" not in t_sin_des
+            )
+            if es_auto:
+                es_carga_superior = bool(re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.)\b", tc_sa))
+                if es_carga_superior:
+                    if 150_000 <= precio <= 399_999:
+                        return "Lavarropas automático carga superior < $400k"
+                else:
+                    es_inverter = "inverter" in tc_sa
+                    es_marca_top = any(m in tc_sa for m in ("samsung", "lg", "whirlpool", "bosch"))
+                    if es_inverter and precio <= 499_999:
+                        return "Lavarropas Inverter < $500k"
+                    if es_marca_top and precio <= 499_999:
+                        return "Lavarropas marca top < $500k"
+                    if precio <= 430_000:
+                        return "Lavarropas automático <= $430k"
 
     # 4. Cocinas reales ($120.000 a $340.000)
     if (
@@ -1931,7 +2024,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | 24" < $85k | <=22" < $70k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K <= $285k (sin FHD) | 24" < $85k | 21"-22" < $70k | <=20" < $55k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
@@ -1942,11 +2035,13 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return "Monitor 180Hz-239Hz < $175k"
         if _es_monitor_4k_real(t) and precio <= 399_999:
             return "Monitor 4K < $400k"
-        if _es_monitor_qhd_real(t) and precio <= 299_999:
-            return "Monitor QHD/2K < $300k"
+        if _es_monitor_qhd_real(t) and precio <= 285_000:
+            return "Monitor QHD/2K <= $285k"
         pulg_m = _pulgadas_monitor(t)
-        if pulg_m is not None and pulg_m <= 22.5 and 25_000 <= precio <= 69_999:
-            return 'Monitor <=22" < $70k'
+        if pulg_m is not None and pulg_m <= 20.5 and 20_000 <= precio <= 54_999:
+            return 'Monitor <=20" < $55k'
+        if pulg_m is not None and 20.5 < pulg_m <= 22.5 and 25_000 <= precio <= 69_999:
+            return 'Monitor 21"-22" < $70k'
         if pulg_m is not None and 22.5 < pulg_m <= 24.5 and 25_000 <= precio <= 84_999:
             return 'Monitor 24" < $85k'
 
@@ -2425,7 +2520,17 @@ def comparar_en_competencia_vtex(
             etiqueta_u = "mismo modelo" if metodo in ("EAN", "RefId") else "similar"
 
             if es_modo_bug and not es_caida_hist:
-                if diff_u > 50 and (metodo in ("EAN", "RefId") or diff_u >= 55):
+                es_acc_bug = bool(re.search(
+                    r"\b(?:inflador|canillera|media|medias|cordon|cordones|gorra|llavero|botella|"
+                    r"munequera|vincha|pelota|accesorio|funda|cable|adaptador|protector|film)\b",
+                    normalizar_texto(titulo),
+                ))
+                if (
+                    not es_acc_bug
+                    and diff_u >= 65
+                    and (precio_oferta >= 25_000 or ahorro_u >= 50_000)
+                    and (metodo in ("EAN", "RefId") or diff_u >= 70)
+                ):
                     log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, p_u, 1, f"BUG_1comp_{diff_u}pct")
                     texto = f"\n🚨 <b>[POSIBLE BUG · 1 comp] {diff_u}% abajo</b> de {nom_u} ({etiqueta_u}, desde {pesos(p_u)})"
                     return True, texto, diff_u, 1, ahorro_u
@@ -2827,14 +2932,18 @@ def enviar_alerta_telegram(alerta):
     linea_antes = f"💸 Lista tienda: <s>{pesos(info['precio_lista'])}</s>\n" if info["precio_lista"] > precio_real else ""
     linea_1pago = f"💵 En 1 pago: <b>{pesos(info['precio_1pago'])}</b> (-{info['pct_1pago']}% extra)\n" if info.get("precio_1pago") and info.get("pct_1pago", 0) >= 3 else ""
     linea_cupon = f"🎟️ Cupón detectado: <code>{html.escape(info['cupon'])}</code>\n" if info.get("cupon") else ""
-    if info.get("talles"):
-        if len(info["talles"]) == 1:
-            if rubro == "PERFUMERIA" or re.search(r"\b\d+\s*(?:ml|cc|gr|g|oz)\b", info["talles"][0], re.I):
-                linea_talles = f"📏 Presentación en oferta: <b>{html.escape(info['talles'][0])}</b>\n"
+    _talles_validos = [
+        t for t in (info.get("talles") or [])
+        if str(t).strip().lower() not in ("", "0", "u", "unico", "único", "talle unico", "talle único", "s/t", "n/a", "-")
+    ]
+    if _talles_validos:
+        if len(_talles_validos) == 1:
+            if rubro == "PERFUMERIA" or re.search(r"\b\d+\s*(?:ml|cc|gr|g|oz)\b", _talles_validos[0], re.I):
+                linea_talles = f"📏 Presentación en oferta: <b>{html.escape(_talles_validos[0])}</b>\n"
             else:
-                linea_talles = f"📏 Talle en stock: <b>{html.escape(info['talles'][0])}</b> (único talle)\n"
+                linea_talles = f"📏 Talle en stock: <b>{html.escape(_talles_validos[0])}</b> (único talle)\n"
         else:
-            linea_talles = f"📏 Talles en stock: <b>{html.escape(', '.join(info['talles']))}</b>\n"
+            linea_talles = f"📏 Talles en stock: <b>{html.escape(', '.join(_talles_validos))}</b>\n"
     else:
         linea_talles = ""
     linea_cuotas = f"💳 Financiación: hasta {info['cuotas_csi']} cuotas s/interés (según banco/tarjeta)\n" if info["cuotas_csi"] >= 3 else ""
@@ -3437,9 +3546,12 @@ def _hg_coincide_categoria(query, t_low):
             return bool(m_hz and 240 <= int(m_hz.group(1)) <= 309)
         if "180hz" in query:
             return bool(m_hz and 180 <= int(m_hz.group(1)) <= 239)
+        if "monitor 19" in query:
+            pulg = _pulgadas_monitor(t_norm)
+            return pulg is not None and pulg <= 20.5
         if "monitor 22" in query:
             pulg = _pulgadas_monitor(t_norm)
-            return pulg is not None and pulg <= 22.5
+            return pulg is not None and 20.5 < pulg <= 22.5
         if "monitor 24" in query:
             pulg = _pulgadas_monitor(t_norm)
             return pulg is not None and 22.5 < pulg <= 24.5
@@ -3540,9 +3652,21 @@ def buscar_hardgamers(session, query, precio_tope):
             digest = hashlib.md5(f"{titulo}|{tienda}".encode("utf-8")).hexdigest()[:12]
             uid = f"HG_{digest}"
 
+        img_el = art.select_one("img")
+        imagen = ""
+        if img_el:
+            raw_img = (img_el.get("data-src") or img_el.get("src") or "").strip()
+            if raw_img.startswith("//"):
+                imagen = f"https:{raw_img}"
+            elif raw_img.startswith("/"):
+                imagen = f"https://www.hardgamers.com.ar{raw_img}"
+            elif raw_img.startswith("http"):
+                imagen = raw_img
+
         encontrados.append({
             "uid": uid, "titulo": titulo, "tienda": tienda,
             "precio": precio, "tope": precio_tope, "link": link,
+            "imagen": imagen or None,
         })
 
     encontrados.sort(key=lambda x: x["precio"])
@@ -3554,12 +3678,18 @@ def obtener_link_final_hardgamers(session, hg_url):
         "hardgamers.com.ar", "facebook.com", "instagram.com",
         "twitter.com", "x.com", "youtube.com", "whatsapp.com",
         "google.com", "googletagmanager.com", "mercadolibre.com",
+        "althaus.agency", "afip.gob.ar", "mercadopago.com",
+        "linkedin.com", "tiktok.com", "twitch.tv", "discord.gg",
+        "discord.com", "github.com", "cloudflare.com", "w3.org",
+        "schema.org", "fonts.googleapis.com", "datafiscal",
     )
     try:
         r = session.get(hg_url, headers=HEADERS_WEB, timeout=8)
         if r.status_code != 200:
             return hg_url
         soup = BeautifulSoup(r.text, "html.parser")
+        for tag in soup.select("footer, header, nav"):
+            tag.decompose()
 
         for a in soup.select("a[href]"):
             texto = a.get_text(" ", strip=True).lower()
@@ -3568,27 +3698,22 @@ def obtener_link_final_hardgamers(session, hg_url):
                 continue
 
             if "ver producto en" in texto or "ir a la tienda" in texto or "comprar" in texto:
-                if href.startswith("http") and not any(d in href for d in dominios_ignorar):
+                if href.startswith("http") and not any(d in href.lower() for d in dominios_ignorar):
                     return href
                 url_redir = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
                 try:
                     rr = session.get(url_redir, headers=HEADERS_WEB, allow_redirects=True, timeout=7, stream=True)
                     final_url = rr.url
                     rr.close()
-                    if final_url and not any(d in final_url for d in dominios_ignorar):
+                    if final_url and not any(d in final_url.lower() for d in dominios_ignorar):
                         return final_url
                 except requests.RequestException:
                     pass
 
-        for a in soup.select("a[href^='http']"):
+        for a in soup.select("main a[href^='http'], article a[href^='http']"):
             href = a.get("href", "").strip()
-            if not any(d in href for d in dominios_ignorar):
+            if not any(d in href.lower() for d in dominios_ignorar):
                 return href
-
-        for m in re.finditer(r"https?://[^\s\"'<>]+", r.text):
-            cand = m.group(0).rstrip("\\/")
-            if not any(d in cand for d in dominios_ignorar) and not cand.endswith((".js", ".css", ".png", ".jpg", ".webp", ".svg")):
-                return cand
     except requests.RequestException:
         pass
     return hg_url

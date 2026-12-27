@@ -16,7 +16,7 @@ TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
 TOPES_TOTAL_TIENDA_RESTO = {
     "rossetti": 5,
-    "tascani": 3,
+    "tascani": 2,
     "vallejo calzados": 3,
 }
 MAX_SOLO_TALLE_CHICO_POR_TIENDA = 3  # Máx 3 ofertas solo talle 34/34.5/35 por tienda

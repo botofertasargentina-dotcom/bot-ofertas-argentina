@@ -121,7 +121,8 @@ EXCLUIR_HARDWARE_RE = re.compile(
     re.IGNORECASE,
 )
 EXCLUIR_CG_EXTRA_RE = re.compile(
-    r"\b(?:pc\s+armada|combo\s+actualizaci[oó]n|service|instalaci[oó]n\s+de\s+armado|armado\s+de\s+pc)\b",
+    r"\b(?:pc\s+armada|combo\s+actualizaci[oó]n|service|instalaci[oó]n\s+de\s+armado|armado\s+de\s+pc|"
+    r"filtro\s+pop|pop\s+filter|usb\s+hub|hub|brazo\s+articulado)\b",
     re.IGNORECASE,
 )
 
@@ -509,7 +510,8 @@ def _match_target_compragamer(nombre_low, precio):
         # Mothers
         (lambda: "mother" in t and "b550" in t, 120_000, "Mother B550 <= $120k"),
         (lambda: "mother" in t and "b650" in t, 129_999, "Mother B650 <= $130k"),
-        (lambda: "mother" in t and "b760" in t, 155_000, "Mother B760 <= $155k"),
+        (lambda: "mother" in t and "b760" in t, 150_000, "Mother B760 <= $150k"),
+        (lambda: "mother" in t and "x870" in t, 382_000, "Mother X870 <= $382k"),
         (lambda: "mother" in t and "b860" in t, 159_999, "Mother B860 <= $160k"),
         # CPUs
         (lambda: "ryzen 5" in t and ("5600g" in t or "5600gt" in t), 250_000, "Ryzen 5 5600G/GT <= $250k"),
@@ -533,9 +535,10 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: es_mon and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 349_999, "Monitor >310Hz < $350k"),
         (lambda: es_mon and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 204_999, "Monitor 240Hz-309Hz < $205k"),
         (lambda: es_mon and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
-        (lambda: es_mon and core._es_monitor_qhd_real(t), 299_999, "Monitor QHD/2K < $300k"),
+        (lambda: es_mon and core._es_monitor_qhd_real(t), 285_000, "Monitor QHD/2K <= $285k"),
         (lambda: es_mon and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
-        (lambda: es_mon and (lambda p: p is not None and p <= 22.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 69_999, 'Monitor <=22" < $70k'),
+        (lambda: es_mon and (lambda p: p is not None and p <= 20.5)(core._pulgadas_monitor(t)) and precio >= 20_000, 54_999, 'Monitor <=20" < $55k'),
+        (lambda: es_mon and (lambda p: p is not None and 20.5 < p <= 22.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 69_999, 'Monitor 21"-22" < $70k'),
         (lambda: es_mon and (lambda p: p is not None and 22.5 < p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 84_999, 'Monitor 24" < $85k'),
         # Fuentes / Cooling / Gabinete
         (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "gold" in t, 90_000, "Fuente 80+ Gold <= $90k"),
@@ -594,9 +597,9 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
         ok_t, label_t, score_t = _match_target_compragamer(nombre_low, precio)
         if ok_t:
             return True, label_t, score_t
-        if precio >= 15000 and off_lista >= 25:
+        if precio >= 25000 and off_lista >= 45:
             return True, f"Bajó -{off_lista}% vs anterior", off_lista
-        if precio >= 15000 and baja_hist >= 20:
+        if precio >= 25000 and baja_hist >= 35:
             return True, f"Bajó -{baja_hist}% vs historial", baja_hist
         return False, "", 0
 
@@ -627,6 +630,8 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
         )
         if tag_target:
             return True, tag_target, 100 + mejor_off
+        if TIENE_CORE and hasattr(core, "coleccionable_supera_tope_linea") and core.coleccionable_supera_tope_linea(texto_col, precio):
+            return False, "", 0
         es_premium = bool(
             TIENE_CORE
             and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")

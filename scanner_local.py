@@ -34,6 +34,16 @@ try:
 except ImportError:
     pass
 
+# Asegurar compatibilidad de variables de entorno ANTES de importar tiendas.py / bot.py
+_tg_tok = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN") or os.getenv("BOT_TOKEN") or ""
+_tg_chat = os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or ""
+if _tg_tok:
+    os.environ.setdefault("TELEGRAM_BOT_TOKEN", _tg_tok)
+    os.environ.setdefault("TELEGRAM_TOKEN", _tg_tok)
+if _tg_chat:
+    os.environ.setdefault("TELEGRAM_CHAT_ID", _tg_chat)
+    os.environ.setdefault("CHAT_ID", _tg_chat)
+
 try:
     from curl_cffi import requests as cffi_requests
 except ImportError:
@@ -80,9 +90,10 @@ CPS_TESTIGO_FRAVEGA = {
     "Tucumán": "4000",
 }
 
-# Lavarropas (<$500k) complementa los 12 clasificadores de tiendas_electro.py
+# Lavarropas automáticos (carga superior <$400k, frontal <$500k)
 PRECIOS_LAVARROPAS = {
-    "lavarropas": {"label": "LAVARROPAS <$500k", "min": 150_000, "max": 499_999},
+    "lavarropas_sup": {"label": "LAVARROPAS CARGA SUP < $400k", "min": 150_000, "max": 399_999},
+    "lavarropas_front": {"label": "LAVARROPAS AUTOMATICO < $500k", "min": 180_000, "max": 499_999},
 }
 
 MANTENIMIENTO_RE = re.compile(
@@ -198,7 +209,6 @@ TIENDAS_LOCALES = [
         "rutas": [
             "/notebooks.html",
             "/monitores.html",
-            "/ofertas.html",
         ],
     },
     {
@@ -469,13 +479,26 @@ def _clave_dedup(titulo):
 
 # ===================== EVALUADORES EXTRA =====================
 def clasificar_lavarropas(p):
-    """Clasificador de lavarropas (<$500k) complementario a clasificar_lavaseca."""
+    """Clasificador estricto de lavarropas automáticos (carga superior <$400k, frontal <$500k)."""
     nombre = te.normalizar(p.get("productName", ""))
     if "lavarropas" not in nombre:
         return None, "no_coincide"
-    if NO_ES_LAVARROPAS_RE.search(nombre):
-        return None, "repuesto_o_no_lavarropas"
-    return "lavarropas", "Lavarropas <$500k"
+    if NO_ES_LAVARROPAS_RE.search(nombre) or re.search(
+        r"\b(semiautomatico|semi\s+automatico|carga\s+manual|manual|clasico|familia|"
+        r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|tacho|paleta|infantil)\b",
+        nombre,
+    ):
+        return None, "no_automatico_o_repuesto"
+    n_sin_des = re.sub(r"desagote\s+auto(?:matico)?", " ", nombre)
+    es_auto = bool(
+        re.search(r"\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b", n_sin_des)
+        and "concept 5.05" not in n_sin_des
+    )
+    if not es_auto:
+        return None, "sin_indicio_automatico"
+    if re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.)\b", nombre):
+        return "lavarropas_sup", "Lavarropas auto carga superior <$400k"
+    return "lavarropas_front", "Lavarropas auto frontal <$500k"
 
 
 def evaluar_perfumeria(item, previo_ult=None):
@@ -717,7 +740,7 @@ def _escanear_fravega(sesion, tienda, vistos, historial, dry_run=False, usar_his
                 )
                 motivo_cumple = f"{detalle} · tope {pesos(regla['max'])}"
                 mensaje = (
-                    f"{emoji} <b>{regla['label']} (Frávega)</b>\n"
+                    f"{emoji} <b>{html.escape(regla['label'])} (Frávega)</b>\n"
                     f"{html.escape(nombre_p)}\n"
                     f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
                     f"💰 <b>{pesos(o['precio'])}</b>{extra}"
@@ -1149,6 +1172,86 @@ def _scrapear_digitalsport(sesion, tienda):
     return productos
 
 
+def _scrapear_jsonld_fallback(sesion, tienda, slug_prefijo):
+    """Fallback genérico HTML/JSON-LD cuando el selector principal devuelve 0 items (ej. Bidcom / Parfumerie)."""
+    base = tienda["url"].rstrip("/")
+    productos = []
+    vistos_links = set()
+    for ruta in tienda.get("rutas", []):
+        time.sleep(random.uniform(0.8, 1.5))
+        try:
+            r = sesion.get(f"{base}{ruta}", headers=HEADERS_HTML, timeout=12)
+            if r.status_code in (403, 429):
+                print(f"   ⚠️ {tienda['nombre']}: HTTP {r.status_code} en {ruta} — corto fallback", flush=True)
+                break
+            if r.status_code != 200:
+                continue
+        except Exception:
+            break
+        soup = BeautifulSoup(r.text, "html.parser")
+        for sc in soup.select('script[type="application/ld+json"]'):
+            try:
+                data = json.loads(sc.string or "{}")
+            except Exception:
+                continue
+            blobs = data if isinstance(data, list) else [data]
+            for b in blobs:
+                if not isinstance(b, dict):
+                    continue
+                elems = b.get("itemListElement") or ([b] if b.get("@type") == "Product" else [])
+                for el in elems:
+                    item = el.get("item", el) if isinstance(el, dict) else {}
+                    if not isinstance(item, dict) or item.get("@type") != "Product":
+                        continue
+                    titulo = html.unescape(str(item.get("name") or "").strip())
+                    raw_url = str(item.get("url") or "").strip()
+                    if not (titulo and raw_url):
+                        continue
+                    link = urllib.parse.urljoin(base + "/", raw_url)
+                    if link in vistos_links:
+                        continue
+                    offers = item.get("offers") or {}
+                    if isinstance(offers, list):
+                        offers = offers[0] if offers else {}
+                    precio = th.parsear_precio_ar(offers.get("price"))
+                    if precio < PRECIO_MINIMO_ARS:
+                        continue
+                    high_p = th.parsear_precio_ar(offers.get("highPrice"))
+                    lista = max(precio, high_p)
+                    desc = round(((lista - precio) / lista) * 100) if lista > precio else 0
+                    img = item.get("image")
+                    if isinstance(img, list):
+                        img = img[0] if img else None
+                    imagen = img if isinstance(img, str) and img.startswith("http") else None
+                    vistos_links.add(link)
+                    productos.append({
+                        "uid": f"LOC_{slug_prefijo}_{hashlib.md5(link.encode()).hexdigest()[:12]}",
+                        "tienda": tienda["nombre"],
+                        "titulo": titulo,
+                        "precio": precio,
+                        "precio_lista": lista,
+                        "descuento": desc,
+                        "link": link,
+                        "imagen": imagen,
+                        "categoria": ruta,
+                    })
+    return productos
+
+
+def _scrapear_megatone_fastfail(sesion, tienda):
+    """Corta en la 1ra ruta si Megatone rechaza conexión en :443 para no esperar timeouts en las 7 rutas."""
+    base = tienda["url"].rstrip("/")
+    rutas = tienda.get("rutas", [])
+    if not rutas:
+        return [], False
+    try:
+        sesion.get(f"{base}{rutas[0]}", headers=HEADERS_HTML, timeout=8)
+    except Exception as e:
+        print(f"   ⚠️ Megatone sin acceso ({e}) — corto rápido sin reintentar las {len(rutas)} rutas.", flush=True)
+        return [], True
+    return th._scrapear_megatone(_CffiSessionAdapter(sesion), tienda)
+
+
 # ===================== EJECUTOR GENÉRICO POR TIENDA =====================
 def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, usar_historial=True):
     metodo = tienda["metodo"]
@@ -1161,13 +1264,17 @@ def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, 
     print(f"\n🏪 === {nombre} ({rubro} | {metodo} | CP/SKU=OFF) ===", flush=True)
 
     if metodo == "megatone":
-        prods, _ = th._scrapear_megatone(adapter, tienda)
+        prods, _ = _scrapear_megatone_fastfail(sesion, tienda)
     elif metodo == "bidcom":
         prods, _ = th._scrapear_gadnic(adapter, tienda)
+        if not prods:
+            prods = _scrapear_jsonld_fallback(sesion, tienda, "BIDCOM")
     elif metodo == "musimundo":
         prods, _ = _scrapear_musimundo(sesion, tienda)
     elif metodo in ("magento", "magento_perfumeria"):
         prods, _ = tm._scrapear_html(adapter, tienda)
+        if not prods and metodo == "magento_perfumeria":
+            prods = _scrapear_jsonld_fallback(sesion, tienda, "PARFUM")
     elif metodo == "vtex_deportes":
         prods = _scrapear_nike_vtex(sesion, tienda)
     elif metodo == "adidas":

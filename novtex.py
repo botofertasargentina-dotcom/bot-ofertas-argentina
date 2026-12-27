@@ -593,11 +593,11 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
     if rubro == "electro":
         if ACCESORIOS_ELECTRO_RE.search(nombre_low):
             return False, ""
-        if precio < 15000:
+        if precio < 25000:
             return False, ""
-        if off_lista >= 50:
+        if off_lista >= 65:
             return True, f"Electro -{off_lista}%"
-        if baja_hist >= 30:
+        if baja_hist >= 40:
             return True, f"Bajó -{baja_hist}% vs historial"
         return False, ""
 

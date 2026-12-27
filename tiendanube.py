@@ -382,12 +382,16 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                         continue
                     score = item["descuento"] + (30 if es_baja_hist else 0)
                 else:
+                    supera_tope_col = bool(
+                        TIENE_CORE and core is not None and hasattr(core, "coleccionable_supera_tope_linea")
+                        and core.coleccionable_supera_tope_linea(item["titulo"], precio)
+                    )
                     es_premium = bool(
                         TIENE_CORE and core is not None and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
                         and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(item["titulo"])
                     )
-                    es_desc_ok = es_premium and item["descuento"] >= DESCUENTO_MIN_TIENDANUBE
-                    es_baja_hist = bool(es_premium and previo_ult and precio <= previo_ult * CAIDA_HISTORIAL_TN)
+                    es_desc_ok = (not supera_tope_col) and es_premium and item["descuento"] >= DESCUENTO_MIN_TIENDANUBE
+                    es_baja_hist = (not supera_tope_col) and bool(es_premium and previo_ult and precio <= previo_ult * CAIDA_HISTORIAL_TN)
                     es_target = bool(item["target"])
 
                     if not (es_desc_ok or es_baja_hist or es_target):

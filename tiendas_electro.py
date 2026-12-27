@@ -109,8 +109,9 @@ PRECIOS_MONITORES = {
     "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 100_000, "max": 204_999},
     "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
-    "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
-    "mon_22_barato": {"label": 'MONITOR <=22" < $70k', "min": 25_000, "max": 69_999},
+    "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 285_000},
+    "mon_19_barato": {"label": 'MONITOR <=20" < $55k', "min": 20_000, "max": 54_999},
+    "mon_22_barato": {"label": 'MONITOR 21"-22" < $70k', "min": 25_000, "max": 69_999},
     "mon_24_barato": {"label": 'MONITOR 24" < $85k', "min": 25_000, "max": 84_999},
 }
 
@@ -758,6 +759,8 @@ def clasificar_moviles(p):
         return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"
 
     if es_celu:
+        if hasattr(core, "es_celular_6gb_o_128gb_en_titulo") and core.es_celular_6gb_o_128gb_en_titulo(nombre):
+            return None, "6gb_o_128gb_titulo"
         if tiene_8_256 and tiene_120hz:
             return "celu_8_256_120hz", "8GB/256GB + 120Hz"
         if tiene_8_256 and tiene_buen_chip:
@@ -875,10 +878,12 @@ def clasificar_monitores(p):
         return "mon_4k", "Monitor 4K <$400k"
 
     if core._es_monitor_qhd_real(nombre):
-        return "mon_qhd", "Monitor QHD/2K <$300k"
+        return "mon_qhd", "Monitor QHD/2K <=$285k"
 
     pulg = core._pulgadas_monitor(nombre)
-    if pulg is not None and pulg <= 22.5:
+    if pulg is not None and pulg <= 20.5:
+        return "mon_19_barato", f'Monitor {pulg:g}" <$55k'
+    if pulg is not None and 20.5 < pulg <= 22.5:
         return "mon_22_barato", f'Monitor {pulg:g}" <$70k'
     if pulg is not None and 22.5 < pulg <= 24.5:
         return "mon_24_barato", f'Monitor {pulg:g}" <$85k'
@@ -1093,7 +1098,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     continue
 
                 mensaje = (
-                    f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
+                    f"{emoji} <b>{html.escape(regla['label'])} ({html.escape(tienda['nombre'])})</b>\n"
                     f"{html.escape(nombre_p)}\n"
                     f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
                     f"💰 <b>{pesos(o['precio'])}</b>{extra}"

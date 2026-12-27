@@ -1,4 +1,4 @@
-name: "2. Hardware y PC"
+name: "2. Hardware, PC y Juegos"
 
 on:
   schedule:
@@ -67,7 +67,20 @@ jobs:
             python -u tiendas_api.py --solo-rubro hardware
           fi
 
-      - name: Guardar historial Hardware y PC
+      - name: Ejecutar scanner Juegos (Epic / Steam / Xbox AR)
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u juegos.py --reset
+          else
+            python -u juegos.py
+          fi
+
+      - name: Guardar historial Hardware, PC y Juegos
         if: always()
         run: |
           git config --global user.name "BotOfertas"
@@ -75,6 +88,7 @@ jobs:
           git checkout -- decisiones.csv 2>/dev/null || true
           for f in vistos_hg.json historial_hg.json \
                    vistos_apis_hardware.json historial_apis_hardware.json \
+                   vistos_juegos.json historial_juegos.json \
                    recientes_hardware.jsonl; do
             [ -f "$f" ] && git add "$f"
           done
