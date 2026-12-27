@@ -63,6 +63,12 @@ TIENDAS_TIENDANUBE = [
             "/productos/",
         ],
     },
+    {"nombre": "Zampaku", "url": "https://zampaku.com.ar", "rubro": "coleccionables", "rutas": ["/hasbro/", "/blokees/", "/hot-toys/", "/productos/"]},
+    {"nombre": "Blinktrashh", "url": "https://www.blinktrashh.com.ar", "rubro": "coleccionables", "rutas": ["/hot-toys/", "/blokees/", "/bandai/", "/productos/"]},
+    {"nombre": "All4Toys", "url": "https://www.all4toys.com.ar", "rubro": "coleccionables", "rutas": ["/figuras-de-coleccion/", "/productos/"]},
+    {"nombre": "Somos Shift", "url": "https://www.somosshift.com.ar", "rubro": "coleccionables", "rutas": ["/figuras-coleccionables/", "/productos/"]},
+    {"nombre": "Polybius", "url": "https://www.polybiustore.com.ar", "rubro": "coleccionables", "rutas": ["/figuras_y_juguetes/funko/", "/figuras_y_juguetes/", "/productos/"]},
+    {"nombre": "Multiversos", "url": "https://www.multiversostoys.com.ar", "rubro": "coleccionables", "rutas": ["/juegos-y-juguetes/figuras-y-coleccionables/", "/productos/"]},
     {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
     {"nombre": "Key Biscayne", "url": "https://www.keybiscayne.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Prototype", "url": "https://www.prototype.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/hombre/", "/productos/"]},
@@ -341,9 +347,17 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
             print(f"   • {tienda['nombre']} ({rubro}): {len(items)} productos en stock revisados", flush=True)
 
             candidatos = []
+            min_por_marca = {}
             for item in items:
                 uid = item["uid"]
                 precio = item["precio"]
+                if rubro == "coleccionables":
+                    tl = item["titulo"].lower()
+                    for marca_diag in ("funko", "banpresto", "mcfarlane", "blokees", "minico", "hasbro", "hot toys", "bandai", "neca"):
+                        if marca_diag in tl:
+                            prev_m = min_por_marca.get(marca_diag)
+                            if prev_m is None or precio < prev_m:
+                                min_por_marca[marca_diag] = precio
                 reg_hist = historial.get(uid)
                 previo_ult = reg_hist.get("ultimo") if isinstance(reg_hist, dict) else (reg_hist if isinstance(reg_hist, (int, float)) else None)
 
@@ -385,6 +399,10 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                         continue
 
                 candidatos.append((score, item, previo_ult, es_baja_hist))
+
+            if rubro == "coleccionables" and min_por_marca:
+                resumen_m = ", ".join(f"{k}: {pesos(v)}" for k, v in sorted(min_por_marca.items()))
+                print(f"     ↳ mín. vistos ({tienda['nombre']}): {resumen_m}", flush=True)
 
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
 

@@ -618,7 +618,8 @@ def clasificar_moviles(p):
     nombre = normalizar(p.get("productName", ""))
     if BASURA_GENERAL_RE.search(nombre) or re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
-        r"malla|correa|usado|usada|reacondicionado|refurbished|exhibicion|caja\s+abierta)\b",
+        r"malla|correa|usado|usada|reacondicionado|refurbished|exhibicion|caja\s+abierta|"
+        r"moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b",
         nombre,
     ):
         return None, "accesorio"

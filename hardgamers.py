@@ -276,6 +276,18 @@ def parchear_filtro_hg():
                     continue
 
                 tienda = tienda_el.get_text(strip=True) if tienda_el else "HardGamers"
+                img_el = art.select_one('img[itemprop="image"], a.img-container img')
+                imagen = None
+                if img_el:
+                    raw_img = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                    if raw_img and "image-not-available" not in raw_img.lower() and "star.svg" not in raw_img.lower():
+                        if raw_img.startswith("//"):
+                            imagen = f"https:{raw_img}"
+                        elif raw_img.startswith("/"):
+                            imagen = f"https://www.hardgamers.com.ar{raw_img}"
+                        else:
+                            imagen = raw_img
+
                 href = link_el.get("href", "")
                 link = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
                 if "/product/" in href:
@@ -291,6 +303,7 @@ def parchear_filtro_hg():
                 encontrados.append({
                     "uid": uid, "titulo": titulo, "tienda": tienda,
                     "precio": precio, "tope": precio_tope, "link": link,
+                    "imagen": imagen,
                 })
 
             if page < max_paginas:

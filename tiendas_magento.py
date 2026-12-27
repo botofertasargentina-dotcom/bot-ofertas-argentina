@@ -715,7 +715,51 @@ def evaluar_producto(item, rubro, previo_ult):
     return False, "", 0
 
 
+def _enriquecer_detalle_magento(item):
+    """Obtiene cuotas sin interés reales (ej. Rodó 18 cuotas s/int) e imagen og:image si falta."""
+    link = (item or {}).get("link") or ""
+    if not link.startswith("http"):
+        return
+    try:
+        r = requests.get(link, headers=HEADERS_HTML, timeout=8)
+        if r.status_code != 200:
+            return
+        texto_html = r.text
+        # 1) Imagen og:image si faltaba
+        if not item.get("imagen"):
+            m_og = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', texto_html, re.I)
+            if not m_og:
+                m_og = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', texto_html, re.I)
+            if m_og and m_og.group(1).startswith("http"):
+                item["imagen"] = m_og.group(1).strip()
+
+        # 2) Mejor plan de cuotas sin interés (excluye 1 cuota / 1 pago)
+        texto_plano = re.sub(r"<[^>]+>", " ", html.unescape(texto_html))
+        texto_plano = re.sub(r"\s+", " ", texto_plano)
+        mejor_n = 0
+        mejor_val = ""
+        for m in re.finditer(
+            r"(?:hasta\s+)?(\d{1,2})\s*(?:cuotas?|x)\s*sin\s*inter[eé]s(?:\s*(?:de|:)\s*:?\s*(\$[\s\d.,]+))?",
+            texto_plano,
+            re.I,
+        ):
+            n = int(m.group(1))
+            if 3 <= n <= 36 and n > mejor_n:
+                mejor_n = n
+                raw_val = (m.group(2) or "").strip()
+                mejor_val = re.sub(r"\s+", "", raw_val) if raw_val else ""
+        if mejor_n >= 3:
+            if mejor_val:
+                item["cuotas_txt"] = f"hasta {mejor_n} cuotas s/interés de {mejor_val}"
+            else:
+                item["cuotas_txt"] = f"hasta {mejor_n} cuotas s/interés"
+    except Exception:
+        return
+
+
 def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
+    if not dry_run and not item.get("cuotas_txt"):
+        _enriquecer_detalle_magento(item)
     etiqueta_vis = "PLAN FIBRA MOVISTAR" if etiqueta == "PLAN_FIBRA" else etiqueta
     linea_lista = (
         f"💸 Lista: <s>{pesos(item['precio_lista'])}</s> (-{item['descuento']}%)\n"
@@ -725,12 +769,17 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
         f"📉 Bajó desde {pesos(previo_ult)}\n"
         if previo_ult and previo_ult > item["precio"] else ""
     )
+    linea_cuotas = (
+        f"💳 Financiación: {html.escape(item['cuotas_txt'])}\n"
+        if item.get("cuotas_txt") else ""
+    )
     mensaje = (
         f"🛍️ <b>Oferta en {html.escape(item['tienda'])}</b>\n"
         f"📂 {html.escape(etiqueta_vis)}\n\n"
         f"📦 <b>{html.escape(item['titulo'])}</b>\n"
         f"{linea_lista}"
         f"💰 <b>Precio: {pesos(item['precio'])}</b>\n"
+        f"{linea_cuotas}"
         f"{linea_hist}\n"
         f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en {html.escape(item['tienda'])}</a>"
     )

@@ -239,11 +239,11 @@ function evaluarReglasBot(item) {
     if (p >= 150000 && p <= 300000) return "Notebook básica <= $300k";
   }
   if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
-      !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad)\b/.test(t)) {
+      !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad|moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b/.test(t)) {
     const tSinVirt = t
       .replace(/(?:expandible|virtual|fusion|extendida|dinamica|ram\s*plus|ram\s*boost)\s*(?:de|a|hasta)?\s*\d{1,2}\s*gb/g, " ")
       .replace(/\bhasta\s+\d{1,2}\s*gb(?:\s+de\s+ram)?\b/g, " ");
-    const es4gbFisica = /\b4\s*(?:gb)?\s*[/+]\s*(?:64|128|256)\s*(?:gb)?\b|\b(?:64|128|256)\s*(?:gb)?\s*[/+]\s*4\s*(?:gb)?\b|\b4\s*gb\s*\+\s*(?:2|4|6|8)\s*gb\b|\b4\s*gb\s+(?:de\s+)?ram\b|\bram\s*(?:de\s*)?4\s*gb\b|\b4\s*gb\s+(?:128|256)\s*gb\b|\b(?:128|256)\s*gb\s+4\s*gb\b/.test(t);
+    const es4gbFisica = /\b4\s*(?:gb)?\s*[/+]\s*(?:64|128|256)\s*(?:gb)?\b|\b(?:64|128|256)\s*(?:gb)?\s*[/+]\s*4\s*(?:gb)?\b|\b4\s*(?:gb)?\s*\+\s*(?:2|4|6|8|12)\s*gb\b|\b4\s*gb\s+(?:de\s+)?ram\b|\bram\s*(?:de\s*)?4\s*gb\b|\b4\s*gb\s+(?:128|256)\s*gb\b|\b(?:128|256)\s*gb\s+4\s*gb\b/.test(t);
     if (es4gbFisica) {
       if ((/\b256\s*gb\b|\b256\s*[+/]/.test(t)) && p >= 110000 && p <= 230000) {
         return "4GB física / 256GB <= $230k";

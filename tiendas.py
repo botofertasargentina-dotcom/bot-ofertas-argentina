@@ -1433,7 +1433,8 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
     r"\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|kotobukiya|"
     r"hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|"
     r"storm\s+collectibles|sideshow|funko|banpresto|mcfarlane|blokees|"
-    r"minico|iron\s+studios)\b",
+    r"minico|iron\s+studios|hasbro|inart|myth\s+cloth|threezero|"
+    r"zd\s+toys|joytoy|jada\s+toys|super7|hiya(?:\s*toys)?)\b",
     re.IGNORECASE,
 )
 
@@ -1500,12 +1501,12 @@ def texto_sin_ram_virtual(texto):
 
 
 def es_celular_4gb_fisica(texto):
-    """True si el texto indica explícitamente 4GB de RAM física (ej: (256+4GB), 4+4GB, 4/256, 4GB RAM)."""
+    """True si el texto indica explícitamente 4GB de RAM física (ej: (256+4GB), 4 + 8 Gb, 4+4GB, 4/256, 4GB RAM)."""
     t = normalizar_texto(texto or "")
     return bool(re.search(
         r"\b4\s*(?:gb)?\s*[/+]\s*(?:64|128|256)\s*(?:gb)?\b|"
         r"\b(?:64|128|256)\s*(?:gb)?\s*[/+]\s*4\s*(?:gb)?\b|"
-        r"\b4\s*gb\s*\+\s*(?:2|4|6|8)\s*gb\b|"
+        r"\b4\s*(?:gb)?\s*\+\s*(?:2|4|6|8|12)\s*gb\b|"
         r"\b4\s*gb\s+(?:de\s+)?ram\b|"
         r"\bram\s*(?:de\s*)?4\s*gb\b|"
         r"\b4\s*gb\s+(?:128|256)\s*gb\b|"
@@ -1515,12 +1516,13 @@ def es_celular_4gb_fisica(texto):
 
 
 def detectar_celular_target(nombre, texto_extra, precio):
-    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual."""
+    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual y Moto Care."""
     n = normalizar_texto(nombre or "")
     if re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
         r"malla|correa|carcasa|modulo|display|bateria|repuesto|usado|usada|"
-        r"reacondicionado|refurbished|exhibicion|caja\s+abierta|tablet|ipad)\b",
+        r"reacondicionado|refurbished|exhibicion|caja\s+abierta|tablet|ipad|"
+        r"moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b",
         n,
     ):
         return None, None
@@ -2952,7 +2954,7 @@ def evaluar_lote_productos(
                 and info["precio_lista"] > 0
                 and previo_ult <= info["precio_lista"] * 0.75
                 and info["precio"] <= previo_ult * 0.82
-                and info["precio"] <= info["precio_lista"] * 0.54
+                and info["precio"] <= info["precio_lista"] * 0.50
             )
             es_caida_hist = bool(
                 (DETECTAR_BUGS_PRECIO and ref_hist > 0 and info["precio"] <= (ref_hist * CAIDA_HISTORIAL_BUG))
@@ -3524,7 +3526,7 @@ def ejecutar_hardgamers(vistos, historial):
                     f"🔗 <a href='{html.escape(link_final, quote=True)}'>{texto_boton}</a>"
                 )
                 try:
-                    enviar_telegram_seguro(mensaje)
+                    enviar_telegram_seguro(mensaje, foto=item.get("imagen"))
                     marcar_visto(vistos, item["uid"], TTL_ENVIADO, precio=item["precio"])
                     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
                     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
