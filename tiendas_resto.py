@@ -15,7 +15,7 @@ core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop G
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
 TOPES_TOTAL_TIENDA_RESTO = {
-    "rossetti": 15,
+    "rossetti": 5,
     "tascani": 3,
     "vallejo calzados": 3,
 }

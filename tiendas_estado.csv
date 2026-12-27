@@ -105,7 +105,7 @@ Cristóbal Colón,https://www.cristobalcolon.com,deportes,woocommerce,activa_api
 Kappa AR,https://www.kappastore.com.ar,deportes,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:22 UTC
 Salomon AR,https://www.salomonstore.com.ar,deportes,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:23 UTC
 Skechers AR,https://www.skechers.com.ar,deportes,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:23 UTC
-Logitech AR,https://www.logitechargentina.com.ar,electro,shopify,desactivada_lista_inflada,200,shopify_json,Lista inflada (combo mas caro que por separado),2026-12-27 06:15:00 UTC
+Logitech AR,https://www.logitechargentina.com.ar,electro,shopify,activa_apis,200,shopify_json,Filtro estricto >=72% OFF (combos >=75%) o >=35% baja hist,2026-12-27 06:24:00 UTC
 Xiaomi Store AR,https://xiaomistore.com.ar,electro,woocommerce,activa_apis,200,woo_store_api,Store API OK (3 prods),2026-12-26 16:34:23 UTC
 Acuario Insumos,https://www.acuarioinsumos.com.ar,hardware,woocommerce,activa_apis,200,woo_store_api,Store API OK (3 prods),2026-12-26 16:34:24 UTC
 Compra Gamer,https://compragamer.com,hardware,compragamer,activa_apis,200,compragamer_json,API JSON OK (1540 prods),2026-12-26 16:34:24 UTC

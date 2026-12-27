@@ -43,6 +43,7 @@ TIENDAS_API = [
     {"nombre": "Skechers AR", "url": "https://www.skechers.com.ar", "tipo": "shopify", "rubro": "deportes", "max_alertas": 1, "solo_zapatillas": True},
     {"nombre": "Ansilta", "url": "https://www.ansilta.com", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Columbia AR", "url": "https://www.columbiasportswear.com.ar", "tipo": "shopify", "rubro": "outdoor"},
+    {"nombre": "Logitech AR", "url": "https://www.logitechargentina.com.ar", "tipo": "shopify", "rubro": "electro", "max_alertas": 2, "estricto_inflado": True},
     {
         "nombre": "Kinderland",
         "url": "https://www.kinderland.com.ar",
@@ -572,7 +573,7 @@ CATEGORIAS_CON_TOPE_ESTRICTO_API_RE = re.compile(
 )
 
 
-def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False):
+def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estricto_inflado=False):
     nombre_low = prod["nombre"].lower()
     url_low = (prod.get("url") or "").lower()
     cat_low = (prod.get("categoria") or "").lower()
@@ -716,9 +717,15 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False):
                 pass
         if CATEGORIAS_CON_TOPE_ESTRICTO_API_RE.search(nombre_low):
             return False, "", 0
-        if off_lista >= 50:
+        if estricto_inflado:
+            desc_req = 75 if "combo" in nombre_low else 72
+            hist_req = 35
+        else:
+            desc_req = 50
+            hist_req = 30
+        if off_lista >= desc_req:
             return True, f"Electro -{off_lista}%", off_lista
-        if baja_hist >= 30:
+        if baja_hist >= hist_req:
             return True, f"Bajó -{baja_hist}% vs historial", baja_hist
         return False, "", 0
 
@@ -847,6 +854,7 @@ def main():
                     precio_anterior,
                     rubro,
                     solo_zapatillas=bool(tienda.get("solo_zapatillas")),
+                    estricto_inflado=bool(tienda.get("estricto_inflado")),
                 )
                 if ok:
                     prev_v = vistos.get(uid)
