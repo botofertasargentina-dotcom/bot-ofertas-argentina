@@ -547,7 +547,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     with _telegram_send_lock:
         for i in range(intentos):
             try:
-                if foto:
+                if foto and not any(bad in str(foto).lower() for bad in (".svg", "star.svg", "image-not-available")):
                     # 1) Intenta usando bot.enviar_telegram si acepta foto=
                     try:
                         res_f = enviar_telegram(mensaje, foto=foto)
@@ -589,7 +589,47 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                             print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s ({i+1}/{intentos})", flush=True)
                             time.sleep(wait_s)
                             continue
-                        print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
+                        # 2b) Si Telegram no pudo bajar la URL (hotlink/Cloudflare/sin extensión), probamos bajarla acá y subirla
+                        if r.status_code == 400 and "failed to get http url content" in (r.text or "").lower():
+                            try:
+                                r_img = requests.get(
+                                    foto,
+                                    headers={
+                                        "User-Agent": HEADERS["User-Agent"],
+                                        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+                                    },
+                                    timeout=10,
+                                )
+                                ctype = (r_img.headers.get("content-type") or "").lower()
+                                if r_img.status_code == 200 and r_img.content and ctype.startswith("image/") and "svg" not in ctype:
+                                    ext = "png" if "png" in ctype else ("webp" if "webp" in ctype else "jpg")
+                                    r_up = requests.post(
+                                        f"https://api.telegram.org/bot{token}/sendPhoto",
+                                        data={
+                                            "chat_id": chat_id,
+                                            "caption": mensaje,
+                                            "parse_mode": "HTML",
+                                        },
+                                        files={"photo": (f"oferta.{ext}", r_img.content, ctype.split(";")[0])},
+                                        timeout=20,
+                                    )
+                                    if r_up.status_code == 200:
+                                        print("Alerta enviada a Telegram (con foto subida)!", flush=True)
+                                        msg_id = None
+                                        try:
+                                            if (r_up.headers.get("content-type") or "").startswith("application/json"):
+                                                msg_id = (r_up.json().get("result") or {}).get("message_id")
+                                        except Exception:
+                                            msg_id = None
+                                        rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
+                                        enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                                        return True
+                                else:
+                                    print(f"   ℹ️ Foto inaccesible (HTTP {r_img.status_code}), envío en texto.", flush=True)
+                            except Exception:
+                                print("   ℹ️ No se pudo descargar foto, envío en texto.", flush=True)
+                        else:
+                            print(f"   ⚠️ sendPhoto HTTP {r.status_code}: {r.text[:120]}", flush=True)
 
                 # 3) Fallback sin foto
                 res_txt = enviar_telegram(mensaje)
@@ -3674,16 +3714,18 @@ def buscar_hardgamers(session, query, precio_tope):
             digest = hashlib.md5(f"{titulo}|{tienda}".encode("utf-8")).hexdigest()[:12]
             uid = f"HG_{digest}"
 
-        img_el = art.select_one("img")
+        img_el = art.select_one('img[itemprop="image"]') or art.select_one("img.img")
         imagen = ""
         if img_el:
             raw_img = (img_el.get("data-src") or img_el.get("src") or "").strip()
-            if raw_img.startswith("//"):
-                imagen = f"https:{raw_img}"
-            elif raw_img.startswith("/"):
-                imagen = f"https://www.hardgamers.com.ar{raw_img}"
-            elif raw_img.startswith("http"):
-                imagen = raw_img
+            raw_low = raw_img.lower()
+            if not any(bad in raw_low for bad in (".svg", "star.svg", "image-not-available", "no-image")):
+                if raw_img.startswith("//"):
+                    imagen = f"https:{raw_img}"
+                elif raw_img.startswith("/"):
+                    imagen = f"https://www.hardgamers.com.ar{raw_img}"
+                elif raw_img.startswith("http"):
+                    imagen = raw_img
 
         encontrados.append({
             "uid": uid, "titulo": titulo, "tienda": tienda,

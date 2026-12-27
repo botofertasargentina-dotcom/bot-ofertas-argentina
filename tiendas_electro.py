@@ -196,8 +196,10 @@ PREFIJOS_DIRECTOS = (
 )
 
 _modelos_enviados_corrida = set()
+_conteo_modelo_corrida = Counter()
 _mejor_precio_modelo_tienda = {}
 _vistos_directos_ref = {}
+MAX_ALERTAS_MISMO_MODELO_GLOBAL = 3
 
 
 def pesos(x):
@@ -996,11 +998,18 @@ def resumir_motivos_corto(motivos, estado):
 def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasificador, reglas, prefijo_clave, dry_run=False, flexible_oferton=False):
     print(f"\n{emoji} === BARRIDO {titulo} ===", flush=True)
     total = 0
+    stats_por_tienda = {}
+    todos_candidatos = []
+
     with ThreadPoolExecutor(max_workers=8) as ex, requests.Session() as sesion:
         for fut in as_completed([ex.submit(traer_busquedas, t, busquedas) for t in tiendas]):
             tienda, productos, estado = fut.result()
             motivos = Counter()
-            candidatos_por_subcat = defaultdict(list)
+            stats_por_tienda[tienda["nombre"]] = {
+                "n_prods": len(productos),
+                "estado": estado,
+                "motivos": motivos,
+            }
 
             for p in productos:
                 cat, detalle = clasificador(p)
@@ -1025,7 +1034,8 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     motivos["ya_avisada"] += 1
                     continue
 
-                candidatos_por_subcat[cat].append({
+                todos_candidatos.append({
+                    "tienda": tienda,
                     "prod": p,
                     "cat": cat,
                     "detalle": detalle,
@@ -1035,113 +1045,118 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     "tope_max": tope_max,
                 })
 
-            # Máximo 1 del mismo modelo dentro de la misma tienda, evaluando siempre primero el más barato globalmente
-            modelos_enviados = Counter()
-            todos_candidatos = [
-                it for lista in candidatos_por_subcat.values() for it in lista
-            ]
-            todos_candidatos.sort(
-                key=lambda x: (
-                    x["oferta"]["precio"],
-                    -(round((1 - x["oferta"]["precio"] / x["oferta"]["lista"]) * 100) if x["oferta"]["lista"] > x["oferta"]["precio"] else 0),
-                )
+        # Evaluar globalmente del más barato al más caro:
+        # máx 1 por modelo dentro de la misma tienda y máx 3 por modelo entre todas las tiendas.
+        modelos_enviados_tienda = Counter()
+        todos_candidatos.sort(
+            key=lambda x: (
+                x["oferta"]["precio"],
+                -(round((1 - x["oferta"]["precio"] / x["oferta"]["lista"]) * 100) if x["oferta"]["lista"] > x["oferta"]["precio"] else 0),
             )
-            for item in todos_candidatos:
-                p = item["prod"]
-                o = item["oferta"]
-                regla = item["regla"]
-                link = p.get("link", "")
-                if link and o.get("sku") and "skuId=" not in link:
-                    link = f"{link}?skuId={o['sku']}"
-                nombre_p = p.get("productName", "")
+        )
+        for item in todos_candidatos:
+            tienda = item["tienda"]
+            motivos = stats_por_tienda[tienda["nombre"]]["motivos"]
+            p = item["prod"]
+            o = item["oferta"]
+            regla = item["regla"]
+            link = p.get("link", "")
+            if link and o.get("sku") and "skuId=" not in link:
+                link = f"{link}?skuId={o['sku']}"
+            nombre_p = p.get("productName", "")
 
-                modelo_key = clave_modelo_dedup(nombre_p)
-                if modelos_enviados[modelo_key] >= 1:
+            modelo_key = clave_modelo_dedup(nombre_p)
+            k_tienda_mod = (normalizar(tienda["url"]), modelo_key)
+            if modelos_enviados_tienda[k_tienda_mod] >= 1:
+                continue
+            if _conteo_modelo_corrida[modelo_key] >= MAX_ALERTAS_MISMO_MODELO_GLOBAL:
+                motivos["tope_3_modelo_global"] += 1
+                continue
+
+            if hasattr(core, "verificar_precio_y_stock_real"):
+                real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
+                if not isinstance(real, (int, float)) or not (regla["min"] <= real <= item["tope_max"]):
+                    motivos["checkout_no_confirma"] += 1
                     continue
+                o["precio"] = real
 
-                if hasattr(core, "verificar_precio_y_stock_real"):
-                    real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
-                    if not isinstance(real, (int, float)) or not (regla["min"] <= real <= item["tope_max"]):
-                        motivos["checkout_no_confirma"] += 1
-                        continue
-                    o["precio"] = real
+            modelos_enviados_tienda[k_tienda_mod] += 1
+            _conteo_modelo_corrida[modelo_key] += 1
+            _modelos_enviados_corrida.add((modelo_key, int(o["precio"])))
+            prev_mp = _mejor_precio_modelo_tienda.get(k_tienda_mod)
+            if prev_mp is None or int(o["precio"]) < prev_mp:
+                _mejor_precio_modelo_tienda[k_tienda_mod] = int(o["precio"])
 
-                modelos_enviados[modelo_key] += 1
-                _modelos_enviados_corrida.add((modelo_key, int(o["precio"])))
-                k_tienda_mod = (normalizar(tienda["url"]), modelo_key)
-                prev_mp = _mejor_precio_modelo_tienda.get(k_tienda_mod)
-                if prev_mp is None or int(o["precio"]) < prev_mp:
-                    _mejor_precio_modelo_tienda[k_tienda_mod] = int(o["precio"])
+            desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
+            extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
+            vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
+            motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
+            foto_url = extraer_imagen_vtex(p)
 
-                desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
-                extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
-                vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
-                motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
-                foto_url = extraer_imagen_vtex(p)
+            linea_1pago = (
+                f"\n💵 En 1 pago: <b>{pesos(o['precio_1pago'])}</b> (-{o['pct_1pago']}% extra)"
+                if o.get("precio_1pago") and o.get("pct_1pago", 0) >= 3
+                else ""
+            )
+            linea_cuotas = (
+                f"\n💳 Hasta {o['cuotas_csi']} cuotas s/interés (según banco/tarjeta)"
+                if o.get("cuotas_csi", 0) >= 3
+                else ""
+            )
 
-                linea_1pago = (
-                    f"\n💵 En 1 pago: <b>{pesos(o['precio_1pago'])}</b> (-{o['pct_1pago']}% extra)"
-                    if o.get("precio_1pago") and o.get("pct_1pago", 0) >= 3
-                    else ""
+            if dry_run:
+                print(
+                    f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
+                    f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
+                    flush=True,
                 )
-                linea_cuotas = (
-                    f"\n💳 Hasta {o['cuotas_csi']} cuotas s/interés (según banco/tarjeta)"
-                    if o.get("cuotas_csi", 0) >= 3
-                    else ""
-                )
-
-                if dry_run:
-                    print(
-                        f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
-                        f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
-                        flush=True,
-                    )
-                    motivos["SIMULADA"] += 1
-                    total += 1
-                    continue
-
-                mensaje = (
-                    f"{emoji} <b>{html.escape(regla['label'])} ({html.escape(tienda['nombre'])})</b>\n"
-                    f"{html.escape(nombre_p)}\n"
-                    f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
-                    f"💰 <b>{pesos(o['precio'])}</b>{extra}"
-                    f"{linea_1pago}"
-                    f"{linea_cuotas}"
-                    f"{vende}\n"
-                    f"🔗 {html.escape(link)}"
-                )
-
-                try:
-                    enviar_alerta_telegram(mensaje, foto_url=foto_url)
-                    print(
-                        f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
-                        f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
-                        flush=True,
-                    )
-                except Exception as e:
-                    motivos["error_telegram"] += 1
-                    print(f"   ⚠️ Telegram: {e}", flush=True)
-                    continue
-
-                registrar_en_base_datos({
-                    "fecha": datetime.now().isoformat(timespec="seconds"),
-                    "tienda": tienda["nombre"],
-                    "categoria": titulo,
-                    "subcategoria": regla["label"],
-                    "nombre": nombre_p,
-                    "sku": o["sku"],
-                    "seller": o["vende"],
-                    "precio": o["precio"],
-                    "lista": o["lista"],
-                    "descuento_pct": desc,
-                    "link": link,
-                })
-
-                vistos[item["clave"]] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
-                motivos["ENVIADA"] += 1
+                motivos["SIMULADA"] += 1
                 total += 1
+                continue
 
-            print(f"   · {tienda['nombre']}: {len(productos)} prods | {resumir_motivos_corto(motivos, estado)}", flush=True)
+            mensaje = (
+                f"{emoji} <b>{html.escape(regla['label'])} ({html.escape(tienda['nombre'])})</b>\n"
+                f"{html.escape(nombre_p)}\n"
+                f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
+                f"💰 <b>{pesos(o['precio'])}</b>{extra}"
+                f"{linea_1pago}"
+                f"{linea_cuotas}"
+                f"{vende}\n"
+                f"🔗 {html.escape(link)}"
+            )
+
+            try:
+                enviar_alerta_telegram(mensaje, foto_url=foto_url)
+                print(
+                    f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
+                    f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
+                    flush=True,
+                )
+            except Exception as e:
+                motivos["error_telegram"] += 1
+                print(f"   ⚠️ Telegram: {e}", flush=True)
+                continue
+
+            registrar_en_base_datos({
+                "fecha": datetime.now().isoformat(timespec="seconds"),
+                "tienda": tienda["nombre"],
+                "categoria": titulo,
+                "subcategoria": regla["label"],
+                "nombre": nombre_p,
+                "sku": o["sku"],
+                "seller": o["vende"],
+                "precio": o["precio"],
+                "lista": o["lista"],
+                "descuento_pct": desc,
+                "link": link,
+            })
+
+            vistos[item["clave"]] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
+            motivos["ENVIADA"] += 1
+            total += 1
+
+        for nombre_t, st in stats_por_tienda.items():
+            print(f"   · {nombre_t}: {st['n_prods']} prods | {resumir_motivos_corto(st['motivos'], st['estado'])}", flush=True)
     print(f"{emoji} === FIN BARRIDO {titulo}: {total} enviadas ===\n", flush=True)
     return total
 
@@ -1195,6 +1210,7 @@ def main():
     core._fallos_dominio.clear()
     core._enviados_titulo_precio.clear()
     _modelos_enviados_corrida.clear()
+    _conteo_modelo_corrida.clear()
     _mejor_precio_modelo_tienda.clear()
 
     alertas = 0
