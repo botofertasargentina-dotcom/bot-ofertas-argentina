@@ -30,6 +30,9 @@ QUERIES_ELIMINAR = {
     "fuente 500w 80",
     "fuente 600w 80",
     "mouse pad xxl",
+    "monitor 280hz",
+    "monitor 300hz",
+    "rx 9050",
 }
 
 # Topes máximos exactos (por query en minúsculas)
@@ -248,13 +251,24 @@ def parchear_filtro_hg():
             url = f"https://www.hardgamers.com.ar/search?text={urllib.parse.quote_plus(query)}"
             if page > 1:
                 url += f"&page={page}"
-            try:
-                r = session.get(url, headers=core.HEADERS_WEB, timeout=10)
-                if r.status_code != 200:
-                    print(f"   ⚠️ HG HTTP {r.status_code} en '{query}' (p{page})", flush=True)
+            r = None
+            for intento in range(3):
+                try:
+                    r = session.get(url, headers=core.HEADERS_WEB, timeout=10)
+                    if r.status_code == 429 and intento < 2:
+                        ra = (r.headers.get("Retry-After") or "").strip()
+                        wait_s = int(ra) if ra.isdigit() else (18 if intento == 0 else 30)
+                        wait_s = min(45, max(12, wait_s))
+                        print(f"   ⏳ HG HTTP 429 en '{query}' (p{page}), esperando {wait_s}s y reintentando...", flush=True)
+                        time.sleep(wait_s)
+                        continue
+                    break
+                except requests.RequestException as e:
+                    print(f"   ⚠️ HG error red en '{query}': {e}", flush=True)
                     return None if page == 1 else encontrados
-            except requests.RequestException as e:
-                print(f"   ⚠️ HG error red en '{query}': {e}", flush=True)
+            if r is None or r.status_code != 200:
+                code = r.status_code if r is not None else "ERR"
+                print(f"   ⚠️ HG HTTP {code} en '{query}' (p{page})", flush=True)
                 return None if page == 1 else encontrados
 
             soup = BeautifulSoup(r.text, "html.parser")
@@ -262,6 +276,7 @@ def parchear_filtro_hg():
             if not arts:
                 break
 
+            max_precio_pag = 0
             for art in arts:
                 disp_el = art.select_one('link[itemprop="availability"]')
                 if disp_el and "OutOfStock" in disp_el.get("href", ""):
@@ -281,6 +296,8 @@ def parchear_filtro_hg():
                 precio = _extraer_precio_art(art)
                 if precio <= 0 or precio < core.PRECIO_MINIMO_ARS:
                     continue
+                if precio > max_precio_pag:
+                    max_precio_pag = precio
 
                 titulo = nombre_el.get_text(strip=True)
                 t_low = titulo.lower()
@@ -322,7 +339,9 @@ def parchear_filtro_hg():
                 })
 
             if page < max_paginas:
-                time.sleep(1.5)
+                if len(encontrados) >= 5 or max_precio_pag > precio_tope * 1.25:
+                    break
+                time.sleep(2.5)
 
         encontrados.sort(key=lambda x: x["precio"])
 
@@ -359,7 +378,11 @@ def actualizar_busquedas_hg():
         existentes.add(q_low)
         if q_low in NUEVOS_TOPES:
             tope = NUEVOS_TOPES[q_low]
-            etiqueta = f"{etiqueta.split('<=')[0].strip()} <= ${tope // 1000}k"
+            base_etq = re.split(r"<=|<", etiqueta)[0].strip()
+            if tope % 1000 == 999:
+                etiqueta = f"{base_etq} < ${(tope + 1) // 1000}k"
+            else:
+                etiqueta = f"{base_etq} <= ${tope // 1000}k"
             ajustadas += 1
         nueva.append((query, tope, etiqueta))
 

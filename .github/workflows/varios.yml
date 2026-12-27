@@ -59,7 +59,7 @@ jobs:
             python -u tiendas_varios.py
           fi
 
-      - name: Ejecutar Tiendanube Coleccionables (Club del Cómic / Sector 2814 / Crossover / Somos Los Juguetes)
+      - name: Ejecutar Tiendanube Coleccionables
         if: github.event.inputs.solo_resumen != 'true'
         continue-on-error: true
         timeout-minutes: 8

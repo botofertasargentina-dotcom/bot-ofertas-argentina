@@ -114,6 +114,15 @@ QUERIES_DIRECTAS_ELECTRO = (
 QUERIES_DIRECTAS_DEPORTES = (
     ("zapatilla", "OrderByBestDiscountDESC"),
 )
+QUERIES_DIRECTAS_JUGUETERIA = (
+    ("funko", "OrderByPriceASC"),
+    ("banpresto", "OrderByPriceASC"),
+    ("mcfarlane", "OrderByPriceASC"),
+    ("blokees", "OrderByPriceASC"),
+    ("iron studios", "OrderByPriceASC"),
+    ("bandai", "OrderByBestDiscountDESC"),
+    ("marvel legends", "OrderByBestDiscountDESC"),
+)
 
 # Límites y alcance
 MAX_ALERTAS_POR_TIENDA = 5
@@ -643,8 +652,8 @@ HG_BUSQUEDAS = [
     ("monitor 300hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
     ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
-    ("monitor 24", 79_999, "Monitor <=24\" < $80k"),
-    ("monitor 22", 79_999, "Monitor <=24\" < $80k"),
+    ("monitor 24", 80_000, "Monitor <=24\" <= $80k"),
+    ("monitor 22", 80_000, "Monitor <=24\" <= $80k"),
     ("fuente 80 plus white", 49_999, "Fuente 80 Plus White < $50k"),
     ("fuente 80 plus bronze", 59_999, "Fuente 80 Plus Bronze < $60k"),
     ("fuente 80 plus silver", 62_000, "Fuente 80 Plus Silver <= $62k"),
@@ -946,7 +955,7 @@ TIENDAS_VTEX = [
     {"nombre": "Smartlife", "url": "https://www.smartlife.com.ar", "grupo": "smartlife", "rubro": "electro", "escanear": True},
     {"nombre": "Exo", "url": "https://www.tiendaexo.com", "grupo": "exo", "rubro": "electro", "escanear": True},
     {"nombre": "Tramontina", "url": "https://www.tramontina.com.ar", "grupo": "tramontina", "rubro": "electro", "escanear": True},
-    {"nombre": "Asics", "url": "https://www.asics.com.ar", "grupo": "asics", "rubro": "deportes", "escanear": True},
+    {"nombre": "Asics", "url": "https://www.asics.com.ar", "grupo": "asics", "rubro": "deportes", "escanear": False},  # 0 stock en todo el catálogo VTEX AR
     {"nombre": "Redsport", "url": "https://www.redsportonline.com.ar", "grupo": "redsport", "rubro": "deportes", "escanear": True},
     {"nombre": "Ricky Sarkany", "url": "https://www.rickysarkany.com", "grupo": "rickysarkany", "rubro": "deportes", "escanear": True},
     {"nombre": "Viamo", "url": "https://www.viamo.com", "grupo": "viamo", "rubro": "deportes", "escanear": True},
@@ -1843,7 +1852,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" < $80k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | <=24" <= $80k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
@@ -1857,8 +1866,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if _es_monitor_qhd_real(t) and precio <= 299_999:
             return "Monitor QHD/2K < $300k"
         pulg_m = _pulgadas_monitor(t)
-        if pulg_m is not None and pulg_m <= 24.5 and 25_000 <= precio <= 79_999:
-            return 'Monitor <=24" < $80k'
+        if pulg_m is not None and pulg_m <= 24.5 and 25_000 <= precio <= 80_000:
+            return 'Monitor <=24" <= $80k'
 
     # 18. Coleccionables / Figuras originales (Funko, Banpresto, McFarlane, Blokees, MiniCo / Iron Studios)
     tag_col = detectar_coleccionable_target(titulo, precio)
@@ -2863,7 +2872,10 @@ def evaluar_lote_productos(
                 continue
 
             tag_target = detectar_precio_target(info["titulo"], info["precio"], info["categoria"])
-            if tag_target and rubro == "jugueteria" and not tag_target.startswith("Pañales"):
+            if tag_target and rubro == "jugueteria" and not (
+                tag_target.startswith("Pañales")
+                or detectar_coleccionable_target(info["titulo"], info["precio"])
+            ):
                 tag_target = None
 
             es_tienda_lujo = nombre_tienda in TIENDAS_LUJO_SOLO_BUG
@@ -3148,6 +3160,17 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             if time.time() > fin_tienda or enviadas_instantaneas[0] >= max_al:
                 break
             productos = buscar_vtex(session, base_url, 0, 49, ft=q_ft, orden=q_ord)
+            if productos:
+                evaluar_lote_productos(
+                    session, comp_executor, tienda_info, productos, vistos, historial,
+                    candidatos_tienda, enviadas_instantaneas, stats, orden="CATEGORIA"
+                )
+            time.sleep(PAUSA_ENTRE_REQUESTS)
+    elif rubro == "jugueteria":
+        for q_ft, q_ord in QUERIES_DIRECTAS_JUGUETERIA:
+            if time.time() > fin_tienda or enviadas_instantaneas[0] >= max_al:
+                break
+            productos = buscar_vtex(session, base_url, 0, 29, ft=q_ft, orden=q_ord)
             if productos:
                 evaluar_lote_productos(
                     session, comp_executor, tienda_info, productos, vistos, historial,
@@ -3462,6 +3485,7 @@ def ejecutar_hardgamers(vistos, historial):
     bloqueos_seguidos = 0
     por_familia = {}
     enviados_vuelta = set()
+    casi_topes = []
     with crear_sesion() as session:
         for query, tope, etiqueta in HG_BUSQUEDAS:
             if enviadas >= HG_MAX_ALERTAS or time.time() > _deadline:
@@ -3484,7 +3508,17 @@ def ejecutar_hardgamers(vistos, historial):
             if not resultados:
                 print(f"   · HG '{query}': 0 matches filtrados", flush=True)
             elif resultados[0]["precio"] > tope:
-                print(f"   · HG '{query}': más barato {pesos(resultados[0]['precio'])} > tope {pesos(tope)}", flush=True)
+                p_min = resultados[0]["precio"]
+                if p_min <= tope * 1.03:
+                    pct_extra = (p_min / tope - 1) * 100
+                    print(
+                        f"   👀 CASI-TOPE HG (+{pct_extra:.1f}%): '{query}' -> {resultados[0]['titulo'][:50]} "
+                        f"a {pesos(p_min)} vs tope {pesos(tope)} ({resultados[0]['tienda']})",
+                        flush=True,
+                    )
+                    casi_topes.append((pct_extra, query, resultados[0]["titulo"][:50], p_min, tope, resultados[0]["tienda"]))
+                else:
+                    print(f"   · HG '{query}': más barato {pesos(p_min)} > tope {pesos(tope)}", flush=True)
 
             for item in resultados[:5]:
                 if enviadas >= HG_MAX_ALERTAS or por_familia.get(fam, 0) >= HG_MAX_POR_FAMILIA:
@@ -3553,6 +3587,15 @@ def ejecutar_hardgamers(vistos, historial):
                     print(f"   ⚠️ Error Telegram HG: {e}", flush=True)
 
             time.sleep(HG_PAUSA_REQ)
+
+    if casi_topes:
+        casi_topes.sort(key=lambda x: (x[0], x[3]))
+        print(f"\n👀 Resumen Casi-Tope HG (<= +3%): {len(casi_topes)} detectadas", flush=True)
+        for pct_extra, q_ct, tit_ct, p_ct, tope_ct, tienda_ct in casi_topes:
+            print(
+                f"   · (+{pct_extra:.1f}%) '{q_ct}': {tit_ct} | {pesos(p_ct)} vs tope {pesos(tope_ct)} ({tienda_ct})",
+                flush=True,
+            )
 
     print(f"✅ HardGamers finalizado. Alertas enviadas: {enviadas}", flush=True)
     return enviadas

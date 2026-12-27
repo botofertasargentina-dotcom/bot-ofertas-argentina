@@ -110,7 +110,7 @@ PRECIOS_MONITORES = {
     "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
-    "mon_barato": {"label": 'MONITOR <=24" < $80k', "min": 25_000, "max": 79_999},
+    "mon_barato": {"label": 'MONITOR <=24" <= $80k', "min": 25_000, "max": 80_000},
 }
 
 PRECIOS_BICIS = {
@@ -826,7 +826,7 @@ def clasificar_monitores(p):
 
     pulg = core._pulgadas_monitor(nombre)
     if pulg is not None and pulg <= 24.5:
-        return "mon_barato", f'Monitor {pulg:g}" <$80k'
+        return "mon_barato", f'Monitor {pulg:g}" <=$80k'
 
     return None, "monitor_fuera_de_reglas"
 
@@ -1185,7 +1185,7 @@ def main():
         clasificar_consolas, PRECIOS_CONSOLAS, "consola_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "MONITORES (>310Hz / 240-309Hz / 4K / QHD / <=24\" <$80k)", "🖥️",
+        activas, vistos, "MONITORES (>310Hz / 240-309Hz / 4K / QHD / <=24\" <=$80k)", "🖥️",
         (("monitor 320hz", 100), ("monitor 240hz", 100), ("monitor 300hz", 100), ("monitor 4k", 100), ("monitor qhd", 100), ("monitor 24", 100)),
         clasificar_monitores, PRECIOS_MONITORES, "mon_directo", dry_run=args.dry_run, flexible_oferton=False,
     )

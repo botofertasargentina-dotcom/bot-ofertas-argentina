@@ -25,7 +25,7 @@ DESCUENTO_MIN_TIENDANUBE = 50      # Mínimo % sobre precio tachado (solo marcas
 CAIDA_HISTORIAL_TN = 0.70          # Alerta si cayó >=30% vs su propio historial
 REAVISO_CAIDA_EXTRA = 0.80         # Solo reavisa si baja otro >=20%
 PRECIO_MINIMO_ARS = 2_000          # Permite Blokees chicos < $6.5k
-MAX_ALERTAS_POR_TIENDA_TN = 2      # 0, 1 o máximo 2 joyas difíciles por tienda
+MAX_ALERTAS_POR_TIENDA_TN = 6      # Hasta 6 joyas por tienda (mientras se arma el catálogo de figuras)
 MAX_ALERTAS_POR_TIENDA_INDU = 3    # Máximo 3 gangas selectivas por tienda de indumentaria
 PRECIO_MIN_INDU = 15_000           # Piso para indumentaria masculina selectiva
 DESC_MIN_INDU = 65                 # Descuento mínimo en prendas/calzado de indumentaria
@@ -50,7 +50,6 @@ HEADERS = {
 
 TIENDAS_TIENDANUBE = [
     {"nombre": "Club del Cómic", "url": "https://www.clubdelcomic.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
-    {"nombre": "Sector 2814", "url": "https://www.sector2814.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {"nombre": "Crossover", "url": "https://www.crossovercomics.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {
         "nombre": "Somos Los Juguetes",
@@ -202,6 +201,10 @@ def scrapear_tienda_tiendanube(session, tienda):
                     print(f"   ⚠️ {tienda['nombre']}: HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
                     bloqueada = True
                     break
+                if "/password" in (r.url or "").lower():
+                    print(f"   🔒 {tienda['nombre']}: tienda en mantenimiento (/password) — corto tienda", flush=True)
+                    bloqueada = True
+                    break
                 if r.status_code != 200:
                     break
             except requests.RequestException as e:
@@ -289,7 +292,7 @@ def scrapear_tienda_tiendanube(session, tienda):
                     break
                 time.sleep(PAUSA_REQ)
 
-    encontrados.sort(key=lambda x: (1 if x["target"] else 0, x["descuento"], -x["precio"]), reverse=True)
+    encontrados.sort(key=lambda x: (1 if (x["target"] or x["descuento"] >= 70) else 0, x["descuento"], -x["precio"]), reverse=True)
     return encontrados
 
 
@@ -390,7 +393,7 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     if not (es_desc_ok or es_baja_hist or es_target):
                         continue
 
-                    score = (100 if es_target else 0) + item["descuento"]
+                    score = (100 if (es_target or item["descuento"] >= 70) else 0) + item["descuento"]
 
                 reg_visto = vistos.get(uid)
                 if isinstance(reg_visto, dict) and reg_visto.get("exp", 0) > ahora:

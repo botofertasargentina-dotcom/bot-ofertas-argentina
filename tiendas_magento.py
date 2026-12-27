@@ -127,17 +127,6 @@ TIENDAS_MAGENTO = [
         "max_paginas": 1,
     },
     {
-        "nombre": "HP Store AR",
-        "url": "https://www.hp.com/ar-es/shop",
-        "rubro": "electro",
-        "metodo": "html",
-        "rutas": [
-            "/notebooks.html",
-            "/monitores.html",
-        ],
-        "max_paginas": 1,
-    },
-    {
         "nombre": "Tienda Newsan",
         "url": "https://tiendanewsan.com.ar",
         "rubro": "electro",
@@ -186,7 +175,7 @@ CATEGORIAS_CON_TOPE_ESTRICTO_RE = re.compile(
 
 EXCLUIR_ELECTRO_RE = re.compile(
     r"\b(?:funda|vidrio|templado|cable|malla|correa|repuesto|adaptador|protector|"
-    r"cargador|film|exprimidor(?:\s+(?:port[aá]til|con\s+usb|usb))?|pava\s+silbadora|"
+    r"cargador|film|pava\s+silbadora|"
     r"set\s+de\s+herramientas)\b",
     re.IGNORECASE,
 )

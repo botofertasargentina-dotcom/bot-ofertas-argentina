@@ -158,8 +158,8 @@ function evaluarReglasBot(item) {
       return "Monitor QHD/2K < $300k";
     }
     const pulg = pulgadasMonitor(t);
-    if (pulg !== null && pulg <= 24.5 && p >= 25000 && p <= 79999) {
-      return `Monitor <=24" < $80k`;
+    if (pulg !== null && pulg <= 24.5 && p >= 25000 && p <= 80000) {
+      return `Monitor <=24" <= $80k`;
     }
   }
 

@@ -51,7 +51,7 @@ TIENDAS_API = [
         "rubro": "coleccionables",
         "collections": ["banpresto", "mcfarlane", "iron-studios", "funko", "bandai", "hasbro", "coleccionables"],
         "max_paginas_col": 2,
-        "max_alertas": 2,
+        "max_alertas": 6,
     },
     # WooCommerce (Store API abierta)
     {"nombre": "Cristóbal Colón", "url": "https://www.cristobalcolon.com", "tipo": "woocommerce", "rubro": "deportes"},
@@ -71,6 +71,7 @@ TIENDAS_API = [
 EXCLUIR_JUEGOS_MESA_RE = re.compile(
     r"\b(?:juego\s+de\s+mesa|monopoly|rompecabezas|puzzle|play[\s-]?doh|nerf|clue|"
     r"twister|jenga|operando|batalla\s+naval|scrabble|candy\s+land|bop\s+it|"
+    r"rubiks?|cubo\s+m[aá]gico|"
     r"furby|my\s+little\s+pony|peppa\s+pig|baby\s+alive|slime|plastilina)\b",
     re.IGNORECASE,
 )
@@ -534,7 +535,7 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: es_mon and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
         (lambda: es_mon and core._es_monitor_qhd_real(t), 299_999, "Monitor QHD/2K < $300k"),
         (lambda: es_mon and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
-        (lambda: es_mon and (lambda p: p is not None and p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 79_999, 'Monitor <=24" < $80k'),
+        (lambda: es_mon and (lambda p: p is not None and p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 80_000, 'Monitor <=24" <= $80k'),
         # Fuentes / Cooling / Gabinete
         (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "gold" in t, 90_000, "Fuente 80+ Gold <= $90k"),
         (lambda: "fuente" in t and "full modular" in t and "semi" not in t and "gabinete" not in t, 100_000, "Fuente Full Modular <= $100k"),
@@ -623,7 +624,7 @@ def evaluar_producto(prod, precio_anterior, rubro):
             and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(texto_col)
         )
         if es_premium and off_lista >= 50:
-            return True, f"Coleccionable -{off_lista}%", off_lista
+            return True, f"Coleccionable -{off_lista}%", (100 + off_lista) if off_lista >= 70 else off_lista
         if es_premium and baja_hist >= 30:
             return True, f"Bajó -{baja_hist}% vs historial", baja_hist
         return False, "", 0
@@ -790,6 +791,7 @@ def main():
 
             total_prods += len(prods)
             candidatos = []
+            casi_topes_cg = []
 
             for prod in prods:
                 uid = prod["uid"]
@@ -807,6 +809,17 @@ def main():
                     )
                     if not en_cooldown:
                         candidatos.append((mejor_off, precio, prod, motivo, precio_anterior))
+                elif tipo == "compragamer":
+                    n_low = prod["nombre"].lower()
+                    if not (EXCLUIR_HARDWARE_RE.search(n_low) or EXCLUIR_CG_EXTRA_RE.search(n_low)):
+                        ok_now, _, _ = _match_target_compragamer(n_low, precio)
+                        if not ok_now:
+                            ok_near, label_near, _ = _match_target_compragamer(n_low, precio / 1.03)
+                            if ok_near:
+                                # Estimar margen sobre tope usando búsqueda binaria simple o ratio fijo
+                                # Mostramos el precio actual y la etiqueta del target que rozó
+                                ratio_sort = precio
+                                casi_topes_cg.append((label_near, ratio_sort, prod["nombre"], precio))
 
                 if not args.dry_run:
                     historial[uid] = {
@@ -814,6 +827,24 @@ def main():
                         "ultimo": precio,
                         "ts": ahora,
                     }
+
+            if casi_topes_cg:
+                # Ordenar por menor diferencia relativa usando el precio más cercano al tope (1.00 -> 1.03)
+                def _pct_sobre_tope(item_ct):
+                    n_l = item_ct[2].lower()
+                    pr = item_ct[3]
+                    lo, hi = 1.0, 1.031
+                    for _ in range(10):
+                        mid = (lo + hi) / 2
+                        if _match_target_compragamer(n_l, pr / mid)[0]:
+                            hi = mid
+                        else:
+                            lo = mid
+                    return hi - 1.0
+
+                casi_topes_cg.sort(key=lambda x: (_pct_sobre_tope(x), x[3]))
+                for label_near, _, nom_cg, pr_cg in casi_topes_cg[:8]:
+                    print(f"   👀 CASI-TOPE CG (<= +3%): {nom_cg[:52]} | {formatear_precio_ar(pr_cg)} ({label_near})")
 
             candidatos.sort(key=lambda x: (-x[0], x[1]))
             modelos_enviados = set()

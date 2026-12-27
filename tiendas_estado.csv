@@ -38,7 +38,7 @@ Volf,https://www.volf.com.ar,electro,vtex,activa_electro,200/206,vtex_legacy,5 p
 Whirlpool,https://www.whirlpool.com.ar,electro,vtex,activa_electro,200/206,vtex_legacy,5 prods,2026-12-26 16:34:19 UTC
 Yuhmak,https://www.yuhmak.com,electro,vtex,activa_electro,200/206,vtex_legacy,5 prods,2026-12-26 16:34:19 UTC
 47 Street,https://www.47street.com.ar,deportes,vtex,activa_resto,200/206,vtex_legacy,5 prods,2026-12-26 16:34:22 UTC
-Asics,https://www.asics.com.ar,deportes,vtex,activa_resto,200/206,vtex_legacy,5 prods,2026-12-26 16:34:21 UTC
+Asics,https://www.asics.com.ar,deportes,vtex,pausada_sin_stock,200/206,vtex_legacy,0 stock en catalogo VTEX AR,2026-12-26 16:34:21 UTC
 Ayres,https://www.ayres.com.ar,deportes,vtex,activa_resto,200/206,vtex_legacy,5 prods,2026-12-26 16:34:22 UTC
 Batistella,https://www.batistella.com.ar,deportes,vtex,activa_resto,200/206,vtex_legacy,5 prods,2026-12-26 16:34:20 UTC
 Cuesta Blanca,https://www.cuestablanca.com,deportes,vtex,activa_resto,200/206,vtex_legacy,5 prods,2026-12-26 16:34:22 UTC
@@ -115,12 +115,12 @@ Open Sports,https://www.opensports.com.ar,deportes,magento,activa_magento,200,ma
 Solo Deportes,https://www.solodeportes.com.ar,deportes,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Trip Store,https://www.tripstore.com.ar,deportes,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Casa del Audio,https://www.casadelaudio.com,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
-HP Store AR,https://www.hp.com/ar-es/shop,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
+HP Store AR,https://www.hp.com/ar-es/shop,electro,magento,desactivada_403,403,bloqueada_waf,Akamai 403 en cloud/Actions,2026-12-26 16:34:24 UTC
 Rodó,https://www.rodo.com.ar,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Tienda Movistar,https://tiendaonline.movistar.com.ar,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Club del Cómic,https://www.clubdelcomic.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube,2026-12-26 16:34:24 UTC
 Crossover,https://www.crossovercomics.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube,2026-12-26 16:34:24 UTC
-Sector 2814,https://www.sector2814.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube,2026-12-26 16:34:24 UTC
+Sector 2814,https://www.sector2814.com.ar,coleccionables,tiendanube,pausada_password,200,tiendanube_html,Redirige a /password/,2026-12-26 16:34:24 UTC
 Somos Los Juguetes,https://www.somoslosjuguetes.com,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube,2026-12-26 16:34:25 UTC
 HardGamers,https://www.hardgamers.com.ar,hardware,agregador,activa_hg,200,hg_html,60 prods en ssd 1tb,2026-12-26 16:34:25 UTC
 Mercado Libre,https://www.mercadolibre.com.ar,marketplace,mercadolibre,manual_ml,pub:403|oauth:403|web:200,ml_web_revisar,pub_api=403 ; oauth_api=403 ; web=200(posible_captcha),2026-12-26 16:34:25 UTC
@@ -174,3 +174,10 @@ Midea Store AR,https://www.mideastore.com.ar,electro,por_detectar,candidata,ERRO
 Tienda Clic,https://www.tiendaclic.com.ar,electro,por_detectar,candidata,ERROR,error_red,ConnectionError,2026-12-26 16:34:28 UTC
 Original Penguin AR,https://www.originalpenguin.com.ar,indumentaria,por_detectar,candidata,ERROR,error_red,SSLError,2026-12-26 16:34:29 UTC
 Wrangler AR,https://www.wrangler.com.ar,indumentaria,por_detectar,candidata,ERROR,error_red,ConnectionError,2026-12-26 16:34:29 UTC
+Kinderland,https://www.kinderland.com.ar,coleccionables,shopify,activa_apis,200,shopify_json,Colecciones Banpresto/McFarlane/Iron Studios/Funko/Bandai/Hasbro,2026-12-27 01:35:00 UTC
+Zampaku,https://zampaku.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
+Blinktrashh,https://www.blinktrashh.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
+All4Toys,https://www.all4toys.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
+Somos Shift,https://www.somosshift.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
+Polybius,https://www.polybiustore.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC
+Multiversos,https://www.multiversostoys.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables,2026-12-27 01:35:00 UTC

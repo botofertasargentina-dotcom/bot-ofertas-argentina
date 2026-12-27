@@ -211,7 +211,7 @@ EXCLUIR_GLOBAL_RE = re.compile(
 
 EXCLUIR_ELECTRO_RE = re.compile(
     r"\b(?:funda|vidrio|templado|cable|malla|correa|repuesto|adaptador|protector|"
-    r"cargador|film|exprimidor(?:\s+(?:port[aá]til|con\s+usb|usb))?|pava\s+silbadora|"
+    r"cargador|film|pava\s+silbadora|"
     r"set\s+de\s+herramientas)\b",
     re.IGNORECASE,
 )
