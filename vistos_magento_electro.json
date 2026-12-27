@@ -1,50 +1,6 @@
 {
   "MAG_TIENDAMOVISTAR_internet_service_300f": {
-    "exp": 1798522725.554655,
+    "exp": 1798564501.052115,
     "precio": 27000
-  },
-  "MAG_ROD_356039": {
-    "exp": 1798526403.8287828,
-    "precio": 699999
-  },
-  "MAG_ROD_356068": {
-    "exp": 1798526403.8287828,
-    "precio": 489999
-  },
-  "MAG_ROD_356074": {
-    "exp": 1798526403.8287828,
-    "precio": 889999
-  },
-  "MAG_TIENDAMOVISTAR_internet_service_tota_300ff": {
-    "exp": 1798526403.8287828,
-    "precio": 16000
-  },
-  "MAG_ROD_355695": {
-    "exp": 1798536910.5064633,
-    "precio": 880000
-  },
-  "MAG_ROD_355448": {
-    "exp": 1798536910.5064633,
-    "precio": 880000
-  },
-  "MAG_ROD_355070": {
-    "exp": 1798536910.5064633,
-    "precio": 899999
-  },
-  "MAG_TIENDAMOVISTAR_internet_service_tota_600f": {
-    "exp": 1798536910.5064633,
-    "precio": 19000
-  },
-  "MAG_ROD_354638": {
-    "exp": 1798547470.3414805,
-    "precio": 899999
-  },
-  "MAG_TIENDAMOVISTAR_internet_service_tota_600ff": {
-    "exp": 1798547470.3414805,
-    "precio": 19000
-  },
-  "MAG_TIENDAMOVISTAR_internet_service_300ff": {
-    "exp": 1798558134.8354635,
-    "precio": 20000
   }
 }
