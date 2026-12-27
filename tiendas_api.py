@@ -40,10 +40,9 @@ TIENDAS_API = [
     # Shopify (products.json abierto)
     {"nombre": "Kappa AR", "url": "https://www.kappastore.com.ar", "tipo": "shopify", "rubro": "deportes"},
     {"nombre": "Salomon AR", "url": "https://www.salomonstore.com.ar", "tipo": "shopify", "rubro": "deportes"},
-    {"nombre": "Skechers AR", "url": "https://www.skechers.com.ar", "tipo": "shopify", "rubro": "deportes", "max_alertas": 3},
+    {"nombre": "Skechers AR", "url": "https://www.skechers.com.ar", "tipo": "shopify", "rubro": "deportes", "max_alertas": 1, "solo_zapatillas": True},
     {"nombre": "Ansilta", "url": "https://www.ansilta.com", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Columbia AR", "url": "https://www.columbiasportswear.com.ar", "tipo": "shopify", "rubro": "outdoor"},
-    {"nombre": "Logitech AR", "url": "https://www.logitechargentina.com.ar", "tipo": "shopify", "rubro": "electro"},
     {
         "nombre": "Kinderland",
         "url": "https://www.kinderland.com.ar",
@@ -531,7 +530,7 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "rtx 5070" in t and bool(re.search(r"\bti\b", t)), 2_200_000, "RTX 5070 Ti <= $2.2M"),
         # Monitores (sin accesorios / switches KVM / parlantes de estudio; rechazar FHD en QHD/4K)
         (lambda: es_mon and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 349_999, "Monitor >310Hz < $350k"),
-        (lambda: es_mon and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 199_999, "Monitor 240Hz-309Hz < $200k"),
+        (lambda: es_mon and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 204_999, "Monitor 240Hz-309Hz < $205k"),
         (lambda: es_mon and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
         (lambda: es_mon and core._es_monitor_qhd_real(t), 299_999, "Monitor QHD/2K < $300k"),
         (lambda: es_mon and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
@@ -566,7 +565,14 @@ def _match_target_compragamer(nombre_low, precio):
     return False, "", 0
 
 
-def evaluar_producto(prod, precio_anterior, rubro):
+CATEGORIAS_CON_TOPE_ESTRICTO_API_RE = re.compile(
+    r"\b(aire\s+acondicionado|split|lavarropas|lavasecarropas|heladera|frigobar|freezer|"
+    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone|bicicleta)\b",
+    re.IGNORECASE,
+)
+
+
+def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False):
     nombre_low = prod["nombre"].lower()
     url_low = (prod.get("url") or "").lower()
     cat_low = (prod.get("categoria") or "").lower()
@@ -636,6 +642,25 @@ def evaluar_producto(prod, precio_anterior, rubro):
     if _es_solo_talles_ninos(prod.get("talles")):
         return False, "", 0
 
+    es_zapa_real = (
+        ("zapatilla" in nombre_low or "zapatillas" in nombre_low or "sneaker" in nombre_low)
+        and not NO_ES_ZAPATILLA_RE.search(nombre_low)
+    )
+    if solo_zapatillas and not es_zapa_real:
+        return False, "", 0
+
+    es_acc_electro_grande = bool(re.search(
+        r"\b(?:carrito|soporte|base\s+(?:extensible|con\s+ruedas|para|m[oó]vil|ajustable)|"
+        r"ruedas?|tapa|manguera|estante|para\s+(?:heladera|lavarropas|freezer|aire|tv|televisor|monitor|notebook|celular))\b",
+        nombre_low,
+    ))
+
+    # Regla universal cross-rubro: monitores, TVs, celus, bicis, etc. en CUALQUIER tienda
+    if not solo_zapatillas and not EXCLUIR_ELECTRO_RE.search(nombre_low) and not es_acc_electro_grande and TIENE_CORE and core is not None:
+        tag_target = core.detectar_precio_target(prod["nombre"], precio, prod.get("categoria", ""))
+        if tag_target:
+            return True, f"TARGET: {tag_target}", 120 + mejor_off
+
     if rubro == "deportes":
         if any(re.search(rf"\b{re.escape(p)}(?:s|es)?\b", nombre_low) for p in PALABRAS_ALTO_OFF_75):
             return (True, f"Accesorio/Ojota -{mejor_off}%", mejor_off) if mejor_off >= 75 else (False, "", 0)
@@ -646,7 +671,7 @@ def evaluar_producto(prod, precio_anterior, rubro):
         es_top = _tiene_marca(texto_marca, MARCAS_TOP_DEPORTE)
         es_resto = _tiene_marca(texto_marca, MARCAS_RESTO_DEPORTE)
         es_topper = _tiene_marca(texto_marca, ("topper",))
-        if ("zapatilla" in nombre_low or "zapatillas" in nombre_low) and not NO_ES_ZAPATILLA_RE.search(nombre_low):
+        if es_zapa_real:
             if es_nike and (precio < 65_000 or off_lista >= 60):
                 return True, ("Zapatilla Nike < $65k" if precio < 65_000 else f"Zapatilla Nike -{off_lista}%"), max(mejor_off, 65 if precio < 65_000 else 0)
             if es_top and (precio < 50_000 or off_lista >= 60):
@@ -683,6 +708,14 @@ def evaluar_producto(prod, precio_anterior, rubro):
     if rubro == "electro":
         if EXCLUIR_ELECTRO_RE.search(nombre_low) or precio < 15000:
             return False, "", 0
+        if not es_acc_electro_grande and TIENE_CORE and core is not None:
+            try:
+                if core.es_relacion_calidad_precio_absurda(prod["nombre"], precio):
+                    return False, "", 0
+            except Exception:
+                pass
+        if CATEGORIAS_CON_TOPE_ESTRICTO_API_RE.search(nombre_low):
+            return False, "", 0
         if off_lista >= 50:
             return True, f"Electro -{off_lista}%", off_lista
         if baja_hist >= 30:
@@ -691,6 +724,14 @@ def evaluar_producto(prod, precio_anterior, rubro):
 
     if rubro == "hardware":
         if EXCLUIR_HARDWARE_RE.search(nombre_low) or precio < 15000:
+            return False, "", 0
+        if not es_acc_electro_grande and TIENE_CORE and core is not None:
+            try:
+                if core.es_relacion_calidad_precio_absurda(prod["nombre"], precio):
+                    return False, "", 0
+            except Exception:
+                pass
+        if CATEGORIAS_CON_TOPE_ESTRICTO_API_RE.search(nombre_low):
             return False, "", 0
         if off_lista >= 45:
             return True, f"Hardware -{off_lista}%", off_lista
@@ -801,7 +842,12 @@ def main():
                 prev_h = historial.get(uid)
                 precio_anterior = prev_h.get("ultimo") if isinstance(prev_h, dict) else None
 
-                ok, motivo, mejor_off = evaluar_producto(prod, precio_anterior, rubro)
+                ok, motivo, mejor_off = evaluar_producto(
+                    prod,
+                    precio_anterior,
+                    rubro,
+                    solo_zapatillas=bool(tienda.get("solo_zapatillas")),
+                )
                 if ok:
                     prev_v = vistos.get(uid)
                     en_cooldown = (

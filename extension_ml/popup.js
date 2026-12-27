@@ -148,7 +148,7 @@ function evaluarReglasBot(item) {
     if (mHz) {
       const hz = parseInt(mHz[1], 10);
       if (hz > 310 && p <= 349999) return `Monitor ${hz}Hz < $350k`;
-      if (hz >= 240 && hz <= 309 && p <= 199999) return `Monitor ${hz}Hz < $200k`;
+      if (hz >= 240 && hz <= 309 && p <= 204999) return `Monitor ${hz}Hz < $205k`;
       if (hz >= 180 && hz <= 239 && p <= 174999) return `Monitor ${hz}Hz < $175k`;
     }
     if (!esFHD(t) && /\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b/.test(t) && p <= 399999) {

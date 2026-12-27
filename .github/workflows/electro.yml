@@ -91,7 +91,7 @@ jobs:
             python -u tiendas_html.py --solo-rubro electro
           fi
 
-      - name: Ejecutar APIs Electro (Logitech / Xiaomi)
+      - name: Ejecutar APIs Electro (Xiaomi)
         continue-on-error: true
         timeout-minutes: 5
         env:

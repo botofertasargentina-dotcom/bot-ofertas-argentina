@@ -584,6 +584,12 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
     baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
     mejor_off = max(off_lista, baja_hist)
 
+    # Regla universal cross-rubro: monitores, TVs, celus, bicis, etc. se detectan en CUALQUIER tienda
+    if TIENE_CORE and core is not None and not ACCESORIOS_ELECTRO_RE.search(nombre_low):
+        tag_target = core.detectar_precio_target(prod["nombre"], precio, prod.get("categoria", ""))
+        if tag_target:
+            return True, f"TARGET: {tag_target}"
+
     if rubro == "electro":
         if ACCESORIOS_ELECTRO_RE.search(nombre_low):
             return False, ""

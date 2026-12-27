@@ -105,7 +105,7 @@ Cristóbal Colón,https://www.cristobalcolon.com,deportes,woocommerce,activa_api
 Kappa AR,https://www.kappastore.com.ar,deportes,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:22 UTC
 Salomon AR,https://www.salomonstore.com.ar,deportes,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:23 UTC
 Skechers AR,https://www.skechers.com.ar,deportes,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:23 UTC
-Logitech AR,https://www.logitechargentina.com.ar,electro,shopify,activa_apis,200,shopify_json,products.json OK (3 prods),2026-12-26 16:34:23 UTC
+Logitech AR,https://www.logitechargentina.com.ar,electro,shopify,desactivada_lista_inflada,200,shopify_json,Lista inflada (combo mas caro que por separado),2026-12-27 06:15:00 UTC
 Xiaomi Store AR,https://xiaomistore.com.ar,electro,woocommerce,activa_apis,200,woo_store_api,Store API OK (3 prods),2026-12-26 16:34:23 UTC
 Acuario Insumos,https://www.acuarioinsumos.com.ar,hardware,woocommerce,activa_apis,200,woo_store_api,Store API OK (3 prods),2026-12-26 16:34:24 UTC
 Compra Gamer,https://compragamer.com,hardware,compragamer,activa_apis,200,compragamer_json,API JSON OK (1540 prods),2026-12-26 16:34:24 UTC
@@ -115,7 +115,7 @@ Open Sports,https://www.opensports.com.ar,deportes,magento,activa_magento,200,ma
 Solo Deportes,https://www.solodeportes.com.ar,deportes,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Trip Store,https://www.tripstore.com.ar,deportes,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Casa del Audio,https://www.casadelaudio.com,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
-HP Store AR,https://www.hp.com/ar-es/shop,electro,magento,desactivada_403,403,bloqueada_waf,Akamai 403 en cloud/Actions,2026-12-26 16:34:24 UTC
+HP Store AR,https://www.hp.com/ar-es/shop,electro,magento,activa_local,403,bloqueada_waf,scanner_local.py (Magento 2 sin CP; Akamai 403 en cloud),2026-12-27 06:15:00 UTC
 Rodó,https://www.rodo.com.ar,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Tienda Movistar,https://tiendaonline.movistar.com.ar,electro,magento,activa_magento,200,magento_html,HTML Magento,2026-12-26 16:34:24 UTC
 Club del Cómic,https://www.clubdelcomic.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube,2026-12-26 16:34:24 UTC
@@ -124,7 +124,7 @@ Sector 2814,https://www.sector2814.com.ar,coleccionables,tiendanube,pausada_pass
 Somos Los Juguetes,https://www.somoslosjuguetes.com,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube,2026-12-26 16:34:25 UTC
 HardGamers,https://www.hardgamers.com.ar,hardware,agregador,activa_hg,200,hg_html,60 prods en ssd 1tb,2026-12-26 16:34:25 UTC
 Mercado Libre,https://www.mercadolibre.com.ar,marketplace,mercadolibre,manual_ml,pub:403|oauth:403|web:200,ml_web_revisar,pub_api=403 ; oauth_api=403 ; web=200(posible_captcha),2026-12-26 16:34:25 UTC
-Frávega,https://www.fravega.com,electro,vtex,desactivada_403,403,bloqueada_waf,403 req y cffi,2026-12-26 16:34:18 UTC
+Frávega,https://www.fravega.com,electro,vtex,activa_local,403,bloqueada_waf,scanner_local.py (VTEX + SKU vivo + multi-CP),2026-12-27 06:15:00 UTC
 Chelsea,https://www.chelsea.com.ar,deportes,vtex,candidata,200/206,vtex_legacy,VTEX detectado (5 prods),2026-12-26 16:34:25 UTC
 Casa Silvia,https://www.casasilvia.com,electro,vtex,candidata,200/206,vtex_legacy,VTEX detectado (5 prods),2026-12-26 16:34:27 UTC
 Lacoste AR,https://www.lacoste.com/ar,indumentaria,sfcc,candidata,200_cffi,sfcc_html,Compatible con novtex.py,2026-12-26 16:34:29 UTC
@@ -136,7 +136,7 @@ Reebok AR,https://www.reebok.com.ar,deportes,shopify,candidata,200,shopify_html,
 Olympikus AR,https://www.olympikus.com.ar,deportes,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:26 UTC
 Gadnic,https://www.gadnic.com.ar,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:27 UTC
 Lenovo AR,https://www.lenovo.com/ar/es,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:27 UTC
-Megatone,https://www.megatone.net,electro,custom,activa_html_solo_ip_ar,ERR_CLOUD,html_jsonld,Connection refused en IPs cloud EE.UU.; funciona local desde AR,2026-12-27 06:00:00 UTC
+Megatone,https://www.megatone.net,electro,custom,activa_local,ERR_CLOUD,html_jsonld,scanner_local.py (HTML sin CP; bloquea cloud EE.UU.),2026-12-27 06:15:00 UTC
 Tienda Personal,https://tienda.personal.com.ar,electro,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:28 UTC
 Armytech,https://www.armytech.com.ar,hardware,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:29 UTC
 Gezatek,https://www.gezatek.com.ar,hardware,custom,candidata,200,html_jsonld,HTML con JSON-LD,2026-12-26 16:34:28 UTC
@@ -149,7 +149,7 @@ Converse AR,https://www.converse.com.ar,deportes,custom,candidata,200,html_custo
 Grimoldi,https://www.grimoldi.com,deportes,custom,candidata,200,html_custom,len=249175,2026-12-26 16:34:25 UTC
 Vans AR,https://www.vans.com.ar,deportes,custom,candidata,200,html_custom,len=184761,2026-12-26 16:34:25 UTC
 Drean,https://www.drean.com.ar,electro,custom,candidata,200,html_custom,len=112128,2026-12-26 16:34:27 UTC
-Musimundo,https://www.musimundo.com,electro,custom,mantenimiento_web,200,html_custom,Sitio en mantenimiento y API SSL caída,2026-12-27 06:00:00 UTC
+Musimundo,https://www.musimundo.com,electro,custom,activa_local_mantenimiento,200,html_custom,scanner_local.py (auto-skip si esta en mantenimiento),2026-12-27 06:15:00 UTC
 Nespresso AR,https://www.nespresso.com/ar/es,electro,custom,candidata,200,html_custom,len=256454,2026-12-26 16:34:28 UTC
 Peabody,https://www.peabody.com.ar,electro,custom,candidata,200,html_custom,len=859,2026-12-26 16:34:27 UTC
 Start_,https://www.start.com.ar,electro,custom,candidata,200,html_custom,len=66082,2026-12-26 16:34:27 UTC
@@ -158,17 +158,17 @@ Mexx,https://www.mexx.com.ar,hardware,custom,candidata,200,html_custom,len=54351
 Lee AR,https://www.lee.com.ar,indumentaria,custom,candidata,200,html_custom,len=75314,2026-12-26 16:34:29 UTC
 The North Face AR,https://www.thenorthface.com.ar,outdoor,custom,candidata,200,html_custom,len=137059,2026-12-26 16:34:26 UTC
 Perfumería Cortassa,https://www.cortassa.com.ar,perfumeria,custom,candidata,200,html_custom,len=192950,2026-12-26 16:34:29 UTC
-Adidas AR,https://www.adidas.com.ar,deportes,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:25 UTC
-Digital Sport,https://www.digitalsport.com.ar,deportes,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:25 UTC
-Nike AR,https://www.nike.com.ar,deportes,por_detectar,candidata,403,bloqueada_waf,WAF/challenge,2026-12-26 16:34:25 UTC
-Bidcom,https://www.bidcom.com.ar,electro,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:27 UTC
-Hendel,https://www.hendel.com,electro,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:26 UTC
+Adidas AR,https://www.adidas.com.ar,deportes,por_detectar,activa_local,403,bloqueada_waf,scanner_local.py (PLP API/HTML deportes sin CP),2026-12-27 06:15:00 UTC
+Digital Sport,https://www.digitalsport.com.ar,deportes,por_detectar,activa_local,403,bloqueada_waf,scanner_local.py (HTML deportes sin CP),2026-12-27 06:15:00 UTC
+Nike AR,https://www.nike.com.ar,deportes,por_detectar,activa_local,403,bloqueada_waf,scanner_local.py (VTEX deportes + talles sin CP),2026-12-27 06:15:00 UTC
+Bidcom,https://www.bidcom.com.ar,electro,por_detectar,activa_local,403,bloqueada_waf,scanner_local.py (HTML lista inflada sin CP),2026-12-27 06:15:00 UTC
+Hendel,https://www.hendel.com,electro,por_detectar,activa_local,403,bloqueada_waf,scanner_local.py (Magento 2 sin CP),2026-12-27 06:15:00 UTC
 ICBC Mall,https://mall.icbc.com.ar,electro,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:28 UTC
 Tienda BNA+,https://www.tiendabna.com.ar,electro,por_detectar,candidata,403,bloqueada_waf,WAF/challenge,2026-12-26 16:34:28 UTC
 FullH4rd,https://www.fullh4rd.com.ar,hardware,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:28 UTC
 Maldito Hard,https://www.malditohard.com.ar,hardware,por_detectar,candidata,403,bloqueada_waf,HTTP 403,2026-12-26 16:34:29 UTC
 Venex,https://www.venex.com.ar,hardware,por_detectar,candidata,403,bloqueada_waf,WAF/challenge,2026-12-26 16:34:28 UTC
-Parfumerie,https://www.parfumerie.com.ar,perfumeria,por_detectar,candidata,403,bloqueada_waf,WAF/challenge,2026-12-26 16:34:29 UTC
+Parfumerie,https://www.parfumerie.com.ar,perfumeria,por_detectar,activa_local,403,bloqueada_waf,scanner_local.py (Magento 2 perfumes >50% sin CP),2026-12-27 06:15:00 UTC
 Umbro AR,https://www.umbro.com.ar,deportes,por_detectar,candidata,ERROR,error_red,SSLError,2026-12-26 16:34:26 UTC
 Midea Store AR,https://www.mideastore.com.ar,electro,por_detectar,candidata,ERROR,error_red,ConnectionError,2026-12-26 16:34:27 UTC
 Tienda Clic,https://www.tiendaclic.com.ar,electro,por_detectar,candidata,ERROR,error_red,ConnectionError,2026-12-26 16:34:28 UTC

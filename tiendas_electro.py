@@ -106,7 +106,7 @@ PRECIOS_CONSOLAS = {
 
 PRECIOS_MONITORES = {
     "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 349_999},
-    "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 100_000, "max": 199_999},
+    "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 100_000, "max": 204_999},
     "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 299_999},
@@ -264,7 +264,15 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
     Incluye 1 reintento automático ante cortes de conexión (ej: ConnectionResetError 104).
     """
     m_low = (mensaje_html or "").lower()
-    if ("provinciacompras.com.ar" in m_low or "provincia compras" in m_low) and "caba" not in m_low:
+    es_provincia = (
+        core._es_alerta_provincia_compras(mensaje_html)
+        if hasattr(core, "_es_alerta_provincia_compras")
+        else (
+            "provinciacompras.com.ar" in m_low
+            or "provincia compras" in re.sub(r"<[^>]+>", " ", (mensaje_html or "").split("\n", 1)[0]).lower()
+        )
+    )
+    if es_provincia and "caba" not in m_low:
         mensaje_html = mensaje_html.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
 
     token = getattr(core, "TELEGRAM_TOKEN", None) or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN", "")
@@ -859,7 +867,7 @@ def clasificar_monitores(p):
         if hz > 310:
             return "mon_320hz", f"Monitor {hz}Hz <$350k"
         if 240 <= hz <= 309:
-            return "mon_240hz", f"Monitor {hz}Hz <$200k"
+            return "mon_240hz", f"Monitor {hz}Hz <$205k"
         if 180 <= hz <= 239:
             return "mon_180hz", f"Monitor {hz}Hz <$175k"
 

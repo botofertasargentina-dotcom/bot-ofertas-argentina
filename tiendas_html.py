@@ -228,7 +228,7 @@ EXCLUIR_ELECTRO_RE = re.compile(
     re.IGNORECASE,
 )
 
-TIENDAS_LISTA_INFLADA_HTML = {"tienda newsan", "gadnic"}
+TIENDAS_LISTA_INFLADA_HTML = {"tienda newsan", "gadnic", "bidcom"}
 MARCAS_LISTA_INFLADA_RE = re.compile(
     r"\b(?:atma|philco|noblex|sansei|liliana|peabody|gadnic|kanji|suono|dinax)\b",
     re.IGNORECASE,
@@ -1117,6 +1117,18 @@ def evaluar_producto(item, rubro, previo_ult):
     caida_hist = round(((previo_ult - precio) / previo_ult) * 100) if (previo_ult and previo_ult > precio) else 0
     t_low = titulo.lower()
 
+    es_acc_electro_grande = bool(re.search(
+        r"\b(?:carrito|soporte|base\s+(?:extensible|con\s+ruedas|para|m[oó]vil|ajustable)|"
+        r"ruedas?|tapa|manguera|estante|para\s+(?:heladera|lavarropas|freezer|aire|tv|televisor|monitor|notebook|celular))\b",
+        t_low,
+    ))
+
+    # Regla universal cross-rubro: monitores, TVs, celus, bicis, etc. se detectan en CUALQUIER tienda
+    if not EXCLUIR_ELECTRO_RE.search(t_low) and not es_acc_electro_grande and TIENE_CORE and core is not None:
+        tag_target = core.detectar_precio_target(titulo, precio, cat)
+        if tag_target:
+            return True, f"TARGET: {tag_target}", 120 + desc
+
     if rubro == "deportes":
         if BOTIN_RE.search(titulo):
             if desc >= 66 or caida_hist >= 35:
@@ -1169,16 +1181,7 @@ def evaluar_producto(item, rubro, previo_ult):
     if EXCLUIR_ELECTRO_RE.search(t_low):
         return False, "", 0
 
-    es_acc_electro_grande = bool(re.search(
-        r"\b(?:carrito|soporte|base\s+(?:extensible|con\s+ruedas|para|m[oó]vil|ajustable)|"
-        r"ruedas?|tapa|manguera|estante|para\s+(?:heladera|lavarropas|freezer|aire|tv|televisor|monitor|notebook|celular))\b",
-        t_low,
-    ))
-
     if not es_acc_electro_grande and TIENE_CORE and core is not None:
-        tag_target = core.detectar_precio_target(titulo, precio, cat)
-        if tag_target:
-            return True, f"TARGET: {tag_target}", 120 + desc
         try:
             if core.es_relacion_calidad_precio_absurda(titulo, precio):
                 return False, "", 0

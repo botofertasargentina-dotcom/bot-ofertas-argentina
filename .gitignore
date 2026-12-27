@@ -3,3 +3,8 @@ token_cache.json
 __pycache__/
 ml_user_token.json
 vistos_ml_local.json
+vistos_local.json
+historial_local.json
+base_local.jsonl
+historial_fravega.json
+base_fravega.jsonl

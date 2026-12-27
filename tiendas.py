@@ -235,6 +235,24 @@ def _get_fravega_json(url, params=None, timeout=10):
     return None
 
 
+def _es_alerta_provincia_compras(mensaje_html: str, link_final: str = "") -> bool:
+    """Detecta si la alerta pertenece realmente a Provincia Compras (evita falsos positivos por líneas de comparación)."""
+    if "provinciacompras.com.ar" in (link_final or "").lower():
+        return True
+    raw_msg = mensaje_html or ""
+    primera_linea = ""
+    for ln in raw_msg.splitlines():
+        limpia = html.unescape(re.sub(r"<[^>]+>", " ", ln)).strip()
+        if not limpia:
+            continue
+        if not primera_linea:
+            primera_linea = limpia.lower()
+        # Ignorar líneas de comparación/búsqueda externa al buscar el dominio
+        if not limpia.startswith(("📊", "🔎")) and "provinciacompras.com.ar" in ln.lower():
+            return True
+    return "provincia compras" in primera_linea
+
+
 def formatear_para_x(mensaje_html: str) -> str:
     """Convierte la alerta de Telegram en un texto limpio listo para copiar y pegar en @OfertasRealesAR."""
     # Rescatar link si viene en <a href='...'>
@@ -372,8 +390,8 @@ def formatear_para_x(mensaje_html: str) -> str:
                 pass
             break
 
-    # Aviso de envío limitado en Provincia Compras
-    es_provincia = ("provincia compras" in texto.lower()) or ("provinciacompras.com.ar" in (link_final or "").lower())
+    # Aviso de envío limitado en Provincia Compras (solo si la alerta es de Provincia Compras, no si aparece en comparación)
+    es_provincia = _es_alerta_provincia_compras(mensaje_html, link_final)
     if es_provincia and not any("caba" in ln.lower() for ln in lineas_limpias):
         lineas_limpias.append("📍 Solo CABA y Bs. As.")
 
@@ -517,7 +535,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
 
     m_low = (mensaje or "").lower()
-    if ("provinciacompras.com.ar" in m_low or "provincia compras" in m_low) and "caba" not in m_low:
+    if _es_alerta_provincia_compras(mensaje) and "caba" not in m_low:
         mensaje = mensaje.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
 
     with _telegram_send_lock:
@@ -663,9 +681,9 @@ HG_BUSQUEDAS = [
     ("monitor 2k", 299_999, "Monitor QHD/2K < $300k"),
     ("monitor 4k", 399_999, "Monitor 4K < $400k"),
     ("monitor 180hz", 174_999, "Monitor 180Hz-239Hz < $175k"),
-    ("monitor 240hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
-    ("monitor 280hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
-    ("monitor 300hz", 199_999, "Monitor 240Hz-309Hz < $200k"),
+    ("monitor 240hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
+    ("monitor 280hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
+    ("monitor 300hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
     ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 24", 84_999, "Monitor 24\" < $85k"),
@@ -1913,13 +1931,13 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $200k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | 24" < $85k | <=22" < $70k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $300k (sin FHD) | 24" < $85k | <=22" < $70k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
             return "Monitor >310Hz < $350k"
-        if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 199_999:
-            return "Monitor 240Hz-309Hz < $200k"
+        if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 204_999:
+            return "Monitor 240Hz-309Hz < $205k"
         if m_hz and 180 <= int(m_hz.group(1)) <= 239 and precio <= 174_999:
             return "Monitor 180Hz-239Hz < $175k"
         if _es_monitor_4k_real(t) and precio <= 399_999:
@@ -2114,20 +2132,28 @@ def link_valido(session, base_url, url):
 def verificar_precio_y_stock_real(session, base_url, sku_id, seller_id):
     if not sku_id or not seller_id:
         return ERROR_TEMPORAL
+    es_samsung = "samsung.com" in (base_url or "").lower()
     url = f"{base_url.rstrip('/')}/api/checkout/pub/orderForms/simulation"
     payload = {"items": [{"id": str(sku_id), "quantity": 1, "seller": str(seller_id)}], "country": "ARG"}
+    if es_samsung:
+        payload["postalCode"] = "1000"
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
             r = session.post(url, headers=HEADERS, json=payload, timeout=5)
         if r.status_code != 200:
             return ERROR_TEMPORAL
-        items = r.json().get("items") or []
+        data = r.json()
+        items = data.get("items") or []
         if not items:
             return None
         item = items[0] or {}
         if item.get("availability") != "available":
             return None
+        if es_samsung:
+            logistics = data.get("logisticsInfo") or []
+            if not logistics or not (logistics[0].get("slas") or []):
+                return None
         precio_centavos = item.get("sellingPrice") or item.get("price") or 0
         return round(precio_centavos / 100) if precio_centavos > 0 else ERROR_TEMPORAL
     except (requests.RequestException, ValueError):
