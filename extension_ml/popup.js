@@ -169,7 +169,7 @@ function evaluarReglasBot(item) {
     if (!esFHD(t) && /\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b/.test(t) && p <= 399999) {
       return "Monitor 4K < $400k";
     }
-    if (!esFHD(t) && /\b(qhd|wqhd|2k|1440p?|2560\s*x\s*1440|3440\s*x\s*1440)\b/.test(t) && p <= 285000) {
+    if (!esFHD(t) && !/\b(?:1440\s*x\s*900|1600\s*x\s*900|1366\s*x\s*768|1280\s*x\s*720)\b/.test(t) && /\b(qhd|wqhd|2k|1440p|2560\s*x\s*1440|3440\s*x\s*1440)\b/.test(t) && p <= 285000) {
       return "Monitor QHD/2K <= $285k";
     }
     const pulg = pulgadasMonitor(t);
@@ -193,7 +193,7 @@ function evaluarReglasBot(item) {
     if (fg >= 2000 && fg < 3000 && p <= 599999) return `Aire Inv ${fg}fg < $600k`;
   }
 
-  // 4. Lavasecarropas (>8kg) y Lavarropas automático (carga superior < $400k, frontal < $500k)
+  // 4. Lavasecarropas (>8kg) y Lavarropas automático >=5kg (carga superior < $400k, frontal < $500k)
   if (t.includes("lavasecarropas") || t.includes("lavaseca")) {
     const mKg = t.match(/\b(\d{1,2}(?:[.,]\d)?)\s*(?:kg|k\b|\/\d)/);
     const kg = mKg ? parseFloat(mKg[1].replace(",", ".")) : null;
@@ -202,11 +202,15 @@ function evaluarReglasBot(item) {
     }
   }
   if (t.includes("lavarropas") && !t.includes("lavaseca") &&
-      !/\b(semiautomatico|semi\s+automatico|carga\s+manual|manual|clasico|familia|lrdr|ltdr|codini|wanke|steelhome|columbia\s+lsc|paleta|centrifugador|tacho|infantil|juguete|repuesto|funda)\b/.test(t)) {
+      !/\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|lrdr|ltdr|codini|wanke|steelhome|columbia\s+lsc|paleta|centrifugador|tacho|infantil|juguete|repuesto|funda)\b/.test(t)) {
+    const mKgLav = t.match(/\b(\d{1,2}(?:[.,]\d)?)\s*kg\b/);
+    const kgLav = mKgLav ? parseFloat(mKgLav[1].replace(",", ".")) : null;
     const tSinDes = t.replace(/desagote\s+auto(?:matico)?/g, " ");
-    const esAuto = /\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b/.test(tSinDes) && !tSinDes.includes("concept 5.05");
+    const esAuto = (kgLav === null || kgLav >= 5.0) &&
+      /\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b/.test(tSinDes) &&
+      !tSinDes.includes("concept 5.05");
     if (esAuto) {
-      if (/\b(carga\s+superior|c\/superior|c\.\s*superior)\b/.test(t)) {
+      if (/\b(carga\s+superior|c\/superior|c\.\s*superior|sup\.|superior|wmcvsl\w*|top\s+load)\b/.test(t)) {
         if (p >= 150000 && p <= 399999) return "Lavarropas Carga Sup < $400k";
       } else {
         if (t.includes("inverter") && p >= 200000 && p <= 499999) return "Lavarropas Inverter < $500k";

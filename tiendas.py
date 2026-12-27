@@ -1437,9 +1437,9 @@ def _es_monitor_accesorio(texto):
 
 def _es_monitor_qhd_real(texto):
     t = normalizar_texto(texto)
-    if re.search(r"\b(fhd|full\s*hd|1080p?|1920\s*x\s*1080)\b", t):
+    if re.search(r"\b(fhd|full\s*hd|1080p?|1920\s*x\s*1080|1440\s*x\s*900|1600\s*x\s*900|1366\s*x\s*768|1280\s*x\s*720)\b", t):
         return False
-    return bool(re.search(r"\b(qhd|wqhd|2k|1440p?|2560\s*x\s*1440|3440\s*x\s*1440)\b", t))
+    return bool(re.search(r"\b(qhd|wqhd|2k|1440p|2560\s*x\s*1440|3440\s*x\s*1440)\b", t))
 
 
 def _es_monitor_4k_real(texto):
@@ -1642,8 +1642,17 @@ def es_celular_4gb_fisica(texto):
     ))
 
 
+MARCAS_CELU_CONOCIDAS_RE = re.compile(
+    r"\b(samsung|galaxy|motorola|moto\s*[ge]\d+|moto\s+edge|moto\s+razr|xiaomi|redmi|poco|"
+    r"iphone|apple|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|huawei|"
+    r"google\s+pixel|pixel\s*\d|nothing\s+phone|nokia|alcatel|oneplus|vivo|iqoo|"
+    r"asus|rog\s+phone|sony\s+xperia|blu)\b",
+    re.IGNORECASE,
+)
+
+
 def detectar_celular_target(nombre, texto_extra, precio):
-    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual, 6/128 y Moto Care."""
+    """Clasifica celulares en 4 tiers limpios evitando el engaño de 4GB+4GB virtual, 6/128, marcas genéricas y Moto Care."""
     n = normalizar_texto(nombre or "")
     if re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
@@ -1707,6 +1716,10 @@ def detectar_celular_target(nombre, texto_extra, precio):
             return "celu_media_alta", "Celular Gama Media-Alta <= $680k"
         if precio > 680_000:
             return None, "media_alta_caro"
+
+    # Rechazar marcas desconocidas / genéricas (ej: VIVAHHX) en Tier 3
+    if not MARCAS_CELU_CONOCIDAS_RE.search(t_full):
+        return None, "marca_celu_desconocida"
 
     # Rechazar 6GB o 128GB declarados en el título antes de evaluar Tier 3 (8GB/256GB)
     if es_celular_6gb_o_128gb_en_titulo(n):
@@ -1825,34 +1838,38 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if not (m_kg and float(m_kg.group(1).replace(",", ".")) <= 8.0):
             return "Lavasecarropas >8kg <= $900k"
 
-    # 3. Lavarropas automático (sin semiautomáticos, carga manual, clásicos ni "desagote auto")
+    # 3. Lavarropas automático >=5kg (sin semiautomáticos, carga manual, clásicos ni "desagote auto")
     if "lavarropas" in tc and "lavasecarropas" not in tc and "lavaseca" not in tc:
         tc_sa = "".join(c for c in unicodedata.normalize("NFKD", tc) if not unicodedata.combining(c))
         if not re.search(
-            r"\b(semiautomatico|semi\s+automatico|carga\s+manual|manual|clasico|familia|"
+            r"\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|"
             r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|"
             r"paleta|centrifugador|tacho|infantil|juguete|nino|nina|sonido|repuesto|funda)\b",
             tc_sa,
         ):
-            t_sin_des = re.sub(r"desagote\s+auto(?:matico)?", " ", tc_sa)
-            es_auto = bool(
-                re.search(r"\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b", t_sin_des)
-                and "concept 5.05" not in t_sin_des
-            )
-            if es_auto:
-                es_carga_superior = bool(re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.)\b", tc_sa))
-                if es_carga_superior:
-                    if 150_000 <= precio <= 399_999:
-                        return "Lavarropas automático carga superior < $400k"
-                else:
-                    es_inverter = "inverter" in tc_sa
-                    es_marca_top = any(m in tc_sa for m in ("samsung", "lg", "whirlpool", "bosch"))
-                    if es_inverter and precio <= 499_999:
-                        return "Lavarropas Inverter < $500k"
-                    if es_marca_top and precio <= 499_999:
-                        return "Lavarropas marca top < $500k"
-                    if precio <= 430_000:
-                        return "Lavarropas automático <= $430k"
+            m_kg_lav = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*kg\b", tc_sa)
+            if not (m_kg_lav and float(m_kg_lav.group(1).replace(",", ".")) < 5.0):
+                t_sin_des = re.sub(r"desagote\s+auto(?:matico)?", " ", tc_sa)
+                es_auto = bool(
+                    re.search(r"\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b", t_sin_des)
+                    and "concept 5.05" not in t_sin_des
+                )
+                if es_auto:
+                    es_carga_superior = bool(
+                        re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.|superior|wmcvsl\w*|top\s+load)\b", tc_sa)
+                    )
+                    if es_carga_superior:
+                        if 150_000 <= precio <= 399_999:
+                            return "Lavarropas automático carga superior < $400k"
+                    else:
+                        es_inverter = "inverter" in tc_sa
+                        es_marca_top = any(m in tc_sa for m in ("samsung", "lg", "whirlpool", "bosch"))
+                        if es_inverter and precio <= 499_999:
+                            return "Lavarropas Inverter < $500k"
+                        if es_marca_top and precio <= 499_999:
+                            return "Lavarropas marca top < $500k"
+                        if precio <= 430_000:
+                            return "Lavarropas automático <= $430k"
 
     # 4. Cocinas reales ($120.000 a $340.000)
     if (

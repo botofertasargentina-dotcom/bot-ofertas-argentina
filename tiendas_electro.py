@@ -759,6 +759,9 @@ def clasificar_moviles(p):
         return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"
 
     if es_celu:
+        marca_txt = f"{nombre} {normalizar(p.get('brand', ''))}"
+        if hasattr(core, "MARCAS_CELU_CONOCIDAS_RE") and not core.MARCAS_CELU_CONOCIDAS_RE.search(marca_txt):
+            return None, "marca_celu_desconocida"
         if hasattr(core, "es_celular_6gb_o_128gb_en_titulo") and core.es_celular_6gb_o_128gb_en_titulo(nombre):
             return None, "6gb_o_128gb_titulo"
         if tiene_8_256 and tiene_120hz:

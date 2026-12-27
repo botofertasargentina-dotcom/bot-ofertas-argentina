@@ -479,16 +479,19 @@ def _clave_dedup(titulo):
 
 # ===================== EVALUADORES EXTRA =====================
 def clasificar_lavarropas(p):
-    """Clasificador estricto de lavarropas automáticos (carga superior <$400k, frontal <$500k)."""
+    """Clasificador estricto de lavarropas automáticos >=5kg (carga superior <$400k, frontal <$500k)."""
     nombre = te.normalizar(p.get("productName", ""))
     if "lavarropas" not in nombre:
         return None, "no_coincide"
     if NO_ES_LAVARROPAS_RE.search(nombre) or re.search(
-        r"\b(semiautomatico|semi\s+automatico|carga\s+manual|manual|clasico|familia|"
+        r"\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|"
         r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|tacho|paleta|infantil)\b",
         nombre,
     ):
         return None, "no_automatico_o_repuesto"
+    m_kg = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*kg\b", nombre)
+    if m_kg and float(m_kg.group(1).replace(",", ".")) < 5.0:
+        return None, "lavarropas_mini_menor_5kg"
     n_sin_des = re.sub(r"desagote\s+auto(?:matico)?", " ", nombre)
     es_auto = bool(
         re.search(r"\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b", n_sin_des)
@@ -496,7 +499,7 @@ def clasificar_lavarropas(p):
     )
     if not es_auto:
         return None, "sin_indicio_automatico"
-    if re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.)\b", nombre):
+    if re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.|superior|wmcvsl\w*|top\s+load)\b", nombre):
         return "lavarropas_sup", "Lavarropas auto carga superior <$400k"
     return "lavarropas_front", "Lavarropas auto frontal <$500k"
 
@@ -604,11 +607,13 @@ def _vtex_buscar_cffi(sesion, base_url, busquedas, pausa_min=2.0, pausa_max=4.0,
     for termino, tope in busquedas:
         for desde in range(0, tope, 50):
             time.sleep(random.uniform(pausa_min, pausa_max))
-            params = {"ft": termino, "_from": desde, "_to": desde + 49}
+            termino_enc = urllib.parse.quote(str(termino), safe="")
+            req_url = f"{url}?ft={termino_enc}&_from={desde}&_to={desde + 49}"
             if extra_params:
-                params.update(extra_params)
+                for k_ep, v_ep in extra_params.items():
+                    req_url += f"&{urllib.parse.quote(str(k_ep), safe='')}={urllib.parse.quote(str(v_ep), safe='')}"
             try:
-                r = sesion.get(url, params=params, headers=HEADERS_JSON, timeout=15)
+                r = sesion.get(req_url, headers=HEADERS_JSON, timeout=15)
             except Exception as e:
                 errores.append(f"{termino}:{type(e).__name__}")
                 break
