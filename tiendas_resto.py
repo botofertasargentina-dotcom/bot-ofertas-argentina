@@ -207,6 +207,13 @@ def _pasa_filtros_resto(txt: str):
         if desc and desc < DESC_MIN_MARCA_COMUN:
             return False, f"marca_comun_desc_bajo({desc}%)"
 
+    # 8) Perfumes: exigir estrictamente >50% OFF (salvo baja extra sobre descuento previo)
+    if "perfumeria" in t_norm and "baja extra sobre descuento" not in t_norm:
+        abajos = [int(d) for d in re.findall(r"(\d{1,2})%\s*abajo", t_norm)]
+        pct_eff = max([desc] + abajos) if abajos else desc
+        if pct_eff > 0 and pct_eff <= 50:
+            return False, f"perfume_desc_bajo({pct_eff}%)"
+
     return True, "ok"
 
 

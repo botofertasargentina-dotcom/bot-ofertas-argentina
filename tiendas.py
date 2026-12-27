@@ -49,7 +49,7 @@ DESCUENTO_MIN_TIENDA_LUJO = 75        # La Martina / indumentaria cara / Volf: s
 DESCUENTO_MIN_SUPERMERCADO = 75       # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
 DESCUENTO_MIN_PANALES = 55            # Pañales (solo packs grandes >=48u): mínimo 55% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 55       # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
-DESCUENTO_MIN_PERFUME = 50            # Perfumes de marca top: mínimo 50% OFF
+DESCUENTO_MIN_PERFUME = 51            # Perfumes de marca top: estrictamente >50% OFF
 DESCUENTO_MIN_SKINCARE = 55           # Skincare / dermocosmética facial de marca TOP: mínimo 55% OFF
 DESCUENTO_MIN_FARMACIA_RESTO = 65     # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
 DESCUENTO_MIN_ESMALTES_UNAS = 75      # Esmaltes, uñas, semipermanente, manicura: mínimo 75% OFF
@@ -65,8 +65,8 @@ FILTRAR_POR_RUBRO = False
 
 # Modo caída fuerte / error de precio / reaviso
 DETECTAR_BUGS_PRECIO = True
-CAIDA_HISTORIAL_BUG = 0.58            # Alerta si cayó >=42% vs último precio visto o mediana
-FACTOR_BUG_COMPETENCIA = 0.60         # Alerta si está >=40% abajo del MENOR precio afuera
+CAIDA_HISTORIAL_BUG = 0.49            # Alerta si cayó >50% vs último precio visto o mediana
+FACTOR_BUG_COMPETENCIA = 0.49         # Alerta si está >50% abajo del MENOR precio afuera
 REAVISO_CAIDA_EXTRA = 0.80            # En el mismo día, solo reavisa si cae OTRO >=20% real
 
 # Sellers de marketplace con doble filtro
@@ -2238,7 +2238,7 @@ def _queries_busqueda_competencia(titulo, marca, rubro=""):
 def comparar_en_competencia_vtex(
     executor, tienda_actual_info, uid, titulo, marca, ean, ref_id, precio_oferta, precio_lista,
     seller_name="", es_modo_bug=False, es_precio_target=False, es_ropa_acc=False, es_calz_sec=False,
-    es_caida_hist=False, errores=None
+    es_caida_hist=False, es_baja_sobre_desc=False, previo_ult=0, errores=None
 ):
     grupo_actual = tienda_actual_info["grupo"]
     rubro_actual = tienda_actual_info["rubro"]
@@ -2324,7 +2324,7 @@ def comparar_en_competencia_vtex(
             etiqueta_u = "mismo modelo" if metodo in ("EAN", "RefId") else "similar"
 
             if es_modo_bug and not es_caida_hist:
-                if diff_u >= 50 and (metodo in ("EAN", "RefId") or diff_u >= 55):
+                if diff_u > 50 and (metodo in ("EAN", "RefId") or diff_u >= 55):
                     log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, p_u, 1, f"BUG_1comp_{diff_u}pct")
                     texto = f"\n🚨 <b>[POSIBLE BUG · 1 comp] {diff_u}% abajo</b> de {nom_u} ({etiqueta_u}, desde {pesos(p_u)})"
                     return True, texto, diff_u, 1, ahorro_u
@@ -2344,7 +2344,10 @@ def comparar_en_competencia_vtex(
 
             if precio_oferta <= p_u * 0.75 or (es_caida_hist and precio_oferta <= p_u * 0.90):
                 log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, p_u, 1, f"OK_1comp_{diff_u}pct")
-                texto = f"\n📊 <b>{diff_u}% abajo</b> del precio relevado ({etiqueta_u}, desde {pesos(p_u)} en {nom_u})"
+                if es_baja_sobre_desc and previo_ult:
+                    texto = f"\n📉 <b>Baja extra sobre descuento previo</b> (antes {pesos(previo_ult)} → ahora {pesos(precio_oferta)}, -{descuento_tienda}% total)\n📊 <b>{diff_u}% abajo</b> del precio relevado ({etiqueta_u}, desde {pesos(p_u)} en {nom_u})"
+                else:
+                    texto = f"\n📊 <b>{diff_u}% abajo</b> del precio relevado ({etiqueta_u}, desde {pesos(p_u)} en {nom_u})"
                 return True, texto, diff_u, 1, ahorro_u
 
             if precio_oferta > p_u * 0.95:
@@ -2358,7 +2361,10 @@ def comparar_en_competencia_vtex(
 
         if es_caida_hist:
             log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista or 0, cant_grupos, f"CAIDA_HIST_sin_comp_{descuento_tienda}pct")
-            texto = f"\n📉 Caída fuerte vs historial propio · <b>{descuento_tienda}% OFF</b> sobre lista"
+            if es_baja_sobre_desc and previo_ult:
+                texto = f"\n📉 <b>Baja extra sobre descuento previo</b> (antes {pesos(previo_ult)} → ahora {pesos(precio_oferta)}, -{descuento_tienda}% total)"
+            else:
+                texto = f"\n📉 Caída fuerte vs historial propio · <b>{descuento_tienda}% OFF</b> sobre lista"
             return True, texto, descuento_tienda, cant_grupos, max(0, round(precio_lista - precio_oferta)) if precio_lista > precio_oferta else 0
 
         tit_low = titulo.lower()
@@ -2413,6 +2419,8 @@ def comparar_en_competencia_vtex(
         factor_req = min(FACTOR_COMPETENCIA_ESCRUTINIO, FACTOR_BUG_COMPETENCIA if es_modo_bug else 1.0)
     elif es_ticket_bajo and not es_precio_target:
         factor_req = 0.45
+    elif es_baja_sobre_desc:
+        factor_req = 0.65
     elif es_modo_bug:
         factor_req = FACTOR_BUG_COMPETENCIA
     elif es_ropa_acc or es_calz_sec:
@@ -2432,10 +2440,13 @@ def comparar_en_competencia_vtex(
     etiqueta = "mismo modelo" if metodo in ("EAN", "RefId") else "similar"
 
     log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, menor_afuera, cant_grupos, f"OK_{diff}pct")
+    prefijo_extra = ""
+    if es_baja_sobre_desc and previo_ult:
+        prefijo_extra = f"\n📉 <b>Baja extra sobre descuento previo</b> (antes {pesos(previo_ult)} → ahora {pesos(precio_oferta)})"
     if diff >= 5:
-        texto = f"\n📊 <b>{diff}% abajo</b> del menor precio relevado ({etiqueta}, desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
+        texto = f"{prefijo_extra}\n📊 <b>{diff}% abajo</b> del menor precio relevado ({etiqueta}, desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
     else:
-        texto = f"\n📊 Igual o debajo del menor precio relevado (desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
+        texto = f"{prefijo_extra}\n📊 Igual o debajo del menor precio relevado (desde {pesos(menor_afuera)} en {', '.join(tiendas_nombres[:3])})"
     return True, texto, diff, cant_grupos, max(0, diferencia_pesos)
 
 
@@ -2935,8 +2946,17 @@ def evaluar_lote_productos(
 
             es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO
             ref_hist = max(previo_ult or 0, mediana or 0)
+            es_baja_sobre_desc = bool(
+                DETECTAR_BUGS_PRECIO
+                and previo_ult and previo_ult > 0
+                and info["precio_lista"] > 0
+                and previo_ult <= info["precio_lista"] * 0.75
+                and info["precio"] <= previo_ult * 0.82
+                and info["precio"] <= info["precio_lista"] * 0.54
+            )
             es_caida_hist = bool(
-                DETECTAR_BUGS_PRECIO and ref_hist > 0 and info["precio"] <= (ref_hist * CAIDA_HISTORIAL_BUG)
+                (DETECTAR_BUGS_PRECIO and ref_hist > 0 and info["precio"] <= (ref_hist * CAIDA_HISTORIAL_BUG))
+                or es_baja_sobre_desc
             )
             es_candidato_bug = bool(
                 DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion and not es_esmalte and not es_banda_fit
@@ -2993,6 +3013,8 @@ def evaluar_lote_productos(
                 es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto),
                 es_calz_sec=es_calz_sec,
                 es_caida_hist=es_caida_hist,
+                es_baja_sobre_desc=es_baja_sobre_desc,
+                previo_ult=previo_ult or 0,
                 errores=errores,
             )
             if not es_real:

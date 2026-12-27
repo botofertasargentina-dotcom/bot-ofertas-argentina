@@ -44,7 +44,7 @@ jobs:
 
       - name: Limpiar log reciente si reset=true
         if: github.event.inputs.reset == 'true' && github.event.inputs.solo_resumen != 'true'
-        run: rm -f recientes_varios.jsonl
+        run: rm -f recientes_varios.jsonl top3_enviados.json
 
       - name: Ejecutar scanner Varios VTEX
         if: github.event.inputs.solo_resumen != 'true'
@@ -81,18 +81,26 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           git pull --rebase --autostash origin main || true
-          python -u resumen_top.py --horas 4
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u resumen_top.py --reset --horas 3.5
+          else
+            python -u resumen_top.py --horas 3.5
+          fi
 
       - name: Guardar historial Varios y Coleccionables
-        if: always() && github.event.inputs.solo_resumen != 'true'
+        if: always()
         run: |
           git config --global user.name "BotOfertas"
           git config --global user.email "bot@ofertas.local"
           git checkout -- decisiones.csv 2>/dev/null || true
-          for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl \
-                   vistos_tn.json historial_tn.json recientes_varios.jsonl; do
-            [ -f "$f" ] && git add "$f"
-          done
+          if [ "${{ github.event.inputs.solo_resumen }}" != "true" ]; then
+            for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl \
+                     vistos_tn.json historial_tn.json recientes_varios.jsonl top3_enviados.json; do
+              [ -f "$f" ] && git add "$f"
+            done
+          else
+            [ -f "top3_enviados.json" ] && git add top3_enviados.json
+          fi
           git diff --cached --quiet || git commit -m "Actualiza estado 4. Varios y Coleccionables"
           PUSHED=0
           for i in 1 2 3 4; do

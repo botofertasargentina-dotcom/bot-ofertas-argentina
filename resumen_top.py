@@ -461,6 +461,13 @@ def calcular_score(it):
         else:
             score += 15
 
+        if cat == "monitor" and re.search(r"\b(qhd|wqhd|2k|1440p?|2560\s*x\s*1440)\b", t_low) and re.search(r"\b(1[4-9]\d|2\d\d|3\d\d)\s*hz\b", t_low) and "ips" in t_low:
+            score += 10
+        if cat == "gpu" and re.search(r"\b(5060\s*ti|5070|9060\s*xt|9070\s*xt)\b", t_low):
+            score += 10
+        if cat == "mother" and "h810" in t_low:
+            score -= 15
+
         if it.get("es_target"):
             score += 20
         if it.get("es_bug") and precio >= 25_000:
@@ -483,10 +490,10 @@ def calcular_score(it):
         es_marca_top_dep = bool(MARCAS_ZAPA_TIER1_RE.search(tit) or MARCAS_PERFUME_TOP_RE.search(tit) or es_padel_tenis)
 
         if es_zapa and not es_chico and MARCAS_ZAPA_TIER1_RE.search(tit):
-            score += 75 + (10 if talles_adulto >= 2 else 0)
+            score += 75 + (18 if talles_adulto >= 2 else (-15 if talles_adulto == 1 else 0))
         elif es_zapa and not es_chico and MARCAS_ZAPA_TIER2_RE.search(tit):
-            score += 55 + (8 if talles_adulto >= 2 else 0)
-        elif es_perfume and MARCAS_PERFUME_TOP_RE.search(tit):
+            score += 55 + (18 if talles_adulto >= 2 else (-15 if talles_adulto == 1 else 0))
+        elif es_perfume and MARCAS_PERFUME_TOP_RE.search(tit) and desc > 50:
             score += 60
         elif es_padel_tenis or es_outdoor:
             score += 55
@@ -517,11 +524,53 @@ def calcular_score(it):
     return score
 
 
-def cargar_recientes(horas=4.0, patron="recientes_*.jsonl"):
+ARCHIVO_TOP3_HIST = "top3_enviados.json"
+TTL_TOP3 = 24 * 3600
+MIN_SCORE_TOP3 = 65
+MIN_SCORE_TOP3_VARIOS = 50
+
+
+def _cargar_top3_hist(ruta=ARCHIVO_TOP3_HIST):
+    if not os.path.exists(ruta):
+        return {}
+    try:
+        with open(ruta, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception:
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    ahora = time.time()
+    return {
+        k: v for k, v in data.items()
+        if isinstance(v, dict) and (ahora - float(v.get("ts") or 0)) < TTL_TOP3
+    }
+
+
+def _guardar_top3_hist(ruta, hist):
+    ahora = time.time()
+    limpio = {
+        k: v for k, v in (hist or {}).items()
+        if isinstance(v, dict) and (ahora - float(v.get("ts") or 0)) < TTL_TOP3
+    }
+    tmp = f"{ruta}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(limpio, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, ruta)
+
+
+def _clave_item(obj):
+    link = str(obj.get("link") or "").strip()
+    tit = str(obj.get("titulo") or "").strip()
+    return link or re.sub(r"[^a-z0-9]+", " ", tit.lower()).strip()[:60]
+
+
+def cargar_recientes(horas=4.0, patron="recientes_*.jsonl", top3_hist=None):
     ahora = time.time()
     corte = ahora - (horas * 3600)
     vistos = set()
     ofertas = []
+    hist = top3_hist or {}
 
     for ruta in sorted(glob.glob(patron)):
         try:
@@ -538,16 +587,22 @@ def cargar_recientes(horas=4.0, patron="recientes_*.jsonl"):
                         continue
                     if float(obj.get("ts") or 0) < corte:
                         continue
-                    link = str(obj.get("link") or "").strip()
                     tit = str(obj.get("titulo") or "").strip()
                     if not tit:
                         continue
-                    clave = link or re.sub(r"[^a-z0-9]+", " ", tit.lower()).strip()[:60]
+                    clave = _clave_item(obj)
                     if clave in vistos:
                         continue
                     vistos.add(clave)
+                    precio = int(obj.get("precio") or 0)
+                    prev = hist.get(clave)
+                    if isinstance(prev, dict) and (ahora - float(prev.get("ts") or 0)) < TTL_TOP3:
+                        prev_precio = int(prev.get("precio") or 0)
+                        if prev_precio <= 0 or precio > prev_precio * 0.95:
+                            continue
                     if not _es_elegible_top(obj):
                         continue
+                    obj["_clave"] = clave
                     obj["_score"] = calcular_score(obj)
                     ofertas.append(obj)
         except OSError:
@@ -558,8 +613,13 @@ def cargar_recientes(horas=4.0, patron="recientes_*.jsonl"):
 
 
 def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
-    """Elige hasta `limite` ofertas diversificadas por subcategoría/modelo."""
+    """Elige hasta `limite` ofertas diversificadas por subcategoría/modelo respetando piso de calidad."""
     if not ofertas_rubro:
+        return []
+
+    piso = MIN_SCORE_TOP3_VARIOS if str(rubro or "").lower() == "varios" else MIN_SCORE_TOP3
+    pool = [it for it in ofertas_rubro if int(it.get("_score") or 0) >= piso]
+    if not pool:
         return []
 
     elegidos = []
@@ -570,10 +630,10 @@ def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
     talle_chico_usados = 0
 
     # Pasada 1: máxima diversidad (1 por subcategoría/modelo, 1 por tienda en deportes, máx 1 Provincia Compras en electro, máx 1 talle chico)
-    for it in ofertas_rubro:
+    for it in pool:
         if len(elegidos) >= limite:
             break
-        clave = str(it.get("link") or it.get("titulo") or "")
+        clave = str(it.get("_clave") or it.get("link") or it.get("titulo") or "")
         cat = _subcategoria_top(it.get("titulo", ""), rubro)
         tienda_key = str(it.get("tienda") or "").strip().lower()
         es_pc = rubro == "electro" and "provincia compras" in tienda_key
@@ -598,10 +658,10 @@ def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
 
     # Pasada 2: completar si quedaron menos de 3 válidas (sin repetir link ni exceder 1 talle chico en lo posible)
     if len(elegidos) < limite:
-        for it in ofertas_rubro:
+        for it in pool:
             if len(elegidos) >= limite:
                 break
-            clave = str(it.get("link") or it.get("titulo") or "")
+            clave = str(it.get("_clave") or it.get("link") or it.get("titulo") or "")
             if clave in claves_elegidas:
                 continue
             es_chico = rubro == "deportes" and _es_solo_talle_chico_texto(it.get("titulo", ""))
@@ -612,12 +672,12 @@ def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
             if es_chico:
                 talle_chico_usados += 1
 
-    # Pasada 3 (último recurso): si aún faltan, completar con el mejor remanente
+    # Pasada 3 (último recurso): completar solo dentro del pool que pasó el piso de calidad
     if len(elegidos) < limite:
-        for it in ofertas_rubro:
+        for it in pool:
             if len(elegidos) >= limite:
                 break
-            clave = str(it.get("link") or it.get("titulo") or "")
+            clave = str(it.get("_clave") or it.get("link") or it.get("titulo") or "")
             if clave in claves_elegidas:
                 continue
             elegidos.append(it)
@@ -626,9 +686,61 @@ def seleccionar_top_rubro(ofertas_rubro, rubro, limite=3):
     return elegidos
 
 
+def _motivo_precio_calidad(it):
+    rubro = str(it.get("rubro") or "").lower()
+    tit = str(it.get("titulo") or "")
+    t_low = tit.lower()
+    precio = int(it.get("precio") or 0)
+    desc = int(it.get("descuento") or 0)
+    partes = []
+
+    margen = _bonus_margen_target(tit, precio, rubro)
+    if margen >= 8:
+        partes.append(f"{margen}% bajo techo")
+    elif desc > 0:
+        partes.append(f"-{desc}%")
+
+    if rubro == "deportes":
+        talles_ad = _contar_talles_adulto(tit)
+        if "zapatilla" in t_low and talles_ad >= 2:
+            partes.append(f"{talles_ad} talles adultos")
+        elif re.search(r"\b(edp|edt|parfum|eau\s+de)\b", t_low) and MARCAS_PERFUME_TOP_RE.search(tit):
+            m_ml = re.search(r"\b(\d{2,3})\s*ml\b", t_low)
+            partes.append(f"Perfume top {m_ml.group(1)}ml" if m_ml else "Perfume top")
+        elif it.get("es_bug"):
+            partes.append("Mínimo/Bug real")
+    elif rubro == "hardware":
+        m_hz = re.search(r"\b(\d{3})\s*hz\b", t_low)
+        if "monitor" in t_low and m_hz:
+            spec = f"{m_hz.group(1)}Hz"
+            if re.search(r"\b(qhd|wqhd|2k|1440p?)\b", t_low):
+                spec = f"QHD {spec}"
+            if "ips" in t_low:
+                spec += " IPS"
+            partes.append(spec)
+        elif re.search(r"\b(5060\s*ti|5070|9060\s*xt|9070\s*xt)\b", t_low):
+            partes.append("GPU clave")
+        elif re.search(r"\b(ultra\s*[57]|ryzen\s*[57])\b", t_low):
+            partes.append("CPU clave")
+        elif it.get("es_bug"):
+            partes.append("Mínimo/Bug real")
+    elif rubro == "electro":
+        if "8" in t_low and "256" in t_low and re.search(r"\b(celular|smartphone|oppo|camon|moto|galaxy)\b", t_low):
+            partes.append("8/256")
+        elif "inverter" in t_low and re.search(r"\b(heladera|lavasecarropas|lavaseca|aire)\b", t_low):
+            partes.append("Inverter")
+        elif it.get("es_bug"):
+            partes.append("Mínimo/Bug real")
+    elif it.get("es_bug"):
+        partes.append("Mínimo/Bug real")
+
+    return " · ".join(partes[:2])
+
+
 def _formatear_linea(idx, it):
     titulo = html.escape(str(it.get("titulo") or "")[:62])
-    tienda = html.escape(str(it.get("tienda") or "").strip())
+    tienda_raw = str(it.get("tienda") or "").strip()
+    tienda = html.escape(tienda_raw)
     precio = int(it.get("precio") or 0)
     desc = int(it.get("descuento") or 0)
     link = str(it.get("link") or "").strip()
@@ -637,33 +749,44 @@ def _formatear_linea(idx, it):
     p_txt = f"<b>{pesos(precio)}</b>" if precio > 0 else ""
     d_txt = f" (-{desc}%)" if desc >= 5 else ""
     t_txt = f" · {tienda}" if tienda else ""
+    pc_txt = " · 📍 Solo CABA/Bs.As." if "provincia compras" in tienda_raw.lower() else ""
+    motivo = _motivo_precio_calidad(it)
+    m_txt = f"\n    ✨ {html.escape(motivo)}" if motivo else ""
     if link:
-        return f"{idx}. {marca_bug}<a href='{html.escape(link, quote=True)}'>{titulo}</a>\n    💰 {p_txt}{d_txt}{t_txt}"
-    return f"{idx}. {marca_bug}{titulo}\n    💰 {p_txt}{d_txt}{t_txt}"
+        return f"{idx}. {marca_bug}<a href='{html.escape(link, quote=True)}'>{titulo}</a>\n    💰 {p_txt}{d_txt}{t_txt}{pc_txt}{m_txt}"
+    return f"{idx}. {marca_bug}{titulo}\n    💰 {p_txt}{d_txt}{t_txt}{pc_txt}{m_txt}"
 
 
 def construir_mensajes_resumen(ofertas, horas):
     if not ofertas:
-        return []
+        return [], []
 
     total = len(ofertas)
-    partes_rubro = [f"🏆 <b>TOP 3 POR RUBRO (últimas {int(horas) if float(horas).is_integer() else horas}h · {total} ofertas)</b>"]
+    elegidos_todos = []
+    partes_rubro = [f"🏆 <b>TOP 3 POR RUBRO · MEJOR PRECIO-CALIDAD (últimas {horas:g}h · {total} ofertas)</b>"]
+    secciones = 0
     for rubro in RUBRO_ORDEN:
         pool = [o for o in ofertas if str(o.get("rubro") or "").lower() == rubro]
         grupo = seleccionar_top_rubro(pool, rubro, limite=3)
         if not grupo:
             continue
+        secciones += 1
+        elegidos_todos.extend(grupo)
         partes_rubro.append(f"\n<b>{RUBRO_LABELS.get(rubro, rubro)}</b>")
         for i, it in enumerate(grupo, 1):
             partes_rubro.append(_formatear_linea(i, it))
 
-    otros = [o for o in ofertas if str(o.get("rubro") or "").lower() not in RUBRO_ORDEN][:3]
+    otros = [o for o in ofertas if str(o.get("rubro") or "").lower() not in RUBRO_ORDEN and int(o.get("_score") or 0) >= MIN_SCORE_TOP3][:3]
     if otros:
+        secciones += 1
+        elegidos_todos.extend(otros)
         partes_rubro.append("\n<b>📦 Otros</b>")
         for i, it in enumerate(otros, 1):
             partes_rubro.append(_formatear_linea(i, it))
 
-    return ["\n".join(partes_rubro)[:4000]]
+    if secciones == 0:
+        return [], []
+    return ["\n".join(partes_rubro)[:4000]], elegidos_todos
 
 
 def enviar_telegram_html(token, chat_id, texto):
@@ -692,21 +815,33 @@ def enviar_telegram_html(token, chat_id, texto):
 
 def main():
     parser = argparse.ArgumentParser(description="Resumen Top 3 por rubro")
-    parser.add_argument("--horas", type=float, default=4.0, help="Ventana en horas (default: 4)")
-    parser.add_argument("--dry-run", action="store_true", help="Muestra en consola sin mandar a Telegram")
+    parser.add_argument("--horas", type=float, default=3.5, help="Ventana en horas (default: 3.5)")
+    parser.add_argument("--dry-run", action="store_true", help="Muestra en consola sin mandar a Telegram ni guardar historial")
+    parser.add_argument("--reset", action="store_true", help="Borra el historial de Top 3 enviados (top3_enviados.json)")
+    parser.add_argument("--ignorar-historial", action="store_true", help="Ignora top3_enviados.json al seleccionar")
     args = parser.parse_args()
+
+    if args.reset and not args.dry_run:
+        if os.path.exists(ARCHIVO_TOP3_HIST):
+            os.remove(ARCHIVO_TOP3_HIST)
+        print("🧹 Historial Top 3 reiniciado.")
+
+    top3_hist = {} if (args.reset or args.ignorar_historial) else _cargar_top3_hist(ARCHIVO_TOP3_HIST)
 
     load_dotenv()
     token = (os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN") or "").strip()
     chat_id = (os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or "").strip()
 
-    ofertas = cargar_recientes(horas=args.horas)
+    ofertas = cargar_recientes(horas=args.horas, top3_hist=top3_hist)
     if not ofertas:
-        print(f"ℹ️ Sin ofertas registradas en las últimas {args.horas:g}h. No se envía resumen.")
+        print(f"ℹ️ Sin ofertas nuevas elegibles en las últimas {args.horas:g}h. No se envía resumen.")
         return
 
-    mensajes = construir_mensajes_resumen(ofertas, args.horas)
-    print(f"📊 Resumen armado con {len(ofertas)} ofertas elegibles ({len(mensajes)} mensajes).")
+    mensajes, elegidos_todos = construir_mensajes_resumen(ofertas, args.horas)
+    if not mensajes:
+        print("ℹ️ Ninguna oferta superó el piso de calidad para el Top 3. No se envía resumen.")
+        return
+    print(f"📊 Resumen armado con {len(ofertas)} ofertas elegibles ({len(elegidos_todos)} en Top 3, {len(mensajes)} mensajes).")
 
     if args.dry_run or not token or not chat_id:
         for i, m in enumerate(mensajes, 1):
@@ -714,10 +849,22 @@ def main():
             print(re.sub(r"<[^>]+>", "", html.unescape(m)))
         return
 
+    enviado_ok = False
     for m in mensajes:
-        enviar_telegram_html(token, chat_id, m)
+        if enviar_telegram_html(token, chat_id, m):
+            enviado_ok = True
         time.sleep(0.8)
-    print("✅ Resumen Top 3 por rubro enviado a Telegram.")
+
+    if enviado_ok:
+        ahora = time.time()
+        for it in elegidos_todos:
+            clave = str(it.get("_clave") or _clave_item(it))
+            if clave:
+                top3_hist[clave] = {"ts": ahora, "precio": int(it.get("precio") or 0)}
+        _guardar_top3_hist(ARCHIVO_TOP3_HIST, top3_hist)
+        print(f"✅ Resumen Top 3 por rubro enviado a Telegram (historial guardado: {len(top3_hist)} ítems).")
+    else:
+        print("⚠️ No se pudo enviar el Resumen Top 3 a Telegram.")
 
 
 if __name__ == "__main__":
