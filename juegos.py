@@ -52,9 +52,10 @@ HEADERS_WEB = {
 }
 
 MAX_ALERTAS_EPIC = 4
-MAX_ALERTAS_MSSTORE = 8
-MAX_ALERTAS_STEAM = 6
+MAX_ALERTAS_MSSTORE = 12
+MAX_ALERTAS_STEAM = 10
 MAX_ALERTAS_XBOX = 6
+MAX_ALERTAS_XBOX_CONSOLA = 3
 
 STEAM_SHOVELWARE_RE = re.compile(
     r"\b(?:hentai|waifu|furry|nsfw|porn|sex|boobs|clicker|mahjong|solitaire|"
@@ -95,7 +96,8 @@ KNOWN_PUBLISHERS_RE = re.compile(
     r"kepler\s+interactive|fatshark|za/um|11\s+bit\s+studios|tripwire|"
     r"taleworlds|codemasters|lucasarts|frictional\s+games|landfall|neowiz|"
     r"eidos|io\s+interactive|rocksteady|obsidian|supergiant|klei|annapurna|"
-    r"curve\s+games|team17|playway|hello\s+games|two\s+point)\b",
+    r"curve\s+games|team17|playway|hello\s+games|two\s+point|techland|"
+    r"saber\s+interactive|motion\s+twin|ghost\s+ship|mojang)\b",
     re.IGNORECASE,
 )
 
@@ -396,15 +398,15 @@ def _parsear_steam_pagina(html_text, vistos_ids):
         etiqueta = ""
         score = 0
 
-        if es_gratis and rev_count >= 150 and pos_pct >= 65:
+        if es_gratis and rev_count >= 500 and pos_pct >= 70:
             valido = True
             etiqueta = "GRATIS 100% (PC)"
             score = 950 + rev_count / 1000
-        elif desc >= 80 and ((rev_count >= 2500 and pos_pct >= 80) or (rev_count >= 8000 and pos_pct >= 75)):
+        elif desc >= 80 and ((rev_count >= 5000 and pos_pct >= 82) or (rev_count >= 15000 and pos_pct >= 78)):
             valido = True
             etiqueta = f"OFERTÓN -{desc}%"
             score = 600 + desc * 2 + min(rev_count / 1000, 120)
-        elif desc >= 75 and price_usd <= 5.0 and rev_count >= 10000 and pos_pct >= 85:
+        elif desc >= 75 and price_usd <= 5.0 and rev_count >= 15000 and pos_pct >= 88:
             valido = True
             etiqueta = f"JOYA -{desc}% (<= USD 5)"
             score = 520 + desc * 2 + min(rev_count / 1000, 120)
@@ -413,7 +415,6 @@ def _parsear_steam_pagina(html_text, vistos_ids):
             continue
 
         vistos_ids.add(appid)
-        rev_str = f"{pos_pct}% positivas ({rev_count:,} reseñas)".replace(",", ".")
         items.append({
             "uid": f"GAME_STEAM_{appid}",
             "tienda": "Steam",
@@ -426,11 +427,11 @@ def _parsear_steam_pagina(html_text, vistos_ids):
             "es_gratis": es_gratis,
             "es_bug": False,
             "etiqueta": etiqueta,
-            "extra_linea": f"⭐ {rev_str}",
+            "extra_linea": "",
             "link": f"https://store.steampowered.com/app/{appid}/",
             "imagen": f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
             "score": score,
-            "sort_key": (1 if es_gratis else 0, desc, rev_count),
+            "sort_key": (1 if es_gratis else 0, desc, rev_count, pos_pct),
         })
     return items
 
@@ -442,12 +443,12 @@ def escanear_steam(session):
         "https://store.steampowered.com/search/results/?query&start=0&count=50&maxprice=free&specials=1&category1=998&cc=ar&l=spanish&infinite=1",
     ] + [
         f"https://store.steampowered.com/search/results/?query&start={s}&count=50&specials=1&category1=998&filter=topsellers&cc=ar&l=spanish&infinite=1"
-        for s in (0, 50, 100, 150)
+        for s in (0, 50, 100, 150, 200)
     ]
 
     for idx, url in enumerate(urls):
         if idx > 0:
-            time.sleep(0.7)
+            time.sleep(0.6)
         try:
             r = session.get(url, headers=HEADERS_WEB, timeout=TIMEOUT_REQ)
             if r.status_code != 200:
@@ -461,7 +462,7 @@ def escanear_steam(session):
             continue
 
     candidatos.sort(key=lambda x: x["sort_key"], reverse=True)
-    return candidatos[:15]
+    return candidatos[:25]
 
 
 # ===================== 2b. MICROSOFT STORE PC AR (ARS) =====================
@@ -499,9 +500,9 @@ def escanear_msstore_pc(session, historial):
         "Accept": "application/json",
     }
 
-    for pg in range(1, 16):
+    for pg in range(1, 21):
         if pg > 1:
-            time.sleep(0.35)
+            time.sleep(0.3)
         url = (
             "https://apps.microsoft.com/api/Reco/GetComputedProductsList"
             f"?hl=es-ar&gl=AR&listName=Deal&mediaType=games&pgNo={pg}"
@@ -555,7 +556,10 @@ def escanear_msstore_pc(session, historial):
             avg_rating = float(p.get("averageRating") or 0.0)
             rating_count = _parsear_count_corto(p.get("ratingCountFormatted"))
             known_pub = bool(KNOWN_PUBLISHERS_RE.search(pub))
-            is_known = known_pub or (rating_count >= 100 and avg_rating >= 3.8)
+            # Filtro estricto: conocido/AAA o muchas buenas reseñas (sin mostrarlas en el mensaje)
+            if rating_count >= 30 and avg_rating < 3.5:
+                continue
+            is_known = (known_pub and (rating_count == 0 or avg_rating >= 3.5)) or (rating_count >= 150 and avg_rating >= 4.0)
             if not is_known:
                 continue
 
@@ -585,7 +589,6 @@ def escanear_msstore_pc(session, historial):
             else:
                 etiqueta = f"OFERTÓN -{off}% (PC)"
 
-            rat_txt = f"⭐ {avg_rating:.1f}/5 ({rating_count} votos)" if rating_count > 0 else ""
             candidatos.append({
                 "uid": uid,
                 "pid": pid_up,
@@ -599,7 +602,7 @@ def escanear_msstore_pc(session, historial):
                 "es_gratis": es_gratis,
                 "es_bug": es_bug,
                 "etiqueta": etiqueta,
-                "extra_linea": rat_txt,
+                "extra_linea": "",
                 "link": f"https://apps.microsoft.com/detail/{pid_up}?hl=es-AR&gl=AR",
                 "imagen": _extraer_imagen_msstore(p),
                 "sort_key": (
@@ -607,7 +610,8 @@ def escanear_msstore_pc(session, historial):
                     1 if es_bug else 0,
                     1 if off >= 90 else 0,
                     off,
-                    -price_ars if es_bug else rating_count,
+                    round(avg_rating * 10),
+                    rating_count,
                 ),
             })
 
@@ -618,6 +622,29 @@ def escanear_msstore_pc(session, historial):
     return candidatos
 
 
+def _obtener_plataforma_compra_ms(p):
+    """Determina si un producto de DisplayCatalog es comprable en PC, PC / Xbox o solo Xbox consola."""
+    buy_plats = set()
+    for s in p.get("DisplaySkuAvailabilities") or []:
+        for av in s.get("Availabilities") or []:
+            actions = set(av.get("Actions") or [])
+            if "Purchase" not in actions:
+                continue
+            for ap in ((av.get("Conditions") or {}).get("ClientConditions") or {}).get("AllowedPlatforms") or []:
+                pn = ap.get("PlatformName")
+                if pn:
+                    buy_plats.add(pn)
+    tiene_pc = "Windows.Desktop" in buy_plats
+    tiene_xbox = "Windows.Xbox" in buy_plats
+    if tiene_pc and tiene_xbox:
+        return "PC / Xbox"
+    if tiene_pc:
+        return "PC"
+    if tiene_xbox:
+        return "Xbox"
+    return "PC"
+
+
 def _buscar_msstore_por_titulo(session, titulo_steam):
     clave_obj = _clave_juego(titulo_steam)
     if not clave_obj:
@@ -625,17 +652,18 @@ def _buscar_msstore_por_titulo(session, titulo_steam):
     q = urllib.parse.quote(re.sub(r"[®™©]", "", titulo_steam).split(":")[0].strip(), safe="")
     url = (
         "https://displaycatalog.mp.microsoft.com/v7.0/productFamilies/Games/products"
-        f"?market=AR&languages=es-AR&query={q}&top=5"
+        f"?market=AR&languages=es-AR&query={q}&top=6"
     )
+    headers = {"User-Agent": HEADERS_WEB["User-Agent"], "Accept": "application/json"}
     try:
-        r = session.get(url, headers={"User-Agent": HEADERS_WEB["User-Agent"], "Accept": "application/json"}, timeout=10)
+        r = session.get(url, headers=headers, timeout=10)
         if r.status_code != 200:
             return None
         prods = (r.json() or {}).get("Products") or []
     except Exception:
         return None
 
-    mejor = None
+    match_ids = []
     for p in prods:
         if not isinstance(p, dict):
             continue
@@ -647,36 +675,64 @@ def _buscar_msstore_por_titulo(session, titulo_steam):
             continue
         if _clave_juego(prod_title) != clave_obj:
             continue
+        pid_up = str(p.get("ProductId") or "").strip().upper()
+        if pid_up and pid_up not in match_ids:
+            match_ids.append(pid_up)
+
+    if not match_ids:
+        return None
+
+    # Consultar detalle real (bigIds) para conocer con exactitud si corre en PC o solo Xbox consola
+    try:
+        r_det = session.get(
+            f"https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds={','.join(match_ids[:5])}&market=AR&languages=es-AR",
+            headers=headers,
+            timeout=10,
+        )
+        det_prods = (r_det.json() or {}).get("Products") or [] if r_det.status_code == 200 else []
+    except Exception:
+        det_prods = []
+    if not det_prods:
+        det_prods = [p for p in prods if str(p.get("ProductId") or "").upper() in match_ids]
+
+    mejor_pc = None
+    mejor_xbox = None
+    for p in det_prods:
+        lp = (p.get("LocalizedProperties") or [{}])[0] or {}
+        prod_title = str(lp.get("ProductTitle") or "").strip()
+        pid_up = str(p.get("ProductId") or "").strip().upper()
+        if not prod_title or not pid_up or XBOX_EXCLUIR_RE.search(prod_title):
+            continue
         skus = p.get("DisplaySkuAvailabilities") or []
         if not skus:
             continue
         price_ars = None
         msrp_ars = 0.0
-        for av in (skus[0].get("Availabilities") or []):
-            pr = ((av.get("OrderManagementData") or {}).get("Price") or {})
-            if str(pr.get("CurrencyCode") or "").upper() != "ARS":
-                continue
-            lp_val = pr.get("ListPrice")
-            if lp_val is None:
-                continue
-            v = float(lp_val)
-            m_val = float(pr.get("MSRP") or 0)
-            if v > 0 or (v == 0 and m_val > 0):
-                if price_ars is None or v < price_ars:
-                    price_ars = v
-                    msrp_ars = m_val
+        for s in skus:
+            for av in (s.get("Availabilities") or []):
+                pr = ((av.get("OrderManagementData") or {}).get("Price") or {})
+                if str(pr.get("CurrencyCode") or "").upper() != "ARS":
+                    continue
+                lp_val = pr.get("ListPrice")
+                if lp_val is None:
+                    continue
+                v = float(lp_val)
+                m_val = float(pr.get("MSRP") or 0)
+                if v > 0 or (v == 0 and m_val > 0):
+                    if price_ars is None or v < price_ars:
+                        price_ars = v
+                        msrp_ars = m_val
         if price_ars is None:
             continue
-        pid_up = str(p.get("ProductId") or "").strip().upper()
-        if not pid_up:
-            continue
+        plataforma = _obtener_plataforma_compra_ms(p)
+        es_pc = "PC" in plataforma
         off = round((1 - price_ars / msrp_ars) * 100) if msrp_ars > price_ars >= 0 else 0
         cand = {
-            "uid": f"GAME_MS_{pid_up}",
+            "uid": f"GAME_MS_{pid_up}" if es_pc else f"GAME_XBOX_{pid_up}",
             "pid": pid_up,
-            "tienda": "Microsoft Store AR",
+            "tienda": "Microsoft Store AR" if es_pc else "Xbox Store AR",
             "titulo": prod_title,
-            "plataforma": "PC",
+            "plataforma": plataforma,
             "precio_num": round(price_ars, 2),
             "precio_txt": "GRATIS 100%" if (price_ars == 0 and msrp_ars > 0) else f"{pesos_juego(price_ars)}" + (f" (-{off}%)" if off >= 5 else ""),
             "lista_txt": pesos_juego(msrp_ars) if msrp_ars > price_ars else "",
@@ -684,22 +740,30 @@ def _buscar_msstore_por_titulo(session, titulo_steam):
             "es_gratis": (price_ars == 0 and msrp_ars > 0 and off >= 99),
             "es_bug": (0 < price_ars <= 1_500 and off >= 50),
             "etiqueta": (
-                "GRATIS 100% (PC)"
+                f"GRATIS 100% ({plataforma})"
                 if (price_ars == 0 and msrp_ars > 0)
                 else (
-                    "BUG / REGALADO EN ARS (PC)"
+                    f"BUG / REGALADO EN ARS ({plataforma})"
                     if (0 < price_ars <= 1_500 and off >= 50)
-                    else (f"OFERTÓN -{off}% (PC)" if off >= 5 else "PRECIO REGIONAL AR (PC)")
+                    else (f"OFERTÓN -{off}% ({plataforma})" if off >= 5 else f"PRECIO REGIONAL AR ({plataforma})")
                 )
             ),
             "extra_linea": "",
-            "link": f"https://apps.microsoft.com/detail/{pid_up}?hl=es-AR&gl=AR",
+            "link": (
+                f"https://apps.microsoft.com/detail/{pid_up}?hl=es-AR&gl=AR"
+                if es_pc
+                else f"https://www.xbox.com/es-AR/games/store/-/{pid_up}"
+            ),
             "imagen": _extraer_imagen_displaycatalog(p),
             "sort_key": (1 if price_ars == 0 else 0, 1 if (0 < price_ars <= 1_500) else 0, 1 if off >= 90 else 0, off, -price_ars),
         }
-        if mejor is None or cand["precio_num"] < mejor["precio_num"]:
-            mejor = cand
-    return mejor
+        if es_pc:
+            if mejor_pc is None or cand["precio_num"] < mejor_pc["precio_num"]:
+                mejor_pc = cand
+        else:
+            if mejor_xbox is None or cand["precio_num"] < mejor_xbox["precio_num"]:
+                mejor_xbox = cand
+    return mejor_pc or mejor_xbox
 
 
 def _anotar_linea(item, nota):
@@ -727,7 +791,7 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
         if ck and (ck not in ms_by_clave or x["precio_num"] < ms_by_clave[ck]["precio_num"]):
             ms_by_clave[ck] = x
 
-    # 2. Comparar cada candidato de Steam (USD) vs Microsoft Store AR (ARS)
+    # 2. Comparar SIEMPRE cada candidato de Steam (USD) vs Microsoft Store AR / Xbox Store AR (ARS)
     steam_filtrado = []
     ms_uids_en_lista = {x["uid"] for x in ms_work}
     ms_ganadores_uids = set()
@@ -748,13 +812,21 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
         steam_usd = float(st["precio_num"])
         steam_ars_eq = steam_usd * dolar_ars
         ms_price = float(ms_match["precio_num"])
+        es_pc_match = "PC" in str(ms_match.get("plataforma") or "")
+
+        if not es_pc_match:
+            # La versión barata en Xbox Store es SOLO consola: NO ocultamos la oferta de PC en Steam
+            if ms_price < steam_ars_eq * 0.90:
+                _anotar_linea(st, f"💡 En Xbox consola: {pesos_juego(ms_price)}")
+            steam_filtrado.append(st)
+            continue
 
         if ms_price <= steam_ars_eq * 1.05:
-            # Microsoft Store AR es más barato o empatado -> gana MS Store AR
+            # Microsoft Store / Xbox Play Anywhere (PC) es más barato o empatado -> gana MS Store AR
             nota = f"💡 Más barato que en Steam ({formatear_usd(steam_usd)} ≈ {pesos(steam_ars_eq)})"
             _anotar_linea(ms_match, nota)
-            sk = ms_match.get("sort_key") or (0, 0, 0, 0, 0)
-            ms_match["sort_key"] = (max(sk[0], 0), max(sk[1], 1 if ms_price < steam_ars_eq * 0.85 else sk[1]), 1, max(sk[3], ms_match.get("descuento", 0)), sk[4])
+            sk = ms_match.get("sort_key") or (0, 0, 0, 0, 0, 0)
+            ms_match["sort_key"] = (max(sk[0], 0), max(sk[1], 1 if ms_price < steam_ars_eq * 0.85 else sk[1]), 1, max(sk[3], ms_match.get("descuento", 0)), sk[4] if len(sk) > 4 else 0, sk[5] if len(sk) > 5 else 0)
             ms_ganadores_uids.add(ms_match["uid"])
             if ms_match["uid"] not in ms_uids_en_lista:
                 ms_work.append(ms_match)
@@ -781,7 +853,7 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
         if ck and (ck not in ms_by_clave or x["precio_num"] < ms_by_clave[ck]["precio_num"]):
             ms_by_clave[ck] = x
 
-    # 3. Deduplicar Xbox Store AR vs Microsoft Store PC AR (incluyendo los sumados desde el cruce con Steam)
+    # 3. Deduplicar Xbox Store AR vs Microsoft Store PC AR
     xbox_filtrado = []
     ms_descartar_uids = set()
     for xb in xbox_work:
@@ -795,7 +867,6 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
             if ms_item["precio_num"] <= xb["precio_num"]:
                 continue
             ms_descartar_uids.add(ms_item["uid"])
-            # Si venia de Steam mas caro que Xbox, anotamos la referencia en Xbox
             if "Más barato que en Steam" in (ms_item.get("extra_linea") or ""):
                 m_note = re.search(r"💡 Más barato que en Steam \([^)]+\)", ms_item["extra_linea"])
                 if m_note:
@@ -804,17 +875,33 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
 
     ms_work = [x for x in ms_work if x["uid"] not in ms_descartar_uids]
     ms_work.sort(
-        key=lambda x: (1 if x["uid"] in ms_ganadores_uids else 0, x.get("sort_key") or (0, 0, 0, 0, 0)),
+        key=lambda x: (1 if x["uid"] in ms_ganadores_uids else 0, x.get("sort_key") or (0, 0, 0, 0, 0, 0)),
         reverse=True,
     )
-    xbox_filtrado.sort(key=lambda x: x.get("sort_key") or (0, 0, 0, 0), reverse=True)
-    steam_filtrado.sort(key=lambda x: x.get("sort_key") or (0, 0, 0), reverse=True)
+    steam_filtrado.sort(key=lambda x: x.get("sort_key") or (0, 0, 0, 0), reverse=True)
+
+    # Priorizar PC / Xbox (Play Anywhere) y topar exclusivos solo-consola en MAX_ALERTAS_XBOX_CONSOLA (3)
+    xbox_filtrado.sort(
+        key=lambda x: (1 if "PC" in str(x.get("plataforma") or "") else 0, x.get("sort_key") or (0, 0, 0, 0)),
+        reverse=True,
+    )
+    xbox_final = []
+    solo_consola_cnt = 0
+    for xb in xbox_filtrado:
+        es_solo_consola = "PC" not in str(xb.get("plataforma") or "")
+        if es_solo_consola and solo_consola_cnt >= MAX_ALERTAS_XBOX_CONSOLA:
+            continue
+        if es_solo_consola:
+            solo_consola_cnt += 1
+        xbox_final.append(xb)
+        if len(xbox_final) >= MAX_ALERTAS_XBOX:
+            break
 
     return (
         epic_final,
         ms_work[:MAX_ALERTAS_MSSTORE],
         steam_filtrado[:MAX_ALERTAS_STEAM],
-        xbox_filtrado[:MAX_ALERTAS_XBOX],
+        xbox_final,
     )
 
 
@@ -892,7 +979,22 @@ def escanear_xbox(session, historial):
             avg_rating = float(p.get("averageRating") or 0.0)
             pub_dev = f"{p.get('publisherName') or ''} {p.get('developerName') or ''}"
             known_pub = bool(KNOWN_PUBLISHERS_RE.search(pub_dev))
-            is_known = (rating_count >= 100 and avg_rating >= 3.6) or known_pub
+            plataforma = _mapear_plataforma_xbox(p.get("availableOn"))
+            es_solo_consola = "PC" not in plataforma
+
+            if es_solo_consola:
+                # Exclusivos solo de consola: únicamente los mejores y más populares
+                is_known = (
+                    (known_pub and rating_count >= 100 and avg_rating >= 4.0)
+                    or (rating_count >= 200 and avg_rating >= 4.3)
+                )
+            else:
+                if rating_count >= 30 and avg_rating < 3.5:
+                    continue
+                is_known = (
+                    (known_pub and (rating_count == 0 or avg_rating >= 3.5))
+                    or (rating_count >= 150 and avg_rating >= 4.0)
+                )
 
             uid = f"GAME_XBOX_{pid}"
             prev_h = historial.get(uid)
@@ -912,7 +1014,6 @@ def escanear_xbox(session, historial):
                 continue
 
             vistos_ids.add(pid)
-            plataforma = _mapear_plataforma_xbox(p.get("availableOn"))
             imgs = p.get("images") or {}
             foto = None
             for k_img in ("titledHeroArt", "boxArt", "poster", "superHeroArt"):
@@ -930,7 +1031,6 @@ def escanear_xbox(session, historial):
             else:
                 etiqueta = f"OFERTÓN -{off}% ({plataforma})"
 
-            rat_txt = f"⭐ {avg_rating:.1f}/5 ({rating_count} votos)" if rating_count > 0 else ""
             candidatos.append({
                 "uid": uid,
                 "pid": pid.upper(),
@@ -944,10 +1044,16 @@ def escanear_xbox(session, historial):
                 "es_gratis": es_gratis,
                 "es_bug": es_bug,
                 "etiqueta": etiqueta,
-                "extra_linea": rat_txt,
+                "extra_linea": "",
                 "link": f"https://www.xbox.com/es-AR/games/store/-/{pid}",
                 "imagen": foto,
-                "sort_key": (1 if es_gratis else 0, 1 if es_bug else 0, off, rating_count),
+                "sort_key": (
+                    1 if es_gratis else 0,
+                    1 if es_bug else 0,
+                    off,
+                    round(avg_rating * 10),
+                    rating_count,
+                ),
             })
 
     candidatos.sort(key=lambda x: x["sort_key"], reverse=True)
