@@ -1586,6 +1586,8 @@ def _es_mcfarlane_chico(t):
 def coleccionable_supera_tope_linea(titulo, precio):
     """True si la figura excede el tope estricto de su línea (impide saltarse el límite por % OFF genérico)."""
     t = normalizar_texto(titulo or "")
+    if "funko" in t and "pop" in t and precio >= 20_000:
+        return True
     if "banpresto" in t:
         if BANPRESTO_MINI_RE.search(t) and precio >= 14_000:
             return True
@@ -1598,6 +1600,8 @@ def coleccionable_supera_tope_linea(titulo, precio):
             return True
         if _es_mcfarlane_chico(t) and precio >= 12_000:
             return True
+    if "minico" in t and precio >= 32_000:
+        return True
     return False
 
 

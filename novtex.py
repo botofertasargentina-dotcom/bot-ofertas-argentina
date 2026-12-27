@@ -4,8 +4,10 @@ import json
 import os
 import re
 import sqlite3
+import threading
 import time
 import urllib.robotparser
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin, urlparse
 
@@ -29,9 +31,10 @@ except Exception as e:
 # --- Configuración ---
 BASE_URL = "https://www.stockcenter.com.ar"
 DB_PATH = os.environ.get("STOCKCENTER_DB", "stockcenter_v2.db")
-PAUSA_SEGUNDOS = 1.5
+PAUSA_SEGUNDOS = 1.0
 TTL_ALERTA_HORAS = 48
-MAX_PRODUCTOS_POR_CORRIDA = 40
+MAX_PRODUCTOS_POR_CORRIDA = 150
+MAX_CATS_POR_CORRIDA = 10
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -233,9 +236,12 @@ def permitido(rp, url):
         return True
 
 
+_db_lock = threading.Lock()
+
+
 # --- Base de datos SQLite ---
 def init_db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
     cur = conn.cursor()
     cur.execute("PRAGMA journal_mode=DELETE;")
     cur.execute("""
@@ -254,29 +260,31 @@ def init_db():
 
 
 def obtener_producto_db(conn, url):
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT precio, precio_lista, ultima_alerta FROM productos WHERE url = ?",
-        (url,)
-    )
-    return cur.fetchone()
+    with _db_lock:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT precio, precio_lista, ultima_alerta FROM productos WHERE url = ?",
+            (url,)
+        )
+        return cur.fetchone()
 
 
 def guardar_producto_db(conn, url, nombre, marca, precio, precio_lista, ultima_alerta=None):
     ahora = datetime.now(timezone.utc).isoformat()
-    cur = conn.cursor()
-    cur.execute("""
-        INSERT INTO productos (url, nombre, marca, precio, precio_lista, ultima_actualizacion, ultima_alerta)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(url) DO UPDATE SET
-            nombre = excluded.nombre,
-            marca = excluded.marca,
-            precio = excluded.precio,
-            precio_lista = excluded.precio_lista,
-            ultima_actualizacion = excluded.ultima_actualizacion,
-            ultima_alerta = COALESCE(excluded.ultima_alerta, productos.ultima_alerta)
-    """, (url, nombre, marca, precio, precio_lista, ahora, ultima_alerta))
-    conn.commit()
+    with _db_lock:
+        cur = conn.cursor()
+        cur.execute("""
+            INSERT INTO productos (url, nombre, marca, precio, precio_lista, ultima_actualizacion, ultima_alerta)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(url) DO UPDATE SET
+                nombre = excluded.nombre,
+                marca = excluded.marca,
+                precio = excluded.precio,
+                precio_lista = excluded.precio_lista,
+                ultima_actualizacion = excluded.ultima_actualizacion,
+                ultima_alerta = COALESCE(excluded.ultima_alerta, productos.ultima_alerta)
+        """, (url, nombre, marca, precio, precio_lista, ahora, ultima_alerta))
+        conn.commit()
 
 
 def en_cooldown_alerta(ultima_alerta_str):
@@ -292,18 +300,19 @@ def en_cooldown_alerta(ultima_alerta_str):
 
 
 # --- HTTP seguro ---
-def fetch(url, usar_cffi=False):
+def fetch(url, usar_cffi=False, sess=None):
     time.sleep(PAUSA_SEGUNDOS)
+    cliente = sess or session
     try:
         if usar_cffi and cffi_requests is not None:
             r = cffi_requests.get(
                 url,
-                headers=dict(session.headers),
+                headers=dict(cliente.headers),
                 timeout=20,
                 impersonate="chrome131",
             )
         else:
-            r = session.get(url, timeout=20)
+            r = cliente.get(url, timeout=20)
         if r.status_code in (403, 429):
             print(f"[BLOQUEO] HTTP {r.status_code} en {url}. Cortando ejecución de la tienda.")
             raise BloqueoHTTP(f"HTTP {r.status_code}")
@@ -710,6 +719,15 @@ def _intercalar_round_robin(listas, limite):
     return resultado
 
 
+def _crear_sesion_tienda():
+    s = requests.Session()
+    s.headers.update({
+        "User-Agent": USER_AGENT,
+        "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
+    })
+    return s
+
+
 def escanear_tienda(tienda, conn, dry_run=False):
     nombre = tienda["nombre"]
     base_url = tienda["base_url"]
@@ -718,14 +736,14 @@ def escanear_tienda(tienda, conn, dry_run=False):
     usar_cffi = bool(tienda.get("usar_cffi", False))
     categorias = list(tienda["categorias"])
 
-    print(f"[START] {nombre} [{rubro}] ({base_url})")
+    print(f"[START] {nombre} [{rubro}] ({base_url})", flush=True)
     rp = cargar_robots(base_url)
 
-    # Rotar categorías según ventana de 3 horas y muestrear hasta 6 por pasada
+    # Rotar categorías según ventana de 3 horas y muestrear hasta MAX_CATS_POR_CORRIDA
     if categorias:
         turno = int(time.time() // (3 * 3600)) % len(categorias)
         cats_rotadas = categorias[turno:] + categorias[:turno]
-        cats_elegidas = cats_rotadas[:6]
+        cats_elegidas = cats_rotadas[:MAX_CATS_POR_CORRIDA]
     else:
         cats_elegidas = []
 
@@ -734,73 +752,78 @@ def escanear_tienda(tienda, conn, dry_run=False):
     revisados = 0
     alertas_enviadas = 0
 
-    try:
-        for cat in cats_elegidas:
-            url_cat = urljoin(base_url, cat)
-            if not permitido(rp, url_cat):
-                print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}")
-                continue
-            html_cat = fetch(url_cat, usar_cffi=usar_cffi)
-            if not html_cat:
-                continue
-            encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
-            if encontrados:
-                listas_por_cat.append(encontrados)
-            print(f"[CAT] {nombre} {cat}: {len(encontrados)} links")
+    with _crear_sesion_tienda() as sess_tienda:
+        try:
+            for cat in cats_elegidas:
+                url_cat = urljoin(base_url, cat)
+                if not permitido(rp, url_cat):
+                    print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}", flush=True)
+                    continue
+                html_cat = fetch(url_cat, usar_cffi=usar_cffi, sess=sess_tienda)
+                if not html_cat:
+                    continue
+                encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
+                if encontrados:
+                    listas_por_cat.append(encontrados)
+                print(f"[CAT] {nombre} {cat}: {len(encontrados)} links", flush=True)
 
-        urls_productos = _intercalar_round_robin(listas_por_cat, MAX_PRODUCTOS_POR_CORRIDA)
+            urls_productos = _intercalar_round_robin(listas_por_cat, MAX_PRODUCTOS_POR_CORRIDA)
 
-        for url in urls_productos:
-            if not permitido(rp, url):
-                continue
-            html_prod = fetch(url, usar_cffi=usar_cffi)
-            if not html_prod:
-                continue
-            prod = extraer_datos_producto(html_prod, url)
-            if not prod:
-                continue
-            revisados += 1
+            for url in urls_productos:
+                if not permitido(rp, url):
+                    continue
+                html_prod = fetch(url, usar_cffi=usar_cffi, sess=sess_tienda)
+                if not html_prod:
+                    continue
+                prod = extraer_datos_producto(html_prod, url)
+                if not prod:
+                    continue
+                revisados += 1
 
-            prev = obtener_producto_db(conn, url)
-            precio_anterior = prev[0] if prev else None
-            ultima_alerta = prev[2] if prev else None
+                prev = obtener_producto_db(conn, url)
+                precio_anterior = prev[0] if prev else None
+                ultima_alerta = prev[2] if prev else None
 
-            es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
-            alerta_ts = None
+                es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
+                alerta_ts = None
 
-            if es_oferta and not en_cooldown_alerta(ultima_alerta):
-                msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
-                ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
-                if ok is not False:
-                    alertas_enviadas += 1
-                    if not dry_run:
-                        alerta_ts = datetime.now(timezone.utc).isoformat()
+                if es_oferta and not en_cooldown_alerta(ultima_alerta):
+                    msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
+                    ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
+                    if ok is not False:
+                        alertas_enviadas += 1
+                        if not dry_run:
+                            alerta_ts = datetime.now(timezone.utc).isoformat()
 
-            if not dry_run:
-                guardar_producto_db(
-                    conn,
-                    prod["url"],
-                    prod["nombre"],
-                    prod["marca"],
-                    prod["precio"],
-                    prod["precio_lista"],
-                    ultima_alerta=alerta_ts,
-                )
-    except BloqueoHTTP as e:
-        print(f"[BLOQUEO] {nombre} cortado por {e}.")
+                if not dry_run:
+                    guardar_producto_db(
+                        conn,
+                        prod["url"],
+                        prod["nombre"],
+                        prod["marca"],
+                        prod["precio"],
+                        prod["precio_lista"],
+                        ultima_alerta=alerta_ts,
+                    )
+        except BloqueoHTTP as e:
+            print(f"[BLOQUEO] {nombre} cortado por {e}.", flush=True)
 
-    print(f"[FIN] {nombre} | Revisados: {revisados} | Links: {len(urls_productos)} | Alertas enviadas: {alertas_enviadas}")
+    print(f"[FIN] {nombre} | Revisados: {revisados} | Links: {len(urls_productos)} | Alertas enviadas: {alertas_enviadas}", flush=True)
     return revisados, alertas_enviadas
 
 
 # --- Main ---
 def main():
-    global DB_PATH
+    global DB_PATH, MAX_PRODUCTOS_POR_CORRIDA
     parser = argparse.ArgumentParser(description="Scraper No-VTEX (SFCC / Demandware)")
     parser.add_argument("--dry-run", action="store_true", help="No envía Telegram ni escribe en SQLite")
     parser.add_argument("--reset", action="store_true", help="Borra la base SQLite antes de correr")
     parser.add_argument("--solo-rubro", default="", help="Filtrar rubro (ej: deportes, electro)")
+    parser.add_argument("--max-productos", type=int, default=MAX_PRODUCTOS_POR_CORRIDA, help="Tope de productos por tienda")
     args = parser.parse_args()
+
+    if args.max_productos > 0:
+        MAX_PRODUCTOS_POR_CORRIDA = args.max_productos
 
     rubros_filtro = {r.strip().lower() for r in args.solo_rubro.split(",") if r.strip()}
     if rubros_filtro:
@@ -812,20 +835,36 @@ def main():
 
     if args.reset and not args.dry_run and os.path.exists(DB_PATH):
         os.remove(DB_PATH)
-        print(f"[RESET] Base eliminada: {DB_PATH}")
+        print(f"[RESET] Base eliminada: {DB_PATH}", flush=True)
 
     conn = init_db()
     total_revisados = 0
     total_alertas = 0
     try:
-        for tienda in tiendas_corrida:
-            rev, al = escanear_tienda(tienda, conn, dry_run=args.dry_run)
-            total_revisados += rev
-            total_alertas += al
+        if len(tiendas_corrida) <= 1:
+            for tienda in tiendas_corrida:
+                rev, al = escanear_tienda(tienda, conn, dry_run=args.dry_run)
+                total_revisados += rev
+                total_alertas += al
+        else:
+            # 1 hilo por tienda (distintos dominios -> mantiene pausa respetuosa por dominio)
+            with ThreadPoolExecutor(max_workers=len(tiendas_corrida)) as ex:
+                futuros = {
+                    ex.submit(escanear_tienda, tienda, conn, args.dry_run): tienda["nombre"]
+                    for tienda in tiendas_corrida
+                }
+                for fut in as_completed(futuros):
+                    t_nom = futuros[fut]
+                    try:
+                        rev, al = fut.result()
+                        total_revisados += rev
+                        total_alertas += al
+                    except Exception as e:
+                        print(f"[ERROR] Hilo {t_nom}: {e}", flush=True)
     finally:
         conn.close()
 
-    print(f"[TOTAL] Revisados: {total_revisados} | Alertas enviadas: {total_alertas}")
+    print(f"[TOTAL] Revisados: {total_revisados} | Alertas enviadas: {total_alertas}", flush=True)
 
 
 if __name__ == "__main__":

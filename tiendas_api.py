@@ -51,7 +51,7 @@ TIENDAS_API = [
         "rubro": "coleccionables",
         "collections": ["banpresto", "mcfarlane", "iron-studios", "funko", "bandai", "hasbro", "coleccionables"],
         "max_paginas_col": 2,
-        "max_alertas": 6,
+        "max_alertas": 10,
     },
     # WooCommerce (Store API abierta)
     {"nombre": "Cristóbal Colón", "url": "https://www.cristobalcolon.com", "tipo": "woocommerce", "rubro": "deportes"},
@@ -909,6 +909,7 @@ def main():
 
             candidatos.sort(key=lambda x: (-x[0], x[1]))
             modelos_enviados = set()
+            titulos_enviados = set()
             mouses_env = 0
             mics_env = 0
             env_t = 0
@@ -916,7 +917,8 @@ def main():
                 if env_t >= limite_tienda:
                     break
                 clave_mod = _clave_dedup_modelo(prod["nombre"])
-                if clave_mod in modelos_enviados:
+                clave_tit = re.sub(r"[^a-z0-9]+", " ", prod["nombre"].lower()).strip()
+                if clave_mod in modelos_enviados or clave_tit in titulos_enviados:
                     continue
                 if tipo == "compragamer":
                     n_low = prod["nombre"].lower()
@@ -932,6 +934,7 @@ def main():
                         if not args.dry_run:
                             vistos[prod["uid"]] = {"exp": ahora + TTL_ALERTA_SEG, "precio": precio}
                         modelos_enviados.add(clave_mod)
+                        titulos_enviados.add(clave_tit)
                         if tipo == "compragamer":
                             n_low = prod["nombre"].lower()
                             if re.search(r"\bmouse\b", n_low) and "mousepad" not in n_low:

@@ -134,6 +134,26 @@ TIENDAS_HTML = [
         ],
     },
     {
+        "nombre": "Baires IT",
+        "url": "https://www.bairesit.com.ar",
+        "rubro": "electro",
+        "metodo": "bairesit",
+        "rutas": [
+            "/tienda/ofertas-baires-it",
+            "/tienda/celulares",
+            "/tienda/nubia",
+            "/tienda/notebooks",
+            "/tienda/monitores",
+            "/tienda/electrodomesticos/heladeras",
+            "/tienda/electrodomesticos/lavarropas",
+            "/tienda/climatizacion/aires-acondicionados",
+            "/tienda/electrodomesticos/cocina/microondas",
+            "/tienda/hisense",
+            "/tienda/tienda-tcl",
+            "/tienda/bicicletas",
+        ],
+    },
+    {
         "nombre": "Montagne",
         "url": "https://www.montagne.com.ar",
         "rubro": "outdoor",
@@ -1344,6 +1364,91 @@ def _scrapear_mercadositio(session, tienda):
     return productos, False
 
 
+def _scrapear_bairesit(session, tienda):
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos_skus = set()
+
+    for idx, ruta in enumerate(tienda.get("rutas", [])):
+        if idx > 0:
+            time.sleep(PAUSA_REQ)
+        url = f"{base}{ruta}?page=1&recsPerPage=48"
+        try:
+            r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+            if _es_bloqueo_waf(r.status_code, r.text):
+                print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                continue
+        except requests.RequestException as e:
+            print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            continue
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        for card in soup.select("article.PRODUCT_BOX"):
+            meta = card.select_one("[data-sku]")
+            sku = (meta.get("data-sku") if meta else "").strip()
+            cat_meta = (meta.get("data-category") if meta else "").strip()
+            texto_low = card.get_text(" ", strip=True).lower()
+            if any(s in texto_low for s in ("sin stock", "agotado", "out of stock", "no disponible")):
+                continue
+
+            link_el = card.select_one("a.onbody[href], a[href^='/tienda/']")
+            if not link_el:
+                continue
+            href = (link_el.get("href") or "").strip()
+            if not href:
+                continue
+            link = urllib.parse.urljoin(base + "/", href.split("?")[0])
+
+            img_el = card.select_one("img.firstImage, img[itemprop='image'], img[src]")
+            titulo = ""
+            imagen = None
+            if img_el:
+                titulo = html.unescape((img_el.get("alt") or img_el.get("title") or "").strip())
+                raw_img = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                if raw_img and "no-image" not in raw_img.lower() and not raw_img.startswith("data:"):
+                    imagen = urllib.parse.urljoin(base + "/", raw_img)
+            if not titulo:
+                t_el = card.select_one("h2, h3, h4, .title, .name, .product-name")
+                if t_el:
+                    titulo = html.unescape(t_el.get_text(" ", strip=True))
+            if not titulo or len(titulo) < 4:
+                continue
+
+            pid = sku or hashlib.md5(link.encode("utf-8")).hexdigest()[:12]
+            if pid in vistos_skus:
+                continue
+
+            p_el = card.select_one(".price")
+            if not p_el:
+                continue
+            precio = parsear_precio_ar(p_el.get_text(" ", strip=True))
+            if precio < PRECIO_MINIMO_ARS:
+                continue
+
+            pl_el = card.select_one(".tachado")
+            precio_lista = parsear_precio_ar(pl_el.get_text(" ", strip=True)) if pl_el else precio
+            precio_lista = max(precio_lista, precio)
+            desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+
+            vistos_skus.add(pid)
+            productos.append({
+                "uid": f"HTML_{slug_t}_{re.sub(r'[^A-Za-z0-9]+', '_', pid)}",
+                "tienda": tienda["nombre"],
+                "titulo": titulo,
+                "precio": precio,
+                "precio_lista": precio_lista,
+                "descuento": desc,
+                "link": link,
+                "imagen": imagen,
+                "categoria": cat_meta or ruta.strip("/").split("/")[-1],
+            })
+
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
@@ -1351,6 +1456,7 @@ SCRAPERS = {
     "claro": _scrapear_claro,
     "drean": _scrapear_drean,
     "mercadositio": _scrapear_mercadositio,
+    "bairesit": _scrapear_bairesit,
     "montagne": _scrapear_montagne,
     "grimoldi_api": _scrapear_grimoldi_api,
 }

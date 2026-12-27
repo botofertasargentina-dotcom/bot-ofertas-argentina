@@ -143,6 +143,26 @@ TIENDAS_MAGENTO = [
         ],
         "max_paginas": 2,
     },
+    {
+        "nombre": "Oscar Barbieri",
+        "url": "https://www.oscarbarbieri.com",
+        "rubro": "electro",
+        "metodo": "html",
+        "rutas": [
+            "/celulares-notebooks-tecno/celulares/celulares-y-smartphones",
+            "/celulares-notebooks-tecno/informatica/notebooks",
+            "/celulares-notebooks-tecno/informatica/monitores",
+            "/celulares-notebooks-tecno/gaming-pc/monitores-gamer",
+            "/tv-audio-y-video/smart-tv/tv-hasta-50-pulgadas",
+            "/tv-audio-y-video/smart-tv/tv-mas-de-50-pulgadas",
+            "/electrodomesticos/heladeras-y-freezers/heladeras-con-freezer",
+            "/electrodomesticos/lavado-lavarropas-secarropas-lavavajillas/lavarropas",
+            "/electrodomesticos/lavado-lavarropas-secarropas-lavavajillas/lavasecarropas",
+            "/electrodomesticos/climatizacion/aire-acondicionado",
+            "/celulares-notebooks-tecno/videojuegos/consolas",
+        ],
+        "max_paginas": 2,
+    },
 ]
 
 # Exclusiones estrictas de negocio
@@ -168,7 +188,7 @@ PLAN_FIBRA_RE = re.compile(
 
 # Categorías de electro con tope duro en pesos (NO pueden entrar solo por % OFF tachado inflado)
 CATEGORIAS_CON_TOPE_ESTRICTO_RE = re.compile(
-    r"\b(aire\s+acondicionado|split|lavarropas|lavasecarropas|heladera|frigobar|freezer|"
+    r"\b(aire\s+acondicionado|split|lavarropas?|lavasecarropas?|heladera|frigobar|freezer|"
     r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone|bicicleta)\b",
     re.IGNORECASE,
 )
@@ -320,11 +340,12 @@ def _parsear_html_magento(html_text, base, nombre_tienda, ruta=""):
             continue
 
         link_el = card.select_one("a.product-item-link[href], a.product-item-photo[href], a[href$='.html']")
-        name_el = card.select_one(".product-item-link, .product-item-name a, .product-item-name")
+        name_el = card.select_one("strong.product-item-name, .product-item-name, .product-item-link")
         if not (link_el and name_el):
             continue
 
         titulo = html.unescape(name_el.get_text(" ", strip=True))
+        titulo = re.sub(r"\s+\$\s*[\d\.,]+.*$", "", titulo).strip()
         if not titulo or len(titulo) < 4:
             continue
 
