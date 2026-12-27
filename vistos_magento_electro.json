@@ -2,5 +2,29 @@
   "MAG_TIENDAMOVISTAR_internet_service_300f": {
     "exp": 1798564501.052115,
     "precio": 27000
+  },
+  "MAG_ROD_355695": {
+    "exp": 1798569238.003412,
+    "precio": 880000
+  },
+  "MAG_ROD_355448": {
+    "exp": 1798569238.003412,
+    "precio": 880000
+  },
+  "MAG_ROD_356039": {
+    "exp": 1798569238.003412,
+    "precio": 699999
+  },
+  "MAG_ROD_356074": {
+    "exp": 1798569238.003412,
+    "precio": 889999
+  },
+  "MAG_ROD_355070": {
+    "exp": 1798569238.003412,
+    "precio": 899999
+  },
+  "MAG_TIENDAMOVISTAR_internet_service_tota_300ff": {
+    "exp": 1798569238.003412,
+    "precio": 16000
   }
 }
