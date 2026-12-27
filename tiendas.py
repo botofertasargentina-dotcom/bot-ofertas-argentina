@@ -272,7 +272,12 @@ def formatear_para_x(mensaje_html: str) -> str:
         if not ls:
             continue
 
-        # 0. Encabezados explícitos de VTEX / HardGamers / Tiendanube (antes del filtro genérico de emojis)
+        # 0. Encabezados explícitos de VTEX / HardGamers / Tiendanube / Juegos (antes del filtro genérico de emojis)
+        if ls.startswith("🎁 JUEGO GRATIS en "):
+            m_t = re.search(r"\ben\s+(.+?)(?:\s*\([^)]*\))?$", ls)
+            if m_t:
+                lineas_limpias.append(f"🎁 Juego gratis en {m_t.group(1).strip()}")
+            continue
         if ls.startswith(("🔥 Baja fuerte de precio en ", "🔥 Baja fuerte en ", "📉 Nuevo mínimo registrado en ", "🏷️ Oferta verificada en ", "🧸 Oferta Tiendanube en ", "🛍️ Oferta en ", "🎮 Oferta en ")):
             m_t = re.search(r"\ben\s+(.+?)(?:\s*\([^)]*\))?$", ls)
             if m_t:

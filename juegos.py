@@ -106,7 +106,8 @@ _EDICIONES_RE = re.compile(
     r"gold\s+edition|reloaded\s+edition|special\s+edition|legacy\s+edition|"
     r"game\s+of\s+the\s+year\s+edition|goty|remastered|"
     r"edicion\s+deluxe|edicion\s+definitiva|edicion\s+legacy|edicion\s+corazon\s+vacio|"
-    r"the\s+final\s+cut|extended\s+edition|year\s+one\s+edition|imperial\s+edition"
+    r"the\s+final\s+cut|extended\s+edition|year\s+one\s+edition|imperial\s+edition|"
+    r"crimewave\s+edition|digital\s+extras\s+edition|standard\s+edition|base\s+game|pc\s+edition"
     r")\b",
     re.IGNORECASE,
 )
@@ -726,31 +727,7 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
         if ck and (ck not in ms_by_clave or x["precio_num"] < ms_by_clave[ck]["precio_num"]):
             ms_by_clave[ck] = x
 
-    # 2. Deduplicar Xbox Store AR vs Microsoft Store PC AR
-    xbox_filtrado = []
-    ms_descartar_uids = set()
-    for xb in xbox_work:
-        xpid = str(xb.get("pid") or xb.get("uid", "").replace("GAME_XBOX_", "")).upper()
-        if xpid and xpid in ms_by_pid:
-            ms_by_pid[xpid]["plataforma"] = "PC / Xbox"
-            continue
-        ck = _clave_juego(xb["titulo"])
-        if ck and ck in ms_by_clave:
-            ms_item = ms_by_clave[ck]
-            if ms_item["precio_num"] <= xb["precio_num"]:
-                continue
-            ms_descartar_uids.add(ms_item["uid"])
-        xbox_filtrado.append(xb)
-
-    ms_work = [x for x in ms_work if x["uid"] not in ms_descartar_uids]
-    ms_by_pid = {str(x.get("pid") or "").upper(): x for x in ms_work if x.get("pid")}
-    ms_by_clave = {}
-    for x in ms_work:
-        ck = _clave_juego(x["titulo"])
-        if ck and (ck not in ms_by_clave or x["precio_num"] < ms_by_clave[ck]["precio_num"]):
-            ms_by_clave[ck] = x
-
-    # 3. Comparar cada candidato de Steam (USD) vs Microsoft Store AR (ARS)
+    # 2. Comparar cada candidato de Steam (USD) vs Microsoft Store AR (ARS)
     steam_filtrado = []
     ms_uids_en_lista = {x["uid"] for x in ms_work}
     ms_ganadores_uids = set()
@@ -784,6 +761,8 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
                 ms_uids_en_lista.add(ms_match["uid"])
                 if ck:
                     ms_by_clave[ck] = ms_match
+                if ms_match.get("pid"):
+                    ms_by_pid[str(ms_match["pid"]).upper()] = ms_match
             print(f"   🔄 [MS < Steam] {st['titulo']}: MS {pesos_juego(ms_price)} vs Steam {formatear_usd(steam_usd)} (≈{pesos(steam_ars_eq)})", flush=True)
         elif steam_ars_eq < ms_price * 0.90:
             # Steam es claramente más barato -> gana Steam
@@ -795,6 +774,35 @@ def comparar_y_filtrar_plataformas(session, epic_list, steam_list, msstore_list,
             steam_filtrado.append(st)
 
     ms_work = [x for x in ms_work if x["uid"] not in ms_perdedores_uids]
+    ms_by_pid = {str(x.get("pid") or "").upper(): x for x in ms_work if x.get("pid")}
+    ms_by_clave = {}
+    for x in ms_work:
+        ck = _clave_juego(x["titulo"])
+        if ck and (ck not in ms_by_clave or x["precio_num"] < ms_by_clave[ck]["precio_num"]):
+            ms_by_clave[ck] = x
+
+    # 3. Deduplicar Xbox Store AR vs Microsoft Store PC AR (incluyendo los sumados desde el cruce con Steam)
+    xbox_filtrado = []
+    ms_descartar_uids = set()
+    for xb in xbox_work:
+        xpid = str(xb.get("pid") or xb.get("uid", "").replace("GAME_XBOX_", "")).upper()
+        if xpid and xpid in ms_by_pid:
+            ms_by_pid[xpid]["plataforma"] = "PC / Xbox"
+            continue
+        ck = _clave_juego(xb["titulo"])
+        if ck and ck in ms_by_clave:
+            ms_item = ms_by_clave[ck]
+            if ms_item["precio_num"] <= xb["precio_num"]:
+                continue
+            ms_descartar_uids.add(ms_item["uid"])
+            # Si venia de Steam mas caro que Xbox, anotamos la referencia en Xbox
+            if "Más barato que en Steam" in (ms_item.get("extra_linea") or ""):
+                m_note = re.search(r"💡 Más barato que en Steam \([^)]+\)", ms_item["extra_linea"])
+                if m_note:
+                    _anotar_linea(xb, m_note.group(0))
+        xbox_filtrado.append(xb)
+
+    ms_work = [x for x in ms_work if x["uid"] not in ms_descartar_uids]
     ms_work.sort(
         key=lambda x: (1 if x["uid"] in ms_ganadores_uids else 0, x.get("sort_key") or (0, 0, 0, 0, 0)),
         reverse=True,
@@ -951,8 +959,12 @@ def construir_mensaje(item):
     linea_lista = f"💸 Lista: <s>{html.escape(item['lista_txt'])}</s>\n" if item.get("lista_txt") else ""
     extra = f"{html.escape(item['extra_linea'])}\n" if item.get("extra_linea") else ""
     plat_txt = f" ({html.escape(item['plataforma'])})" if f"({item['plataforma'].lower()})" not in item["titulo"].lower() else ""
+    if item.get("es_gratis"):
+        header = f"🎁 <b>JUEGO GRATIS en {html.escape(item['tienda'])}</b>"
+    else:
+        header = f"🎮 <b>Oferta en {html.escape(item['tienda'])}</b>"
     return (
-        f"🎮 <b>Oferta en {html.escape(item['tienda'])}</b>\n"
+        f"{header}\n"
         f"📂 {html.escape(item['etiqueta'])}\n\n"
         f"📦 <b>{html.escape(item['titulo'])}</b>{plat_txt}\n"
         f"{linea_lista}"
