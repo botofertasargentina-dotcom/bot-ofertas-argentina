@@ -365,18 +365,19 @@ def formatear_para_x(mensaje_html: str) -> str:
         if not ls.startswith("💰"):
             continue
         if lista_precio and "(lista " not in ls:
-            m_act = re.search(r"\$([\d\.,]+)", ls)
+            ls_sin_pct = re.sub(r"\s*\(-\d{1,3}%\)", "", ls)
+            m_act = re.search(r"\$([\d\.,]+)", ls_sin_pct)
             if m_act:
                 try:
                     p_act = float(m_act.group(1).replace(".", "").replace(",", "."))
                     p_lst = float(lista_precio.replace("$", "").replace(".", "").replace(",", "."))
                     if p_lst > p_act > 0:
                         pct = round((1 - p_act / p_lst) * 100)
-                        lineas_limpias[i] = f"{ls} (lista {lista_precio}, -{pct}%)"
+                        lineas_limpias[i] = f"{ls_sin_pct} (lista {lista_precio}, -{pct}%)"
                     else:
-                        lineas_limpias[i] = f"{ls} (lista {lista_precio})"
+                        lineas_limpias[i] = f"{ls_sin_pct} (lista {lista_precio})"
                 except ValueError:
-                    lineas_limpias[i] = f"{ls} (lista {lista_precio})"
+                    lineas_limpias[i] = f"{ls_sin_pct} (lista {lista_precio})"
             break
         m_ya = re.search(r"\$([\d\.,]+)\s*\(lista\s*\$([\d\.,]+)\)", ls, re.I)
         if m_ya:
@@ -3737,6 +3738,35 @@ def buscar_hardgamers(session, query, precio_tope):
     return encontrados
 
 
+def _verificar_stock_destino_hg(session, url):
+    """Chequeo liviano de stock en la tienda destino de HardGamers (fail-open ante 403/timeout)."""
+    if not url or not url.startswith("http"):
+        return True
+    try:
+        r = session.get(url, headers=HEADERS_WEB, timeout=7, allow_redirects=True)
+    except requests.RequestException:
+        return True
+    if r.status_code in (404, 410):
+        return False
+    if r.status_code != 200:
+        return True
+    low = (r.text or "").lower()
+    if any(
+        frase in low
+        for frase in (
+            "producto no disponible",
+            "no se encuentra disponible en este momento",
+            "no hay stock disponible",
+            "publicación finalizada",
+            "publicacion finalizada",
+        )
+    ):
+        return False
+    if "schema.org/outofstock" in low and "schema.org/instock" not in low:
+        return False
+    return True
+
+
 def obtener_link_final_hardgamers(session, hg_url):
     dominios_ignorar = (
         "hardgamers.com.ar", "facebook.com", "instagram.com",
@@ -3876,6 +3906,9 @@ def ejecutar_hardgamers(vistos, historial):
                     extra_hist += f"\n📈 Habitual {pesos(mediana)} · mín. {pesos(previo_min)} ({cant_dias} días)"
 
                 link_final = obtener_link_final_hardgamers(session, item["link"])
+                if link_final and link_final != item["link"] and not _verificar_stock_destino_hg(session, link_final):
+                    print(f"   🗑️ [SIN_STOCK_DESTINO] {item['titulo'][:45]} | {item['tienda']}", flush=True)
+                    continue
                 texto_boton = (
                     f"Ver en {html.escape(item['tienda'])}"
                     if link_final != item["link"]

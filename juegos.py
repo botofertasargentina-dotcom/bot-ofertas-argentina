@@ -607,7 +607,7 @@ def escanear_msstore_pc(session, historial):
                 "es_bug": es_bug,
                 "etiqueta": etiqueta,
                 "extra_linea": "",
-                "link": f"https://apps.microsoft.com/detail/{pid_up}?hl=es-AR&gl=AR",
+                "link": f"https://www.xbox.com/es-AR/games/store/-/{pid_up}",
                 "imagen": _extraer_imagen_msstore(p),
                 "sort_key": (
                     1 if es_gratis else 0,
@@ -764,7 +764,7 @@ def _buscar_msstore_por_titulo(session, titulo_steam):
             ),
             "extra_linea": "",
             "link": (
-                f"https://apps.microsoft.com/detail/{pid_up}?hl=es-AR&gl=AR"
+                f"https://www.xbox.com/es-AR/games/store/-/{pid_up}"
                 if es_pc
                 else f"https://www.xbox.com/es-AR/games/store/-/{pid_up}"
             ),

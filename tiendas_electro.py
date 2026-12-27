@@ -212,18 +212,24 @@ def normalizar(texto):
 
 
 def clave_modelo_dedup(nombre):
-    """Genera una clave canónica para evitar duplicar el mismo modelo (ej. Oppo A5 8GB 256GB vs Oppo A5 5G (256+8GB) Blanco)."""
+    """Genera una clave canónica para evitar duplicar el mismo modelo (ej. Oppo A5 8GB 256GB vs Oppo A5 5G (256+8GB) Blanco, o Tecno Camon 30S Pro en distintos colores)."""
     t = normalizar(nombre)
     t = re.sub(r"\b(\d{1,3})\s*[+/]\s*(\d{1,4})\s*gb\b", r"\1gb \2gb", t)
     t = re.sub(
         r"\b(telefono|celular|smartphone|movil|liberado|dual|sim|4g|5g|lte|nfc|"
         r"blanco|blanca|negro|negra|gris|silver|inox|acero\s+inoxidable|dorado|"
         r"azul|verde|rosa|violeta|celeste|titanio|beige|rojo|roja|amarillo|"
-        r"naranja|purpura|graphite|black|white|blue|green|gold)\b",
+        r"naranja|purpura|graphite|black|white|blue|green|gold|grey|gray|"
+        r"interstellar|shim|magic|skin|orbit|artic|glow|titanium|obsidian|"
+        r"charcoal|phantom|mystic|aurora|emerald|pearl|midnight|starlight|"
+        r"coral|lavender|cream|dark|light|brillante|mate|matte)\b",
         " ",
         t,
     )
     tokens = re.findall(r"[a-z0-9]+", t)
+    # Caso frecuente con variantes que omiten RAM/storage en el título (ej: Tecno Camon 30S Pro Gold vs 256+8gb Shim Silver)
+    if "camon" in tokens and "30s" in tokens:
+        return "tecno camon 30s pro"
     caps = []
     base = []
     for tok in tokens:
@@ -231,6 +237,8 @@ def clave_modelo_dedup(nombre):
         if m_cap:
             val_gb = int(m_cap.group(1)) * (1024 if m_cap.group(2) == "tb" else 1)
             caps.append((val_gb, tok))
+        elif tok.isdigit() and tok in ("128", "256", "512", "8", "12", "16"):
+            continue
         else:
             base.append(tok)
     if caps:
