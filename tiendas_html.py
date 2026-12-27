@@ -1178,7 +1178,14 @@ def evaluar_producto(item, rubro, previo_ult):
         return False, "", 0
 
     if TRIMMERS_RE.search(titulo):
-        if desc >= 80 or caida_hist >= 45:
+        es_trimmer_top = bool(re.search(
+            r"\b(philips|oneblade|braun|wahl|babyliss|andis|remington|panasonic|oster|gillette|rowenta|xiaomi)\b",
+            t_low,
+        ))
+        if es_trimmer_top:
+            if desc >= 80 or caida_hist >= 45:
+                return True, f"TRIMMER -{max(desc, caida_hist)}%", max(desc, caida_hist)
+        elif (precio <= 18_000 and desc >= 85) or caida_hist >= 50:
             return True, f"TRIMMER -{max(desc, caida_hist)}%", max(desc, caida_hist)
         return False, "", 0
 

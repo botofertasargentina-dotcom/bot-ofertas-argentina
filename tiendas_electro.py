@@ -194,6 +194,7 @@ PREFIJOS_DIRECTOS = (
 )
 
 _modelos_enviados_corrida = set()
+_mejor_precio_modelo_tienda = {}
 _vistos_directos_ref = {}
 
 
@@ -207,11 +208,36 @@ def normalizar(texto):
 
 
 def clave_modelo_dedup(nombre):
-    """Genera una clave limpia para evitar mandar el mismo modelo varias veces dentro de la misma tienda o entre directo y core."""
+    """Genera una clave canónica para evitar duplicar el mismo modelo (ej. Oppo A5 8GB 256GB vs Oppo A5 5G (256+8GB) Blanco)."""
     t = normalizar(nombre)
-    t = re.sub(r"\b(celular|smartphone|blanco|blanca|negro|negra|gris|silver|inox|acero inoxidable|dorado|azul|verde)\b", "", t)
-    t = re.sub(r"[^a-z0-9]+", " ", t).strip()
-    return " ".join(t.split()[:6])
+    t = re.sub(r"\b(\d{1,3})\s*[+/]\s*(\d{1,4})\s*gb\b", r"\1gb \2gb", t)
+    t = re.sub(
+        r"\b(telefono|celular|smartphone|movil|liberado|dual|sim|4g|5g|lte|nfc|"
+        r"blanco|blanca|negro|negra|gris|silver|inox|acero\s+inoxidable|dorado|"
+        r"azul|verde|rosa|violeta|celeste|titanio|beige|rojo|roja|amarillo|"
+        r"naranja|purpura|graphite|black|white|blue|green|gold)\b",
+        " ",
+        t,
+    )
+    tokens = re.findall(r"[a-z0-9]+", t)
+    caps = []
+    base = []
+    for tok in tokens:
+        m_cap = re.match(r"^(\d{1,4})(gb|tb)$", tok)
+        if m_cap:
+            val_gb = int(m_cap.group(1)) * (1024 if m_cap.group(2) == "tb" else 1)
+            caps.append((val_gb, tok))
+        else:
+            base.append(tok)
+    if caps:
+        caps_ord = []
+        seen_c = set()
+        for _, tok in sorted(caps, key=lambda x: x[0]):
+            if tok not in seen_c:
+                seen_c.add(tok)
+                caps_ord.append(tok)
+        return " ".join(base[:4] + caps_ord)
+    return " ".join(base[:6])
 
 
 def registrar_en_base_datos(registro):
@@ -353,8 +379,12 @@ def parchear_filtros_electro():
         if not info:
             return None
 
-        # Evita repetir en el barrido general lo que ya mandó el barrido directo (ej. Lavasecarropas Hisense/Kanjihome)
-        if (clave_modelo_dedup(nombre), int(info["precio"])) in _modelos_enviados_corrida:
+        # Evita repetir en el barrido general lo que ya mandó el barrido directo (ej. Lavasecarropas Hisense/Kanjihome o Oppo A5 5G)
+        mk_fil = clave_modelo_dedup(nombre)
+        if (mk_fil, int(info["precio"])) in _modelos_enviados_corrida:
+            return None
+        prev_p_mod = _mejor_precio_modelo_tienda.get((normalizar(base_url), mk_fil))
+        if prev_p_mod is not None and info["precio"] >= prev_p_mod * 0.95:
             return None
         if ya_enviado_en_directo(producto.get("link") or "", info["precio"]):
             return None
@@ -972,105 +1002,111 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     "tope_max": tope_max,
                 })
 
-            # Máximo 2 del mismo modelo dentro de la misma tienda (ej: 2 colores distintos)
+            # Máximo 1 del mismo modelo dentro de la misma tienda, evaluando siempre primero el más barato globalmente
             modelos_enviados = Counter()
-            for cat, lista in candidatos_por_subcat.items():
-                lista.sort(
-                    key=lambda x: (
-                        x["oferta"]["precio"],
-                        -(round((1 - x["oferta"]["precio"] / x["oferta"]["lista"]) * 100) if x["oferta"]["lista"] > x["oferta"]["precio"] else 0),
-                    )
+            todos_candidatos = [
+                it for lista in candidatos_por_subcat.values() for it in lista
+            ]
+            todos_candidatos.sort(
+                key=lambda x: (
+                    x["oferta"]["precio"],
+                    -(round((1 - x["oferta"]["precio"] / x["oferta"]["lista"]) * 100) if x["oferta"]["lista"] > x["oferta"]["precio"] else 0),
                 )
-                for item in lista:
-                    p = item["prod"]
-                    o = item["oferta"]
-                    regla = item["regla"]
-                    link = p.get("link", "")
-                    if link and o.get("sku") and "skuId=" not in link:
-                        link = f"{link}?skuId={o['sku']}"
-                    nombre_p = p.get("productName", "")
+            )
+            for item in todos_candidatos:
+                p = item["prod"]
+                o = item["oferta"]
+                regla = item["regla"]
+                link = p.get("link", "")
+                if link and o.get("sku") and "skuId=" not in link:
+                    link = f"{link}?skuId={o['sku']}"
+                nombre_p = p.get("productName", "")
 
-                    modelo_key = clave_modelo_dedup(nombre_p)
-                    if modelos_enviados[modelo_key] >= 2:
+                modelo_key = clave_modelo_dedup(nombre_p)
+                if modelos_enviados[modelo_key] >= 1:
+                    continue
+
+                if hasattr(core, "verificar_precio_y_stock_real"):
+                    real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
+                    if not isinstance(real, (int, float)) or not (regla["min"] <= real <= item["tope_max"]):
+                        motivos["checkout_no_confirma"] += 1
                         continue
+                    o["precio"] = real
 
-                    if hasattr(core, "verificar_precio_y_stock_real"):
-                        real = core.verificar_precio_y_stock_real(sesion, tienda["url"], o["sku"], o["seller"])
-                        if not isinstance(real, (int, float)) or not (regla["min"] <= real <= item["tope_max"]):
-                            motivos["checkout_no_confirma"] += 1
-                            continue
-                        o["precio"] = real
+                modelos_enviados[modelo_key] += 1
+                _modelos_enviados_corrida.add((modelo_key, int(o["precio"])))
+                k_tienda_mod = (normalizar(tienda["url"]), modelo_key)
+                prev_mp = _mejor_precio_modelo_tienda.get(k_tienda_mod)
+                if prev_mp is None or int(o["precio"]) < prev_mp:
+                    _mejor_precio_modelo_tienda[k_tienda_mod] = int(o["precio"])
 
-                    modelos_enviados[modelo_key] += 1
-                    _modelos_enviados_corrida.add((modelo_key, int(o["precio"])))
+                desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
+                extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
+                vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
+                motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
+                foto_url = extraer_imagen_vtex(p)
 
-                    desc = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
-                    extra = f" (lista {pesos(o['lista'])}, -{desc}%)" if desc else ""
-                    vende = f"\n🏪 Vende: {html.escape(o['vende'])}" if str(o["seller"]) != "1" else ""
-                    motivo_cumple = f"{item['detalle']} · tope {pesos(regla['max'])}"
-                    foto_url = extraer_imagen_vtex(p)
+                linea_1pago = (
+                    f"\n💵 En 1 pago: <b>{pesos(o['precio_1pago'])}</b> (-{o['pct_1pago']}% extra)"
+                    if o.get("precio_1pago") and o.get("pct_1pago", 0) >= 3
+                    else ""
+                )
+                linea_cuotas = (
+                    f"\n💳 Hasta {o['cuotas_csi']} cuotas s/interés (según banco/tarjeta)"
+                    if o.get("cuotas_csi", 0) >= 3
+                    else ""
+                )
 
-                    linea_1pago = (
-                        f"\n💵 En 1 pago: <b>{pesos(o['precio_1pago'])}</b> (-{o['pct_1pago']}% extra)"
-                        if o.get("precio_1pago") and o.get("pct_1pago", 0) >= 3
-                        else ""
+                if dry_run:
+                    print(
+                        f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
+                        f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
+                        flush=True,
                     )
-                    linea_cuotas = (
-                        f"\n💳 Hasta {o['cuotas_csi']} cuotas s/interés (según banco/tarjeta)"
-                        if o.get("cuotas_csi", 0) >= 3
-                        else ""
-                    )
-
-                    if dry_run:
-                        print(
-                            f"   🧪 [DRY-RUN] [{regla['label']}] {tienda['nombre']} | "
-                            f"{motivo_cumple} | {pesos(o['precio'])}{extra} | {nombre_p[:55]}",
-                            flush=True,
-                        )
-                        motivos["SIMULADA"] += 1
-                        total += 1
-                        continue
-
-                    mensaje = (
-                        f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
-                        f"{html.escape(nombre_p)}\n"
-                        f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
-                        f"💰 <b>{pesos(o['precio'])}</b>{extra}"
-                        f"{linea_1pago}"
-                        f"{linea_cuotas}"
-                        f"{vende}\n"
-                        f"🔗 {html.escape(link)}"
-                    )
-
-                    try:
-                        enviar_alerta_telegram(mensaje, foto_url=foto_url)
-                        print(
-                            f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
-                            f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
-                            flush=True,
-                        )
-                    except Exception as e:
-                        motivos["error_telegram"] += 1
-                        print(f"   ⚠️ Telegram: {e}", flush=True)
-                        continue
-
-                    registrar_en_base_datos({
-                        "fecha": datetime.now().isoformat(timespec="seconds"),
-                        "tienda": tienda["nombre"],
-                        "categoria": titulo,
-                        "subcategoria": regla["label"],
-                        "nombre": nombre_p,
-                        "sku": o["sku"],
-                        "seller": o["vende"],
-                        "precio": o["precio"],
-                        "lista": o["lista"],
-                        "descuento_pct": desc,
-                        "link": link,
-                    })
-
-                    vistos[item["clave"]] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
-                    motivos["ENVIADA"] += 1
+                    motivos["SIMULADA"] += 1
                     total += 1
+                    continue
+
+                mensaje = (
+                    f"{emoji} <b>{regla['label']} ({html.escape(tienda['nombre'])})</b>\n"
+                    f"{html.escape(nombre_p)}\n"
+                    f"✅ <i>Cumple: {html.escape(motivo_cumple)}</i>\n"
+                    f"💰 <b>{pesos(o['precio'])}</b>{extra}"
+                    f"{linea_1pago}"
+                    f"{linea_cuotas}"
+                    f"{vende}\n"
+                    f"🔗 {html.escape(link)}"
+                )
+
+                try:
+                    enviar_alerta_telegram(mensaje, foto_url=foto_url)
+                    print(
+                        f"   {emoji} ENVIADA [{regla['label']}] ({tienda['nombre']}): "
+                        f"{nombre_p[:50]} | {item['detalle']} | {pesos(o['precio'])}{extra}",
+                        flush=True,
+                    )
+                except Exception as e:
+                    motivos["error_telegram"] += 1
+                    print(f"   ⚠️ Telegram: {e}", flush=True)
+                    continue
+
+                registrar_en_base_datos({
+                    "fecha": datetime.now().isoformat(timespec="seconds"),
+                    "tienda": tienda["nombre"],
+                    "categoria": titulo,
+                    "subcategoria": regla["label"],
+                    "nombre": nombre_p,
+                    "sku": o["sku"],
+                    "seller": o["vende"],
+                    "precio": o["precio"],
+                    "lista": o["lista"],
+                    "descuento_pct": desc,
+                    "link": link,
+                })
+
+                vistos[item["clave"]] = {"exp": time.time() + TTL_DIRECTO, "precio": o["precio"]}
+                motivos["ENVIADA"] += 1
+                total += 1
 
             print(f"   · {tienda['nombre']}: {len(productos)} prods | {resumir_motivos_corto(motivos, estado)}", flush=True)
     print(f"{emoji} === FIN BARRIDO {titulo}: {total} enviadas ===\n", flush=True)
@@ -1126,6 +1162,7 @@ def main():
     core._fallos_dominio.clear()
     core._enviados_titulo_precio.clear()
     _modelos_enviados_corrida.clear()
+    _mejor_precio_modelo_tienda.clear()
 
     alertas = 0
     alertas += escanear_categoria_directa(

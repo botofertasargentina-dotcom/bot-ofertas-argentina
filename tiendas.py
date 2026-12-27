@@ -86,7 +86,7 @@ TIENDAS_LUJO_SOLO_BUG = {
     "Tommy Hilfiger", "Legacy", "Tascani", "Equus", "Desiderata",
     "Volf",
 }
-TIENDAS_LISTA_INFLADA = {"Liliana", "Las Margaritas"}
+TIENDAS_LISTA_INFLADA = {"Liliana", "Las Margaritas", "Style Store"}
 DESC_EXCLUSIVO_OFICIAL = 60
 DESC_EXCLUSIVO_JUGUETERIA = 60
 
@@ -311,6 +311,8 @@ def formatear_para_x(mensaje_html: str) -> str:
         if ls.startswith("📏") or re.match(r"^(?:Talles?|Presentaci[oó]n(?:\s+en\s+oferta)?):\s*", ls, re.I):
             talle = re.sub(r"^(?:📏\s*)?(?:Talles?(?:\s+en\s+stock)?|Presentaci[oó]n(?:\s+en\s+oferta)?):\s*", "", ls, flags=re.I)
             talle = re.sub(r"\s*\(único talle\)", "", talle, flags=re.I).strip()
+            if talle.lower() in {"0", "00", "u", "unico", "único", "s/t", "st", "sin talle", "n/a", "na", "no aplica", "-"}:
+                talle = ""
             continue
 
         # Limpiar prefijos y unificar 💰
@@ -722,7 +724,13 @@ PALABRAS_TRIMMERS = (
     "trimmer", "patillera", "maquina de corte", "máquina de corte", "clipper",
     "cortadora de pelo", "cortapelo", "corta pelo", "cortadora de barba",
     "cortabarba", "corta barba", "maquina de cortar pelo", "máquina de cortar pelo",
-    "cortadora profesional", "barbero", "shaver", "wmark", "kemei", "vgr",
+    "cortadora profesional", "barbero", "shaver", "afeitadora", "cortacabello",
+    "wmark", "kemei", "vgr",
+)
+
+MARCAS_TRIMMER_TOP = (
+    "philips", "oneblade", "braun", "wahl", "babyliss", "andis",
+    "remington", "panasonic", "oster", "gillette", "rowenta", "xiaomi",
 )
 
 PALABRAS_ESMALTES_UNAS = (
@@ -1622,20 +1630,59 @@ EXCLUIR_PALETA_RAQUETA_RE = re.compile(
 )
 
 
+RAQUETA_RECREATIVA_ALUMINIO_RE = re.compile(
+    r"\b(?:aluminio|aluminium|recreativa|iniciacion|principiante|advantage|tour\s*slam|"
+    r"federer|precision(?:\s*xl)?|power\s*xl|minions|roland\s*garros\s*(?:elite|triumph|equipe)|"
+    r"evoke|falcon|eagle|nadal|mx\s*(?:attitude|cyber|spark)|ti\.?\s*(?:s6|conquest|reward|instinct)|"
+    r"ig\s*challenge|tristorm)\b",
+    re.IGNORECASE,
+)
+LINEAS_TENIS_PRO_GRAFITO_RE = re.compile(
+    r"\b(?:blade(?:\s*(?:98|100|104|v[789]|pro|team|feel))?|clash(?:\s*(?:98|100|108|v[123]|pro))?|"
+    r"pro\s*staff(?!\s*precision)|ultra\s*(?:100|108|v[345]|pro|tour)|shift\s*99|burn\s*100|"
+    r"pure\s*(?:aero|drive|strike)|evo\s*(?:aero|drive)|speed\s*(?:mp|pro|team|pwr)|"
+    r"radical\s*(?:mp|pro|team)|extreme\s*(?:mp|pro|team|tour)|boom\s*(?:mp|pro|team)|"
+    r"prestige|gravity(?:\s*(?:mp|pro|team|tour))?|ezone|vcore|percept|tfight|t-fight|tf40|"
+    r"100%\s*grafito|full\s*graphite)\b",
+    re.IGNORECASE,
+)
+PALETA_INICIACION_FIBRA_RE = re.compile(
+    r"\b(?:fibra\s+de\s+vidrio|glass\s*fiber|iniciacion|principiante|"
+    r"drive|match|indiga|contact|storm|reflex|x-one|optix|flash|pr190|pr500)\b",
+    re.IGNORECASE,
+)
+PALETA_CARBONO_PRO_RE = re.compile(
+    r"\b(?:carbono|carbon|3k|6k|12k|15k|18k|24k|adipower|metalbone|vertex|hack|neuron|"
+    r"technical\s*viper|air\s*viper|counter\s*viper|at10|ml10|delta\s*pro|speed\s*pro|"
+    r"extreme\s*pro|bela\s*pro)\b",
+    re.IGNORECASE,
+)
+
+
 def detectar_paleta_raqueta_target(titulo, precio):
-    """Detecta únicamente gangas de paletas de pádel o raquetas de tenis adulto de marca top."""
+    """Detecta únicamente gangas de paletas de pádel (Carbono) o raquetas de tenis adulto (líneas Pro Grafito)."""
     t = normalizar_texto(titulo or "")
     if EXCLUIR_PALETA_RAQUETA_RE.search(t):
         return None
     if re.search(r"\b(?:paleta|pala)\b", t) and re.search(r"\bpadel\b", t):
-        if MARCAS_PADEL_TOP_RE.search(t):
-            if re.search(r"\b(?:carbono|carbon|3k|12k|18k)\b", t) and 35_000 <= precio <= 150_000:
-                return "Paleta Pádel Carbono <= $150k"
-            if 30_000 <= precio <= 120_000:
-                return "Paleta Pádel Marca Top <= $120k"
+        if MARCAS_PADEL_TOP_RE.search(t) and not PALETA_INICIACION_FIBRA_RE.search(t) and PALETA_CARBONO_PRO_RE.search(t):
+            if re.search(
+                r"\b(?:12k|15k|18k|24k|adipower|metalbone|vertex|hack|neuron|"
+                r"technical\s*viper|air\s*viper|counter\s*viper|at10|ml10|"
+                r"delta\s*pro|speed\s*pro|extreme\s*pro|bela\s*pro)\b",
+                t,
+            ) and 40_000 <= precio <= 145_000:
+                return "Paleta Pádel Pro Carbono <= $145k"
+            if 35_000 <= precio <= 115_000:
+                return "Paleta Pádel Carbono <= $115k"
     if re.search(r"\braqueta\b", t) and re.search(r"\btenis\b", t):
-        if MARCAS_TENIS_TOP_RE.search(t) and 35_000 <= precio <= 130_000:
-            return "Raqueta Tenis Marca Top <= $130k"
+        if (
+            MARCAS_TENIS_TOP_RE.search(t)
+            and not RAQUETA_RECREATIVA_ALUMINIO_RE.search(t)
+            and LINEAS_TENIS_PRO_GRAFITO_RE.search(t)
+            and 45_000 <= precio <= 170_000
+        ):
+            return "Raqueta Tenis Pro Grafito <= $170k"
     return None
 
 
@@ -2387,6 +2434,20 @@ def comparar_en_competencia_vtex(
             log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, "mochila_cara_sin_comp")
             return False, "", 0, cant_grupos, 0
 
+        if es_modo_bug and not es_caida_hist:
+            log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, "bug_sin_comparable")
+            return False, "", 0, cant_grupos, 0
+
+        if any(w in tit_low for w in PALABRAS_TRIMMERS):
+            es_trimmer_top = any(m in f"{tit_low} {marca.lower()}" for m in MARCAS_TRIMMER_TOP)
+            if not es_trimmer_top:
+                if not (precio_oferta <= 18_000 and descuento_tienda >= 85):
+                    log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, "trimmer_no_top_sin_comp")
+                    return False, "", 0, cant_grupos, 0
+            elif descuento_tienda < DESCUENTO_MIN_TRIMMERS:
+                log_csv(uid, tienda_actual_info["nombre"], rubro_actual, titulo, precio_oferta, precio_lista, cant_grupos, "trimmer_top_desc_bajo")
+                return False, "", 0, cant_grupos, 0
+
         es_oficial = tienda_actual_info["nombre"] in TIENDAS_OFICIALES_MARCA
         es_coleccionable = rubro_actual == "jugueteria" and any(
             m in f"{titulo} {marca}".lower() for m in (MARCAS_COLECCIONABLES + MARCAS_AUTOS_ESCALA)
@@ -2441,6 +2502,10 @@ def comparar_en_competencia_vtex(
         factor_req = FACTOR_TARGET_COMPETENCIA
     else:
         factor_req = FACTOR_COMPETENCIA
+
+    if any(w in titulo.lower() for w in PALABRAS_TRIMMERS):
+        if not any(m in f"{titulo} {marca}".lower() for m in MARCAS_TRIMMER_TOP):
+            factor_req = min(factor_req, 0.55)
 
     if precio_oferta > (menor_afuera * factor_req):
         motivo = "escrutinio_caro" if es_escrutinio else "caro_vs_min"
@@ -2974,7 +3039,7 @@ def evaluar_lote_productos(
                 or es_baja_sobre_desc
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion and not es_esmalte and not es_banda_fit
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion and not es_esmalte and not es_banda_fit and not es_trimmer
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -3008,7 +3073,10 @@ def evaluar_lote_productos(
             if info["precio_lista"] > precio_real:
                 info["descuento"] = round(((info["precio_lista"] - precio_real) / info["precio_lista"]) * 100)
             tag_target = detectar_precio_target(info["titulo"], precio_real, info["categoria"])
-            if tag_target and rubro == "jugueteria" and not tag_target.startswith("Pañales"):
+            if tag_target and rubro == "jugueteria" and not (
+                tag_target.startswith("Pañales")
+                or detectar_coleccionable_target(info["titulo"], precio_real)
+            ):
                 tag_target = None
 
             if not es_modo_bug and not tag_target and info["descuento"] < desc_min_req:

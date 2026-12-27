@@ -132,16 +132,24 @@ def _extraer_titulo_y_precio(txt: str):
 
 
 def _extraer_talle_sku(sku: dict) -> str:
+    INVALIDOS = {"0", "00", "u", "unico", "único", "s/t", "st", "sin talle", "n/a", "na", "no aplica", "-"}
     for clave in ("Talle", "talle", "Tamaño", "Size", "size"):
         vals = sku.get(clave)
         if isinstance(vals, list) and vals:
             v = vals[0]
-            return "" if isinstance(v, dict) else str(v).strip()
+            if isinstance(v, dict):
+                return ""
+            res = str(v).strip()
+            return "" if res.lower() in INVALIDOS else res
         if isinstance(vals, str) and vals.strip():
-            return vals.strip()
+            res = vals.strip()
+            return "" if res.lower() in INVALIDOS else res
     name = (sku.get("name") or sku.get("nameComplete") or "").strip()
     m = re.search(r"\b(\d{2}(?:[.,]5)?)\b", name)
-    return m.group(1).replace(",", ".") if m else ""
+    if not m:
+        return ""
+    res = m.group(1).replace(",", ".")
+    return "" if res.lower() in INVALIDOS else res
 
 
 def _es_solo_talles_ninos(talles: list[str]) -> bool:
@@ -186,15 +194,23 @@ def _pasa_filtros_resto(txt: str):
     if ("botin" in tit_norm or "botín" in tit_norm) and "botineta" not in tit_norm and desc and desc < DESC_MIN_BOTIN:
         return False, f"botin_desc_bajo({desc}%)"
 
-    # 5) Paletas de pádel / raquetas de tenis: solo gangas reales (target o marca top >=65%), sin accesorios ni junior
+    # 5) Paletas de pádel / raquetas de tenis: solo líneas Pro o ganga extrema en recreativas/iniciación
     es_pal_raq = bool(re.search(r"\b(?:paleta|pala)\b.*\bpadel\b|\braqueta\b.*\btenis\b", tit_norm))
     if es_pal_raq:
         if core.EXCLUIR_PALETA_RAQUETA_RE.search(tit_norm):
             return False, "paleta_raqueta_accesorio_o_jr"
-        es_target_pr = bool(core.detectar_paleta_raqueta_target(titulo, precio))
-        es_marca_pr = bool(core.MARCAS_PADEL_TOP_RE.search(tit_norm) or core.MARCAS_TENIS_TOP_RE.search(tit_norm))
-        if not (es_target_pr or (es_marca_pr and desc >= 65)):
-            return False, f"paleta_raqueta_no_ganga({desc}%)"
+        es_rec_ini = bool(
+            core.RAQUETA_RECREATIVA_ALUMINIO_RE.search(tit_norm)
+            or core.PALETA_INICIACION_FIBRA_RE.search(tit_norm)
+        )
+        if es_rec_ini:
+            if not (desc >= 75 and precio <= 55_000):
+                return False, f"paleta_raqueta_recreativa({desc}%/${precio})"
+        else:
+            es_target_pr = bool(core.detectar_paleta_raqueta_target(titulo, precio))
+            es_marca_pr = bool(core.MARCAS_PADEL_TOP_RE.search(tit_norm) or core.MARCAS_TENIS_TOP_RE.search(tit_norm))
+            if not (es_target_pr or (es_marca_pr and desc >= 65)):
+                return False, f"paleta_raqueta_no_ganga({desc}%)"
 
     # 6) Si es explícitamente infantil, exigir descuento mucho más alto
     if any(k in tit_norm for k in ES_KIDS) and desc and desc < DESC_MIN_KIDS:
@@ -216,6 +232,15 @@ def _pasa_filtros_resto(txt: str):
         pct_eff = max([desc] + abajos) if abajos else desc
         if pct_eff > 0 and pct_eff <= 50:
             return False, f"perfume_desc_bajo({pct_eff}%)"
+
+    # 9) Cortadoras de pelo / trimmers no-top (Wmark, Kemei, VGR, etc.): bloquear lista inflada sin comp real >=45%
+    if any(w in tit_norm for w in core.PALABRAS_TRIMMERS):
+        if not any(m in tit_norm for m in core.MARCAS_TRIMMER_TOP):
+            abajos_tr = [int(d) for d in re.findall(r"(\d{1,2})%\s*abajo", t_norm)]
+            comp_ok = bool(abajos_tr and max(abajos_tr) >= 45)
+            liq_ok = bool(precio > 0 and precio <= 18_000 and desc >= 85)
+            if not (comp_ok or liq_ok):
+                return False, f"trimmer_no_top_inflado({desc}%/${precio})"
 
     return True, "ok"
 
@@ -372,17 +397,27 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 prio = 9
                 if es_paleta_padel or es_raqueta_tenis:
                     if not core.EXCLUIR_PALETA_RAQUETA_RE.search(n_norm):
-                        target_pr = core.detectar_paleta_raqueta_target(nombre_prod, price)
-                        if target_pr:
-                            motivo_ok = target_pr
-                            prio = 1
-                        elif desc >= 65 and (
-                            (es_paleta_padel and core.MARCAS_PADEL_TOP_RE.search(texto_marca))
-                            or (es_raqueta_tenis and core.MARCAS_TENIS_TOP_RE.search(texto_marca))
-                        ):
-                            tipo_pr = "PALETA PÁDEL" if es_paleta_padel else "RAQUETA TENIS"
-                            motivo_ok = f"{tipo_pr} -{desc}%"
-                            prio = 2
+                        es_rec_ini = bool(
+                            core.RAQUETA_RECREATIVA_ALUMINIO_RE.search(n_norm)
+                            or core.PALETA_INICIACION_FIBRA_RE.search(n_norm)
+                        )
+                        if es_rec_ini:
+                            if desc >= 75 and price <= 55_000:
+                                tipo_pr = "PALETA PÁDEL" if es_paleta_padel else "RAQUETA TENIS"
+                                motivo_ok = f"{tipo_pr} -{desc}%"
+                                prio = 2
+                        else:
+                            target_pr = core.detectar_paleta_raqueta_target(nombre_prod, price)
+                            if target_pr:
+                                motivo_ok = target_pr
+                                prio = 1
+                            elif desc >= 65 and (
+                                (es_paleta_padel and core.MARCAS_PADEL_TOP_RE.search(texto_marca))
+                                or (es_raqueta_tenis and core.MARCAS_TENIS_TOP_RE.search(texto_marca))
+                            ):
+                                tipo_pr = "PALETA PÁDEL" if es_paleta_padel else "RAQUETA TENIS"
+                                motivo_ok = f"{tipo_pr} -{desc}%"
+                                prio = 2
                 elif es_botin:
                     if desc >= DESC_MIN_BOTIN:
                         motivo_ok = f"BOTÍN -{desc}%"
@@ -420,14 +455,16 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 elif isinstance(previo, (int, float)) and (time.time() - previo) < TTL_RESTO:
                     continue
 
-                solo_chico = _es_solo_talles_chicos_35(talles_ordenados) if not (es_paleta_padel or es_raqueta_tenis) else False
+                es_raq_pal = es_paleta_padel or es_raqueta_tenis
+                solo_chico = _es_solo_talles_chicos_35(talles_ordenados) if not es_raq_pal else False
                 candidatos_t.append((
-                    solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id
+                    solo_chico, prio, desc, price, list_price, img, nombre_prod, link,
+                    [] if es_raq_pal else talles_ordenados, motivo_ok, clave_visto, prod_id, es_raq_pal,
                 ))
 
         # Priorizar talles >= 36 sobre solo 34/34.5/35, luego marcas top a bajo precio + buen descuento
         candidatos_t.sort(key=lambda x: (1 if x[0] else 0, x[1], -1 if x[2] >= 65 else 0, x[3], -x[2]))
-        for solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id in candidatos_t:
+        for solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id, es_raq_pal in candidatos_t:
             if env_t >= MAX_ALERTAS_DIRECTO_POR_TIENDA:
                 break
             if solo_chico and env_chico >= MAX_SOLO_TALLE_CHICO_POR_TIENDA:
@@ -441,9 +478,10 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
             else:
                 lista_txt = ""
             precio_txt = f"${price:,.0f}".replace(",", ".")
-            talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if talles_ordenados else ""
+            talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if (talles_ordenados and not es_raq_pal) else ""
+            emoji_al = "🎾" if es_raq_pal else "👟"
             msg = (
-                f"👟 <b>[{html.escape(motivo_ok)}] {html.escape(nom)}</b>\n"
+                f"{emoji_al} <b>[{html.escape(motivo_ok)}] {html.escape(nom)}</b>\n"
                 f"{html.escape(nombre_prod)}\n"
                 f"<b>{precio_txt}</b>{lista_txt}{talles_txt}\n"
                 f"{html.escape(link)}"

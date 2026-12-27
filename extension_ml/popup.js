@@ -345,17 +345,21 @@ function evaluarReglasBot(item) {
 
   // 10. Deportes / Calzado / Pádel & Tenis (reglas tiendas_resto.py; excluye kids)
   if (!KIDS_RE.test(item.titulo)) {
-    // Paletas de pádel y raquetas de tenis adulto (solo marcas top y ganga)
-    const excluirPR = /\b(funda|grip|overgrip|cubregrip|pelota|tubo|bolso|paletero|mochila|cuerda|antivibrador|protector|munequera|junior|jr|nino|nina|kids|infantil|19"|21"|23"|25"|26")\b/.test(t);
+    // Paletas de pádel y raquetas de tenis adulto (solo líneas Pro Carbono / Grafito)
+    const excluirPR = /\b(funda|grip|overgrip|cubregrip|pelota|tubo|bolso|paletero|mochila|cuerda|antivibrador|protector|munequera|junior|jr|juvenil|nino|nina|kids|infantil|19"|21"|23"|25"|26")\b/.test(t);
     if (!excluirPR) {
       const marcasPadelTop = /\b(babolat|bullpadel|head|adidas|nox|siux|wilson|dunlop|drop\s*shot|royal\s*padel|varlion|starvie|kuikma|oda|steel\s*custom|sane)\b/.test(t);
+      const paletaIniFibra = /\b(fibra\s+de\s+vidrio|glass\s*fiber|iniciacion|principiante|drive|match|indiga|contact|storm|reflex|x-one|optix|flash|pr190|pr500)\b/.test(t);
+      const paletaCarbonoPro = /\b(carbono|carbon|3k|6k|12k|15k|18k|24k|adipower|metalbone|vertex|hack|neuron|technical\s*viper|air\s*viper|counter\s*viper|at10|ml10|delta\s*pro|speed\s*pro|extreme\s*pro|bela\s*pro)\b/.test(t);
       const marcasTenisTop = /\b(babolat|wilson|head|yonex|tecnifibre|dunlop|prince)\b/.test(t);
-      if (/\b(paleta|pala)\b/.test(t) && /\bpadel\b/.test(t) && marcasPadelTop) {
-        if (/\b(carbono|carbon|3k|12k|18k)\b/.test(t) && p >= 35000 && p <= 150000) return "Paleta Pádel Carbono <= $150k";
-        if (p >= 30000 && p <= 120000) return "Paleta Pádel Marca Top <= $120k";
+      const raquetaRecAlum = /\b(aluminio|aluminium|recreativa|iniciacion|principiante|advantage|tour\s*slam|federer|precision(?:\s*xl)?|power\s*xl|minions|roland\s*garros\s*(?:elite|triumph|equipe)|evoke|falcon|eagle|nadal|mx\s*(?:attitude|cyber|spark)|ti\.?\s*(?:s6|conquest|reward|instinct)|ig\s*challenge|tristorm)\b/.test(t);
+      const raquetaProGrafito = /\b(blade(?:\s*(?:98|100|104|v[789]|pro|team|feel))?|clash(?:\s*(?:98|100|108|v[123]|pro))?|pro\s*staff(?!\s*precision)|ultra\s*(?:100|108|v[345]|pro|tour)|shift\s*99|burn\s*100|pure\s*(?:aero|drive|strike)|evo\s*(?:aero|drive)|speed\s*(?:mp|pro|team|pwr)|radical\s*(?:mp|pro|team)|extreme\s*(?:mp|pro|team|tour)|boom\s*(?:mp|pro|team)|prestige|gravity(?:\s*(?:mp|pro|team|tour))?|ezone|vcore|percept|tfight|t-fight|tf40|100%\s*grafito|full\s*graphite)\b/.test(t);
+      if (/\b(paleta|pala)\b/.test(t) && /\bpadel\b/.test(t) && marcasPadelTop && !paletaIniFibra && paletaCarbonoPro) {
+        if (/\b(12k|15k|18k|24k|adipower|metalbone|vertex|hack|neuron|technical\s*viper|air\s*viper|counter\s*viper|at10|ml10|delta\s*pro|speed\s*pro|extreme\s*pro|bela\s*pro)\b/.test(t) && p >= 40000 && p <= 145000) return "Paleta Pádel Pro Carbono <= $145k";
+        if (p >= 35000 && p <= 115000) return "Paleta Pádel Carbono <= $115k";
       }
-      if (/\braqueta\b/.test(t) && /\btenis\b/.test(t) && marcasTenisTop && p >= 35000 && p <= 130000) {
-        return "Raqueta Tenis Marca Top <= $130k";
+      if (/\braqueta\b/.test(t) && /\btenis\b/.test(t) && marcasTenisTop && !raquetaRecAlum && raquetaProGrafito && p >= 45000 && p <= 170000) {
+        return "Raqueta Tenis Pro Grafito <= $170k";
       }
     }
 
