@@ -46,5 +46,53 @@
   "https://www.kinderland.com.ar/products/316000035": {
     "ts": 1798349449.9180646,
     "precio": 29990
+  },
+  "https://www.carrefour.com.ar/heladera-samsung-freezer-no-frost-inverter-321-l-blanca-snow-white-1772736/p?skuId=297571": {
+    "ts": 1798357204.2972806,
+    "precio": 979999
+  },
+  "https://www.carrefour.com.ar/smartphone-tecno-camon-30s-pro-dorado-1750085/p?skuId=234376": {
+    "ts": 1798357204.2972806,
+    "precio": 369999
+  },
+  "https://www.mercadositio.com/ficha-3196-monitor-global-19-hd-office": {
+    "ts": 1798357204.2972806,
+    "precio": 57759
+  },
+  "https://www.liontech-gaming.com/product/monitor-25-arkham-gamer-320hz-ips-fhd-1ms-hdmi-dp/": {
+    "ts": 1798357204.2972806,
+    "precio": 270000
+  },
+  "https://portalstore.com.ar/producto/placa-de-video-nvidia-asus-prime-rtx-5060ti-oc-8g": {
+    "ts": 1798357204.2972806,
+    "precio": 940000
+  },
+  "https://www.gamingcity.com.ar/micro-intel-procesador-intel-core-ultra-5-245kf-lga1851--det--15388": {
+    "ts": 1798357204.2972806,
+    "precio": 349000
+  },
+  "https://www.sporting.com.ar/zapatillas-urbanas-asics-ex89-de-hombre-1201a476108-000/p": {
+    "ts": 1798357204.2972806,
+    "precio": 82999
+  },
+  "https://www.rossettideportes.com/zapatillas-hockey-unisex-puma-24-fh-rubber-p-107699_02-720/p": {
+    "ts": 1798357204.2972806,
+    "precio": 64000
+  },
+  "https://www.shopgallery.com/703559-versace-woman-edp-100ml/p?skuId=9822": {
+    "ts": 1798357204.2972806,
+    "precio": 75000
+  },
+  "https://www.kinderland.com.ar/products/315500277": {
+    "ts": 1798357204.2972806,
+    "precio": 39990
+  },
+  "https://www.kinderland.com.ar/products/315500256": {
+    "ts": 1798357204.2972806,
+    "precio": 39990
+  },
+  "https://www.kinderland.com.ar/products/315500257": {
+    "ts": 1798357204.2972806,
+    "precio": 39990
   }
 }
