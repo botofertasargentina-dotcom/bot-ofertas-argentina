@@ -331,8 +331,11 @@ function evaluarReglasBot(item) {
     [() => tg.includes("mouse") && tg.includes("3395se"), 35000, "Mouse 3395SE <= $35k"],
     [() => tg.includes("mouse") && tg.includes("3395") && !tg.includes("3395se"), 50000, "Mouse 3395 <= $50k"],
     [() => /\b(watercool|water\s+cool|refrigeracion\s+liquida)\b/.test(tg), 70000, "Watercooler <= $70k"],
-    [() => tg.includes("fuente") && tg.includes("80 plus") && tg.includes("bronze"), 60000, "Fuente 80+ Bronze <= $60k"],
-    [() => tg.includes("fuente") && tg.includes("80 plus") && tg.includes("white"), 55000, "Fuente 80+ White <= $55k"],
+    [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("gold"), 90000, "Fuente 80+ Gold <= $90k"],
+    [() => tg.includes("fuente") && tg.includes("full modular") && !tg.includes("semi") && !tg.includes("gabinete"), 100000, "Fuente Full Modular <= $100k"],
+    [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("silver"), 62000, "Fuente 80+ Silver <= $62k"],
+    [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("bronze"), 59999, "Fuente 80+ Bronze < $60k"],
+    [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("white"), 49999, "Fuente 80+ White < $50k"],
     [() => tg.includes("router") && tg.includes("ax3000"), 55000, "Router AX3000 <= $55k"],
     [() => tg.includes("router") && (tg.includes("ax1500") || tg.includes("ax1800")), 38000, "Router AX1500/1800 <= $38k"],
   ];

@@ -645,10 +645,11 @@ HG_BUSQUEDAS = [
     ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
     ("monitor 24", 79_999, "Monitor <=24\" < $80k"),
     ("monitor 22", 79_999, "Monitor <=24\" < $80k"),
-    ("fuente 80 plus white", 55_000, "Fuente 80 Plus White <= $55k"),
-    ("fuente 80 plus bronze", 60_000, "Fuente 80 Plus Bronze <= $60k"),
-    ("fuente 500w 80", 55_000, "Fuente 500W+ 80 Plus <= $55k"),
-    ("fuente 600w 80", 60_000, "Fuente 600W+ 80 Plus <= $60k"),
+    ("fuente 80 plus white", 49_999, "Fuente 80 Plus White < $50k"),
+    ("fuente 80 plus bronze", 59_999, "Fuente 80 Plus Bronze < $60k"),
+    ("fuente 80 plus silver", 62_000, "Fuente 80 Plus Silver <= $62k"),
+    ("fuente 80 plus gold", 90_000, "Fuente 80 Plus Gold <= $90k"),
+    ("fuente full modular", 100_000, "Fuente Full Modular <= $100k"),
     ("watercooling", 70_000, "Watercooling <= $70k"),
     ("refrigeracion liquida", 70_000, "Watercooling <= $70k"),
     ("gabinete mesh", 65_000, "Gabinete Mesh + Fans <= $65k"),
@@ -1606,7 +1607,7 @@ MARCAS_TENIS_TOP_RE = re.compile(
 )
 EXCLUIR_PALETA_RAQUETA_RE = re.compile(
     r"\b(?:funda|grip|overgrip|cubregrip|pelota|tubo|bolso|paletero|mochila|"
-    r"cuerda|antivibrador|protector|mu[ñn]equera|junior|jr|ni[ñn][oa]|kids|"
+    r"cuerda|antivibrador|protector|mu[ñn]equera|junior|jr|juvenil|ni[ñn][oa]|kids|"
     r"infantil|19\"|21\"|23\"|25\"|26\")\b",
     re.IGNORECASE,
 )
@@ -3308,11 +3309,24 @@ def _hg_coincide_categoria(query, t_low):
     if "watercooling" in query or "refrigeracion" in query:
         return any(w in t_norm for w in ("watercooling", "water cooling", "liquid", "liquida", "líquida", "aio"))
     if "80 plus white" in query:
-        return "fuente" in t_norm and "white" in t_norm
+        return "fuente" in t_norm and "white" in t_norm and "gabinete" not in t_norm and "cooler" not in t_norm
     if "80 plus bronze" in query:
-        return "fuente" in t_norm and "bronze" in t_norm
+        return "fuente" in t_norm and "bronze" in t_norm and "gabinete" not in t_norm and "cooler" not in t_norm
+    if "80 plus silver" in query:
+        return "fuente" in t_norm and "silver" in t_norm and "gabinete" not in t_norm and "cooler" not in t_norm
+    if "80 plus gold" in query:
+        return "fuente" in t_norm and "gold" in t_norm and "gabinete" not in t_norm and "cooler" not in t_norm
+    if "full modular" in query:
+        return (
+            "fuente" in t_norm
+            and "modular" in t_norm
+            and "full" in t_norm
+            and "semi" not in t_norm
+            and "gabinete" not in t_norm
+            and "cooler" not in t_norm
+        )
     if "fuente" in query:
-        return "fuente" in t_norm
+        return "fuente" in t_norm and "gabinete" not in t_norm and "cooler" not in t_norm
     if "gabinete" in query:
         return "gabinete" in t_norm
     if "teclado" in query:

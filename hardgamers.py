@@ -27,6 +27,9 @@ QUERIES_ELIMINAR = {
     "rtx 4070",
     "rtx 4070 super",
     "gamepad hall effect",
+    "fuente 500w 80",
+    "fuente 600w 80",
+    "mouse pad xxl",
 }
 
 # Topes máximos exactos (por query en minúsculas)
@@ -118,6 +121,18 @@ def parchear_filtro_hg():
 
     def nueva_familia(query):
         q_low = query.strip().lower()
+        if "fuente" in q_low:
+            if "white" in q_low:
+                return "fuente_white"
+            if "bronze" in q_low:
+                return "fuente_bronze"
+            if "silver" in q_low:
+                return "fuente_silver"
+            if "gold" in q_low:
+                return "fuente_gold"
+            if "modular" in q_low:
+                return "fuente_modular"
+            return "fuente"
         if "water" in q_low or "refrigeracion" in q_low:
             return "watercooling"
         if "teclado" in q_low:

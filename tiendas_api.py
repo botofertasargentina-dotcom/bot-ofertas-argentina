@@ -44,6 +44,15 @@ TIENDAS_API = [
     {"nombre": "Ansilta", "url": "https://www.ansilta.com", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Columbia AR", "url": "https://www.columbiasportswear.com.ar", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Logitech AR", "url": "https://www.logitechargentina.com.ar", "tipo": "shopify", "rubro": "electro"},
+    {
+        "nombre": "Kinderland",
+        "url": "https://www.kinderland.com.ar",
+        "tipo": "shopify",
+        "rubro": "coleccionables",
+        "collections": ["banpresto", "mcfarlane", "iron-studios", "funko", "bandai", "hasbro", "coleccionables"],
+        "max_paginas_col": 2,
+        "max_alertas": 2,
+    },
     # WooCommerce (Store API abierta)
     {"nombre": "Cristóbal Colón", "url": "https://www.cristobalcolon.com", "tipo": "woocommerce", "rubro": "deportes"},
     {"nombre": "Xiaomi Store AR", "url": "https://xiaomistore.com.ar", "tipo": "woocommerce", "rubro": "electro", "per_page": 25, "max_paginas": 8},
@@ -58,6 +67,13 @@ TIENDAS_API = [
         "max_alertas": 6,
     },
 ]
+
+EXCLUIR_JUEGOS_MESA_RE = re.compile(
+    r"\b(?:juego\s+de\s+mesa|monopoly|rompecabezas|puzzle|play[\s-]?doh|nerf|clue|"
+    r"twister|jenga|operando|batalla\s+naval|scrabble|candy\s+land|bop\s+it|"
+    r"furby|my\s+little\s+pony|peppa\s+pig|baby\s+alive|slime|plastilina)\b",
+    re.IGNORECASE,
+)
 
 MARCAS_TOP_DEPORTE = (
     "adidas", "nike", "puma", "under armour", "vans", "salomon",
@@ -230,7 +246,41 @@ def parsear_producto_shopify(p, base_url):
 
 def traer_shopify(session, tienda, max_paginas=4):
     base = tienda["url"].rstrip("/")
+    collections = tienda.get("collections") or []
     productos = []
+    vistos_uid = set()
+
+    if collections:
+        max_p_col = int(tienda.get("max_paginas_col", 2))
+        for col in collections:
+            for page in range(1, max_p_col + 1):
+                try:
+                    r = session.get(
+                        f"{base}/collections/{col}/products.json",
+                        headers=HEADERS,
+                        params={"limit": 250, "page": page},
+                        timeout=TIMEOUT_REQ,
+                    )
+                    if r.status_code != 200:
+                        print(f"   ⚠️ {tienda['nombre']} Shopify [{col}] HTTP {r.status_code} (p{page})")
+                        break
+                    items = (r.json() or {}).get("products") or []
+                except Exception as e:
+                    print(f"   ⚠️ {tienda['nombre']} Shopify [{col}] error (p{page}): {e}")
+                    break
+                if not items:
+                    break
+                for p in items:
+                    if not isinstance(p, dict):
+                        continue
+                    prod = parsear_producto_shopify(p, base)
+                    if prod and prod["nombre"] and prod["uid"] not in vistos_uid:
+                        vistos_uid.add(prod["uid"])
+                        productos.append(prod)
+                if len(items) < 250:
+                    break
+        return productos
+
     for page in range(1, max_paginas + 1):
         try:
             r = session.get(
@@ -252,7 +302,8 @@ def traer_shopify(session, tienda, max_paginas=4):
             if not isinstance(p, dict):
                 continue
             prod = parsear_producto_shopify(p, base)
-            if prod and prod["nombre"]:
+            if prod and prod["nombre"] and prod["uid"] not in vistos_uid:
+                vistos_uid.add(prod["uid"])
                 productos.append(prod)
         if len(items) < 250:
             break
@@ -389,7 +440,7 @@ def parsear_producto_compragamer(p):
     imagen = None
     imgs = p.get("imagenes") or []
     if imgs and isinstance(imgs[0], dict) and imgs[0].get("nombre"):
-        imagen = f"https://imagenes.compragamer.com/productos/compragamer_Imganen_general_{imgs[0]['nombre']}-med.jpg"
+        imagen = f"https://imagenes.compragamer.com/productos/compragamer_Imganen_general_{imgs[0]['nombre']}.jpg"
 
     return {
         "uid": f"CG_{pid}",
@@ -485,8 +536,11 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: es_mon and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
         (lambda: es_mon and (lambda p: p is not None and p <= 24.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 79_999, 'Monitor <=24" < $80k'),
         # Fuentes / Cooling / Gabinete
-        (lambda: "fuente" in t and "80 plus" in t and "bronze" in t, 60_000, "Fuente 80+ Bronze <= $60k"),
-        (lambda: "fuente" in t and "80 plus" in t and "white" in t, 55_000, "Fuente 80+ White <= $55k"),
+        (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "gold" in t, 90_000, "Fuente 80+ Gold <= $90k"),
+        (lambda: "fuente" in t and "full modular" in t and "semi" not in t and "gabinete" not in t, 100_000, "Fuente Full Modular <= $100k"),
+        (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "silver" in t, 62_000, "Fuente 80+ Silver <= $62k"),
+        (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "bronze" in t, 59_999, "Fuente 80+ Bronze < $60k"),
+        (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "white" in t, 49_999, "Fuente 80+ White < $50k"),
         (lambda: any(w in t for w in ("watercool", "water cool", "refrigeracion liquida", "refrigeración líquida", "liquid")), 70_000, "Watercooler <= $70k"),
         (lambda: "gabinete" in t and "mesh" in t, 39_999, "Gabinete Mesh <= $40k"),
         # Periféricos / Redes
@@ -536,14 +590,48 @@ def evaluar_producto(prod, precio_anterior, rubro):
             return True, f"Bajó -{baja_hist}% vs historial{outlet_tag}", baja_hist
         return False, "", 0
 
+    off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
+    baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
+    mejor_off = max(off_lista, baja_hist)
+
+    if rubro == "coleccionables":
+        if EXCLUIR_JUEGOS_MESA_RE.search(nombre_low):
+            return False, "", 0
+        if precio < 2_000:
+            return False, "", 0
+        texto_col = nombre_low
+        if (
+            marca_low
+            and marca_low not in nombre_low
+            and TIENE_CORE
+            and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
+            and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(marca_low)
+        ):
+            texto_col = f"{marca_low} {nombre_low}"
+        if TIENE_CORE and hasattr(core, "EXCLUIR_COLECCIONABLE_RE") and core.EXCLUIR_COLECCIONABLE_RE.search(texto_col):
+            return False, "", 0
+        tag_target = (
+            core.detectar_coleccionable_target(texto_col, precio)
+            if (TIENE_CORE and hasattr(core, "detectar_coleccionable_target"))
+            else None
+        )
+        if tag_target:
+            return True, tag_target, 100 + mejor_off
+        es_premium = bool(
+            TIENE_CORE
+            and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
+            and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(texto_col)
+        )
+        if es_premium and off_lista >= 50:
+            return True, f"Coleccionable -{off_lista}%", off_lista
+        if es_premium and baja_hist >= 30:
+            return True, f"Bajó -{baja_hist}% vs historial", baja_hist
+        return False, "", 0
+
     if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low) or KIDS_RE.search(cat_low):
         return False, "", 0
     if _es_solo_talles_ninos(prod.get("talles")):
         return False, "", 0
-
-    off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
-    baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
-    mejor_off = max(off_lista, baja_hist)
 
     if rubro == "deportes":
         if any(re.search(rf"\b{re.escape(p)}(?:s|es)?\b", nombre_low) for p in PALABRAS_ALTO_OFF_75):
@@ -626,6 +714,8 @@ def construir_mensaje(prod, motivo, tienda_nombre, rubro, precio_anterior=None):
 
     if rubro in ("deportes", "outdoor"):
         header = f"👟 <b>[{html.escape(motivo)}] {html.escape(tienda_nombre)}</b>"
+    elif rubro == "coleccionables":
+        header = f"🧸 <b>[{html.escape(motivo)}] {html.escape(tienda_nombre)}</b>"
     else:
         header = f"🔥 <b>{html.escape(motivo)} ({html.escape(tienda_nombre)})</b>"
 

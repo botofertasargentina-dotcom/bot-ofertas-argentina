@@ -1,4 +1,5 @@
 import argparse
+import html
 import re
 import time
 import threading
@@ -442,10 +443,10 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
             precio_txt = f"${price:,.0f}".replace(",", ".")
             talles_txt = f"\nTalles: {', '.join(talles_ordenados[:12])}" if talles_ordenados else ""
             msg = (
-                f"👟 <b>[{motivo_ok}] {nom}</b>\n"
-                f"{nombre_prod}\n"
+                f"👟 <b>[{html.escape(motivo_ok)}] {html.escape(nom)}</b>\n"
+                f"{html.escape(nombre_prod)}\n"
                 f"<b>{precio_txt}</b>{lista_txt}{talles_txt}\n"
-                f"{link}"
+                f"{html.escape(link)}"
             )
             try:
                 ok = core.enviar_telegram_seguro(msg, img) if img else core.enviar_telegram_seguro(msg)

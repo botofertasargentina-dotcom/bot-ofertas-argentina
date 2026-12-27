@@ -73,6 +73,20 @@ jobs:
             python -u tiendanube.py --solo-rubro coleccionables
           fi
 
+      - name: Ejecutar APIs Coleccionables (Kinderland)
+        if: github.event.inputs.solo_resumen != 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_api.py --solo-rubro coleccionables --reset
+          else
+            python -u tiendas_api.py --solo-rubro coleccionables
+          fi
+
       - name: Enviar Resumen Top 3 por rubro
         if: always()
         continue-on-error: true
@@ -95,7 +109,8 @@ jobs:
           git checkout -- decisiones.csv 2>/dev/null || true
           if [ "${{ github.event.inputs.solo_resumen }}" != "true" ]; then
             for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl \
-                     vistos_tn.json historial_tn.json recientes_varios.jsonl top3_enviados.json; do
+                     vistos_tn.json historial_tn.json vistos_apis_coleccionables.json historial_apis_coleccionables.json \
+                     recientes_varios.jsonl top3_enviados.json; do
               [ -f "$f" ] && git add "$f"
             done
           else
