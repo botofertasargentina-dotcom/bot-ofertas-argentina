@@ -52,10 +52,11 @@ HEADERS_WEB = {
 }
 
 MAX_ALERTAS_EPIC = 4
-MAX_ALERTAS_MSSTORE = 12
-MAX_ALERTAS_STEAM = 10
+MAX_ALERTAS_MSSTORE = 14
+MAX_ALERTAS_STEAM = 8
 MAX_ALERTAS_XBOX = 6
 MAX_ALERTAS_XBOX_CONSOLA = 3
+MAX_ALERTAS_NINTENDO_BUGS = 2
 
 STEAM_SHOVELWARE_RE = re.compile(
     r"\b(?:hentai|waifu|furry|nsfw|porn|sex|boobs|clicker|mahjong|solitaire|"
@@ -65,14 +66,16 @@ STEAM_SHOVELWARE_RE = re.compile(
 
 MS_SHOVELWARE_PUB_RE = re.compile(
     r"\b(?:exceptionalstudio|novasoftwares|pandasoftwares|gaming\s+limited|"
-    r"vr\s+game\s+studio|playlabs|neodymium|osim\s+games)\b",
+    r"vr\s+game\s+studio|playlabs|neodymium|osim\s+games|"
+    r"17studio|cgi\s+lab|lykke\s+studios|commando\s+panda|"
+    r"we\s+dig\s+games|bd\s+games|johnny\s+ostad|chorrus\s+games)\b",
     re.IGNORECASE,
 )
 
 MS_SHOVELWARE_TITULO_RE = re.compile(
     r"\b(?:word\s+search|word\s+blocks|hexa\s+puzzle|sliding\s+puzzle|"
     r"air\s+hockey|forklift|wheelchair\s+on\s+city|pawworld|"
-    r"block\s+craft|planetcraft|takemeout)\b",
+    r"block\s+craft|planetcraft|takemeout|catgirls?)\b",
     re.IGNORECASE,
 )
 
@@ -97,7 +100,8 @@ KNOWN_PUBLISHERS_RE = re.compile(
     r"taleworlds|codemasters|lucasarts|frictional\s+games|landfall|neowiz|"
     r"eidos|io\s+interactive|rocksteady|obsidian|supergiant|klei|annapurna|"
     r"curve\s+games|team17|playway|hello\s+games|two\s+point|techland|"
-    r"saber\s+interactive|motion\s+twin|ghost\s+ship|mojang)\b",
+    r"saber\s+interactive|motion\s+twin|ghost\s+ship|mojang|nintendo|"
+    r"monomi\s+park|frozenbyte|new\s+blood|playful)\b",
     re.IGNORECASE,
 )
 
@@ -1102,16 +1106,168 @@ def enviar_alerta(item, dry_run=False):
     return True
 
 
+# ===================== 4. NINTENDO eSHOP AR (SOLO BUGS) =====================
+def escanear_nintendo_bugs(session):
+    """Solo bugs/regalados reales en ARS en Nintendo Switch (eShop AR vía Algolia)."""
+    url = "https://U3B6GR4UA3-dsn.algolia.net/1/indexes/store_game_es_ar/query"
+    headers = {
+        "User-Agent": HEADERS_WEB["User-Agent"],
+        "X-Algolia-Application-Id": "U3B6GR4UA3",
+        "X-Algolia-API-Key": "a29c6927638bfd8cee23993e51e721c9",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "params": (
+            "hitsPerPage=100"
+            "&facetFilters=%5B%5B%22topLevelFilters%3AOfertas%22%5D%5D"
+            "&numericFilters=price.finalPrice%3E0,price.finalPrice%3C%3D3000,price.percentOff%3E%3D75"
+        )
+    }
+    try:
+        r = session.post(url, headers=headers, json=payload, timeout=TIMEOUT_REQ)
+        if r.status_code != 200:
+            print(f"   ⚠️ Nintendo eShop AR HTTP {r.status_code}", flush=True)
+            return []
+        hits = (r.json() or {}).get("hits") or []
+    except Exception as e:
+        print(f"   ⚠️ Nintendo eShop AR error: {e}", flush=True)
+        return []
+
+    candidatos = []
+    vistos_ids = set()
+    for h in hits:
+        if not isinstance(h, dict):
+            continue
+        if h.get("isOnlyDlc") or h.get("isUpgrade"):
+            continue
+        nsuid = str(h.get("nsuid") or "").strip()
+        titulo = str(h.get("title") or "").strip()
+        pub = str(h.get("softwarePublisher") or "").strip()
+        if not nsuid or not titulo or nsuid in vistos_ids:
+            continue
+        if (
+            XBOX_EXCLUIR_RE.search(titulo)
+            or STEAM_SHOVELWARE_RE.search(titulo)
+            or MS_SHOVELWARE_TITULO_RE.search(titulo)
+            or MS_SHOVELWARE_PUB_RE.search(pub)
+        ):
+            continue
+
+        pr = h.get("price") or {}
+        price_ars = float(pr.get("finalPrice") or 0)
+        reg_ars = float(pr.get("regPrice") or 0)
+        off = round(float(pr.get("percentOff") or 0))
+        if price_ars <= 0 or reg_ars <= price_ars:
+            continue
+
+        pop = h.get("popularityRank")
+        pop_val = int(pop) if isinstance(pop, (int, float)) else 999999
+        known_pub = bool(KNOWN_PUBLISHERS_RE.search(pub))
+        es_bug_real = (
+            (known_pub and price_ars <= 2_000 and off >= 75)
+            or (known_pub and price_ars <= 3_000 and off >= 85 and pop_val <= 2000)
+            or (price_ars <= 1_000 and off >= 90 and pop_val <= 1500)
+        )
+        if not es_bug_real:
+            continue
+
+        vistos_ids.add(nsuid)
+        rel_url = str(h.get("url") or "").strip()
+        link = f"https://www.nintendo.com{rel_url}" if rel_url.startswith("/") else (rel_url or "https://www.nintendo.com/es-ar/store/games/")
+        prod_img = str(h.get("productImage") or "").strip().lstrip("/")
+        foto = f"https://assets.nintendo.com/image/upload/f_auto/q_auto/w_600/{prod_img}" if prod_img else None
+
+        candidatos.append({
+            "uid": f"GAME_NSW_{nsuid}",
+            "tienda": "Nintendo eShop AR",
+            "titulo": titulo,
+            "plataforma": "Switch",
+            "precio_num": round(price_ars, 2),
+            "precio_txt": f"{pesos_juego(price_ars)} (-{off}%)",
+            "lista_txt": pesos_juego(reg_ars),
+            "descuento": off,
+            "es_gratis": False,
+            "es_bug": True,
+            "etiqueta": "BUG / REGALADO EN ARS (Switch)",
+            "extra_linea": "",
+            "link": link,
+            "imagen": foto,
+            "sort_key": (-1 if known_pub else 0, pop_val, -off, price_ars),
+        })
+
+    candidatos.sort(key=lambda x: x["sort_key"])
+    return candidatos[:MAX_ALERTAS_NINTENDO_BUGS]
+
+
+# ===================== 5. MÍNIMO HISTÓRICO (CHEAPSHARK) =====================
+_cheapshark_bloqueado = False
+
+
+def enriquecer_minimos_historicos_cheapshark(session, items, dolar_ars):
+    """Marca '🏆 Mínimo histórico real' en PC (Steam / MS Store) vía CheapShark (fail-soft ante 429)."""
+    global _cheapshark_bloqueado
+    if _cheapshark_bloqueado or not items:
+        return
+    headers = {"User-Agent": "BotOfertasAR/1.0", "Accept": "application/json"}
+    cache = {}
+    for item in items:
+        if _cheapshark_bloqueado:
+            break
+        if item.get("es_gratis"):
+            continue
+        if item.get("tienda") not in ("Steam", "Microsoft Store AR"):
+            continue
+        clave = _clave_juego(item["titulo"])
+        if not clave:
+            continue
+        if clave not in cache:
+            cache[clave] = None
+            try:
+                q_base = re.sub(r"[®™©]", "", item["titulo"]).split(":")[0].split(" - ")[0].strip()
+                q = urllib.parse.quote(q_base, safe="")
+                r = session.get(f"https://www.cheapshark.com/api/1.0/games?title={q}&limit=3", headers=headers, timeout=8)
+                if r.status_code in (403, 429):
+                    _cheapshark_bloqueado = True
+                    print(f"   ℹ️ CheapShark bloqueado/rate-limited ({r.status_code}), omito mínimos históricos en esta corrida.", flush=True)
+                    break
+                if r.status_code == 200:
+                    game_id = None
+                    for g in (r.json() or []):
+                        if _clave_juego(g.get("external") or "") == clave:
+                            game_id = g.get("gameID")
+                            break
+                    if game_id:
+                        time.sleep(0.35)
+                        rg = session.get(f"https://www.cheapshark.com/api/1.0/games?id={game_id}", headers=headers, timeout=8)
+                        if rg.status_code in (403, 429):
+                            _cheapshark_bloqueado = True
+                            break
+                        if rg.status_code == 200:
+                            cpe = ((rg.json() or {}).get("cheapestPriceEver") or {}).get("price")
+                            if cpe is not None:
+                                cache[clave] = float(cpe)
+                time.sleep(0.35)
+            except Exception:
+                cache[clave] = None
+
+        hist_usd = cache.get(clave)
+        if not hist_usd or hist_usd <= 0:
+            continue
+        precio_usd_eq = float(item["precio_num"]) if item["tienda"] == "Steam" else (float(item["precio_num"]) / max(dolar_ars, 1.0))
+        if precio_usd_eq <= hist_usd * 1.05:
+            _anotar_linea(item, "🏆 Mínimo histórico real")
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Scanner de juegos digitales AR (Epic / Microsoft Store PC / Steam / Xbox Store)")
+    parser = argparse.ArgumentParser(description="Scanner de juegos digitales AR (Epic / Microsoft Store PC / Steam / Xbox / Switch bugs)")
     parser.add_argument("--dry-run", action="store_true", help="Simula sin enviar Telegram ni guardar estado")
     parser.add_argument("--reset", action="store_true", help="Borra vistos_juegos.json e historial_juegos.json")
-    parser.add_argument("--solo-tienda", default="", help="Filtrar tiendas separadas por coma: epic,msstore,steam,xbox")
+    parser.add_argument("--solo-tienda", default="", help="Filtrar tiendas separadas por coma: epic,msstore,steam,xbox,nintendo")
     args = parser.parse_args()
 
     filtro = {x.strip().lower() for x in args.solo_tienda.split(",") if x.strip()}
     if not filtro:
-        filtro = {"epic", "msstore", "steam", "xbox"}
+        filtro = {"epic", "msstore", "steam", "xbox", "nintendo"}
 
     if args.reset and not args.dry_run:
         for ruta in (ARCHIVO_VISTOS, ARCHIVO_HISTORIAL):
@@ -1137,10 +1293,14 @@ def main():
         ms_raw = escanear_msstore_pc(session, historial) if "msstore" in filtro else []
         steam_raw = escanear_steam(session) if "steam" in filtro else []
         xbox_raw = escanear_xbox(session, historial) if "xbox" in filtro else []
+        nsw_raw = escanear_nintendo_bugs(session) if "nintendo" in filtro else []
 
         epic_f, ms_f, steam_f, xbox_f = comparar_y_filtrar_plataformas(
             session, epic_raw, steam_raw, ms_raw, xbox_raw, dolar_ars
         )
+
+        # Marcar mínimos históricos reales (CheapShark) en finalistas PC
+        enriquecer_minimos_historicos_cheapshark(session, ms_f + steam_f, dolar_ars)
 
         bloques = []
         if "epic" in filtro:
@@ -1151,6 +1311,8 @@ def main():
             bloques.append(("Steam AR", steam_f))
         if "xbox" in filtro:
             bloques.append(("Xbox Store AR", xbox_f))
+        if "nintendo" in filtro:
+            bloques.append(("Nintendo eShop AR (Bugs)", nsw_raw))
 
         for nombre_t, lista in bloques:
             env_t = 0

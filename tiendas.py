@@ -723,8 +723,8 @@ HG_BUSQUEDAS = [
     ("rtx 4070 super", 990_000, "GPU GeForce RTX 4070 Super <= $990k"),
     ("rtx 5070", 1_500_000, "GPU GeForce RTX 5070 <= $1.5M"),
     ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
-    ("monitor qhd", 285_000, "Monitor QHD/2K <= $285k"),
-    ("monitor 2k", 285_000, "Monitor QHD/2K <= $285k"),
+    ("monitor qhd", 259_999, "Monitor QHD/2K < $260k"),
+    ("monitor 2k", 259_999, "Monitor QHD/2K < $260k"),
     ("monitor 4k", 399_999, "Monitor 4K < $400k"),
     ("monitor 180hz", 174_999, "Monitor 180Hz-239Hz < $175k"),
     ("monitor 240hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
@@ -2086,7 +2086,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K <= $285k (sin FHD) | 24" < $85k | 21"-22" < $70k | <=20" < $55k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $260k (sin FHD) | 24" < $85k | 21"-22" < $70k | <=20" < $55k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
         if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
@@ -2097,8 +2097,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return "Monitor 180Hz-239Hz < $175k"
         if _es_monitor_4k_real(t) and precio <= 399_999:
             return "Monitor 4K < $400k"
-        if _es_monitor_qhd_real(t) and precio <= 285_000:
-            return "Monitor QHD/2K <= $285k"
+        if _es_monitor_qhd_real(t) and precio <= 259_999:
+            return "Monitor QHD/2K < $260k"
         pulg_m = _pulgadas_monitor(t)
         if pulg_m is not None and pulg_m <= 20.5 and 20_000 <= precio <= 54_999:
             return 'Monitor <=20" < $55k'
@@ -3747,6 +3747,18 @@ def obtener_link_final_hardgamers(session, hg_url):
         "discord.com", "github.com", "cloudflare.com", "w3.org",
         "schema.org", "fonts.googleapis.com", "datafiscal",
     )
+
+    def _ignorar_url(url_chk):
+        if not url_chk:
+            return True
+        try:
+            host = (urllib.parse.urlparse(url_chk).netloc or "").lower().split(":")[0]
+        except Exception:
+            return True
+        if not host:
+            return True
+        return any(host == d or host.endswith(f".{d}") for d in dominios_ignorar)
+
     try:
         r = session.get(hg_url, headers=HEADERS_WEB, timeout=8)
         if r.status_code != 200:
@@ -3762,21 +3774,21 @@ def obtener_link_final_hardgamers(session, hg_url):
                 continue
 
             if "ver producto en" in texto or "ir a la tienda" in texto or "comprar" in texto:
-                if href.startswith("http") and not any(d in href.lower() for d in dominios_ignorar):
+                if href.startswith("http") and not _ignorar_url(href):
                     return href
                 url_redir = f"https://www.hardgamers.com.ar{href}" if href.startswith("/") else href
                 try:
                     rr = session.get(url_redir, headers=HEADERS_WEB, allow_redirects=True, timeout=7, stream=True)
                     final_url = rr.url
                     rr.close()
-                    if final_url and not any(d in final_url.lower() for d in dominios_ignorar):
+                    if final_url and not _ignorar_url(final_url):
                         return final_url
                 except requests.RequestException:
                     pass
 
         for a in soup.select("main a[href^='http'], article a[href^='http']"):
             href = a.get("href", "").strip()
-            if not any(d in href.lower() for d in dominios_ignorar):
+            if not _ignorar_url(href):
                 return href
     except requests.RequestException:
         pass

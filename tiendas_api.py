@@ -535,7 +535,7 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: es_mon and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 349_999, "Monitor >310Hz < $350k"),
         (lambda: es_mon and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 204_999, "Monitor 240Hz-309Hz < $205k"),
         (lambda: es_mon and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),
-        (lambda: es_mon and core._es_monitor_qhd_real(t), 285_000, "Monitor QHD/2K <= $285k"),
+        (lambda: es_mon and core._es_monitor_qhd_real(t), 259_999, "Monitor QHD/2K < $260k"),
         (lambda: es_mon and (lambda m: bool(m and 180 <= int(m.group(1)) <= 239))(re.search(r"\b(\d{3})\s*hz\b", t)), 174_999, "Monitor 180Hz-239Hz < $175k"),
         (lambda: es_mon and (lambda p: p is not None and p <= 20.5)(core._pulgadas_monitor(t)) and precio >= 20_000, 54_999, 'Monitor <=20" < $55k'),
         (lambda: es_mon and (lambda p: p is not None and 20.5 < p <= 22.5)(core._pulgadas_monitor(t)) and precio >= 25_000, 69_999, 'Monitor 21"-22" < $70k'),
