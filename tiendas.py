@@ -499,10 +499,23 @@ def _registrar_oferta_reciente(mensaje_html: str, texto_x: str):
         pass
 
 
+def _resolver_destino_telegram(topic_env_override=None):
+    """Resuelve chat_id (prioriza grupo privado con Topics) y topic_id opcional (message_thread_id)."""
+    chat_id = (
+        os.environ.get("TELEGRAM_GROUP_CHAT_ID")
+        or os.environ.get("TELEGRAM_CHAT_ID")
+        or os.environ.get("CHAT_ID")
+        or ""
+    ).strip()
+    raw_topic = (topic_env_override or os.environ.get("TELEGRAM_TOPIC_ID") or "").strip()
+    topic_id = int(raw_topic) if raw_topic.isdigit() and int(raw_topic) > 0 else None
+    return chat_id, topic_id
+
+
 def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
     """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic, encadenado como reply."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
+    chat_id, topic_id = _resolver_destino_telegram()
     if not (token and chat_id):
         return
     texto_x = formatear_para_x(mensaje_html)
@@ -516,6 +529,8 @@ def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
+    if topic_id is not None:
+        payload["message_thread_id"] = topic_id
     if isinstance(reply_to_message_id, int) and not isinstance(reply_to_message_id, bool) and reply_to_message_id > 0:
         payload["reply_to_message_id"] = reply_to_message_id
         payload["allow_sending_without_reply"] = True
@@ -539,7 +554,7 @@ def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
 
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
-    chat_id = os.environ.get("TELEGRAM_CHAT_ID") or os.environ.get("CHAT_ID")
+    chat_id, topic_id = _resolver_destino_telegram()
 
     m_low = (mensaje or "").lower()
     if _es_alerta_provincia_compras(mensaje) and "caba" not in m_low:
@@ -560,14 +575,17 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
 
                     # 2) Fallback directo a Telegram API (sendPhoto) igual que tiendas_electro.py
                     if token and chat_id:
+                        photo_data = {
+                            "chat_id": chat_id,
+                            "photo": foto,
+                            "caption": mensaje,
+                            "parse_mode": "HTML",
+                        }
+                        if topic_id is not None:
+                            photo_data["message_thread_id"] = topic_id
                         r = requests.post(
                             f"https://api.telegram.org/bot{token}/sendPhoto",
-                            data={
-                                "chat_id": chat_id,
-                                "photo": foto,
-                                "caption": mensaje,
-                                "parse_mode": "HTML",
-                            },
+                            data=photo_data,
                             timeout=15,
                         )
                         if r.status_code == 200:
@@ -604,13 +622,16 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                                 ctype = (r_img.headers.get("content-type") or "").lower()
                                 if r_img.status_code == 200 and r_img.content and ctype.startswith("image/") and "svg" not in ctype:
                                     ext = "png" if "png" in ctype else ("webp" if "webp" in ctype else "jpg")
+                                    up_data = {
+                                        "chat_id": chat_id,
+                                        "caption": mensaje,
+                                        "parse_mode": "HTML",
+                                    }
+                                    if topic_id is not None:
+                                        up_data["message_thread_id"] = topic_id
                                     r_up = requests.post(
                                         f"https://api.telegram.org/bot{token}/sendPhoto",
-                                        data={
-                                            "chat_id": chat_id,
-                                            "caption": mensaje,
-                                            "parse_mode": "HTML",
-                                        },
+                                        data=up_data,
                                         files={"photo": (f"oferta.{ext}", r_img.content, ctype.split(";")[0])},
                                         timeout=20,
                                     )
@@ -1998,6 +2019,26 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", t) and 80_000 <= precio <= 249_999:
             return "Sommier + Colchón 1 plaza < $250k"
 
+    # 6b. Colchones solos (sin sommier, sin accesorios ni boludeces)
+    if ("colchon" in t or "colchón" in t) and "sommier" not in t and not re.search(
+        r"\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|"
+        r"cuna|practicuna|bebe|bebé|moises|moisés|cambiador|colchoneta|yoga|gimnasia|"
+        r"pilates|playa|reposera|sillon|sillón|futon|futón|almohada|cubre|funda|"
+        r"protector|sabana|sábana|acolchado|topper|respaldo|cabecera|antiescaras|"
+        r"masajeador|camilla|juguete|muñeca|muneca|base\s+sola|base\s+de\s+sommier|catre)\b",
+        tc,
+    ):
+        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", t) and 120_000 <= precio <= 349_999:
+            return "Colchón King < $350k"
+        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", t) and 80_000 <= precio <= 199_999:
+            return "Colchón Queen < $200k"
+        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", t) and 60_000 <= precio <= 159_999:
+            return "Colchón 2 / 2 1/2 plazas < $160k"
+        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", t) and 40_000 <= precio <= 119_999:
+            return "Colchón 1 1/2 plaza < $120k"
+        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", t) and 25_000 <= precio <= 69_999:
+            return "Colchón 1 plaza < $70k"
+
     # 7. Aire Split Inverter por FRIGORÍAS reales (sin controles/soportes/ménsulas/portátiles)
     if "aire acondicionado" in tc and "inverter" in tc and not any(
         w in tc for w in (
@@ -2159,6 +2200,8 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=
         w in inicio_t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector", "cubresommier")
     )
     if es_colchon_o_sommier:
+        es_king = bool(re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", t))
+        es_queen = bool(re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", t))
         es_1_plaza = any(
             w in t for w in (
                 "1 plaza", "una plaza", "1pl", "1 plaza y media", "plaza y media",
@@ -2166,9 +2209,13 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=
             )
         )
         solo_colchon = "sommier" not in t
+        if es_king:
+            return precio > (350_000 if solo_colchon else 600_000)
+        if es_queen:
+            return precio > (200_000 if solo_colchon else 500_000)
         if es_1_plaza:
-            return precio > (160_000 if solo_colchon else 220_000)
-        return precio > (300_000 if solo_colchon else 420_000)
+            return precio > (120_000 if solo_colchon else 340_000)
+        return precio > (160_000 if solo_colchon else 450_000)
 
     if cant_grupos >= 2 and diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
         return False

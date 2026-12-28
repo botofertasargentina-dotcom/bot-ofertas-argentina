@@ -757,17 +757,52 @@ def _formatear_linea(idx, it):
     return f"{idx}. {marca_bug}{titulo}\n    💰 {p_txt}{d_txt}{t_txt}{pc_txt}{m_txt}"
 
 
-def construir_mensajes_resumen(ofertas, horas):
+def construir_mensajes_por_rubro(ofertas, horas, limite=5):
+    """Arma un mensaje Top N independiente para cada rubro (ideal para Telegram Topics)."""
+    if not ofertas:
+        return [], []
+
+    resultado = []
+    elegidos_todos = []
+    for rubro in RUBRO_ORDEN:
+        pool = [o for o in ofertas if str(o.get("rubro") or "").lower() == rubro]
+        grupo = seleccionar_top_rubro(pool, rubro, limite=limite)
+        if not grupo:
+            continue
+        elegidos_todos.extend(grupo)
+        partes = [
+            f"🏆 <b>TOP {limite} · {RUBRO_LABELS.get(rubro, rubro)}</b>",
+            f"<i>Últimas {horas:g}h · {len(pool)} ofertas en este rubro</i>",
+        ]
+        for i, it in enumerate(grupo, 1):
+            partes.append(_formatear_linea(i, it))
+        resultado.append((rubro, "\n".join(partes)[:4000], grupo))
+
+    otros = [o for o in ofertas if str(o.get("rubro") or "").lower() not in RUBRO_ORDEN and int(o.get("_score") or 0) >= MIN_SCORE_TOP3][:limite]
+    if otros:
+        elegidos_todos.extend(otros)
+        partes = [
+            f"🏆 <b>TOP {limite} · 📦 Otros</b>",
+            f"<i>Últimas {horas:g}h</i>",
+        ]
+        for i, it in enumerate(otros, 1):
+            partes.append(_formatear_linea(i, it))
+        resultado.append(("otros", "\n".join(partes)[:4000], otros))
+
+    return resultado, elegidos_todos
+
+
+def construir_mensajes_resumen(ofertas, horas, limite=5):
     if not ofertas:
         return [], []
 
     total = len(ofertas)
     elegidos_todos = []
-    partes_rubro = [f"🏆 <b>TOP 3 POR RUBRO · MEJOR PRECIO-CALIDAD (últimas {horas:g}h · {total} ofertas)</b>"]
+    partes_rubro = [f"🏆 <b>TOP {limite} POR RUBRO · MEJOR PRECIO-CALIDAD (últimas {horas:g}h · {total} ofertas)</b>"]
     secciones = 0
     for rubro in RUBRO_ORDEN:
         pool = [o for o in ofertas if str(o.get("rubro") or "").lower() == rubro]
-        grupo = seleccionar_top_rubro(pool, rubro, limite=3)
+        grupo = seleccionar_top_rubro(pool, rubro, limite=limite)
         if not grupo:
             continue
         secciones += 1
@@ -776,7 +811,7 @@ def construir_mensajes_resumen(ofertas, horas):
         for i, it in enumerate(grupo, 1):
             partes_rubro.append(_formatear_linea(i, it))
 
-    otros = [o for o in ofertas if str(o.get("rubro") or "").lower() not in RUBRO_ORDEN and int(o.get("_score") or 0) >= MIN_SCORE_TOP3][:3]
+    otros = [o for o in ofertas if str(o.get("rubro") or "").lower() not in RUBRO_ORDEN and int(o.get("_score") or 0) >= MIN_SCORE_TOP3][:limite]
     if otros:
         secciones += 1
         elegidos_todos.extend(otros)
@@ -786,10 +821,20 @@ def construir_mensajes_resumen(ofertas, horas):
 
     if secciones == 0:
         return [], []
-    return ["\n".join(partes_rubro)[:4000]], elegidos_todos
+    texto = "\n".join(partes_rubro)
+    if len(texto) <= 4000:
+        return [texto], elegidos_todos
+    # Si el combinado supera 4000 caracteres, dividirlo limpiamente por rubro
+    por_rubro, _ = construir_mensajes_por_rubro(ofertas, horas, limite=limite)
+    return [m for _, m, _ in por_rubro], elegidos_todos
 
 
-def enviar_telegram_html(token, chat_id, texto):
+def _parse_topic_id(val):
+    s = str(val or "").strip()
+    return int(s) if s.isdigit() and int(s) > 0 else None
+
+
+def enviar_telegram_html(token, chat_id, texto, topic_id=None):
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     payload = {
         "chat_id": chat_id,
@@ -797,6 +842,8 @@ def enviar_telegram_html(token, chat_id, texto):
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
     }
+    if topic_id is not None:
+        payload["message_thread_id"] = topic_id
     for intento in range(2):
         r = requests.post(url, json=payload, timeout=15)
         if r.status_code == 200:
@@ -814,46 +861,77 @@ def enviar_telegram_html(token, chat_id, texto):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Resumen Top 3 por rubro")
+    parser = argparse.ArgumentParser(description="Resumen Top 5 por rubro")
     parser.add_argument("--horas", type=float, default=3.5, help="Ventana en horas (default: 3.5)")
+    parser.add_argument("--limite", type=int, default=5, help="Cantidad de ítems por rubro (default: 5)")
     parser.add_argument("--dry-run", action="store_true", help="Muestra en consola sin mandar a Telegram ni guardar historial")
-    parser.add_argument("--reset", action="store_true", help="Borra el historial de Top 3 enviados (top3_enviados.json)")
+    parser.add_argument("--reset", action="store_true", help="Borra el historial de Top enviados (top3_enviados.json)")
     parser.add_argument("--ignorar-historial", action="store_true", help="Ignora top3_enviados.json al seleccionar")
     args = parser.parse_args()
+
+    limite = max(1, min(10, int(args.limite or 5)))
 
     if args.reset and not args.dry_run:
         if os.path.exists(ARCHIVO_TOP3_HIST):
             os.remove(ARCHIVO_TOP3_HIST)
-        print("🧹 Historial Top 3 reiniciado.")
+        print("🧹 Historial Top reiniciado.")
 
     top3_hist = {} if (args.reset or args.ignorar_historial) else _cargar_top3_hist(ARCHIVO_TOP3_HIST)
 
     load_dotenv()
     token = (os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN") or "").strip()
-    chat_id = (os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or "").strip()
+    chat_id = (os.getenv("TELEGRAM_GROUP_CHAT_ID") or os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID") or "").strip()
+
+    topic_map = {
+        "electro": _parse_topic_id(os.getenv("TELEGRAM_TOPIC_ELECTRO")),
+        "hardware": _parse_topic_id(os.getenv("TELEGRAM_TOPIC_HARDWARE")),
+        "deportes": _parse_topic_id(os.getenv("TELEGRAM_TOPIC_DEPORTES")),
+        "varios": _parse_topic_id(os.getenv("TELEGRAM_TOPIC_VARIOS")),
+    }
+    topic_top_default = _parse_topic_id(os.getenv("TELEGRAM_TOPIC_TOP") or os.getenv("TELEGRAM_TOPIC_ID"))
+    usa_topics_por_rubro = any(v is not None for v in topic_map.values())
 
     ofertas = cargar_recientes(horas=args.horas, top3_hist=top3_hist)
     if not ofertas:
         print(f"ℹ️ Sin ofertas nuevas elegibles en las últimas {args.horas:g}h. No se envía resumen.")
         return
 
-    mensajes, elegidos_todos = construir_mensajes_resumen(ofertas, args.horas)
-    if not mensajes:
-        print("ℹ️ Ninguna oferta superó el piso de calidad para el Top 3. No se envía resumen.")
-        return
-    print(f"📊 Resumen armado con {len(ofertas)} ofertas elegibles ({len(elegidos_todos)} en Top 3, {len(mensajes)} mensajes).")
+    if usa_topics_por_rubro:
+        por_rubro, elegidos_todos = construir_mensajes_por_rubro(ofertas, args.horas, limite=limite)
+        if not por_rubro:
+            print(f"ℹ️ Ninguna oferta superó el piso de calidad para el Top {limite}. No se envía resumen.")
+            return
+        print(f"📊 Resumen Top {limite} por Topic armado con {len(ofertas)} ofertas elegibles ({len(elegidos_todos)} en Top {limite}, {len(por_rubro)} rubros).")
+        if args.dry_run or not token or not chat_id:
+            for rubro, m, _ in por_rubro:
+                tid = topic_map.get(rubro) or topic_top_default
+                print(f"\n--- TOPIC {rubro} (thread_id={tid}) ---")
+                print(re.sub(r"<[^>]+>", "", html.unescape(m)))
+            return
+        enviado_ok = False
+        for rubro, m, _ in por_rubro:
+            tid = topic_map.get(rubro) or topic_top_default
+            if enviar_telegram_html(token, chat_id, m, topic_id=tid):
+                enviado_ok = True
+            time.sleep(0.8)
+    else:
+        mensajes, elegidos_todos = construir_mensajes_resumen(ofertas, args.horas, limite=limite)
+        if not mensajes:
+            print(f"ℹ️ Ninguna oferta superó el piso de calidad para el Top {limite}. No se envía resumen.")
+            return
+        print(f"📊 Resumen Top {limite} armado con {len(ofertas)} ofertas elegibles ({len(elegidos_todos)} en Top {limite}, {len(mensajes)} mensajes).")
 
-    if args.dry_run or not token or not chat_id:
-        for i, m in enumerate(mensajes, 1):
-            print(f"\n--- MENSAJE {i} ---")
-            print(re.sub(r"<[^>]+>", "", html.unescape(m)))
-        return
+        if args.dry_run or not token or not chat_id:
+            for i, m in enumerate(mensajes, 1):
+                print(f"\n--- MENSAJE {i} (thread_id={topic_top_default}) ---")
+                print(re.sub(r"<[^>]+>", "", html.unescape(m)))
+            return
 
-    enviado_ok = False
-    for m in mensajes:
-        if enviar_telegram_html(token, chat_id, m):
-            enviado_ok = True
-        time.sleep(0.8)
+        enviado_ok = False
+        for m in mensajes:
+            if enviar_telegram_html(token, chat_id, m, topic_id=topic_top_default):
+                enviado_ok = True
+            time.sleep(0.8)
 
     if enviado_ok:
         ahora = time.time()
@@ -862,9 +940,9 @@ def main():
             if clave:
                 top3_hist[clave] = {"ts": ahora, "precio": int(it.get("precio") or 0)}
         _guardar_top3_hist(ARCHIVO_TOP3_HIST, top3_hist)
-        print(f"✅ Resumen Top 3 por rubro enviado a Telegram (historial guardado: {len(top3_hist)} ítems).")
+        print(f"✅ Resumen Top {limite} por rubro enviado a Telegram (historial guardado: {len(top3_hist)} ítems).")
     else:
-        print("⚠️ No se pudo enviar el Resumen Top 3 a Telegram.")
+        print(f"⚠️ No se pudo enviar el Resumen Top {limite} a Telegram.")
 
 
 if __name__ == "__main__":

@@ -253,6 +253,26 @@ function evaluarReglasBot(item) {
     }
   }
 
+  // 4c. Colchones solos (sin sommier, sin accesorios ni inflables/cuna/colchonetas)
+  if (t.includes("colchon") && !t.includes("sommier") &&
+      !/\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|cuna|practicuna|bebe|moises|cambiador|colchoneta|yoga|gimnasia|pilates|playa|reposera|sillon|futon|almohada|cubre|funda|protector|sabana|acolchado|topper|respaldo|cabecera|antiescaras|masajeador|camilla|juguete|muneca|base\s+sola|base\s+de\s+sommier|catre)\b/.test(t)) {
+    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b/.test(t) && p >= 120000 && p <= 349999) {
+      return "Colchón King < $350k";
+    }
+    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b/.test(t) && p >= 80000 && p <= 199999) {
+      return "Colchón Queen < $200k";
+    }
+    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b/.test(t) && p >= 60000 && p <= 159999) {
+      return "Colchón 2 / 2 1/2 plazas < $160k";
+    }
+    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b/.test(t) && p >= 40000 && p <= 119999) {
+      return "Colchón 1 1/2 plaza < $120k";
+    }
+    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b/.test(t) && p >= 25000 && p <= 69999) {
+      return "Colchón 1 plaza < $70k";
+    }
+  }
+
   // 5. Heladeras / Frigobares
   if ((t.includes("heladera") || t.includes("frigobar")) &&
       !/\b(anaquel|estante|repuesto|burlete|cajon|funda|iman|juguete|infantil)\b/.test(t)) {

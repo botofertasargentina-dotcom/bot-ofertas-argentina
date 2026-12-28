@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bot Ofertas AR - Mercado Libre",
-  "version": "1.3.2",
+  "version": "1.3.3",
   "description": "Filtra publicaciones visibles de Mercado Libre (Tienda Oficial, precio tope) y envía alertas a Telegram con Listo para X.",
   "permissions": [
     "activeTab",

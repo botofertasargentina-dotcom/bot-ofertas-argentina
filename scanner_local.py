@@ -472,10 +472,14 @@ def enviar_alerta_local(mensaje, foto=None, dry_run=False):
         print(f"   🧪 [DRY-RUN] {resumen}", flush=True)
         return True
     token = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN") or os.getenv("BOT_TOKEN")
-    chat_id = os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID")
+    chat_id = (
+        os.getenv("TELEGRAM_GROUP_CHAT_ID")
+        or os.getenv("TELEGRAM_CHAT_ID")
+        or os.getenv("CHAT_ID")
+    )
     if not (token and chat_id):
         raise RuntimeError(
-            "Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID en el entorno / archivo .env"
+            "Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID / TELEGRAM_GROUP_CHAT_ID en el entorno / archivo .env"
         )
     return bool(core.enviar_telegram_seguro(mensaje, foto=foto))
 
@@ -700,6 +704,7 @@ def _categorias_fravega():
         ("MONITORES (>310Hz / 240-309Hz / 4K / QHD / 24\" / <=22\")", "🖥️", (("monitor", 250),), te.clasificar_monitores, te.PRECIOS_MONITORES, "mon", False),
         ("BICICLETAS (R29 / CARBONO)", "🚲", (("bicicleta rodado 29", 150), ("bicicleta carbono", 100), ("mountain bike", 100)), te.clasificar_bicis, te.PRECIOS_BICIS, "bici", False),
         ("SOMMIER + COLCHÓN (AMBOS)", "🛏️", (("sommier y colchon", 150), ("sommier colchon", 150), ("conjunto sommier", 150)), te.clasificar_sommier, te.PRECIOS_SOMMIER, "sommier", False),
+        ("COLCHONES SOLOS", "🛏️", (("colchon", 200), ("colchon 2 plazas", 100), ("colchon queen", 100), ("colchon king", 100)), te.clasificar_colchon, te.PRECIOS_COLCHON, "colchon", False),
     ]
 
 
@@ -984,7 +989,47 @@ def _scrapear_musimundo(sesion, tienda):
 
 
 # ===================== 3. NIKE AR (VTEX DEPORTES, SIN CP) =====================
+def _calentar_cookies(sesion, base_url):
+    """Hace un GET liviano a la home con headers de navegador para obtener cookies de sesión antes de la API."""
+    hdrs = {
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Site": "none",
+        "Upgrade-Insecure-Requests": "1",
+    }
+    try:
+        sesion.get(base_url.rstrip("/") + "/", headers=hdrs, timeout=14)
+        time.sleep(random.uniform(0.8, 1.5))
+    except Exception:
+        pass
+
+
+def _nike_fallback_intelligent_search(sesion, base_url):
+    """Fallback a VTEX Intelligent Search si el endpoint legacy responde 403."""
+    hdrs = {
+        **HEADERS_JSON,
+        "Referer": base_url.rstrip("/") + "/",
+    }
+    url = (
+        f"{base_url.rstrip('/')}/api/io/_v/api/intelligent-search/"
+        "product_search/trade-policy/1?query=zapatillas&count=40&sort=price:asc"
+    )
+    try:
+        r = sesion.get(url, headers=hdrs, timeout=15)
+        if r.status_code not in (200, 206):
+            print(f"   ⚠️ Nike AR IS fallback HTTP {r.status_code}", flush=True)
+            return []
+        data = r.json()
+        return data.get("products") if isinstance(data, dict) else []
+    except Exception as e:
+        print(f"   ⚠️ Nike AR IS fallback err: {type(e).__name__}", flush=True)
+        return []
+
+
 def _scrapear_nike_vtex(sesion, tienda):
+    _calentar_cookies(sesion, tienda["url"])
     raw_prods, errs = _vtex_buscar_cffi(
         sesion,
         tienda["url"],
@@ -994,7 +1039,10 @@ def _scrapear_nike_vtex(sesion, tienda):
         extra_params={"O": "OrderByBestDiscountDESC"},
         cortar_bloqueo=False,
     )
-    if errs:
+    if errs and not raw_prods and any("403" in str(e) for e in errs):
+        print("   🔄 Nike AR legacy 403 — probando VTEX Intelligent Search...", flush=True)
+        raw_prods = _nike_fallback_intelligent_search(sesion, tienda["url"])
+    elif errs:
         print(f"   ⚠️ Nike AR avisos: {', '.join(errs[:4])}", flush=True)
     items = []
     for p in raw_prods:
@@ -1077,6 +1125,7 @@ def _parsear_adidas_json(data, base, query=""):
 
 def _scrapear_adidas(sesion, tienda):
     base = tienda["url"].rstrip("/")
+    _calentar_cookies(sesion, base)
     productos = []
     vistos_links = set()
     for q in tienda["queries"]:

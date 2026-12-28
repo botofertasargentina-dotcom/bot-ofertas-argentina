@@ -185,3 +185,6 @@ Mercado Sitio,https://www.mercadositio.com,electro,billowshop,activa_html,200,me
 Oscar Barbieri,https://www.oscarbarbieri.com,electro,magento,activa_magento,200,magento_html,HTML Magento 2 electro/celus/TV/aires/consolas,2026-12-27 20:55:00 UTC
 Baires IT,https://www.bairesit.com.ar,electro,custom,activa_html,200,bairesit_html,HTML ARTICLE.PRODUCT_BOX (celus/Nubia/Samsung/TCL/aires/heladeras),2026-12-27 20:55:00 UTC
 La Anónima,https://www.laanonimaonline.com,electro,por_detectar,pendiente_local,403,bloqueada_waf,HTTP 403 en Actions (.com y .com.ar) - probar local IP AR,2026-12-27 20:55:00 UTC
+La Cardeuse,https://www.lacardeuse.com.ar,electro,vtex,activa_electro,200/206,vtex_legacy,Colchonería oficial VTEX 206 OK,2026-12-28 23:00:00 UTC
+Simmons AR,https://www.simmons.com.ar,electro,vtex,activa_electro,200/206,vtex_legacy,Colchonería oficial VTEX 206 OK,2026-12-28 23:00:00 UTC
+Springwall,https://springwall.com.ar,electro,tiendanube_jsonld,activa_html,200,jsonld,24+ productos JSON-LD en /colchones y /sommiers,2026-12-28 23:15:00 UTC

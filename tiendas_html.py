@@ -222,6 +222,16 @@ TIENDAS_HTML = [
             "north face remera",
         ],
     },
+    {
+        "nombre": "Springwall",
+        "url": "https://springwall.com.ar",
+        "rubro": "electro",
+        "metodo": "jsonld",
+        "rutas": [
+            "/colchones",
+            "/sommiers",
+        ],
+    },
 ]
 
 # ==============================================================================
@@ -234,7 +244,7 @@ KIDS_RE = re.compile(
 )
 
 EXCLUIR_GLOBAL_RE = re.compile(
-    r"\b(colch[oó]n(?:es)?|sommier|respaldo|cer[aá]mic[oa]s?|porcelanato|grifer[ií]a|"
+    r"\b(respaldo|cer[aá]mic[oa]s?|porcelanato|grifer[ií]a|"
     r"inodoro|bidet|bacha|pintura|ladrillo|cemento|vuelo|hotel|paquete\s+tur[ií]stico|"
     r"boca\s+juniors|river\s+plate|club\s+atletico\s+boca|club\s+atletico\s+river|"
     r"camiseta\s+boca|camiseta\s+river)\b",
@@ -257,7 +267,8 @@ MARCAS_LISTA_INFLADA_RE = re.compile(
 # Categorías de electro con tope duro en pesos (NO pasan solo por % OFF tachado inflado)
 CATEGORIAS_CON_TOPE_ESTRICTO_RE = re.compile(
     r"\b(aire\s+acondicionado|split|lavarropas|lavasecarropas|heladera|frigobar|freezer|"
-    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone|bicicleta)\b",
+    r"smart\s*tv|televisor|\btv\b|monitor|notebook|laptop|macbook|celular|smartphone|bicicleta|"
+    r"colch[oó]n(?:es)?|sommier)\b",
     re.IGNORECASE,
 )
 
@@ -1538,6 +1549,90 @@ def _enriquecer_desc_celulares_html(session, productos, max_fetches=12):
             continue
 
 
+def _scrapear_jsonld(session, tienda):
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos_links = set()
+
+    for idx, ruta in enumerate(tienda.get("rutas", [])):
+        if idx > 0:
+            time.sleep(PAUSA_REQ)
+        url = f"{base}{ruta}"
+        try:
+            r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+            if _es_bloqueo_waf(r.status_code, r.text):
+                print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                continue
+        except requests.RequestException as e:
+            print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            continue
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        for sc in soup.select('script[type="application/ld+json"]'):
+            raw = (sc.string or sc.get_text() or "").strip()
+            if not raw or "Product" not in raw:
+                continue
+            try:
+                data = json.loads(raw)
+            except Exception:
+                continue
+            objs = data if isinstance(data, list) else [data]
+            for obj in objs:
+                if not isinstance(obj, dict):
+                    continue
+                if obj.get("@type") != "Product":
+                    continue
+                titulo = html.unescape(str(obj.get("name") or "").strip())
+                if not titulo:
+                    continue
+                offers = obj.get("offers")
+                if isinstance(offers, list):
+                    offers = offers[0] if offers else {}
+                if not isinstance(offers, dict):
+                    continue
+                avail = str(offers.get("availability") or "").lower()
+                if "outofstock" in avail or "soldout" in avail or "discontinued" in avail:
+                    continue
+                precio = parsear_precio_ar(offers.get("price"))
+                if precio < PRECIO_MINIMO_ARS:
+                    continue
+                link_raw = (
+                    offers.get("url")
+                    or obj.get("url")
+                    or ((obj.get("mainEntityOfPage") or {}).get("@id") if isinstance(obj.get("mainEntityOfPage"), dict) else "")
+                    or ""
+                ).strip()
+                if not link_raw:
+                    continue
+                link = urllib.parse.urljoin(base + "/", link_raw.split("?")[0])
+                if link in vistos_links:
+                    continue
+                img_raw = obj.get("image")
+                if isinstance(img_raw, list):
+                    img_raw = img_raw[0] if img_raw else ""
+                elif isinstance(img_raw, dict):
+                    img_raw = img_raw.get("url") or ""
+                imagen = str(img_raw).strip() if (img_raw and str(img_raw).startswith("http")) else None
+                precio_lista = precio
+                pid = str(obj.get("sku") or hashlib.md5(link.encode("utf-8")).hexdigest()[:12])
+                vistos_links.add(link)
+                productos.append({
+                    "uid": f"HTML_{slug_t}_{pid}",
+                    "tienda": tienda["nombre"],
+                    "titulo": titulo,
+                    "precio": precio,
+                    "precio_lista": precio_lista,
+                    "descuento": 0,
+                    "link": link,
+                    "imagen": imagen,
+                    "categoria": ruta,
+                })
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
@@ -1548,6 +1643,7 @@ SCRAPERS = {
     "bairesit": _scrapear_bairesit,
     "montagne": _scrapear_montagne,
     "grimoldi_api": _scrapear_grimoldi_api,
+    "jsonld": _scrapear_jsonld,
 }
 
 

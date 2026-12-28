@@ -82,6 +82,15 @@ PRECIOS_SOMMIER = {
     "sommier_king": {"label": "SOMMIER + COLCHÓN KING < $600k", "min": 220_000, "max": 599_999},
 }
 
+# Colchones solos (sin sommier, sin accesorios ni inflables/cuna/colchonetas)
+PRECIOS_COLCHON = {
+    "colchon_1p": {"label": "COLCHÓN 1 PLAZA < $70k", "min": 25_000, "max": 69_999},
+    "colchon_1pm": {"label": "COLCHÓN 1 1/2 PLAZA < $120k", "min": 40_000, "max": 119_999},
+    "colchon_2p": {"label": "COLCHÓN 2 / 2 1/2 PLAZAS < $160k", "min": 60_000, "max": 159_999},
+    "colchon_queen": {"label": "COLCHÓN QUEEN < $200k", "min": 80_000, "max": 199_999},
+    "colchon_king": {"label": "COLCHÓN KING < $350k", "min": 120_000, "max": 349_999},
+}
+
 # Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
 PRECIOS_PEQUENOS = {
     "airfryer_6l": {"label": "AIR FRYER >=6L", "min": 30_000, "max": 80_000},
@@ -211,6 +220,7 @@ PREFIJOS_DIRECTOS = (
     "bici_directo",
     "lav_directo",
     "sommier_directo",
+    "colchon_directo",
 )
 
 _modelos_enviados_corrida = set()
@@ -954,6 +964,33 @@ def clasificar_sommier(p):
     return None, "medida_no_detectada"
 
 
+def clasificar_colchon(p):
+    """Clasifica colchones solos (sin sommier, sin accesorios ni inflables/cuna/colchonetas)."""
+    nombre = normalizar(p.get("productName", ""))
+    if "colchon" not in nombre or "sommier" in nombre:
+        return None, "no_es_colchon_solo"
+    if re.search(
+        r"\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|"
+        r"cuna|practicuna|bebe|moises|cambiador|colchoneta|yoga|gimnasia|"
+        r"pilates|playa|reposera|sillon|futon|almohada|cubre|funda|"
+        r"protector|sabana|acolchado|topper|respaldo|cabecera|antiescaras|"
+        r"masajeador|camilla|juguete|muneca|base\s+sola|base\s+de\s+sommier|catre)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_no_colchon"
+    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", nombre):
+        return "colchon_king", "Colchón King <$350k"
+    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", nombre):
+        return "colchon_queen", "Colchón Queen <$200k"
+    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", nombre):
+        return "colchon_2p", "Colchón 2 / 2 1/2 plazas <$160k"
+    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", nombre):
+        return "colchon_1pm", "Colchón 1 1/2 plaza <$120k"
+    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", nombre):
+        return "colchon_1p", "Colchón 1 plaza <$70k"
+    return None, "medida_no_detectada"
+
+
 def clasificar_monitores(p):
     nombre = normalizar(p.get("productName", ""))
     if not re.search(r"\bmonitor\b", nombre):
@@ -1388,6 +1425,11 @@ def main():
         activas, vistos, "SOMMIER + COLCHÓN (AMBOS)", "🛏️",
         (("sommier y colchon", 150), ("sommier colchon", 150), ("conjunto sommier", 150)),
         clasificar_sommier, PRECIOS_SOMMIER, "sommier_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "COLCHONES SOLOS", "🛏️",
+        (("colchon", 200), ("colchon 1 plaza", 100), ("colchon 2 plazas", 100), ("colchon queen", 100), ("colchon king", 100)),
+        clasificar_colchon, PRECIOS_COLCHON, "colchon_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
 
     if args.dry_run:

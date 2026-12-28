@@ -10,7 +10,7 @@ on:
         type: boolean
         default: false
       solo_resumen:
-        description: 'Solo enviar Resumen Top 3 por rubro (sin escanear tiendas)'
+        description: 'Solo enviar Resumen Top 5 por rubro (sin escanear tiendas)'
         type: boolean
         default: false
 
@@ -24,6 +24,8 @@ concurrency:
 env:
   OFERTAS_LOG_FILE: recientes_varios.jsonl
   OFERTAS_RUBRO: varios
+  TELEGRAM_GROUP_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID }}
+  TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_VARIOS }}
 
 jobs:
   varios:
@@ -87,18 +89,24 @@ jobs:
             python -u tiendas_api.py --solo-rubro coleccionables
           fi
 
-      - name: Enviar Resumen Top 3 por rubro
+      - name: Enviar Resumen Top 5 por rubro
         if: always()
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID }}
+          TELEGRAM_TOPIC_ELECTRO: ${{ secrets.TELEGRAM_TOPIC_ELECTRO }}
+          TELEGRAM_TOPIC_HARDWARE: ${{ secrets.TELEGRAM_TOPIC_HARDWARE }}
+          TELEGRAM_TOPIC_DEPORTES: ${{ secrets.TELEGRAM_TOPIC_DEPORTES }}
+          TELEGRAM_TOPIC_VARIOS: ${{ secrets.TELEGRAM_TOPIC_VARIOS }}
+          TELEGRAM_TOPIC_TOP: ${{ secrets.TELEGRAM_TOPIC_TOP }}
         run: |
           git pull --rebase --autostash origin main || true
           if [ "${{ github.event.inputs.reset }}" = "true" ]; then
-            python -u resumen_top.py --reset --horas 3.5
+            python -u resumen_top.py --reset --horas 3.5 --limite 5
           else
-            python -u resumen_top.py --horas 3.5
+            python -u resumen_top.py --horas 3.5 --limite 5
           fi
 
       - name: Guardar historial Varios y Coleccionables

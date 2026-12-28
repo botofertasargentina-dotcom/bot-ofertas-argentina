@@ -124,13 +124,16 @@ TIENDAS_NOVTEX = [
         "dominio": "puma.com",
         "rubro": "deportes",
         "usar_cffi": False,
+        "usar_mobify": True,
         "categorias": [
-            "/outlet.html",
-            "/promociones.html",
-            "/calzado/zapatillas",
-            "/calzado/botines",
-            "/hombre/calzado.html",
-            "/mujer/calzado.html",
+            "/outlet?sort=price-low-to-high",
+            "/outlet?sort=price-low-to-high&offset=16",
+            "/outlet?sort=price-low-to-high&offset=32",
+            "/outlet/ultimos-talles?sort=price-low-to-high",
+            "/calzado/zapatillas?sort=price-low-to-high",
+            "/calzado/zapatillas?sort=price-low-to-high&offset=16",
+            "/calzado/botines?sort=price-low-to-high",
+            "/promociones?sort=price-low-to-high",
         ],
     },
     {
@@ -741,12 +744,100 @@ def _crear_sesion_tienda():
     return s
 
 
+def _extraer_productos_mobify(html_text, base_url, marca_default="Puma"):
+    """Extrae productos reales (precio, lista, talles, imagen) desde <script id='mobify-data'> en SFCC PWA Kit (Puma AR)."""
+    soup = BeautifulSoup(html_text, "html.parser")
+    sc = soup.find("script", id="mobify-data")
+    if not sc or not (sc.string or sc.get_text()):
+        return []
+    try:
+        md = json.loads(sc.string or sc.get_text())
+    except Exception:
+        return []
+
+    queries = (
+        md.get("__PRELOADED_STATE__", {})
+        .get("__reactQuery", {})
+        .get("queries", [])
+    )
+    productos = []
+    vistos_urls = set()
+    for q in queries:
+        qk = str(q.get("queryKey") or "")
+        if "/product-search" not in qk:
+            continue
+        data = (q.get("state") or {}).get("data") or {}
+        pages = data.get("pages") or []
+        for pg in pages:
+            for hit in (pg.get("hits") or []):
+                if not isinstance(hit, dict):
+                    continue
+                if hit.get("orderable") is False:
+                    continue
+                nombre = str(hit.get("productName") or hit.get("name") or "").strip()
+                if not nombre:
+                    continue
+                canon = str(hit.get("c_canonicalUrl") or "").strip()
+                if not canon:
+                    continue
+                url = urljoin(base_url, canon)
+                if url in vistos_urls:
+                    continue
+                try:
+                    precio = float(hit.get("c_salePrice") or hit.get("price") or 0)
+                    precio_lista = float(hit.get("c_listPrice") or hit.get("priceMax") or precio)
+                except (TypeError, ValueError):
+                    continue
+                if precio <= 0:
+                    continue
+                if precio_lista < precio:
+                    precio_lista = precio
+
+                imagen = None
+                for ig in (hit.get("imageGroups") or []):
+                    imgs = (ig.get("images") or []) if isinstance(ig, dict) else []
+                    if imgs and isinstance(imgs[0], dict) and imgs[0].get("link"):
+                        imagen = str(imgs[0]["link"]).strip()
+                        break
+
+                talles = []
+                for va in (hit.get("c_variationAttributes") or []):
+                    if isinstance(va, dict) and va.get("id") == "size":
+                        for val in (va.get("values") or []):
+                            t_str = str((val or {}).get("name") or "").strip()
+                            if t_str and TALLE_VALIDO_RE.match(t_str):
+                                talles.append(t_str)
+                        break
+
+                cuotas_csi = 0
+                inst = hit.get("c_installment")
+                if isinstance(inst, dict):
+                    try:
+                        cuotas_csi = int(inst.get("installmentKey") or 0)
+                    except (TypeError, ValueError):
+                        cuotas_csi = 0
+
+                vistos_urls.add(url)
+                productos.append({
+                    "url": url,
+                    "nombre": nombre,
+                    "marca": str(hit.get("brand") or marca_default).strip(),
+                    "precio": precio,
+                    "precio_lista": precio_lista,
+                    "imagen": imagen,
+                    "talles": talles,
+                    "cuotas_csi": cuotas_csi,
+                })
+    return productos
+
+
 def escanear_tienda(tienda, conn, dry_run=False):
     nombre = tienda["nombre"]
     base_url = tienda["base_url"]
     dominio = tienda["dominio"]
     rubro = tienda.get("rubro", "deportes")
     usar_cffi = bool(tienda.get("usar_cffi", False))
+    usar_mobify = bool(tienda.get("usar_mobify", False))
     categorias = list(tienda["categorias"])
 
     print(f"[START] {nombre} [{rubro}] ({base_url})", flush=True)
@@ -768,58 +859,99 @@ def escanear_tienda(tienda, conn, dry_run=False):
     with _crear_sesion_tienda() as sess_tienda:
         usar_sz = bool(tienda.get("usar_sz", False))
         try:
-            for cat in cats_elegidas:
-                url_base_cat = urljoin(base_url, cat)
-                if not permitido(rp, url_base_cat):
-                    print(f"[ROBOTS] Bloqueado por robots.txt: {url_base_cat}", flush=True)
-                    continue
-                url_cat = f"{url_base_cat}{'&' if '?' in url_base_cat else '?'}sz=120" if usar_sz else url_base_cat
-                html_cat = fetch(url_cat, usar_cffi=usar_cffi, sess=sess_tienda)
-                if not html_cat:
-                    continue
-                encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
-                if encontrados:
-                    listas_por_cat.append(encontrados)
-                print(f"[CAT] {nombre} {cat}: {len(encontrados)} links", flush=True)
-
-            urls_productos = _intercalar_round_robin(listas_por_cat, MAX_PRODUCTOS_POR_CORRIDA)
-
-            for url in urls_productos:
-                if not permitido(rp, url):
-                    continue
-                html_prod = fetch(url, usar_cffi=usar_cffi, sess=sess_tienda)
-                if not html_prod:
-                    continue
-                prod = extraer_datos_producto(html_prod, url)
-                if not prod:
-                    continue
-                revisados += 1
-
-                prev = obtener_producto_db(conn, url)
-                precio_anterior = prev[0] if prev else None
-                ultima_alerta = prev[2] if prev else None
-
-                es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
-                alerta_ts = None
-
-                if es_oferta and not en_cooldown_alerta(ultima_alerta):
-                    msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
-                    ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
-                    if ok is not False:
-                        alertas_enviadas += 1
+            if usar_mobify:
+                vistos_mob = set()
+                for cat in cats_elegidas:
+                    url_cat = urljoin(base_url, cat)
+                    if not permitido(rp, url_cat):
+                        print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}", flush=True)
+                        continue
+                    html_cat = fetch(url_cat, usar_cffi=usar_cffi, sess=sess_tienda)
+                    if not html_cat:
+                        continue
+                    prods_mob = _extraer_productos_mobify(html_cat, base_url, marca_default=nombre.replace(" AR", ""))
+                    print(f"[MOBIFY] {nombre} {cat}: {len(prods_mob)} productos", flush=True)
+                    for prod in prods_mob:
+                        if prod["url"] in vistos_mob:
+                            continue
+                        vistos_mob.add(prod["url"])
+                        revisados += 1
+                        prev = obtener_producto_db(conn, prod["url"])
+                        precio_anterior = prev[0] if prev else None
+                        ultima_alerta = prev[2] if prev else None
+                        es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
+                        alerta_ts = None
+                        if es_oferta and not en_cooldown_alerta(ultima_alerta):
+                            msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
+                            ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
+                            if ok is not False:
+                                alertas_enviadas += 1
+                                if not dry_run:
+                                    alerta_ts = datetime.now(timezone.utc).isoformat()
                         if not dry_run:
-                            alerta_ts = datetime.now(timezone.utc).isoformat()
+                            guardar_producto_db(
+                                conn,
+                                prod["url"],
+                                prod["nombre"],
+                                prod["marca"],
+                                prod["precio"],
+                                prod["precio_lista"],
+                                ultima_alerta=alerta_ts,
+                            )
+                urls_productos = list(vistos_mob)
+            else:
+                for cat in cats_elegidas:
+                    url_base_cat = urljoin(base_url, cat)
+                    if not permitido(rp, url_base_cat):
+                        print(f"[ROBOTS] Bloqueado por robots.txt: {url_base_cat}", flush=True)
+                        continue
+                    url_cat = f"{url_base_cat}{'&' if '?' in url_base_cat else '?'}sz=120" if usar_sz else url_base_cat
+                    html_cat = fetch(url_cat, usar_cffi=usar_cffi, sess=sess_tienda)
+                    if not html_cat:
+                        continue
+                    encontrados = extraer_links_categoria(html_cat, base_url=base_url, dominio=dominio)
+                    if encontrados:
+                        listas_por_cat.append(encontrados)
+                    print(f"[CAT] {nombre} {cat}: {len(encontrados)} links", flush=True)
 
-                if not dry_run:
-                    guardar_producto_db(
-                        conn,
-                        prod["url"],
-                        prod["nombre"],
-                        prod["marca"],
-                        prod["precio"],
-                        prod["precio_lista"],
-                        ultima_alerta=alerta_ts,
-                    )
+                urls_productos = _intercalar_round_robin(listas_por_cat, MAX_PRODUCTOS_POR_CORRIDA)
+
+                for url in urls_productos:
+                    if not permitido(rp, url):
+                        continue
+                    html_prod = fetch(url, usar_cffi=usar_cffi, sess=sess_tienda)
+                    if not html_prod:
+                        continue
+                    prod = extraer_datos_producto(html_prod, url)
+                    if not prod:
+                        continue
+                    revisados += 1
+
+                    prev = obtener_producto_db(conn, url)
+                    precio_anterior = prev[0] if prev else None
+                    ultima_alerta = prev[2] if prev else None
+
+                    es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
+                    alerta_ts = None
+
+                    if es_oferta and not en_cooldown_alerta(ultima_alerta):
+                        msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
+                        ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
+                        if ok is not False:
+                            alertas_enviadas += 1
+                            if not dry_run:
+                                alerta_ts = datetime.now(timezone.utc).isoformat()
+
+                    if not dry_run:
+                        guardar_producto_db(
+                            conn,
+                            prod["url"],
+                            prod["nombre"],
+                            prod["marca"],
+                            prod["precio"],
+                            prod["precio_lista"],
+                            ultima_alerta=alerta_ts,
+                        )
         except BloqueoHTTP as e:
             print(f"[BLOQUEO] {nombre} cortado por {e}.", flush=True)
 
@@ -834,6 +966,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="No envía Telegram ni escribe en SQLite")
     parser.add_argument("--reset", action="store_true", help="Borra la base SQLite antes de correr")
     parser.add_argument("--solo-rubro", default="", help="Filtrar rubro (ej: deportes, electro)")
+    parser.add_argument("--solo-tienda", default="", help="Filtrar por nombre de tienda (separado por coma)")
     parser.add_argument("--max-productos", type=int, default=MAX_PRODUCTOS_POR_CORRIDA, help="Tope de productos por tienda")
     args = parser.parse_args()
 
@@ -847,6 +980,10 @@ def main():
         tiendas_corrida = [t for t in TIENDAS_NOVTEX if t.get("rubro", "deportes").lower() in rubros_filtro]
     else:
         tiendas_corrida = list(TIENDAS_NOVTEX)
+
+    if args.solo_tienda:
+        filtro_t = {x.strip().lower() for x in args.solo_tienda.split(",") if x.strip()}
+        tiendas_corrida = [t for t in tiendas_corrida if t["nombre"].lower() in filtro_t]
 
     if args.reset and not args.dry_run and os.path.exists(DB_PATH):
         os.remove(DB_PATH)

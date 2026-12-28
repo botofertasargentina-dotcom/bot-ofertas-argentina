@@ -20,6 +20,8 @@ concurrency:
 env:
   OFERTAS_LOG_FILE: recientes_electro.jsonl
   OFERTAS_RUBRO: electro
+  TELEGRAM_GROUP_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID }}
+  TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_ELECTRO }}
 
 jobs:
   electro:
