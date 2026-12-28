@@ -90,11 +90,22 @@ CPS_TESTIGO_FRAVEGA = {
     "Tucumán": "4000",
 }
 
-# Lavarropas automáticos (carga superior <$400k, frontal <$500k)
+# Lavarropas automáticos (carga superior <$400k, frontal <$500k, inverter frontal <=$515k)
 PRECIOS_LAVARROPAS = {
     "lavarropas_sup": {"label": "LAVARROPAS CARGA SUP < $400k", "min": 150_000, "max": 399_999},
     "lavarropas_front": {"label": "LAVARROPAS AUTOMATICO < $500k", "min": 180_000, "max": 499_999},
+    "lavarropas_inv_front": {"label": "LAVARROPAS INVERTER FRONTAL <= $515k", "min": 200_000, "max": 515_000},
 }
+
+SELLERS_INTERNACIONAL_RE = re.compile(
+    r"\b(glic|tiendamia|nocnoc|internacional|international|importado\s+directo)\b",
+    re.IGNORECASE,
+)
+
+RENOVADO_RE = re.compile(
+    r"\b(renovad[oa]|reacondicionad[oa]|refurbished|renewed|remanufacturad[oa]|caja\s+abierta|exhibicion)\b",
+    re.IGNORECASE,
+)
 
 MANTENIMIENTO_RE = re.compile(
     r"(?:sitio\s+en\s+mantenimiento|estamos\s+trabajando|p[aá]gina\s+en\s+mantenimiento|"
@@ -527,6 +538,8 @@ def clasificar_lavarropas(p):
         return None, "sin_indicio_automatico"
     if re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.|superior|wmcvsl\w*|top\s+load)\b", nombre):
         return "lavarropas_sup", "Lavarropas auto carga superior <$400k"
+    if "inverter" in n_sin_des:
+        return "lavarropas_inv_front", "Lavarropas inverter frontal <=$515k"
     return "lavarropas_front", "Lavarropas auto frontal <$500k"
 
 
@@ -640,6 +653,9 @@ def _vtex_buscar_cffi(sesion, base_url, busquedas, pausa_min=2.0, pausa_max=4.0,
                     req_url += f"&{urllib.parse.quote(str(k_ep), safe='')}={urllib.parse.quote(str(v_ep), safe='')}"
             try:
                 r = sesion.get(req_url, headers=HEADERS_JSON, timeout=15)
+                if r.status_code in (500, 502, 503, 504):
+                    time.sleep(random.uniform(1.5, 2.5))
+                    r = sesion.get(req_url, headers=HEADERS_JSON, timeout=15)
             except Exception as e:
                 errores.append(f"{termino}:{type(e).__name__}")
                 break
@@ -683,6 +699,7 @@ def _categorias_fravega():
         ("CONSOLAS (PS5 / XBOX SERIES)", "🎮", (("ps5", 100), ("playstation 5", 100), ("xbox series", 100)), te.clasificar_consolas, te.PRECIOS_CONSOLAS, "consola", False),
         ("MONITORES (>310Hz / 240-309Hz / 4K / QHD / 24\" / <=22\")", "🖥️", (("monitor", 250),), te.clasificar_monitores, te.PRECIOS_MONITORES, "mon", False),
         ("BICICLETAS (R29 / CARBONO)", "🚲", (("bicicleta rodado 29", 150), ("bicicleta carbono", 100), ("mountain bike", 100)), te.clasificar_bicis, te.PRECIOS_BICIS, "bici", False),
+        ("SOMMIER + COLCHÓN (AMBOS)", "🛏️", (("sommier y colchon", 150), ("sommier colchon", 150), ("conjunto sommier", 150)), te.clasificar_sommier, te.PRECIOS_SOMMIER, "sommier", False),
     ]
 
 
@@ -700,6 +717,13 @@ def _escanear_fravega(sesion, tienda, vistos, historial, dry_run=False, usar_his
             candidatos = []
             motivos = Counter()
             for p in productos:
+                nombre_raw = p.get("productName", "")
+                if "internacional" in te.normalizar(nombre_raw) or te.solo_envio_internacional(p):
+                    motivos["compra_internacional"] += 1
+                    continue
+                if prefijo == "mov" and RENOVADO_RE.search(nombre_raw):
+                    motivos["renovado_refurbished"] += 1
+                    continue
                 cat, detalle = clasificador(p)
                 if not cat:
                     motivos[detalle] += 1
@@ -708,6 +732,9 @@ def _escanear_fravega(sesion, tienda, vistos, historial, dry_run=False, usar_his
                 o = te.mejor_oferta(p)
                 if not o:
                     motivos["sin_stock"] += 1
+                    continue
+                if SELLERS_INTERNACIONAL_RE.search(str(o.get("vende") or "")):
+                    motivos["seller_internacional"] += 1
                     continue
                 desc_lista = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
                 tope_max = regla["max"] * 1.10 if (flexible and desc_lista >= 45) else regla["max"]

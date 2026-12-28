@@ -988,6 +988,8 @@ TIENDAS_VTEX = [
     {"nombre": "Oster", "url": "https://www.osterargentina.com", "grupo": "oster", "rubro": "electro", "escanear": True},
     {"nombre": "Whirlpool", "url": "https://www.whirlpool.com.ar", "grupo": "whirlpool", "rubro": "electro", "escanear": True},
     {"nombre": "Arredo", "url": "https://www.arredo.com.ar", "grupo": "arredo", "rubro": "electro", "escanear": True},
+    {"nombre": "La Cardeuse", "url": "https://www.lacardeuse.com.ar", "grupo": "lacardeuse", "rubro": "electro", "escanear": True},
+    {"nombre": "Simmons AR", "url": "https://www.simmons.com.ar", "grupo": "simmons", "rubro": "electro", "escanear": True},
     {"nombre": "BGH", "url": "https://www.bgh.com.ar", "grupo": "bgh", "rubro": "electro", "escanear": True},
     {"nombre": "Electrolux", "url": "https://www.tienda.electrolux.com.ar", "grupo": "electrolux", "rubro": "electro", "escanear": True},
     {"nombre": "Sporting", "url": "https://www.sporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
@@ -1539,7 +1541,9 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
 EXCLUIR_COLECCIONABLE_RE = re.compile(
     r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
     r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|"
-    r"protector|funda|acrilico|acrílico|base\s+sola|sticker|poster|póster|taza|"
+    r"protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|"
+    r"expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|"
+    r"sticker|poster|póster|taza|"
     r"sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b",
     re.IGNORECASE,
 )
@@ -1715,7 +1719,7 @@ def detectar_celular_target(nombre, texto_extra, precio):
     if re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
         r"malla|correa|carcasa|modulo|display|bateria|repuesto|usado|usada|"
-        r"reacondicionado|refurbished|exhibicion|caja\s+abierta|tablet|ipad|"
+        r"reacondicionado|refurbished|renovad[oa]|renewed|remanufacturad[oa]|exhibicion|caja\s+abierta|tablet|ipad|"
         r"moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b",
         n,
     ):
@@ -1927,8 +1931,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
                     else:
                         es_inverter = "inverter" in tc_sa
                         es_marca_top = any(m in tc_sa for m in ("samsung", "lg", "whirlpool", "bosch"))
-                        if es_inverter and precio <= 499_999:
-                            return "Lavarropas Inverter < $500k"
+                        if es_inverter and precio <= 515_000:
+                            return "Lavarropas Inverter <= $515k"
                         if es_marca_top and precio <= 499_999:
                             return "Lavarropas marca top < $500k"
                         if precio <= 499_999:
@@ -1974,16 +1978,25 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if pulg >= 50 and precio <= 500_000:
                 return f"TV {pulg}\" 4K <= $500k"
 
-    # 6. Sommier 2+ plazas
-    if "sommier" in t and not any(
-        w in " ".join(t.split()[:3]) for w in (
+    # 6. Combos Sommier + Colchón (OBLIGATORIO ambos juntos)
+    if "sommier" in t and ("colchon" in t or "colchón" in t) and not any(
+        w in tc for w in (
             "respaldo", "cabecera", "almohada", "sabana", "sábana",
             "acolchado", "cubre", "funda", "protector", "base sola",
-            "base de sommier", "base sommier",
+            "base de sommier", "base sommier", "solo sommier",
+            "solo colchon", "solo colchón", "colchon solo", "colchón solo",
         )
     ):
-        if any(w in t for w in ("2 plazas", "dos plazas", "queen", "king", "140", "150", "160", "180", "200")) and precio <= 300_000:
-            return "Sommier 2+ plazas <= $300k"
+        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", t) and 220_000 <= precio <= 599_999:
+            return "Sommier + Colchón King < $600k"
+        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", t) and 180_000 <= precio <= 499_999:
+            return "Sommier + Colchón Queen < $500k"
+        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", t) and 150_000 <= precio <= 449_999:
+            return "Sommier + Colchón 2 / 2 1/2 plazas < $450k"
+        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", t) and 110_000 <= precio <= 339_999:
+            return "Sommier + Colchón 1 1/2 plaza < $340k"
+        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", t) and 80_000 <= precio <= 249_999:
+            return "Sommier + Colchón 1 plaza < $250k"
 
     # 7. Aire Split Inverter por FRIGORÍAS reales (sin controles/soportes/ménsulas/portátiles)
     if "aire acondicionado" in tc and "inverter" in tc and not any(

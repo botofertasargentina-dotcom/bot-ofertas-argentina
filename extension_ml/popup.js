@@ -37,7 +37,7 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
-const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|protector|funda|acrilico|acrílico|base\s+sola|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -226,10 +226,30 @@ function evaluarReglasBot(item) {
       if (/\b(carga\s+superior|c\/superior|c\.\s*superior|sup\.|superior|wmcvsl\w*|top\s+load)\b/.test(t)) {
         if (p >= 150000 && p <= 399999) return "Lavarropas Carga Sup < $400k";
       } else {
-        if (t.includes("inverter") && p >= 200000 && p <= 499999) return "Lavarropas Inverter < $500k";
+        if (t.includes("inverter") && p >= 200000 && p <= 515000) return "Lavarropas Inverter <= $515k";
         if (/\b(samsung|lg|whirlpool|bosch)\b/.test(t) && p >= 200000 && p <= 499999) return "Lavarropas Top < $500k";
         if (p >= 180000 && p <= 499999) return "Lavarropas Auto < $500k";
       }
+    }
+  }
+
+  // 4b. Combo Sommier + Colchón (OBLIGATORIO ambos juntos)
+  if (t.includes("sommier") && t.includes("colchon") &&
+      !/\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo)\b/.test(t)) {
+    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b/.test(t) && p >= 220000 && p <= 599999) {
+      return "Sommier + Colchón King < $600k";
+    }
+    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b/.test(t) && p >= 180000 && p <= 499999) {
+      return "Sommier + Colchón Queen < $500k";
+    }
+    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b/.test(t) && p >= 150000 && p <= 449999) {
+      return "Sommier + Colchón 2 / 2 1/2 plazas < $450k";
+    }
+    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b/.test(t) && p >= 110000 && p <= 339999) {
+      return "Sommier + Colchón 1 1/2 plaza < $340k";
+    }
+    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b/.test(t) && p >= 80000 && p <= 249999) {
+      return "Sommier + Colchón 1 plaza < $250k";
     }
   }
 

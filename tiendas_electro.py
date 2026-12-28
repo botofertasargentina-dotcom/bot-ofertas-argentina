@@ -66,10 +66,20 @@ PRECIOS_LAVASECA = {
     "lavaseca": {"label": "LAVASECARROPAS >8KG", "min": 350_000, "max": 900_000},
 }
 
-# Lavarropas automáticos >=5kg (carga superior < $400k, frontal < $500k)
+# Lavarropas automáticos >=5kg (carga superior < $400k, frontal < $500k, inverter frontal <= $515k)
 PRECIOS_LAVARROPAS = {
     "lavarropas_sup": {"label": "LAVARROPAS CARGA SUP < $400k", "min": 150_000, "max": 399_999},
     "lavarropas_front": {"label": "LAVARROPAS AUTOMATICO < $500k", "min": 180_000, "max": 499_999},
+    "lavarropas_inv_front": {"label": "LAVARROPAS INVERTER FRONTAL <= $515k", "min": 200_000, "max": 515_000},
+}
+
+# Combos Sommier + Colchón (OBLIGATORIO ambos juntos)
+PRECIOS_SOMMIER = {
+    "sommier_1p": {"label": "SOMMIER + COLCHÓN 1 PLAZA < $250k", "min": 80_000, "max": 249_999},
+    "sommier_1pm": {"label": "SOMMIER + COLCHÓN 1 1/2 PLAZA < $340k", "min": 110_000, "max": 339_999},
+    "sommier_2p": {"label": "SOMMIER + COLCHÓN 2 / 2 1/2 PLAZAS < $450k", "min": 150_000, "max": 449_999},
+    "sommier_queen": {"label": "SOMMIER + COLCHÓN QUEEN < $500k", "min": 180_000, "max": 499_999},
+    "sommier_king": {"label": "SOMMIER + COLCHÓN KING < $600k", "min": 220_000, "max": 599_999},
 }
 
 # Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
@@ -200,6 +210,7 @@ PREFIJOS_DIRECTOS = (
     "mon_directo",
     "bici_directo",
     "lav_directo",
+    "sommier_directo",
 )
 
 _modelos_enviados_corrida = set()
@@ -383,7 +394,7 @@ def solo_envio_internacional(producto):
             if (of.get("AvailableQuantity") or 0) <= 0 or (of.get("Price") or 0) <= 0:
                 continue
             vende = normalizar(s.get("sellerName") or "")
-            if "internacional" in vende:
+            if re.search(r"\b(glic|tiendamia|nocnoc|internacional|international|importado\s+directo)\b", vende):
                 hay_inter = True
             else:
                 hay_local = True
@@ -687,6 +698,8 @@ def clasificar_lavarropas(p):
     kg_txt = f"{m_kg.group(1)}kg | " if m_kg else ""
     if es_carga_sup:
         return "lavarropas_sup", f"{kg_txt}Lavarropas automático carga sup <$400k"
+    if "inverter" in blob_sin_des:
+        return "lavarropas_inv_front", f"{kg_txt}Lavarropas inverter frontal <=$515k"
     return "lavarropas_front", f"{kg_txt}Lavarropas automático <$500k"
 
 
@@ -722,7 +735,7 @@ def clasificar_moviles(p):
     nombre = normalizar(p.get("productName", ""))
     if BASURA_GENERAL_RE.search(nombre) or re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
-        r"malla|correa|usado|usada|reacondicionado|refurbished|exhibicion|caja\s+abierta|"
+        r"malla|correa|usado|usada|reacondicionado|refurbished|renovad[oa]|renewed|remanufacturad[oa]|exhibicion|caja\s+abierta|"
         r"moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b",
         nombre,
     ):
@@ -869,6 +882,8 @@ def clasificar_impresoras_3d(p):
     if re.search(
         r"\b(filamento|pla\b|abs\b|petg|resina|boquilla|nozzle|extrusor|cama\s+caliente|hotend|"
         r"repuesto|correa|motor|sensor|espatula|lapiz\s*3d|pluma\s*3d|scanner\s*3d|escaner\s*3d|"
+        r"camara|filmina|fep|secador|curado|lavado|tanque|vat\b|lcd\b|pantalla|cubierta|tapa|placa|"
+        r"fuente|laminas?|pegamento|"
         r"mesa|soporte|wifi\s*box|smart\s*box|\bbox\b|para\s+impresoras?|modulo|kit|accesorio)\b",
         nombre,
     ):
@@ -887,10 +902,11 @@ def clasificar_consolas(p):
     nombre = normalizar(p.get("productName", ""))
     if re.search(
         r"\b(joystick|control|mando|dualsense|dualshock|razer|raiju|esports|hori|nacon|logitech|scuf|"
+        r"thrustmaster|shifter|volante|pedalera|simulador|racing\s+wheel|palanca|playseat|cockpit|"
         r"inalambric[oa]s?|wireless|auricular(?:es)?|headset|pulse\s+(?:explore|3d|elite)|base|cargador|dock|soporte|funda|carcasa|skin|"
-        r"cable|hdmi|fuente|juego|juegos|cd\b|disco|volante|pedalera|camara|vr2|psvr|portal|"
+        r"cable|hdmi|fuente|juego|juegos|cd\b|disco|camara|vr2|psvr|portal|"
         r"lector|tapa|cover|bolso|mochila|estuche|cooler|ventilador|reparacion|upgrade|servicio|"
-        r"mantenimiento|tecnico|afectada|stick|fight|arcade|ssd)\b",
+        r"mantenimiento|tecnico|afectada|stick|fight|arcade|ssd|accesorio|kit\s+de)\b",
         nombre,
     ):
         return None, "accesorio_o_servicio_consola"
@@ -901,12 +917,41 @@ def clasificar_consolas(p):
         return "ps5", "Consola PS5 <$1.5M"
 
     if re.search(r"\bxbox\s+series\s+x\b", nombre):
+        if not re.search(r"\b(consola|512\s*gb|1\s*tb|2\s*tb|standard|digital|all[\s\-]*digital|carbon\s+black|robot\s+white)\b", nombre):
+            return None, "no_es_consola_xbox_x"
         return "xbox_series_x", "Consola Xbox Series X <$1.5M"
 
     if re.search(r"\bxbox\s+series\s+s\b", nombre):
+        if not re.search(r"\b(consola|512\s*gb|1\s*tb|2\s*tb|standard|digital|all[\s\-]*digital|carbon\s+black|robot\s+white)\b", nombre):
+            return None, "no_es_consola_xbox_s"
         return "xbox_series_s", "Consola Xbox Series S <$850k"
 
     return None, "no_coincide"
+
+
+def clasificar_sommier(p):
+    """Clasifica combos Sommier + Colchón (OBLIGATORIO ambos juntos)."""
+    nombre = normalizar(p.get("productName", ""))
+    if "sommier" not in nombre or "colchon" not in nombre:
+        return None, "falta_sommier_o_colchon"
+    if re.search(
+        r"\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|funda|protector|"
+        r"base\s+sola|base\s+de\s+sommier|base\s+sommier|solo\s+sommier|"
+        r"solo\s+colchon|colchon\s+solo|infantil|bebe|cuna)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_individual"
+    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", nombre):
+        return "sommier_king", "Combo Sommier + Colchón King <$600k"
+    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", nombre):
+        return "sommier_queen", "Combo Sommier + Colchón Queen <$500k"
+    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", nombre):
+        return "sommier_2p", "Combo Sommier + Colchón 2 / 2 1/2 plazas <$450k"
+    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", nombre):
+        return "sommier_1pm", "Combo Sommier + Colchón 1 1/2 plaza <$340k"
+    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", nombre):
+        return "sommier_1p", "Combo Sommier + Colchón 1 plaza <$250k"
+    return None, "medida_no_detectada"
 
 
 def clasificar_monitores(p):
@@ -1060,6 +1105,9 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
             }
 
             for p in productos:
+                if "internacional" in normalizar(p.get("productName", "")) or solo_envio_internacional(p):
+                    motivos["compra_internacional"] += 1
+                    continue
                 cat, detalle = clasificador(p)
                 if not cat:
                     motivos[detalle] += 1
@@ -1068,6 +1116,9 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                 o = mejor_oferta(p)
                 if not o:
                     motivos["sin_stock"] += 1
+                    continue
+                if re.search(r"\b(glic|tiendamia|nocnoc|internacional|international|importado\s+directo)\b", normalizar(o.get("vende") or "")):
+                    motivos["seller_internacional"] += 1
                     continue
 
                 desc_lista = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
@@ -1332,6 +1383,11 @@ def main():
         activas, vistos, "BICICLETAS (R29 / CARBONO)", "🚲",
         (("bicicleta rodado 29", 150), ("bicicleta carbono", 100), ("mountain bike", 100)),
         clasificar_bicis, PRECIOS_BICIS, "bici_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "SOMMIER + COLCHÓN (AMBOS)", "🛏️",
+        (("sommier y colchon", 150), ("sommier colchon", 150), ("conjunto sommier", 150)),
+        clasificar_sommier, PRECIOS_SOMMIER, "sommier_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
 
     if args.dry_run:
