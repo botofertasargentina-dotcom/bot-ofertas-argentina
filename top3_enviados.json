@@ -118,5 +118,25 @@
   "https://www.kinderland.com.ar/products/317800010": {
     "ts": 1798475637.582719,
     "precio": 199990
+  },
+  "https://www.carrefour.com.ar/smartphone-tecno-camon-30s-pro-1762145/p?skuId=268572": {
+    "ts": 1798486386.026958,
+    "precio": 389999
+  },
+  "https://www.rodo.com.ar/smart-tv-65-talent-4k-uhd-65tal4k-android-negro.html": {
+    "ts": 1798486386.026958,
+    "precio": 899999
+  },
+  "https://insumosacuario.com.ar/monitores/monitores-gamer/monitor-gamer-ktc-27dq721-27a-qhd-2k-1440p-hva-144hz-freesync-premium-217504.html": {
+    "ts": 1798486386.026958,
+    "precio": 247066
+  },
+  "https://compragamer.com/producto/Mother_Asrock_H810M_H_LGA1851_DDR5_18936": {
+    "ts": 1798486386.026958,
+    "precio": 99999
+  },
+  "https://amonpul.com.ar/computacion/producto/memoria-ddr4-udimm-memox-16gb-3200mhz-cl22-12v/id/12983": {
+    "ts": 1798486386.026958,
+    "precio": 181467
   }
 }
