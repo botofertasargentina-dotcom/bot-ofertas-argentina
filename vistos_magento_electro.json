@@ -1,90 +1,50 @@
 {
-  "MAG_ROD_356039": {
-    "exp": 1798637070.1286783,
-    "precio": 699999
-  },
-  "MAG_ROD_356074": {
-    "exp": 1798637070.1286783,
-    "precio": 889999
+  "MAG_ROD_354638": {
+    "exp": 1798660821.4214733,
+    "precio": 899999
   },
   "MAG_TIENDAMOVISTAR_TM4ARTCT517NNE00": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 339999
   },
   "MAG_TIENDAMOVISTAR_TM5ARZTZ2352AM00": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 375999
   },
   "MAG_TIENDAMOVISTAR_TM5ARZTZ2352GP00": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 375999
   },
   "MAG_TIENDAMOVISTAR_TM5ARZTZ2352GS00": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 375999
   },
   "MAG_TIENDAMOVISTAR_internet_service_300f": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 27000
   },
   "MAG_OSCARBARBIERI_5ca12f70c54a": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 279999
   },
   "MAG_OSCARBARBIERI_c3c8f8c80dca": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 229999
   },
   "MAG_OSCARBARBIERI_a9ee7871aa5b": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 199999
   },
   "MAG_OSCARBARBIERI_9d906d54071c": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 208999
   },
   "MAG_OSCARBARBIERI_655996c3203b": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 279999
   },
   "MAG_OSCARBARBIERI_64e9b5f544e0": {
-    "exp": 1798637070.1286783,
+    "exp": 1798660821.4214733,
     "precio": 332985
-  },
-  "MAG_ROD_355695": {
-    "exp": 1798645671.5279503,
-    "precio": 880000
-  },
-  "MAG_ROD_355448": {
-    "exp": 1798645671.5279503,
-    "precio": 880000
-  },
-  "MAG_ROD_354951": {
-    "exp": 1798645671.5279503,
-    "precio": 679999
-  },
-  "MAG_ROD_355070": {
-    "exp": 1798645671.5279503,
-    "precio": 899999
-  },
-  "MAG_TIENDAMOVISTAR_internet_service_tota_300ff": {
-    "exp": 1798645671.5279503,
-    "precio": 16000
-  },
-  "MAG_OSCARBARBIERI_ad5a07157930": {
-    "exp": 1798645671.5279503,
-    "precio": 1105805
-  },
-  "MAG_OSCARBARBIERI_e9cdd64a8bc7": {
-    "exp": 1798645671.5279503,
-    "precio": 1125999
-  },
-  "MAG_ROD_354638": {
-    "exp": 1798655961.9195528,
-    "precio": 899999
-  },
-  "MAG_TIENDAMOVISTAR_internet_service_tota_600f": {
-    "exp": 1798655961.9195528,
-    "precio": 19000
   }
 }
