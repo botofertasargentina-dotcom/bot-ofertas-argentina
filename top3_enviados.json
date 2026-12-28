@@ -1,142 +1,34 @@
 {
-  "https://www.masonline.com.ar/freezer-horizontal-inverter-gafa-200-l-blanco-fghi202b-m/p?skuId=248406": {
-    "ts": 1798463638.077087,
-    "precio": 559999
-  },
-  "https://www.carrefour.com.ar/tecno-camon-30s-pro-256---8gb-shim-silver-green-1762138/p?skuId=268565": {
-    "ts": 1798463638.077087,
-    "precio": 389999
-  },
-  "https://www.arredo.com.ar/juego-de-sabanas-algodon-blend-liso-colores-100300204/p?skuId=5120": {
-    "ts": 1798463638.077087,
-    "precio": 57196
-  },
-  "https://www.rossettideportes.com/zapatillas-urbanas-hombre-fila-fx-33-high-f-f01l00209-592-726/p": {
-    "ts": 1798463638.077087,
-    "precio": 60000
-  },
-  "https://www.vallejocalzados.com.ar/zueco-claris-dama-guayaba-3589-peltre/p?skuId=32890": {
-    "ts": 1798463638.077087,
-    "precio": 29999
-  },
-  "https://www.vallejocalzados.com.ar/zuecos-claris-mujer-guayaba-negros-guayaba-3589-negro/p?skuId=21938": {
-    "ts": 1798463638.077087,
-    "precio": 29999
-  },
-  "https://www.kinderland.com.ar/products/315500367": {
-    "ts": 1798463638.077087,
-    "precio": 59990
-  },
-  "https://www.kinderland.com.ar/products/317800011": {
-    "ts": 1798463638.077087,
-    "precio": 129990
-  },
-  "https://www.kinderland.com.ar/products/315500377": {
-    "ts": 1798463638.077087,
-    "precio": 59990
-  },
-  "https://www.naldo.com.ar/332l-rzn356pxarx0-inox-b-inv-n-f-209373/p?skuId=51458": {
-    "ts": 1798465823.093462,
-    "precio": 849999
-  },
-  "https://www.provinciacompras.com.ar/telefono-celular-oppo-a5-8gb-256gb-326402/p?skuId=558836": {
-    "ts": 1798465823.093462,
-    "precio": 248999
-  },
-  "https://www.naldo.com.ar/11-7kg-wd1i1141bw-1400rpm-blanco-inv-209347/p?skuId=51110": {
-    "ts": 1798465823.093462,
-    "precio": 899999
-  },
-  "https://compragamer.com/producto/Mouse_Glorious_Model_D_Wireless_2_4Ghz_Bluetooth_5_2_Matte_Black_68gr_110hs_13509": {
-    "ts": 1798465823.093462,
-    "precio": 67975
-  },
-  "https://compragamer.com/producto/Teclado_Mecanico_Corsair_K70_PRO_MINI_SlipStream_Wireless_2_4Ghz_Bluetooth_1ms_8000hz_Switch_Cherry_MX_RGB_200Hs_PC_Mac_16040": {
-    "ts": 1798465823.093462,
-    "precio": 99990
-  },
-  "https://www.sporting.com.ar/zapatillas-urbanas-asics-ex89-de-hombre-1201a476108-000/p": {
-    "ts": 1798465823.093462,
-    "precio": 82999
-  },
-  "https://www.rossettideportes.com/zapatillas-hockey-unisex-puma-24-fh-rubber-p-107699_02-720/p": {
-    "ts": 1798465823.093462,
-    "precio": 64000
-  },
-  "https://www.shopgallery.com/703559-versace-woman-edp-100ml/p?skuId=9822": {
-    "ts": 1798465823.093462,
-    "precio": 75000
-  },
-  "https://www.kinderland.com.ar/products/315500364": {
-    "ts": 1798465823.093462,
-    "precio": 59990
-  },
-  "https://www.kinderland.com.ar/products/317800014": {
-    "ts": 1798465823.093462,
-    "precio": 129990
-  },
-  "https://www.kinderland.com.ar/products/315500368": {
-    "ts": 1798465823.093462,
-    "precio": 59990
-  },
-  "https://www.carrefour.com.ar/heladera-samsung-freezer-no-frost-inverter-321-l-blanca-snow-white-1772736/p?skuId=297571": {
-    "ts": 1798475637.582719,
-    "precio": 979999
-  },
-  "https://www.carrefour.com.ar/smartphone-tecno-camon-30s-pro-dorado-1750085/p?skuId=234376": {
-    "ts": 1798475637.582719,
-    "precio": 369999
-  },
-  "https://www.oncity.com/lavarropas-carga-frontal-midea-6-kg-1000-rpm-blanco-mf100w60-w-a1-153803/p?skuId=44036": {
-    "ts": 1798475637.582719,
-    "precio": 499999
-  },
-  "https://www.compufanstore.com.ar/DETALLE/ITEM_ID=6846/compufanstore.aspx": {
-    "ts": 1798475637.582719,
-    "precio": 276650
-  },
-  "https://noxiestore.com/mother/para-intel/mother-msi-pro-b760m-e-lga1700-ddr5-193018.html": {
-    "ts": 1798475637.582719,
-    "precio": 147998
-  },
-  "https://gamingpoint.com.ar/componentes-de-pc/memorias-ram/memoria-ram-hiksemi-hiker-16gb-ddr4-udimm-3200mhz--44221.html": {
-    "ts": 1798475637.582719,
-    "precio": 192560
-  },
-  "https://www.rossettideportes.com/zapatillas-running-mujer-new-balance-520-v8-nb-n1t000088-472-727/p?skuId=59514": {
-    "ts": 1798475637.582719,
-    "precio": 47600
-  },
-  "https://www.rossettideportes.com/chaleco-outdoor-mujer-nike-classic-puffer-n-fb7679-100-718/p?skuId=80473": {
-    "ts": 1798475637.582719,
-    "precio": 84000
-  },
-  "https://www.rossettideportes.com/zapatillas-urbanas-unisex-reebok-smash-edge-s-rk-rbk1100008253-718/p?skuId=107637": {
-    "ts": 1798475637.582719,
-    "precio": 26256
-  },
-  "https://www.kinderland.com.ar/products/317800010": {
-    "ts": 1798475637.582719,
-    "precio": 199990
-  },
   "https://www.carrefour.com.ar/smartphone-tecno-camon-30s-pro-1762145/p?skuId=268572": {
-    "ts": 1798486386.026958,
+    "ts": 1798487304.2197952,
     "precio": 389999
   },
   "https://www.rodo.com.ar/smart-tv-65-talent-4k-uhd-65tal4k-android-negro.html": {
-    "ts": 1798486386.026958,
+    "ts": 1798487304.2197952,
     "precio": 899999
   },
-  "https://insumosacuario.com.ar/monitores/monitores-gamer/monitor-gamer-ktc-27dq721-27a-qhd-2k-1440p-hva-144hz-freesync-premium-217504.html": {
-    "ts": 1798486386.026958,
-    "precio": 247066
-  },
   "https://compragamer.com/producto/Mother_Asrock_H810M_H_LGA1851_DDR5_18936": {
-    "ts": 1798486386.026958,
+    "ts": 1798487304.2197952,
     "precio": 99999
   },
   "https://amonpul.com.ar/computacion/producto/memoria-ddr4-udimm-memox-16gb-3200mhz-cl22-12v/id/12983": {
-    "ts": 1798486386.026958,
+    "ts": 1798487304.2197952,
     "precio": 181467
+  },
+  "https://compragamer.com/producto/Monitor_Gamer_HP_OMEN_27_G2_27_FHD_IPS_180Hz_1ms_FreeSync_20953": {
+    "ts": 1798487304.2197952,
+    "precio": 239999
+  },
+  "https://www.grid.com.ar/zapatillas-nike-sportswear-air-force-1-retro-moda-hombre-3280974/p": {
+    "ts": 1798487304.2197952,
+    "precio": 115999
+  },
+  "https://www.rossettideportes.com/zapatillas-running-mujer-new-balance-520-v8-nb-n1t000088-472-727/p": {
+    "ts": 1798487304.2197952,
+    "precio": 47600
+  },
+  "https://www.rossettideportes.com/zapatillas-training-hombre-reebok-flexagon-force-4-rk-rbk1100200062-716/p": {
+    "ts": 1798487304.2197952,
+    "precio": 34920
   }
 }
