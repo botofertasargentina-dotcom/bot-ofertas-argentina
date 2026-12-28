@@ -17,7 +17,7 @@ const PRESETS = {
   auto: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
   libre: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: false, incluir: [], excluirExtra: [] },
   banpresto: { label: "BANPRESTO ORIGINALES", precioMax: 39999, soloOficial: true, soloBot: false, incluir: ["banpresto", "bandai"], excluirExtra: [] },
-  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: true, soloBot: false, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "bitty pop", "protector", "funda", "caja dañada"] },
+  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: false, soloBot: true, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "pocket", "bitty pop", "bitty", "mini figura", "minifigura", "protector", "funda", "caja dañada"] },
   mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: false, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
   blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
@@ -37,7 +37,7 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
-const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|bitty|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -236,19 +236,19 @@ function evaluarReglasBot(item) {
   // 4b. Combo Sommier + Colchón (OBLIGATORIO ambos juntos)
   if (t.includes("sommier") && t.includes("colchon") &&
       !/\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo)\b/.test(t)) {
-    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b/.test(t) && p >= 220000 && p <= 599999) {
+    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b/.test(t) && p >= 220000 && p <= 599999) {
       return "Sommier + Colchón King < $600k";
     }
-    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b/.test(t) && p >= 180000 && p <= 499999) {
+    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b/.test(t) && p >= 180000 && p <= 499999) {
       return "Sommier + Colchón Queen < $500k";
     }
-    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b/.test(t) && p >= 150000 && p <= 449999) {
+    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(t) && p >= 150000 && p <= 449999) {
       return "Sommier + Colchón 2 / 2 1/2 plazas < $450k";
     }
-    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b/.test(t) && p >= 110000 && p <= 339999) {
+    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(t) && p >= 110000 && p <= 339999) {
       return "Sommier + Colchón 1 1/2 plaza < $340k";
     }
-    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b/.test(t) && p >= 80000 && p <= 249999) {
+    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b/.test(t) && p >= 80000 && p <= 249999) {
       return "Sommier + Colchón 1 plaza < $250k";
     }
   }
@@ -256,19 +256,19 @@ function evaluarReglasBot(item) {
   // 4c. Colchones solos (sin sommier, sin accesorios ni inflables/cuna/colchonetas)
   if (t.includes("colchon") && !t.includes("sommier") &&
       !/\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|cuna|practicuna|bebe|moises|cambiador|colchoneta|yoga|gimnasia|pilates|playa|reposera|sillon|futon|almohada|cubre|funda|protector|sabana|acolchado|topper|respaldo|cabecera|antiescaras|masajeador|camilla|juguete|muneca|base\s+sola|base\s+de\s+sommier|catre)\b/.test(t)) {
-    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b/.test(t) && p >= 120000 && p <= 349999) {
+    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b/.test(t) && p >= 120000 && p <= 349999) {
       return "Colchón King < $350k";
     }
-    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b/.test(t) && p >= 80000 && p <= 199999) {
+    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b/.test(t) && p >= 80000 && p <= 199999) {
       return "Colchón Queen < $200k";
     }
-    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b/.test(t) && p >= 60000 && p <= 159999) {
+    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(t) && p >= 60000 && p <= 159999) {
       return "Colchón 2 / 2 1/2 plazas < $160k";
     }
-    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b/.test(t) && p >= 40000 && p <= 119999) {
+    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(t) && p >= 40000 && p <= 119999) {
       return "Colchón 1 1/2 plaza < $120k";
     }
-    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b/.test(t) && p >= 25000 && p <= 69999) {
+    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b/.test(t) && p >= 25000 && p <= 69999) {
       return "Colchón 1 plaza < $70k";
     }
   }
@@ -320,12 +320,24 @@ function evaluarReglasBot(item) {
     return "Cocina <= $340k";
   }
 
-  // 8. Notebooks / Celulares / Tablets / Consolas
+  // 8. Notebooks / Celulares / Tablets / Consolas / Pendrives
   if (/\b(notebook|laptop)\b/.test(t) && !/\b(cargador|fuente|bateria|mochila|base|cooler|funda|estuche|repuesto|teclado|pantalla|chromebook|cable|adaptador|soporte)\b/.test(t)) {
+    const esNuevaGen = /\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|core\s*(?:ultra\s*)?[357]\s*(?:1\d{2}|2\d{2})[a-z]*|core\s+ultra\s*[57]|ryzen\s*(?:ai\s*)?[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3}|3\d{2})[a-z]*|r[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3})[a-z]*)\b/.test(t);
+    if (esNuevaGen) {
+      if (/\b(i7|r7|ryzen\s*(?:ai\s*)?7|ultra\s*7|core\s*7)\b/.test(t) && p >= 550000 && p <= 1350000) return "Notebook i7/R7 nueva gen <= $1.35M";
+      if (/\b(i5|r5|ryzen\s*(?:ai\s*)?5|ultra\s*5|core\s*5)\b/.test(t) && p >= 400000 && p <= 1000000) return "Notebook i5/R5 nueva gen <= $1M";
+      if (/\b(i3|r3|ryzen\s*(?:ai\s*)?3|ultra\s*3|core\s*3)\b/.test(t) && p >= 300000 && p <= 750000) return "Notebook i3/R3 nueva gen <= $750k";
+    }
     if (/\b(i7|ryzen\s*7|ultra\s*7)\b/.test(t) && p >= 500000 && p <= 1200000) return "Notebook i7/R7 <= $1.2M";
     if (/\b(i5|ryzen\s*5|ultra\s*5)\b/.test(t) && p >= 350000 && p <= 900000) return "Notebook i5/R5 <= $900k";
     if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 250000 && p <= 650000) return "Notebook i3/R3 <= $650k";
     if (p >= 150000 && p <= 300000) return "Notebook básica <= $300k";
+  }
+  if (/\b(pendrive|pen\s*drive|memoria\s+usb)\b/.test(t) &&
+      !/\b(funda|estuche|adaptador|cable|hub|lector|micro\s*sd|sdhc|sdxc|tarjeta|disco|ssd|nvme|duplicador)\b/.test(t)) {
+    if (/\b256\s*gb\b/.test(t) && p >= 5000 && p <= 39999) return "Pendrive 256GB < $40k";
+    if (/\b128\s*gb\b/.test(t) && p >= 3000 && p <= 24999) return "Pendrive 128GB < $25k";
+    if (/\b64\s*gb\b/.test(t) && p >= 2000 && p <= 12999) return "Pendrive 64GB < $13k";
   }
   if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
       !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad|moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b/.test(t)) {
@@ -366,8 +378,8 @@ function evaluarReglasBot(item) {
         /\bpixel\s*[78]a\b/.test(t) ||
         (tiene12_256 && t.includes("5g") && /\b(?:amoled|oled|poled|snapdragon|dimensity)\b/.test(t))
       );
-      if (esMediaAlta && p >= 350000 && p <= 680000) {
-        return "Celular Gama Media-Alta <= $680k";
+      if (esMediaAlta && p >= 350000 && p <= 549999) {
+        return "Celular Gama Media-Alta < $550k";
       }
       const tiene8_256 = (
         /\b(?:8|12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:8|12|16)\s*gb\b/.test(tSinVirt) ||
@@ -1557,12 +1569,7 @@ function applyFiltersAndRender() {
       return true;
     });
 
-  filteredItems.sort((a, b) => {
-    const ra = a._regla ? 0 : 1;
-    const rb = b._regla ? 0 : 1;
-    if (ra !== rb) return ra - rb;
-    return a.precio - b.precio;
-  });
+  filteredItems.sort((a, b) => a.precio - b.precio);
 
   const visibleUids = new Set(filteredItems.map((i) => i.uid));
   for (const uid of Array.from(selectedUids)) {
@@ -1695,7 +1702,7 @@ function esperarCargaPestana(tabId, prevUrl = "", timeoutMs = 15000) {
     const prevNorm = String(prevUrl || "").split("#")[0];
     const esUrlValida = (u) => {
       const s = String(u || "").split("#")[0];
-      if (!s || s === "about:blank" || !s.includes("mercadolibre.com")) return false;
+      if (!s || s === "about:blank" || !s.includes("mercadolibre.com.ar")) return false;
       if (prevNorm && s === prevNorm && !sawLoading) return false;
       return true;
     };
@@ -1869,13 +1876,21 @@ async function scanActiveTab(autoPreset = false, maxPaginas = 1) {
             await chrome.scripting.executeScript({
               target: { tabId: bgTabId },
               func: esperarCardsEnDOM,
-              args: [4500],
+              args: [6000],
             }).catch(() => {});
-            const bgRes = await chrome.scripting.executeScript({
+            let bgRes = await chrome.scripting.executeScript({
               target: { tabId: bgTabId },
               func: extraerDePaginaML,
             });
-            const bd = bgRes && bgRes[0] ? bgRes[0].result : null;
+            let bd = bgRes && bgRes[0] ? bgRes[0].result : null;
+            if (bd && !bd.stoppedReason && !bd.cardsCount) {
+              await new Promise((r) => setTimeout(r, 1500));
+              bgRes = await chrome.scripting.executeScript({
+                target: { tabId: bgTabId },
+                func: extraerDePaginaML,
+              });
+              bd = bgRes && bgRes[0] ? bgRes[0].result : null;
+            }
             if (!bd || bd.stoppedReason) {
               stoppedReason = (bd && bd.stoppedReason) ? `${bd.stoppedReason} en pág ${p}` : `sin respuesta en pág ${p}`;
               break;

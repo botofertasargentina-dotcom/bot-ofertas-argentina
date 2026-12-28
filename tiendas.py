@@ -1561,7 +1561,7 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
 
 EXCLUIR_COLECCIONABLE_RE = re.compile(
     r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
-    r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|"
+    r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|bitty|"
     r"protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|"
     r"expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|"
     r"sticker|poster|póster|taza|"
@@ -1800,9 +1800,9 @@ def detectar_celular_target(nombre, texto_extra, precio):
         or (tiene_12_256_plus and "5g" in t_full and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", t_full))
     )
     if es_media_alta:
-        if 350_000 <= precio <= 680_000:
-            return "celu_media_alta", "Celular Gama Media-Alta <= $680k"
-        if precio > 680_000:
+        if 350_000 <= precio <= 549_999:
+            return "celu_media_alta", "Celular Gama Media-Alta < $550k"
+        if precio >= 550_000:
             return None, "media_alta_caro"
 
     # Rechazar marcas desconocidas / genéricas (ej: VIVAHHX) en Tier 3
@@ -2008,15 +2008,15 @@ def detectar_precio_target(titulo, precio, categoria=""):
             "solo colchon", "solo colchón", "colchon solo", "colchón solo",
         )
     ):
-        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", t) and 220_000 <= precio <= 599_999:
+        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t) and 220_000 <= precio <= 599_999:
             return "Sommier + Colchón King < $600k"
-        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", t) and 180_000 <= precio <= 499_999:
+        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t) and 180_000 <= precio <= 499_999:
             return "Sommier + Colchón Queen < $500k"
-        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", t) and 150_000 <= precio <= 449_999:
+        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", t) and 150_000 <= precio <= 449_999:
             return "Sommier + Colchón 2 / 2 1/2 plazas < $450k"
-        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", t) and 110_000 <= precio <= 339_999:
+        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t) and 110_000 <= precio <= 339_999:
             return "Sommier + Colchón 1 1/2 plaza < $340k"
-        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", t) and 80_000 <= precio <= 249_999:
+        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", t) and 80_000 <= precio <= 249_999:
             return "Sommier + Colchón 1 plaza < $250k"
 
     # 6b. Colchones solos (sin sommier, sin accesorios ni boludeces)
@@ -2028,15 +2028,15 @@ def detectar_precio_target(titulo, precio, categoria=""):
         r"masajeador|camilla|juguete|muñeca|muneca|base\s+sola|base\s+de\s+sommier|catre)\b",
         tc,
     ):
-        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", t) and 120_000 <= precio <= 349_999:
+        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t) and 120_000 <= precio <= 349_999:
             return "Colchón King < $350k"
-        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", t) and 80_000 <= precio <= 199_999:
+        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t) and 80_000 <= precio <= 199_999:
             return "Colchón Queen < $200k"
-        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", t) and 60_000 <= precio <= 159_999:
+        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", t) and 60_000 <= precio <= 159_999:
             return "Colchón 2 / 2 1/2 plazas < $160k"
-        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", t) and 40_000 <= precio <= 119_999:
+        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t) and 40_000 <= precio <= 119_999:
             return "Colchón 1 1/2 plaza < $120k"
-        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", t) and 25_000 <= precio <= 69_999:
+        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", t) and 25_000 <= precio <= 69_999:
             return "Colchón 1 plaza < $70k"
 
     # 7. Aire Split Inverter por FRIGORÍAS reales (sin controles/soportes/ménsulas/portátiles)
@@ -2189,6 +2189,40 @@ def detectar_precio_target(titulo, precio, categoria=""):
     if tag_pal:
         return tag_pal
 
+    # 20. Pendrives USB (64GB < $13k, 128GB < $25k, 256GB < $40k)
+    if re.search(r"\b(pendrive|pen\s*drive|memoria\s+usb)\b", t) and not re.search(
+        r"\b(funda|estuche|adaptador|cable|hub|lector|micro\s*sd|sdhc|sdxc|tarjeta|disco|ssd|nvme|duplicador)\b",
+        tc,
+    ):
+        if re.search(r"\b256\s*gb\b", t) and 5_000 <= precio <= 39_999:
+            return "Pendrive 256GB < $40k"
+        if re.search(r"\b128\s*gb\b", t) and 3_000 <= precio <= 24_999:
+            return "Pendrive 128GB < $25k"
+        if re.search(r"\b64\s*gb\b", t) and 2_000 <= precio <= 12_999:
+            return "Pendrive 64GB < $13k"
+
+    # 21. Notebooks últimas generaciones (filtro aparte de generaciones anteriores)
+    if re.search(r"\b(notebook|laptop)\b", t) and not re.search(
+        r"\b(cargador|fuente|bateria|batería|mochila|base|cooler|funda|estuche|"
+        r"repuesto|teclado|pantalla|display|chromebook|cable|adaptador|soporte|"
+        r"reacondicionado|refurbished)\b",
+        tc,
+    ):
+        es_nueva_gen = bool(re.search(
+            r"\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|"
+            r"core\s*(?:ultra\s*)?[357]\s*(?:1\d{2}|2\d{2})[a-z]*|core\s+ultra\s*[57]|"
+            r"ryzen\s*(?:ai\s*)?[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3}|3\d{2})[a-z]*|"
+            r"r[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3})[a-z]*)\b",
+            tc,
+        ))
+        if es_nueva_gen:
+            if re.search(r"\b(i7|r7|ryzen\s*(?:ai\s*)?7|ultra\s*7|core\s*7)\b", tc) and 550_000 <= precio <= 1_350_000:
+                return "Notebook i7/R7 nueva gen <= $1.35M"
+            if re.search(r"\b(i5|r5|ryzen\s*(?:ai\s*)?5|ultra\s*5|core\s*5)\b", tc) and 400_000 <= precio <= 1_000_000:
+                return "Notebook i5/R5 nueva gen <= $1M"
+            if re.search(r"\b(i3|r3|ryzen\s*(?:ai\s*)?3|ultra\s*3|core\s*3)\b", tc) and 300_000 <= precio <= 750_000:
+                return "Notebook i3/R3 nueva gen <= $750k"
+
     return None
 
 
@@ -2200,14 +2234,13 @@ def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=
         w in inicio_t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector", "cubresommier")
     )
     if es_colchon_o_sommier:
-        es_king = bool(re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", t))
-        es_queen = bool(re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", t))
-        es_1_plaza = any(
-            w in t for w in (
-                "1 plaza", "una plaza", "1pl", "1 plaza y media", "plaza y media",
-                "80x190", "80 x 190", "90x190", "90 x 190", "100x190", "100 x 190",
-            )
-        )
+        es_king = bool(re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t))
+        es_queen = bool(re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t))
+        es_1_plaza = bool(re.search(
+            r"\b(1\s*plaza|una\s*plaza|1\s*pl|1\s*plaza\s*y\s*media|plaza\s*y\s*media|"
+            r"80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b",
+            t,
+        ))
         solo_colchon = "sommier" not in t
         if es_king:
             return precio > (350_000 if solo_colchon else 600_000)

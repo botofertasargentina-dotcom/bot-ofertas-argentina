@@ -42,9 +42,10 @@ USER_AGENT = (
 )
 
 CATEGORIAS = [
-    "/calzado/zapatillas",
-    "/calzado/botines",
-    "/calzado/running",
+    "/ofertas?srule=product-discount&start=0&sz=120",
+    "/calzado/zapatillas?srule=product-discount&start=0&sz=120",
+    "/calzado/botines?srule=product-discount&start=0&sz=120",
+    "/calzado/running?srule=product-discount&start=0&sz=120",
     "/calzado/training",
     "/calzado/basquet",
     "/hombre/calzado",
@@ -53,10 +54,12 @@ CATEGORIAS = [
     "/hombre/indumentaria/buzos",
     "/hombre/indumentaria/camperas",
     "/hombre/indumentaria/pantalones",
+    "/hombre/indumentaria/shorts",
     "/mujer/indumentaria/remeras",
     "/mujer/indumentaria/buzos",
     "/mujer/indumentaria/camperas",
     "/mujer/indumentaria/pantalones",
+    "/mujer/indumentaria/shorts",
 ]
 
 TIENDAS_NOVTEX = [
@@ -77,14 +80,16 @@ TIENDAS_NOVTEX = [
         "usar_cffi": False,
         "usar_sz": True,
         "categorias": [
-            "/calzado/zapatillas",
-            "/calzado/botines",
-            "/calzado/running",
+            "/sale?cgid=sale&srule=product-discount&start=0&sz=120",
+            "/calzado/zapatillas?srule=product-discount&start=0&sz=120",
+            "/calzado/botines?srule=product-discount&start=0&sz=120",
+            "/calzado/running?srule=product-discount&start=0&sz=120",
             "/hombre/calzado",
             "/mujer/calzado",
             "/hombre/indumentaria/remeras",
             "/hombre/indumentaria/buzos",
             "/hombre/indumentaria/camperas",
+            "/hombre/indumentaria/shorts",
         ],
     },
     {
@@ -95,14 +100,17 @@ TIENDAS_NOVTEX = [
         "usar_cffi": False,
         "usar_sz": True,
         "categorias": [
-            "/calzado/zapatillas",
+            "/sale?cgid=sale&srule=product-discount&start=0&sz=120",
+            "/calzado/zapatillas?srule=product-discount&start=0&sz=120",
             "/hombre/calzado",
             "/mujer/calzado",
             "/hombre/indumentaria/remeras",
             "/hombre/indumentaria/buzos",
             "/hombre/indumentaria/camperas",
+            "/hombre/indumentaria/shorts",
             "/mujer/indumentaria/remeras",
             "/mujer/indumentaria/buzos",
+            "/mujer/indumentaria/shorts",
         ],
     },
     {
@@ -173,7 +181,7 @@ RUTAS_NO_PRODUCTO = (
 
 # Reglas alineadas a tiendas_resto.py
 MARCAS_TOP = (
-    "adidas", "puma", "reebok", "new balance", "under armour",
+    "nike", "adidas", "puma", "reebok", "new balance", "under armour",
     "asics", "fila", "jordan", "vans", "salomon",
 )
 PALABRAS_EXCLUIDAS = (
@@ -185,6 +193,15 @@ PALABRAS_EXCLUIDAS = (
 )
 KIDS_RE = re.compile(
     r"(?<![a-z0-9])(?:" + "|".join(re.escape(p) for p in PALABRAS_EXCLUIDAS) + r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+INDUMENTARIA_RE = re.compile(
+    r"\b(?:"
+    r"remera|remeras|camiseta|camisetas|chomba|chombas|buzo|buzos|hoodie|hoodies|"
+    r"campera|camperas|chaleco|chalecos|pantalon|pantalón|pantalones|"
+    r"jogging|jogger|joggers|short|shorts|bermuda|bermudas|calza|calzas|"
+    r"legging|leggings|conjunto|conjuntos|sweater|musculosa|musculosas|camisa|camisas"
+    r")\b",
     re.IGNORECASE,
 )
 NO_ES_ZAPATILLA_RE = re.compile(
@@ -662,6 +679,14 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
             if off_lista >= 60:
                 return True, f"Zapatilla -{off_lista}%"
 
+    # 4b. Indumentaria deportiva (top >= 60% OFF, resto >= 70% OFF)
+    if INDUMENTARIA_RE.search(nombre_low):
+        texto_marca_ind = f"{marca_low} {nombre_low}"
+        if _tiene_marca(texto_marca_ind, MARCAS_TOP) and mejor_off >= 60:
+            return True, f"Indumentaria Top -{mejor_off}%"
+        if mejor_off >= 70:
+            return True, f"Indumentaria -{mejor_off}%"
+
     # 5. Caída real histórica >= 30%
     if baja_hist >= 30:
         return True, f"Bajó -{baja_hist}% vs historial"
@@ -843,11 +868,16 @@ def escanear_tienda(tienda, conn, dry_run=False):
     print(f"[START] {nombre} [{rubro}] ({base_url})", flush=True)
     rp = cargar_robots(base_url)
 
-    # Rotar categorías según ventana de 3 horas y muestrear hasta MAX_CATS_POR_CORRIDA
+    # Mantener fijas al frente las categorías ya ordenadas por mayor descuento (srule=product-discount)
     if categorias:
-        turno = int(time.time() // (3 * 3600)) % len(categorias)
-        cats_rotadas = categorias[turno:] + categorias[:turno]
-        cats_elegidas = cats_rotadas[:MAX_CATS_POR_CORRIDA]
+        fijas = [c for c in categorias if "srule=product-discount" in c]
+        resto_cats = [c for c in categorias if "srule=product-discount" not in c]
+        if resto_cats:
+            turno = int(time.time() // (3 * 3600)) % len(resto_cats)
+            resto_rot = resto_cats[turno:] + resto_cats[:turno]
+        else:
+            resto_rot = []
+        cats_elegidas = (fijas + resto_rot)[:MAX_CATS_POR_CORRIDA]
     else:
         cats_elegidas = []
 
@@ -905,7 +935,12 @@ def escanear_tienda(tienda, conn, dry_run=False):
                     if not permitido(rp, url_base_cat):
                         print(f"[ROBOTS] Bloqueado por robots.txt: {url_base_cat}", flush=True)
                         continue
-                    url_cat = f"{url_base_cat}{'&' if '?' in url_base_cat else '?'}sz=120" if usar_sz else url_base_cat
+                    url_cat = url_base_cat
+                    if usar_sz:
+                        if "srule=" not in url_cat:
+                            url_cat += f"{'&' if '?' in url_cat else '?'}srule=product-discount"
+                        if "sz=" not in url_cat:
+                            url_cat += f"{'&' if '?' in url_cat else '?'}sz=120"
                     html_cat = fetch(url_cat, usar_cffi=usar_cffi, sess=sess_tienda)
                     if not html_cat:
                         continue

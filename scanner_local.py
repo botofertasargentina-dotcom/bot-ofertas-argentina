@@ -705,6 +705,7 @@ def _categorias_fravega():
         ("BICICLETAS (R29 / CARBONO)", "🚲", (("bicicleta rodado 29", 150), ("bicicleta carbono", 100), ("mountain bike", 100)), te.clasificar_bicis, te.PRECIOS_BICIS, "bici", False),
         ("SOMMIER + COLCHÓN (AMBOS)", "🛏️", (("sommier y colchon", 150), ("sommier colchon", 150), ("conjunto sommier", 150)), te.clasificar_sommier, te.PRECIOS_SOMMIER, "sommier", False),
         ("COLCHONES SOLOS", "🛏️", (("colchon", 200), ("colchon 2 plazas", 100), ("colchon queen", 100), ("colchon king", 100)), te.clasificar_colchon, te.PRECIOS_COLCHON, "colchon", False),
+        ("PENDRIVES USB (64/128/256GB)", "💾", (("pendrive 64gb", 100), ("pendrive 128gb", 100), ("pendrive 256gb", 100)), te.clasificar_pendrive, te.PRECIOS_PENDRIVES, "pendrive", False),
     ]
 
 

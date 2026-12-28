@@ -188,3 +188,6 @@ La Anónima,https://www.laanonimaonline.com,electro,por_detectar,pendiente_local
 La Cardeuse,https://www.lacardeuse.com.ar,electro,vtex,activa_electro,200/206,vtex_legacy,Colchonería oficial VTEX 206 OK,2026-12-28 23:00:00 UTC
 Simmons AR,https://www.simmons.com.ar,electro,vtex,activa_electro,200/206,vtex_legacy,Colchonería oficial VTEX 206 OK,2026-12-28 23:00:00 UTC
 Springwall,https://springwall.com.ar,electro,tiendanube_jsonld,activa_html,200,jsonld,24+ productos JSON-LD en /colchones y /sommiers,2026-12-28 23:15:00 UTC
+Piero,https://www.piero.com.ar,electro,spartacus,activa_html,200,spartacus,SAP Spartacus /c/Colchones /c/Sommiers /c/Ofertas,2026-12-28 23:45:00 UTC
+Suavestar,https://www.suavestar.com.ar,electro,spartacus,activa_html,200,spartacus,SAP Spartacus /c/Colchones /c/Sommiers /c/Ofertas,2026-12-28 23:45:00 UTC
+Sodimac,https://www.sodimac.com.ar,electro,por_detectar,pendiente_local,403,bloqueada_waf,HTTP 403 en Actions (Akamai/CF) - pendiente probar local IP AR,2026-12-28 23:45:00 UTC

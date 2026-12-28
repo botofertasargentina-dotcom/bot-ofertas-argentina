@@ -53,12 +53,22 @@ PRECIOS_TV = {
     "led_60_65": {"label": "TV LED 60\"/65\" 4K", "min": 280_000, "max": 850_000},
 }
 
-# Reglas de Notebooks (i5 == Ryzen 5 <= $900k)
+# Reglas de Notebooks (generaciones anteriores + filtro aparte últimas generaciones)
 PRECIOS_NOTEBOOKS = {
     "basica": {"label": "NOTEBOOK BASICA", "min": 150_000, "max": 300_000},
     "entrada": {"label": "NOTEBOOK i3 / RYZEN 3", "min": 250_000, "max": 650_000},
+    "entrada_nueva": {"label": "NOTEBOOK i3 / RYZEN 3 (NUEVA GEN)", "min": 300_000, "max": 750_000},
     "media": {"label": "NOTEBOOK i5 / RYZEN 5", "min": 350_000, "max": 900_000},
+    "media_nueva": {"label": "NOTEBOOK i5 / RYZEN 5 (NUEVA GEN)", "min": 400_000, "max": 1_000_000},
     "alta": {"label": "NOTEBOOK i7 / RYZEN 7", "min": 500_000, "max": 1_200_000},
+    "alta_nueva": {"label": "NOTEBOOK i7 / RYZEN 7 (NUEVA GEN)", "min": 550_000, "max": 1_350_000},
+}
+
+# Pendrives USB
+PRECIOS_PENDRIVES = {
+    "pendrive_64": {"label": "PENDRIVE 64GB < $13k", "min": 2_000, "max": 12_999},
+    "pendrive_128": {"label": "PENDRIVE 128GB < $25k", "min": 3_000, "max": 24_999},
+    "pendrive_256": {"label": "PENDRIVE 256GB < $40k", "min": 5_000, "max": 39_999},
 }
 
 # Lavasecarropas >8kg
@@ -100,7 +110,7 @@ PRECIOS_PEQUENOS = {
 # Celulares (4 tiers sin engaño de RAM virtual) y Tablets
 PRECIOS_MOVILES = {
     "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
-    "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 680_000},
+    "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 549_999},
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
     "celu_4_256": {"label": "CELULAR 4/256 ECONÓMICO", "min": 110_000, "max": 230_000},
@@ -221,6 +231,7 @@ PREFIJOS_DIRECTOS = (
     "lav_directo",
     "sommier_directo",
     "colchon_directo",
+    "pendrive_directo",
 )
 
 _modelos_enviados_corrida = set()
@@ -655,11 +666,24 @@ def clasificar_notebook(p):
     es_outlet = bool(re.search(r"\b(outlet|pixel quemado)\b", texto))
     tag_outlet = " · ⚠️ OUTLET" if es_outlet else ""
 
-    if re.search(r"\b(core\s*i7|i7[\s\-]?[0-9a-z]*|ryzen\s*7|ryzen7|r7[\s\-][0-9a-z]+|\br7\b)\b", texto):
+    es_nueva_gen = bool(re.search(
+        r"\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|"
+        r"core\s*(?:ultra\s*)?[357]\s*(?:1\d{2}|2\d{2})[a-z]*|core\s+ultra\s*[57]|"
+        r"ryzen\s*(?:ai\s*)?[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3}|3\d{2})[a-z]*|"
+        r"r[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3})[a-z]*)\b",
+        texto,
+    ))
+    if re.search(r"\b(core\s*(?:ultra\s*)?7|i7[\s\-]?[0-9a-z]*|ryzen\s*(?:ai\s*)?7|ryzen7|r7[\s\-][0-9a-z]+|\br7\b)\b", texto):
+        if es_nueva_gen:
+            return "alta_nueva", f"CPU i7 / Ryzen 7 Nueva Gen{tag_outlet}"
         return "alta", f"CPU i7 / Ryzen 7{tag_outlet}"
-    if re.search(r"\b(core\s*i5|i5[\s\-]?[0-9a-z]*|ryzen\s*5|ryzen5|r5[\s\-][0-9a-z]+|\br5\b)\b", texto):
+    if re.search(r"\b(core\s*(?:ultra\s*)?5|i5[\s\-]?[0-9a-z]*|ryzen\s*(?:ai\s*)?5|ryzen5|r5[\s\-][0-9a-z]+|\br5\b)\b", texto):
+        if es_nueva_gen:
+            return "media_nueva", f"CPU i5 / Ryzen 5 Nueva Gen{tag_outlet}"
         return "media", f"CPU i5 / Ryzen 5{tag_outlet}"
-    if re.search(r"\b(core\s*i3|i3[\s\-]?[0-9a-z]*|ryzen\s*3|ryzen3|r3[\s\-][0-9a-z]+|\br3\b)\b", texto):
+    if re.search(r"\b(core\s*(?:ultra\s*)?3|i3[\s\-]?[0-9a-z]*|ryzen\s*(?:ai\s*)?3|ryzen3|r3[\s\-][0-9a-z]+|\br3\b)\b", texto):
+        if es_nueva_gen:
+            return "entrada_nueva", f"CPU i3 / Ryzen 3 Nueva Gen{tag_outlet}"
         return "entrada", f"CPU i3 / Ryzen 3{tag_outlet}"
     if re.search(r"\b(celeron|pentium|athlon|n4020|n4500|n100)\b", texto):
         return "basica", f"CPU Básica (Celeron/Pentium/N100){tag_outlet}"
@@ -826,7 +850,7 @@ def clasificar_moviles(p):
         or (tiene_12_256_plus and "5g" in texto and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", texto))
     )
     if es_media_alta:
-        return "celu_media_alta", "Celular Gama Media-Alta <=$680k"
+        return "celu_media_alta", "Celular Gama Media-Alta <$550k"
 
     if es_celu and "camon 30s pro" in nombre:
         return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"
@@ -951,15 +975,15 @@ def clasificar_sommier(p):
         nombre,
     ):
         return None, "accesorio_o_individual"
-    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", nombre):
+    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", nombre):
         return "sommier_king", "Combo Sommier + Colchón King <$600k"
-    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", nombre):
+    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", nombre):
         return "sommier_queen", "Combo Sommier + Colchón Queen <$500k"
-    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", nombre):
+    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", nombre):
         return "sommier_2p", "Combo Sommier + Colchón 2 / 2 1/2 plazas <$450k"
-    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", nombre):
+    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", nombre):
         return "sommier_1pm", "Combo Sommier + Colchón 1 1/2 plaza <$340k"
-    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", nombre):
+    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", nombre):
         return "sommier_1p", "Combo Sommier + Colchón 1 plaza <$250k"
     return None, "medida_no_detectada"
 
@@ -978,17 +1002,36 @@ def clasificar_colchon(p):
         nombre,
     ):
         return None, "accesorio_o_no_colchon"
-    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*200)\b", nombre):
+    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", nombre):
         return "colchon_king", "Colchón King <$350k"
-    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|160\s*x?\s*200)\b", nombre):
+    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", nombre):
         return "colchon_queen", "Colchón Queen <$200k"
-    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|140\s*x?\s*190|150\s*x?\s*190)\b", nombre):
+    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", nombre):
         return "colchon_2p", "Colchón 2 / 2 1/2 plazas <$160k"
-    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|105\s*x?\s*190)\b", nombre):
+    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", nombre):
         return "colchon_1pm", "Colchón 1 1/2 plaza <$120k"
-    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|90\s*x?\s*190)\b", nombre):
+    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", nombre):
         return "colchon_1p", "Colchón 1 plaza <$70k"
     return None, "medida_no_detectada"
+
+
+def clasificar_pendrive(p):
+    """Clasifica pendrives USB (64GB < $13k, 128GB < $25k, 256GB < $40k)."""
+    nombre = normalizar(p.get("productName", ""))
+    if not re.search(r"\b(pendrive|pen\s*drive|memoria\s+usb)\b", nombre):
+        return None, "no_coincide"
+    if re.search(
+        r"\b(funda|estuche|adaptador|cable|hub|lector|micro\s*sd|sdhc|sdxc|tarjeta|disco|ssd|nvme|duplicador)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_no_pendrive"
+    if re.search(r"\b256\s*gb\b", nombre):
+        return "pendrive_256", "Pendrive 256GB <$40k"
+    if re.search(r"\b128\s*gb\b", nombre):
+        return "pendrive_128", "Pendrive 128GB <$25k"
+    if re.search(r"\b64\s*gb\b", nombre):
+        return "pendrive_64", "Pendrive 64GB <$13k"
+    return None, "capacidad_no_objetivo"
 
 
 def clasificar_monitores(p):
@@ -1430,6 +1473,11 @@ def main():
         activas, vistos, "COLCHONES SOLOS", "🛏️",
         (("colchon", 200), ("colchon 1 plaza", 100), ("colchon 2 plazas", 100), ("colchon queen", 100), ("colchon king", 100)),
         clasificar_colchon, PRECIOS_COLCHON, "colchon_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "PENDRIVES USB (64/128/256GB)", "💾",
+        (("pendrive 64gb", 100), ("pendrive 128gb", 100), ("pendrive 256gb", 100)),
+        clasificar_pendrive, PRECIOS_PENDRIVES, "pendrive_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
 
     if args.dry_run:

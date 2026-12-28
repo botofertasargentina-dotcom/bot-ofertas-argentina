@@ -232,6 +232,28 @@ TIENDAS_HTML = [
             "/sommiers",
         ],
     },
+    {
+        "nombre": "Piero",
+        "url": "https://www.piero.com.ar",
+        "rubro": "electro",
+        "metodo": "spartacus",
+        "rutas": [
+            "/c/Colchones",
+            "/c/Sommiers",
+            "/c/Ofertas",
+        ],
+    },
+    {
+        "nombre": "Suavestar",
+        "url": "https://www.suavestar.com.ar",
+        "rubro": "electro",
+        "metodo": "spartacus",
+        "rutas": [
+            "/c/Colchones",
+            "/c/Sommiers",
+            "/c/Ofertas",
+        ],
+    },
 ]
 
 # ==============================================================================
@@ -1633,6 +1655,97 @@ def _scrapear_jsonld(session, tienda):
     return productos, False
 
 
+def _scrapear_piero_spartacus(session, tienda):
+    """Scraper para tiendas SAP Spartacus (Piero / Suavestar)."""
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos_links = set()
+
+    for idx, ruta in enumerate(tienda.get("rutas", [])):
+        if idx > 0:
+            time.sleep(PAUSA_REQ)
+        url = f"{base}{ruta}"
+        try:
+            r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+            if _es_bloqueo_waf(r.status_code, r.text):
+                print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                continue
+        except requests.RequestException as e:
+            print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            continue
+
+        soup = BeautifulSoup(r.text, "html.parser")
+        for card in soup.select("div.product-card"):
+            a = card.select_one('a[href*="/product/"]')
+            if not a:
+                continue
+            href = (a.get("href") or "").strip()
+            if not href:
+                continue
+            link = urllib.parse.urljoin(base + "/", href.split("?")[0])
+            if link in vistos_links:
+                continue
+
+            txt_full = html.unescape(card.get_text(" | ", strip=True))
+            txt_cut = re.split(r"(?:CFT\s+|Precio\s+sin\s+impuestos|\d+\s+cuotas\s+sin)", txt_full, maxsplit=1, flags=re.IGNORECASE)[0]
+            txt_low = txt_full.lower()
+            if any(s in txt_low for s in ("sin stock", "agotado", "no disponible")):
+                continue
+
+            # Extraer precios ($ 428.700, $ 779.456)
+            precios_raw = re.findall(r"\$\s*([\d\.]+(?:,\d{1,2})?)", txt_cut)
+            vals = [parsear_precio_ar(pv) for pv in precios_raw]
+            vals = [v for v in vals if v >= PRECIO_MINIMO_ARS]
+            if not vals:
+                continue
+            precio = min(vals)
+            precio_lista = max(vals)
+
+            # Nombre desde URL (incluye medida tipo 190x140) o desde texto
+            titulo = ""
+            m_slug = re.search(r"/product/([^/]+)/([^/?#]+)", href)
+            sku = m_slug.group(1) if m_slug else hashlib.md5(link.encode("utf-8")).hexdigest()[:12]
+            if m_slug:
+                titulo = urllib.parse.unquote(m_slug.group(2)).strip()
+            if not titulo or len(titulo) < 4:
+                partes = [p.strip() for p in txt_cut.split("|") if p.strip() and "$" not in p and p.strip().lower() not in ("envío gratis", "más vendido", "nuevo", "cyber")]
+                titulo = " ".join(partes[:2]).strip()
+            if not titulo or len(titulo) < 4:
+                continue
+
+            # Sumar dimensión si aparece en texto (ej. "190 × 140 cm") y no está en el título
+            m_dim = re.search(r"\b(\d{2,3})\s*[×xX]\s*(\d{2,3})\s*cm\b", txt_cut)
+            if m_dim and not re.search(r"\d{2,3}\s*[×xX]\s*\d{2,3}", titulo):
+                titulo = f"{titulo} {m_dim.group(1)}x{m_dim.group(2)}"
+
+            imagen = None
+            for img_el in card.select("img"):
+                raw_img = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                if not raw_img or "svg" in raw_img.lower() or raw_img.startswith("data:"):
+                    continue
+                if raw_img.startswith("http"):
+                    imagen = raw_img
+                    break
+
+            vistos_links.add(link)
+            desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+            productos.append({
+                "uid": f"HTML_{slug_t}_{sku}",
+                "tienda": tienda["nombre"],
+                "titulo": titulo,
+                "precio": precio,
+                "precio_lista": precio_lista,
+                "descuento": desc,
+                "link": link,
+                "imagen": imagen,
+                "categoria": ruta,
+            })
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
@@ -1644,6 +1757,7 @@ SCRAPERS = {
     "montagne": _scrapear_montagne,
     "grimoldi_api": _scrapear_grimoldi_api,
     "jsonld": _scrapear_jsonld,
+    "spartacus": _scrapear_piero_spartacus,
 }
 
 

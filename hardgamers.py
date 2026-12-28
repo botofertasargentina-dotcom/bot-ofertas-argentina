@@ -70,6 +70,9 @@ QUERIES_AGREGAR = [
     ("watercooler", 70_000, "Watercooler <= $70k"),
     ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
     ("teclado he", 45_000, "Teclado HE <= $45k"),
+    ("pendrive 64gb", 12_999, "Pendrive 64GB < $13k"),
+    ("pendrive 128gb", 24_999, "Pendrive 128GB < $25k"),
+    ("pendrive 256gb", 39_999, "Pendrive 256GB < $40k"),
 ]
 
 
