@@ -350,7 +350,7 @@ function evaluarReglasBot(item) {
     [() => tg.includes("ddr4") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 200000, "RAM DDR4 16GB <= $200k"],
     [() => tg.includes("mother") && tg.includes("b550"), 120000, "Mother B550 <= $120k"],
     [() => tg.includes("mother") && tg.includes("b650"), 129999, "Mother B650 <= $130k"],
-    [() => tg.includes("mother") && tg.includes("b760"), 150000, "Mother B760 <= $150k"],
+    [() => tg.includes("mother") && tg.includes("b760"), 141999, "Mother B760 < $142k"],
     [() => tg.includes("mother") && tg.includes("x870"), 382000, "Mother X870 <= $382k"],
     [() => tg.includes("mother") && tg.includes("b860"), 159999, "Mother B860 <= $160k"],
     [() => tg.includes("rx 7600") && !/\bxt\b/.test(tg), 600000, "RX 7600 <= $600k"],

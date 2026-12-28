@@ -680,7 +680,7 @@ HG_BUSQUEDAS = [
     ("mother b650", 230_000, "Motherboard AM5 B650 <= $230k"),
     ("mother x670", 360_000, "Motherboard AM5 X670 <= $360k"),
     ("mother x870", 382_000, "Motherboard AM5 X870 <= $382k"),
-    ("mother b760", 150_000, "Motherboard Intel B760 <= $150k"),
+    ("mother b760", 141_999, "Motherboard Intel B760 < $142k"),
     ("mother z790", 360_000, "Motherboard Intel Z790 <= $360k"),
     ("mother b860", 280_000, "Motherboard Intel B860 <= $280k"),
     ("ryzen 3 3200g", 85_000, "CPU Ryzen 3 3200G <= $85k"),
@@ -1593,7 +1593,7 @@ def coleccionable_supera_tope_linea(titulo, precio):
             return True
         if re.search(r"\bq\s*posket\b", t) and precio > 30_000:
             return True
-        if not BANPRESTO_GRANDE_RE.search(t) and precio > 60_000:
+        if not BANPRESTO_GRANDE_RE.search(t) and precio > 49_999:
             return True
     if "mcfarlane" in t:
         if MCFARLANE_BENDY_RE.search(t) and precio >= 15_000:
@@ -1722,6 +1722,11 @@ def detectar_celular_target(nombre, texto_extra, precio):
 
     t_full = normalizar_texto(f"{nombre or ''} {texto_extra or ''}")
     t_sin_virt = texto_sin_ram_virtual(t_full)
+
+    # Bloquear gama baja declarada en el título (2GB/3GB RAM o 32GB/64GB almacenamiento)
+    if re.search(r"\b(?:2|3)\s*gb\b|\b(?:32|64)\s*gb\b|\b(?:2|3)\s*/\s*(?:32|64|128)\b|\b(?:32|64)\s*/\s*(?:2|3|4)\b", n):
+        if not (re.search(r"\b(?:8|12|16)\s*gb\b", n) and re.search(r"\b(?:256|512)\s*gb\b", n)):
+            return None, "gama_baja_2_3_64gb"
 
     # Tier 4 (entrada): 4GB física — solo pasa si tiene 256GB y precio <= $230k
     if es_celular_4gb_fisica(n):
@@ -3829,11 +3834,24 @@ def obtener_link_final_hardgamers(session, hg_url):
     return hg_url
 
 
+def _clave_dedup_hg_modelo(titulo):
+    """Agrupa variantes del mismo modelo (ej: 3 Arkham 25 320Hz de distintas tiendas)."""
+    t = normalizar_texto(titulo or "").replace("full hd", "fhd")
+    ruido = {
+        "monitor", "gamer", "gaming", "pulgadas", "pulg", "ips", "va", "tn", "led",
+        "fhd", "hd", "1ms", "0", "5ms", "hdmi", "dp", "displayport", "vga", "usb",
+        "negro", "black", "blanco", "white", "rgb", "argb", "curvo", "plano", "freesync",
+    }
+    toks = sorted(set(w for w in re.findall(r"[a-z0-9]+", t) if w not in ruido and len(w) > 1))
+    return " ".join(toks[:5])
+
+
 def ejecutar_hardgamers(vistos, historial):
     print("\n🖥️ Escaneando HardGamers (Hardware / Periféricos / Redes)...", flush=True)
     enviadas = 0
     bloqueos_seguidos = 0
     por_familia = {}
+    por_modelo_hg = {}
     enviados_vuelta = set()
     casi_topes = []
     with crear_sesion() as session:
@@ -3876,6 +3894,9 @@ def ejecutar_hardgamers(vistos, historial):
 
                 clave_dup = (re.sub(r"\s+", " ", item["titulo"].lower().strip()), item["tienda"].lower().strip(), item["precio"])
                 if clave_dup in enviados_vuelta:
+                    continue
+                clave_mod_hg = _clave_dedup_hg_modelo(item["titulo"])
+                if clave_mod_hg and por_modelo_hg.get(clave_mod_hg, 0) >= 2:
                     continue
 
                 previo_min, previo_ult, mediana, cant_dias = actualizar_historial(historial, item["uid"], item["precio"])
@@ -3932,6 +3953,8 @@ def ejecutar_hardgamers(vistos, historial):
                     guardar_json_atomico(ARCHIVO_VISTOS, vistos)
                     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
                     enviados_vuelta.add(clave_dup)
+                    if clave_mod_hg:
+                        por_modelo_hg[clave_mod_hg] = por_modelo_hg.get(clave_mod_hg, 0) + 1
                     por_familia[fam] = por_familia.get(fam, 0) + 1
                     enviadas += 1
                     print(f"   📤 HG ENVIADA: {item['titulo'][:45]} | {pesos(item['precio'])} ({item['tienda']})", flush=True)

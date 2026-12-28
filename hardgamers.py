@@ -41,7 +41,7 @@ NUEVOS_TOPES = {
     "sodimm ddr4 8gb": 85_000,
     "mother b550": 120_000,
     "mother b650": 129_999,
-    "mother b760": 155_000,
+    "mother b760": 141_999,
     "mother b860": 159_999,
     "ryzen 5 5600g": 250_000,
     "i5 14400f": 230_000,

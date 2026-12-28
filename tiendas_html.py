@@ -1470,7 +1470,7 @@ _ACC_CELU_PDP_RE = re.compile(
     re.IGNORECASE,
 )
 _RAM_EXPLICITA_RE = re.compile(
-    r"\b(?:4|6|8|12|16)\s*gb\b.{0,12}\b(?:64|128|256|512)\s*gb\b|\b(?:4|6|8|12|16)\s*/\s*(?:64|128|256|512)\b|\b(?:128|256|512)\s*/\s*(?:4|6|8|12|16)\b",
+    r"\b(?:2|3|4|6|8|12|16)\s*gb\b|\b(?:32|64|128|256|512)\s*gb\b|\b(?:2|3|4|6|8|12|16)\s*/\s*(?:32|64|128|256|512)\b|\b(?:32|64|128|256|512)\s*/\s*(?:2|3|4|6|8|12|16)\b",
     re.IGNORECASE,
 )
 _SPEC_SNIPPET_RE = re.compile(
@@ -1480,7 +1480,7 @@ _SPEC_SNIPPET_RE = re.compile(
 
 
 def _enriquecer_desc_celulares_html(session, productos, max_fetches=12):
-    """Para celulares cuyo título omite RAM/specs, lee la ficha PDP (tope max_fetches URLs únicas)."""
+    """Para celulares cuyo título omite RAM/specs, lee solo bloques de descripción/ficha PDP (sin relacionados)."""
     vistos_urls = set()
     fetches = 0
     for item in productos:
@@ -1509,7 +1509,18 @@ def _enriquecer_desc_celulares_html(session, productos, max_fetches=12):
             meta_d = soup.select_one('meta[name="description"]')
             if meta_d and meta_d.get("content"):
                 partes.append(html.unescape(str(meta_d["content"]).strip())[:300])
-            txt = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
+            bloques = soup.select(
+                '#description, [itemprop="description"], .product-description, .product-specs, '
+                '.specs, .specifications, .caracteristicas, .ficha-tecnica, main table, main dl'
+            )
+            txt = re.sub(r"\s+", " ", " ".join(b.get_text(" ", strip=True) for b in bloques))
+            if not txt:
+                # Fallback acotado: quitar carruseles/relacionados/footer antes de leer main
+                main_el = soup.select_one("main, #maincontent, .product-detail")
+                if main_el:
+                    for rel in main_el.select(".related, .upsell, .crosssell, .carousel, .slick-slider, footer, nav, header"):
+                        rel.decompose()
+                    txt = re.sub(r"\s+", " ", main_el.get_text(" ", strip=True))
             vistos_s = set()
             for m in _SPEC_SNIPPET_RE.finditer(txt):
                 frag = m.group(0).strip()

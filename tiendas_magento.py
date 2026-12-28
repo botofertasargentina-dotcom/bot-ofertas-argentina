@@ -380,12 +380,23 @@ def _parsear_html_magento(html_text, base, nombre_tienda, ruta=""):
         if precio < PRECIO_MINIMO_ARS:
             continue
 
-        img_el = card.select_one("img.product-image-photo, img")
+        img_el = card.select_one("img.product-image-photo")
+        if img_el is None:
+            for cand_img in card.select("img"):
+                s_c = f"{cand_img.get('data-src') or ''} {cand_img.get('src') or ''}".lower()
+                if any(b in s_c for b in ("cucarda", "promo", "badge", "sello", "placeholder", "data:")):
+                    continue
+                img_el = cand_img
+                break
         imagen = None
         if img_el:
             for attr in ("data-src", "src"):
                 raw = (img_el.get(attr) or "").strip()
-                if raw and not raw.startswith("data:") and "placeholder" not in raw.lower():
+                if (
+                    raw
+                    and not raw.startswith("data:")
+                    and not any(b in raw.lower() for b in ("cucarda", "placeholder", "sello"))
+                ):
                     imagen = urllib.parse.urljoin(base + "/", raw)
                     break
 
@@ -674,7 +685,7 @@ _ACC_CELU_MAG_RE = re.compile(
     re.IGNORECASE,
 )
 _RAM_EXPL_MAG_RE = re.compile(
-    r"\b(?:4|6|8|12|16)\s*gb\b.{0,12}\b(?:64|128|256|512)\s*gb\b|\b(?:4|6|8|12|16)\s*/\s*(?:64|128|256|512)\b|\b(?:128|256|512)\s*/\s*(?:4|6|8|12|16)\b",
+    r"\b(?:2|3|4|6|8|12|16)\s*gb\b|\b(?:32|64|128|256|512)\s*gb\b|\b(?:2|3|4|6|8|12|16)\s*/\s*(?:32|64|128|256|512)\b|\b(?:32|64|128|256|512)\s*/\s*(?:2|3|4|6|8|12|16)\b",
     re.IGNORECASE,
 )
 _SPEC_SNIP_MAG_RE = re.compile(
@@ -711,7 +722,11 @@ def _enriquecer_desc_celulares_magento(session, productos, max_fetches=12):
             meta_d = soup.select_one('meta[name="description"]')
             if meta_d and meta_d.get("content"):
                 partes.append(html.unescape(str(meta_d["content"]).strip())[:300])
-            txt = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
+            bloques = soup.select(
+                '#description, .product.attribute.description, .additional-attributes-wrapper, '
+                'table.additional-attributes, [itemprop="description"], .product-info-main .overview'
+            )
+            txt = re.sub(r"\s+", " ", " ".join(b.get_text(" ", strip=True) for b in bloques))
             vistos_s = set()
             for m in _SPEC_SNIP_MAG_RE.finditer(txt):
                 frag = m.group(0).strip()
@@ -988,6 +1003,15 @@ def ejecutar_magento(dry_run=False, solo_rubro=""):
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
             enviadas_tienda = 0
             titulos_enviados = set()
+            modelos_enviados = set()
+            color_ruido = {
+                "negro", "negra", "blanco", "blanca", "gris", "azul", "verde", "rojo", "roja",
+                "amarillo", "amarilla", "dorado", "dorada", "plateado", "celeste", "violeta",
+                "rosa", "beige", "titanio", "titanium", "lavanda", "lavender", "naranja",
+                "black", "white", "grey", "gray", "blue", "green", "red", "yellow", "gold",
+                "silver", "pink", "purple", "orange", "interestelar", "interstellar", "cyber",
+                "shadow", "midnight", "mindnight", "olive", "cream", "graphite", "phantom",
+            }
             fibra_enviada = False
             for _, item, etiqueta, previo_ult in candidatos:
                 if enviadas_tienda >= MAX_ALERTAS_POR_TIENDA:
@@ -996,11 +1020,18 @@ def ejecutar_magento(dry_run=False, solo_rubro=""):
                     if fibra_enviada:
                         continue
                 clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
-                if clave_tit in titulos_enviados:
+                toks_mod = [
+                    w for w in re.findall(r"[a-z0-9]+", item["titulo"].lower())
+                    if w not in color_ruido
+                ]
+                clave_mod = " ".join(toks_mod[:6])
+                if clave_tit in titulos_enviados or (clave_mod and clave_mod in modelos_enviados):
                     continue
                 try:
                     if _enviar_alerta(item, etiqueta, previo_ult, dry_run=dry_run):
                         titulos_enviados.add(clave_tit)
+                        if clave_mod:
+                            modelos_enviados.add(clave_mod)
                         if etiqueta == "PLAN_FIBRA":
                             fibra_enviada = True
                         if not dry_run:

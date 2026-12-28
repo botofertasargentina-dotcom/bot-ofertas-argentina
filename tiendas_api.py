@@ -510,7 +510,7 @@ def _match_target_compragamer(nombre_low, precio):
         # Mothers
         (lambda: "mother" in t and "b550" in t, 120_000, "Mother B550 <= $120k"),
         (lambda: "mother" in t and "b650" in t, 129_999, "Mother B650 <= $130k"),
-        (lambda: "mother" in t and "b760" in t, 150_000, "Mother B760 <= $150k"),
+        (lambda: "mother" in t and "b760" in t, 141_999, "Mother B760 < $142k"),
         (lambda: "mother" in t and "x870" in t, 382_000, "Mother X870 <= $382k"),
         (lambda: "mother" in t and "b860" in t, 159_999, "Mother B860 <= $160k"),
         # CPUs
