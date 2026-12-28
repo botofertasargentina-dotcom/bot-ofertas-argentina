@@ -166,5 +166,33 @@
   "https://www.kinderland.com.ar/products/315500417": {
     "ts": 1798445483.5025635,
     "precio": 59990
+  },
+  "https://www.carrefour.com.ar/tecno-camon-30s-pro-256---8gb-shim-silver-green-1762138/p?skuId=268565": {
+    "ts": 1798454150.2973726,
+    "precio": 389999
+  },
+  "https://www.rossettideportes.com/zapatillas-urbanas-hombre-fila-fx-33-high-f-f01l00209-397-716/p": {
+    "ts": 1798454150.2973726,
+    "precio": 60000
+  },
+  "https://www.vallejocalzados.com.ar/zapato-mocassino-hombre-slack-genaro-zap1-13211-suela/p?skuId=9262": {
+    "ts": 1798454150.2973726,
+    "precio": 49999
+  },
+  "https://www.perfumeriasrouge.com/d-by-diesel-edt-xld552800c/p?skuId=18805": {
+    "ts": 1798454150.2973726,
+    "precio": 88375
+  },
+  "https://www.kinderland.com.ar/products/315500425": {
+    "ts": 1798454150.2973726,
+    "precio": 59990
+  },
+  "https://www.kinderland.com.ar/products/317800011": {
+    "ts": 1798454150.2973726,
+    "precio": 129990
+  },
+  "https://www.kinderland.com.ar/products/315500458": {
+    "ts": 1798454150.2973726,
+    "precio": 49990
   }
 }
