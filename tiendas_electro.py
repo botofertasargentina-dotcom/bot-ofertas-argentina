@@ -199,6 +199,7 @@ PREFIJOS_DIRECTOS = (
     "consola_directo",
     "mon_directo",
     "bici_directo",
+    "lav_directo",
 )
 
 _modelos_enviados_corrida = set()

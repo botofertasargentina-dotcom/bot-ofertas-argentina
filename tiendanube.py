@@ -21,7 +21,7 @@ except Exception as e:
 # ==============================================================================
 # CONFIGURACIÓN TIENDANUBE (COLECCIONABLES / COMIQUERÍAS / FIGURAS)
 # ==============================================================================
-DESCUENTO_MIN_TIENDANUBE = 50      # Mínimo % sobre precio tachado (solo marcas coleccionables premium)
+DESCUENTO_MIN_TIENDANUBE = 65      # Mínimo % sobre precio tachado para otras figuras (salvo topes ya aclarados)
 CAIDA_HISTORIAL_TN = 0.70          # Alerta si cayó >=30% vs su propio historial
 REAVISO_CAIDA_EXTRA = 0.80         # Solo reavisa si baja otro >=20%
 PRECIO_MINIMO_ARS = 2_000          # Permite Blokees chicos < $6.5k

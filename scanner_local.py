@@ -292,6 +292,32 @@ TIENDAS_LOCALES = [
             "/tratamiento.html",
         ],
     },
+    {
+        "id": "xiaomi",
+        "nombre": "Xiaomi Store AR",
+        "url": "https://xiaomistore.com.ar",
+        "rubro": "electro",
+        "metodo": "woocommerce",
+        "check_cp_sku": False,
+        "max_alertas": 6,
+        "per_page": 25,
+        "max_paginas": 8,
+    },
+    {
+        "id": "solodeportes",
+        "nombre": "Solo Deportes",
+        "url": "https://www.solodeportes.com.ar",
+        "rubro": "deportes",
+        "metodo": "magento",
+        "check_cp_sku": False,
+        "max_alertas": 8,
+        "max_paginas": 2,
+        "rutas": [
+            "/calzado.html",
+            "/indumentaria.html",
+            "/ofertas.html",
+        ],
+    },
 ]
 
 
@@ -1286,6 +1312,25 @@ def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, 
         prods = _scrapear_adidas(sesion, tienda)
     elif metodo == "digitalsport":
         prods = _scrapear_digitalsport(sesion, tienda)
+    elif metodo == "woocommerce":
+        import tiendas_api as ta
+        raw_woo = ta.traer_woocommerce(adapter, tienda)
+        prods = []
+        for p in raw_woo:
+            pr = int(round(p.get("precio") or 0))
+            pl = max(pr, int(round(p.get("precio_lista") or pr)))
+            desc = round(((pl - pr) / pl) * 100) if pl > pr else 0
+            prods.append({
+                "uid": p["uid"],
+                "tienda": nombre,
+                "titulo": p["nombre"],
+                "precio": pr,
+                "precio_lista": pl,
+                "descuento": desc,
+                "link": p["url"],
+                "imagen": p.get("imagen"),
+                "categoria": p.get("categoria", rubro),
+            })
     else:
         print(f"   ⚠️ Método desconocido: {metodo}", flush=True)
         return 0

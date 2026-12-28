@@ -64,7 +64,7 @@ TIENDAS_API = [
         "api_url": "https://static.compragamer.com/productos",
         "tipo": "compragamer",
         "rubro": "hardware",
-        "max_alertas": 6,
+        "max_alertas": 10,
     },
 ]
 
@@ -637,7 +637,8 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
             and hasattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE")
             and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(texto_col)
         )
-        if es_premium and off_lista >= 50:
+        desc_min_col = 60 if "banpresto" in texto_col else 65
+        if es_premium and off_lista >= desc_min_col:
             return True, f"Coleccionable -{off_lista}%", (100 + off_lista) if off_lista >= 70 else off_lista
         if es_premium and baja_hist >= 30:
             return True, f"Bajó -{baja_hist}% vs historial", baja_hist

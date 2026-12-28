@@ -975,7 +975,7 @@ TIENDAS_VTEX = [
     {"nombre": "Disco", "url": "https://www.disco.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
     {"nombre": "Vea", "url": "https://www.vea.com.ar", "grupo": "cencosud_super", "rubro": "electro", "escanear": True},
     {"nombre": "Día", "url": "https://diaonline.supermercadosdia.com.ar", "grupo": "dia", "rubro": "electro", "escanear": True},
-    {"nombre": "Toledo", "url": "https://www.toledodigital.com.ar", "grupo": "toledo", "rubro": "electro", "escanear": True},
+    {"nombre": "Toledo", "url": "https://www.toledodigital.com.ar", "grupo": "toledo", "rubro": "electro", "escanear": False},
     {"nombre": "Provincia Compras", "url": "https://www.provinciacompras.com.ar", "grupo": "provinciacompras", "rubro": "electro", "escanear": True},
     {"nombre": "Yuhmak", "url": "https://www.yuhmak.com", "grupo": "yuhmak", "rubro": "electro", "escanear": True},
     {"nombre": "Samsung Store", "url": "https://shop.samsung.com/ar", "grupo": "samsung", "rubro": "electro", "escanear": True},
@@ -1530,7 +1530,7 @@ def extraer_frigorias_aire(texto):
 MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
     r"\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|kotobukiya|"
     r"hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|"
-    r"storm\s+collectibles|sideshow|funko|banpresto|mcfarlane|blokees|"
+    r"storm\s+collectibles|sideshow|funko|banpresto|ichibansho|ichiban\s*kuji|mcfarlane|blokees|"
     r"minico|iron\s+studios|hasbro|inart|myth\s+cloth|threezero|"
     r"zd\s+toys|joytoy|jada\s+toys|super7|hiya(?:\s*toys)?)\b",
     re.IGNORECASE,
@@ -1588,6 +1588,8 @@ def coleccionable_supera_tope_linea(titulo, precio):
     t = normalizar_texto(titulo or "")
     if "funko" in t and "pop" in t and precio >= 20_000:
         return True
+    if "ichibansho" in t and precio >= 60_000:
+        return True
     if "banpresto" in t:
         if BANPRESTO_MINI_RE.search(t) and precio >= 14_000:
             return True
@@ -1615,6 +1617,12 @@ def detectar_coleccionable_target(titulo, precio):
     if "funko" in t and "pop" in t:
         if 6_000 <= precio <= 19_999:
             return "Funko Pop < $20k"
+        return None
+
+    # Ichibansho < $60k
+    if "ichibansho" in t:
+        if 10_000 <= precio <= 59_999:
+            return "Ichibansho < $60k"
         return None
 
     # Banpresto: mini/WCF/EWC/AWC/WCI/TinyTan < $14k | Q Posket normal <= $30k | regular < $40k
@@ -2380,9 +2388,13 @@ def buscar_vtex(session, base_url, desde, hasta, fq=None, ft=None, orden="OrderB
     sem = get_domain_semaphore(base_url)
     try:
         with sem:
-            r = session.get(url, headers=HEADERS, params=params, timeout=10)
+            r = session.get(url, headers=HEADERS, params=params, timeout=15)
         if r.status_code in (200, 206):
             data = r.json()
+            if isinstance(data, list):
+                return data
+        elif r.status_code == 403:
+            data = _get_fravega_json(url, params=params, timeout=15)
             if isinstance(data, list):
                 return data
     except (requests.RequestException, ValueError):
