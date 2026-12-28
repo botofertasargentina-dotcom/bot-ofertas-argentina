@@ -142,5 +142,29 @@
   "https://www.kinderland.com.ar/products/315500388": {
     "ts": 1798433499.841707,
     "precio": 51990
+  },
+  "https://www.rodo.com.ar/smart-tv-65-talent-4k-uhd-65tal4k-android-negro.html": {
+    "ts": 1798445483.5025635,
+    "precio": 899999
+  },
+  "https://www.rodo.com.ar/aire-acondicionado-zenith-3096frig-3600w-zen12inv-frio-calor-inverter.html": {
+    "ts": 1798445483.5025635,
+    "precio": 679999
+  },
+  "https://www.bgh.com.ar/tecno-camon-30s-pro-256-8gb-shim-silver-green/p?skuId=852": {
+    "ts": 1798445483.5025635,
+    "precio": 389999
+  },
+  "https://www.kinderland.com.ar/products/315500426": {
+    "ts": 1798445483.5025635,
+    "precio": 59990
+  },
+  "https://www.kinderland.com.ar/products/317800043": {
+    "ts": 1798445483.5025635,
+    "precio": 99990
+  },
+  "https://www.kinderland.com.ar/products/315500417": {
+    "ts": 1798445483.5025635,
+    "precio": 59990
   }
 }
