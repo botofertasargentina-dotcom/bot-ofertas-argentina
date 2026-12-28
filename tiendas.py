@@ -1918,8 +1918,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
                             return "Lavarropas Inverter < $500k"
                         if es_marca_top and precio <= 499_999:
                             return "Lavarropas marca top < $500k"
-                        if precio <= 430_000:
-                            return "Lavarropas automático <= $430k"
+                        if precio <= 499_999:
+                            return "Lavarropas automático < $500k"
 
     # 4. Cocinas reales ($120.000 a $340.000)
     if (

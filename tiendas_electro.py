@@ -66,6 +66,12 @@ PRECIOS_LAVASECA = {
     "lavaseca": {"label": "LAVASECARROPAS >8KG", "min": 350_000, "max": 900_000},
 }
 
+# Lavarropas automáticos >=5kg (carga superior < $400k, frontal < $500k)
+PRECIOS_LAVARROPAS = {
+    "lavarropas_sup": {"label": "LAVARROPAS CARGA SUP < $400k", "min": 150_000, "max": 399_999},
+    "lavarropas_front": {"label": "LAVARROPAS AUTOMATICO < $500k", "min": 180_000, "max": 499_999},
+}
+
 # Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
 PRECIOS_PEQUENOS = {
     "airfryer_6l": {"label": "AIR FRYER >=6L", "min": 30_000, "max": 80_000},
@@ -650,6 +656,39 @@ def clasificar_lavaseca(p):
     return "lavaseca", "Lavasecarropas >8kg"
 
 
+def clasificar_lavarropas(p):
+    nombre = normalizar(p.get("productName", ""))
+    if "lavarropas" not in nombre or "lavaseca" in nombre or "lavasecarropas" in nombre:
+        return None, "no_coincide"
+    texto = texto_completo_producto(p)
+    blob = f"{nombre} {texto}"
+    if re.search(
+        r"\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|"
+        r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|"
+        r"manguera|filtro|bomba|repuesto|funda|cobertor|base|soporte|carrito|ruedas?|"
+        r"juguete|jabon|suavizante|quitamanchas|secarropas\s+por\s+calor|centrifugo|paleta|tacho)\b",
+        blob,
+    ):
+        return None, "no_automatico_o_repuesto"
+    m_kg = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*kg\b", nombre) or re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*kg\b", texto)
+    if m_kg and float(m_kg.group(1).replace(",", ".")) < 5.0:
+        return None, "lavarropas_chico_menos_5kg"
+    blob_sin_des = re.sub(r"desagote\s+auto(?:matico)?", " ", blob)
+    es_auto = bool(
+        re.search(r"\b(automatico|inverter|carga\s+frontal|fuzzy|next|concept)\b", blob_sin_des)
+        and "concept 5.05" not in blob_sin_des
+    )
+    if not es_auto:
+        return None, "no_automatico"
+    es_carga_sup = bool(
+        re.search(r"\b(carga\s+superior|c/superior|c\.\s*superior|sup\.|superior|wmcvsl\w*|top\s+load)\b", blob)
+    )
+    kg_txt = f"{m_kg.group(1)}kg | " if m_kg else ""
+    if es_carga_sup:
+        return "lavarropas_sup", f"{kg_txt}Lavarropas automático carga sup <$400k"
+    return "lavarropas_front", f"{kg_txt}Lavarropas automático <$500k"
+
+
 def clasificar_pequenos(p):
     nombre = normalizar(p.get("productName", ""))
     if BASURA_GENERAL_RE.search(nombre):
@@ -1226,6 +1265,11 @@ def main():
         activas, vistos, "FRIO", "🧊",
         (("heladera", 300), ("freezer", 150), ("frigobar", 100), ("cava", 100)),
         clasificar_frio, PRECIOS_FRIO, "frio_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "LAVARROPAS", "🧺",
+        (("lavarropas", 200),),
+        clasificar_lavarropas, PRECIOS_LAVARROPAS, "lav_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
         activas, vistos, "LAVASECARROPAS", "🧺",

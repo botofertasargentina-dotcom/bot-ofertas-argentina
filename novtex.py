@@ -66,6 +66,7 @@ TIENDAS_NOVTEX = [
         "dominio": "stockcenter.com.ar",
         "rubro": "deportes",
         "usar_cffi": False,
+        "usar_sz": True,
         "categorias": CATEGORIAS,
     },
     {
@@ -74,6 +75,7 @@ TIENDAS_NOVTEX = [
         "dominio": "dexter.com.ar",
         "rubro": "deportes",
         "usar_cffi": False,
+        "usar_sz": True,
         "categorias": [
             "/calzado/zapatillas",
             "/calzado/botines",
@@ -91,6 +93,7 @@ TIENDAS_NOVTEX = [
         "dominio": "moov.com.ar",
         "rubro": "deportes",
         "usar_cffi": False,
+        "usar_sz": True,
         "categorias": [
             "/calzado/zapatillas",
             "/hombre/calzado",
@@ -122,6 +125,8 @@ TIENDAS_NOVTEX = [
         "rubro": "deportes",
         "usar_cffi": False,
         "categorias": [
+            "/outlet.html",
+            "/promociones.html",
             "/calzado/zapatillas",
             "/calzado/botines",
             "/hombre/calzado.html",
@@ -630,21 +635,29 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
             return True, f"Botines -{mejor_off}%"
         return False, ""
 
-    # 4. Zapatillas reales -> topes de precio directo (sin confundir indumentaria running/training)
+    # 4. Zapatillas reales -> topes de precio directo o liquidación fuerte (>=60% OFF)
     if ("zapatilla" in nombre_low or "zapatillas" in nombre_low) and not NO_ES_ZAPATILLA_RE.search(nombre_low):
         texto_marca = f"{marca_low} {nombre_low}"
         if _tiene_marca(texto_marca, ("nike",)):
             if precio < 65000:
                 return True, "Zapatilla Nike < $65k"
+            if off_lista >= 60:
+                return True, f"Zapatilla Nike -{off_lista}%"
         elif _tiene_marca(texto_marca, MARCAS_TOP):
             if precio < 50000:
                 return True, "Zapatilla Marca Top < $50k"
+            if off_lista >= 60:
+                return True, f"Zapatilla Marca Top -{off_lista}%"
         elif _tiene_marca(texto_marca, ("topper",)):
             if precio < 25000:
                 return True, "Zapatilla Topper < $25k"
+            if off_lista >= 65:
+                return True, f"Zapatilla Topper -{off_lista}%"
         else:
             if precio < 30000:
                 return True, "Zapatilla < $30k"
+            if off_lista >= 60:
+                return True, f"Zapatilla -{off_lista}%"
 
     # 5. Caída real histórica >= 30%
     if baja_hist >= 30:
@@ -753,12 +766,14 @@ def escanear_tienda(tienda, conn, dry_run=False):
     alertas_enviadas = 0
 
     with _crear_sesion_tienda() as sess_tienda:
+        usar_sz = bool(tienda.get("usar_sz", False))
         try:
             for cat in cats_elegidas:
-                url_cat = urljoin(base_url, cat)
-                if not permitido(rp, url_cat):
-                    print(f"[ROBOTS] Bloqueado por robots.txt: {url_cat}", flush=True)
+                url_base_cat = urljoin(base_url, cat)
+                if not permitido(rp, url_base_cat):
+                    print(f"[ROBOTS] Bloqueado por robots.txt: {url_base_cat}", flush=True)
                     continue
+                url_cat = f"{url_base_cat}{'&' if '?' in url_base_cat else '?'}sz=120" if usar_sz else url_base_cat
                 html_cat = fetch(url_cat, usar_cffi=usar_cffi, sess=sess_tienda)
                 if not html_cat:
                     continue

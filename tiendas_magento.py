@@ -501,6 +501,29 @@ def _scrapear_graphql(session, tienda):
     return productos, False
 
 
+def _cargar_mapa_opciones_movistar(session, base, attr_code):
+    try:
+        r = session.get(f"{base}/rest/V1/products/attributes/{attr_code}/options", headers=HEADERS_JSON, timeout=TIMEOUT_REQ)
+        if r.status_code == 200:
+            return {
+                str(o.get("value")): str(o.get("label") or "").strip()
+                for o in (r.json() or [])
+                if isinstance(o, dict) and o.get("value") and o.get("label")
+            }
+    except Exception:
+        pass
+    return {}
+
+
+def _limpiar_html_breve(valor, max_len=1200):
+    if not valor:
+        return ""
+    txt = html.unescape(str(valor))
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    return txt[:max_len]
+
+
 def _scrapear_rest(session, tienda):
     base = tienda["url"].rstrip("/")
     page_size = tienda.get("page_size", 50)
@@ -508,6 +531,9 @@ def _scrapear_rest(session, tienda):
     slug_t = re.sub(r"[^A-Z0-9]", "", tienda["nombre"].upper())
     productos = []
     vistos_sku = set()
+
+    mapa_ram = _cargar_mapa_opciones_movistar(session, base, "movistar_rammemory") if "movistar" in base else {}
+    mapa_mem = _cargar_mapa_opciones_movistar(session, base, "movistar_internalmemory") if "movistar" in base else {}
 
     for page in range(1, max_paginas + 1):
         params = {
@@ -563,6 +589,18 @@ def _scrapear_rest(session, tienda):
             if small_img and small_img != "no_selection":
                 imagen = f"{base}/media/catalog/product{small_img if small_img.startswith('/') else '/' + small_img}"
 
+            partes_desc = []
+            ram_lbl = mapa_ram.get(str(attrs.get("movistar_rammemory") or ""))
+            mem_lbl = mapa_mem.get(str(attrs.get("movistar_internalmemory") or ""))
+            if ram_lbl:
+                partes_desc.append(f"RAM {ram_lbl}")
+            if mem_lbl:
+                partes_desc.append(f"Almacenamiento {mem_lbl}")
+            for k_d in ("short_description", "meta_description", "description"):
+                limpio = _limpiar_html_breve(attrs.get(k_d), max_len=800)
+                if limpio:
+                    partes_desc.append(limpio)
+
             productos.append({
                 "uid": f"MAG_{slug_t}_{sku}",
                 "tienda": tienda["nombre"],
@@ -573,6 +611,7 @@ def _scrapear_rest(session, tienda):
                 "link": f"{base}/{url_key.lstrip('/')}.html",
                 "imagen": imagen,
                 "categoria": "electro",
+                "descripcion": " | ".join(partes_desc)[:1200],
             })
 
         if len(items) < page_size:
@@ -621,7 +660,73 @@ def _scrapear_html(session, tienda):
 
         time.sleep(0.4)
 
+    _enriquecer_desc_celulares_magento(session, productos, max_fetches=12)
     return productos, False
+
+
+_CELU_PDP_MAG_RE = re.compile(
+    r"\b(?:celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|"
+    r"razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b",
+    re.IGNORECASE,
+)
+_ACC_CELU_MAG_RE = re.compile(
+    r"\b(?:funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|malla|correa|carcasa|tablet|ipad|usado|reacondicionado)\b",
+    re.IGNORECASE,
+)
+_RAM_EXPL_MAG_RE = re.compile(
+    r"\b(?:4|6|8|12|16)\s*gb\b.{0,12}\b(?:64|128|256|512)\s*gb\b|\b(?:4|6|8|12|16)\s*/\s*(?:64|128|256|512)\b|\b(?:128|256|512)\s*/\s*(?:4|6|8|12|16)\b",
+    re.IGNORECASE,
+)
+_SPEC_SNIP_MAG_RE = re.compile(
+    r".{0,25}(?:\b(?:memoria\s+)?ram\s*:?\s*\d{1,2}\s*gb\b|\b\d{1,2}\s*gb\s*(?:de\s+)?ram\b|\b(?:120|144|90)\s*hz\b|\b(?:amoled|oled|poled|snapdragon|dimensity|exynos|helio\s*g\d+)\b).{0,35}",
+    re.IGNORECASE,
+)
+
+
+def _enriquecer_desc_celulares_magento(session, productos, max_fetches=12):
+    vistos_urls = set()
+    fetches = 0
+    for item in productos:
+        if fetches >= max_fetches:
+            break
+        titulo = item.get("titulo") or ""
+        precio = item.get("precio") or 0
+        link = item.get("link") or ""
+        if not link or link in vistos_urls or not (110_000 <= precio <= 1_150_000):
+            continue
+        if not _CELU_PDP_MAG_RE.search(titulo) or _ACC_CELU_MAG_RE.search(titulo):
+            continue
+        if _RAM_EXPL_MAG_RE.search(f"{titulo} {item.get('descripcion', '')}"):
+            continue
+        vistos_urls.add(link)
+        fetches += 1
+        try:
+            r = session.get(link, headers=HEADERS_HTML, timeout=10)
+            if _es_bloqueo_waf(r.status_code, r.text):
+                break
+            if r.status_code != 200:
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            partes = []
+            meta_d = soup.select_one('meta[name="description"]')
+            if meta_d and meta_d.get("content"):
+                partes.append(html.unescape(str(meta_d["content"]).strip())[:300])
+            txt = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
+            vistos_s = set()
+            for m in _SPEC_SNIP_MAG_RE.finditer(txt):
+                frag = m.group(0).strip()
+                if frag not in vistos_s:
+                    vistos_s.add(frag)
+                    partes.append(frag)
+                    if len(partes) >= 8:
+                        break
+            extra = " | ".join(partes)[:900]
+            if extra:
+                prev = item.get("descripcion") or ""
+                item["descripcion"] = f"{prev} | {extra}".strip(" |") if prev else extra
+            time.sleep(0.35)
+        except Exception:
+            continue
 
 
 def evaluar_producto(item, rubro, previo_ult):
@@ -644,8 +749,10 @@ def evaluar_producto(item, rubro, previo_ult):
     ))
 
     # Regla universal cross-rubro: monitores, TVs, celus, bicis, etc. se detectan en CUALQUIER tienda
+    # Para celulares y electro con ficha, incluye descripción/características cuando están disponibles
     if not EXCLUIR_ELECTRO_RE.search(t_low) and not es_acc_electro_grande and TIENE_CORE and core is not None:
-        tag_target = core.detectar_precio_target(titulo, precio, cat)
+        extra_ctx = f"{cat} {item.get('descripcion', '')}".strip()
+        tag_target = core.detectar_precio_target(titulo, precio, extra_ctx)
         if tag_target:
             return True, f"TARGET: {tag_target}", 120 + desc
 
