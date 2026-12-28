@@ -94,5 +94,53 @@
   "https://www.kinderland.com.ar/products/315500482": {
     "ts": 1798422940.4000263,
     "precio": 89990
+  },
+  "https://www.carrefour.com.ar/smartphone-tecno-camon-30s-pro-1762145/p?skuId=268572": {
+    "ts": 1798433499.841707,
+    "precio": 389999
+  },
+  "https://www.rodo.com.ar/lavasecarropas-philco-94phls128-2tn-12l-8s-kg-1400rpm-inverter-titanium.html": {
+    "ts": 1798433499.841707,
+    "precio": 880000
+  },
+  "https://www.rodo.com.ar/aire-acondicionado-electra-3025frig-3517w-afs12ix10-bl-tdfa-frio-calor-inverter.html": {
+    "ts": 1798433499.841707,
+    "precio": 699999
+  },
+  "https://www.compufanstore.com.ar/DETALLE/ITEM_ID=6846/compufanstore.aspx": {
+    "ts": 1798433499.841707,
+    "precio": 276650
+  },
+  "https://noxiestore.com/mother/para-intel/mother-msi-pro-b760m-e-lga1700-ddr5-193018.html": {
+    "ts": 1798433499.841707,
+    "precio": 147998
+  },
+  "https://gamingpoint.com.ar/componentes-de-pc/memorias-ram/memoria-ram-hiksemi-hiker-16gb-ddr4-udimm-3200mhz--44221.html": {
+    "ts": 1798433499.841707,
+    "precio": 192560
+  },
+  "https://www.sporting.com.ar/zapatillas-urbanas-asics-ex89-de-hombre-1201a476100-000/p": {
+    "ts": 1798433499.841707,
+    "precio": 82999
+  },
+  "https://www.rossettideportes.com/zapatillas-urbanas-hombre-nike-dunk-mid-n-fj4194-001-721/p": {
+    "ts": 1798433499.841707,
+    "precio": 116000
+  },
+  "https://www.sportotal.com.ar/zapatillas-adidas-hombre-vl-court-mercedes-formula-one-jr1069-1074-ftwbla-semmen-negbas/p?skuId=122929": {
+    "ts": 1798433499.841707,
+    "precio": 49999
+  },
+  "https://www.kinderland.com.ar/products/315500451": {
+    "ts": 1798433499.841707,
+    "precio": 99990
+  },
+  "https://www.kinderland.com.ar/products/317800044": {
+    "ts": 1798433499.841707,
+    "precio": 99990
+  },
+  "https://www.kinderland.com.ar/products/315500388": {
+    "ts": 1798433499.841707,
+    "precio": 51990
   }
 }
