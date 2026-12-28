@@ -3835,15 +3835,19 @@ def obtener_link_final_hardgamers(session, hg_url):
 
 
 def _clave_dedup_hg_modelo(titulo):
-    """Agrupa variantes del mismo modelo (ej: 3 Arkham 25 320Hz de distintas tiendas)."""
+    """Agrupa variantes del mismo modelo (ej: 3 Arkham 25 320Hz aunque una tienda meta spam 180/240/280/300Hz)."""
     t = normalizar_texto(titulo or "").replace("full hd", "fhd")
     ruido = {
         "monitor", "gamer", "gaming", "pulgadas", "pulg", "ips", "va", "tn", "led",
         "fhd", "hd", "1ms", "0", "5ms", "hdmi", "dp", "displayport", "vga", "usb",
         "negro", "black", "blanco", "white", "rgb", "argb", "curvo", "plano", "freesync",
     }
-    toks = sorted(set(w for w in re.findall(r"[a-z0-9]+", t) if w not in ruido and len(w) > 1))
-    return " ".join(toks[:5])
+    toks = [w for w in re.findall(r"[a-z0-9]+", t) if w not in ruido and len(w) > 1]
+    hz_vals = [int(m.group(1)) for w in toks if (m := re.fullmatch(r"(\d{2,3})hz", w))]
+    if hz_vals:
+        max_hz = f"{max(hz_vals)}hz"
+        toks = [w for w in toks if not re.fullmatch(r"\d{2,3}hz", w)] + [max_hz]
+    return " ".join(sorted(set(toks), key=lambda w: (w[0].isdigit(), w))[:5])
 
 
 def ejecutar_hardgamers(vistos, historial):
