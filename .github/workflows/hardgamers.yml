@@ -71,7 +71,7 @@ jobs:
 
       - name: Ejecutar scanner Juegos (Epic / Steam / Xbox AR)
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 10
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

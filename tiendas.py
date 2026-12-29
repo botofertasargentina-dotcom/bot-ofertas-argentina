@@ -1966,7 +1966,7 @@ def detectar_paleta_raqueta_target(titulo, precio):
 
 
 EXCLUIR_COLCHON_RE = re.compile(
-    r"\b(cubre\s*colch[oó]n(?:es)?|cubre\s*sommier|infl?able|hinchable|de\s+aire|aires|camping|pileta|agua|"
+    r"\b(cubre\s*colch[oó]n(?:es)?|cubre\s*sommier|infl?ables?|hinchables?|climatizador(?:es)?|calentador(?:es)?|calefactor(?:es)?|manta\s+termica|de\s+aire|aires|camping|pileta|agua|"
     r"flotador|bestway|intex|broksol|coleman|klimber|natway|waterdog|spinit|plegable|"
     r"perro|gato|mascota|cucha|cuna|practicuna|bebe|bebé|moises|moisés|cambiador|colchoneta|"
     r"yoga|gimnasia|pilates|playa|reposera|sillon|sillón|futon|futón|almohada|cubre|funda|"
@@ -1978,7 +1978,7 @@ EXCLUIR_COLCHON_RE = re.compile(
 EXCLUIR_SOMMIER_RE = re.compile(
     r"\b(respaldo|cabecera|almohada|sabana|sábana|acolchado|cubre|cubre\s*colch[oó]n(?:es)?|"
     r"cubre\s*sommier|funda|protector|base\s+sola|base\s+de\s+sommier|base\s+sommier|"
-    r"solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?able|hinchable|plegable|"
+    r"solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?ables?|hinchables?|climatizador(?:es)?|plegable|"
     r"infantil|bebe|bebé|cuna|broksol|bestway|intex|coleman)\b",
     re.IGNORECASE,
 )

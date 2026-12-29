@@ -51,11 +51,11 @@ HEADERS_WEB = {
     "Accept-Language": "es-AR,es;q=0.9,en;q=0.8",
 }
 
-MAX_ALERTAS_EPIC = 4
-MAX_ALERTAS_MSSTORE = 18
-MAX_ALERTAS_STEAM = 8
-MAX_ALERTAS_XBOX = 8
-MAX_ALERTAS_XBOX_CONSOLA = 3
+MAX_ALERTAS_EPIC = 2
+MAX_ALERTAS_MSSTORE = 6
+MAX_ALERTAS_STEAM = 4
+MAX_ALERTAS_XBOX = 4
+MAX_ALERTAS_XBOX_CONSOLA = 1
 MAX_ALERTAS_NINTENDO_BUGS = 2
 
 STEAM_SHOVELWARE_RE = re.compile(
@@ -439,7 +439,7 @@ def _parsear_steam_pagina(html_text, vistos_ids):
             valido = True
             etiqueta = "GRATIS 100% (PC)"
             score = 950 + rev_count / 1000
-        elif es_aaa_saga and desc >= 75 and rev_count >= 1000 and pos_pct >= 75:
+        elif es_aaa_saga and desc >= 80 and rev_count >= 1000 and pos_pct >= 75:
             valido = True
             etiqueta = f"OFERTÓN -{desc}%" if desc >= 80 else f"AAA -{desc}%"
             score = 700 + desc * 2 + min(rev_count / 1000, 120)
@@ -611,7 +611,7 @@ def escanear_msstore_pc(session, historial):
                 0 < price_ars <= 1_500
                 and (off >= 50 or (off >= 30 and rating_count >= 500))
             )
-            es_oferton = ((off >= 75 if es_aaa_saga else off >= 80) and price_ars > 0)
+            es_oferton = (off >= 80 and price_ars > 0)
             es_baja_hist = (baja_hist >= 45 and price_ars > 0)
 
             if not (es_gratis or es_bug or es_oferton or es_baja_hist):
@@ -1053,7 +1053,7 @@ def escanear_xbox(session, historial):
                 and 0 < price_ars <= 1_500
                 and (off >= 50 or rating_count >= 250 or known_pub or es_aaa_saga)
             )
-            es_oferton = is_known and (off >= 75 if es_aaa_saga else off >= 80) and price_ars > 0
+            es_oferton = is_known and off >= 80 and price_ars > 0
             es_baja_hist = is_known and baja_hist >= 45 and price_ars > 0
 
             if not (is_known and (es_gratis or es_bug or es_oferton or es_baja_hist)):
