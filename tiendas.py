@@ -685,11 +685,11 @@ HG_CAIDA_HISTORIAL = 0.82
 HG_MAX_BLOQUEOS = 3
 
 HG_BUSQUEDAS = [
-    ("nvme 512gb", 130_000, "NVMe 512GB <= $130k"),
+    ("nvme 512gb", 125_000, "NVMe 512GB <= $125k"),
     ("nvme 1tb", 250_000, "NVMe 1TB <= $250k"),
     ("nvme 2tb", 420_000, "NVMe 2TB <= $420k"),
     ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
-    ("ssd 512gb", 100_000, "SSD SATA 512GB <= $100k"),
+    ("ssd 512gb", 102_000, "SSD SATA 512GB <= $102k"),
     ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
     ("ddr4 16gb", 200_000, "RAM DIMM DDR4 16GB <= $200k"),
     ("ddr5 8gb", 220_000, "RAM DIMM DDR5 8GB <= $220k"),
@@ -717,10 +717,10 @@ HG_BUSQUEDAS = [
     ("ryzen 5 7600", 310_000, "CPU Ryzen 5 7600/7600X <= $310k"),
     ("ryzen 7 5700x3d", 360_000, "CPU Ryzen 7 5700X3D <= $360k"),
     ("ryzen 7 7700", 390_000, "CPU Ryzen 7 7700/7700X <= $390k"),
-    ("ryzen 7 7800x3d", 590_000, "CPU Ryzen 7 7800X3D <= $590k"),
+    ("ryzen 7 7800x3d", 607_999, "CPU Ryzen 7 7800X3D < $608k"),
     ("ryzen 7 9800x3d", 680_000, "CPU Ryzen 7 9800X3D <= $680k"),
     ("i3 12100f", 135_000, "CPU Intel i3-12100F <= $135k"),
-    ("i3 13100f", 155_000, "CPU Intel i3-13100F <= $155k"),
+    ("i3 13100f", 158_000, "CPU Intel i3-13100F <= $158k"),
     ("i5 12400f", 195_000, "CPU Intel i5-12400F <= $195k"),
     ("i5 13400f", 265_000, "CPU Intel i5-13400F <= $265k"),
     ("i5 14400f", 295_000, "CPU Intel i5-14400F <= $295k"),
@@ -761,7 +761,7 @@ HG_BUSQUEDAS = [
     ("fuente 80 plus bronze", 59_999, "Fuente 80 Plus Bronze < $60k"),
     ("fuente 80 plus silver", 62_000, "Fuente 80 Plus Silver <= $62k"),
     ("fuente 80 plus gold", 90_000, "Fuente 80 Plus Gold <= $90k"),
-    ("fuente full modular", 100_000, "Fuente Full Modular <= $100k"),
+    ("fuente full modular", 101_500, "Fuente Full Modular <= $101.5k"),
     ("watercooling", 70_000, "Watercooling <= $70k"),
     ("refrigeracion liquida", 70_000, "Watercooling <= $70k"),
     ("gabinete mesh", 65_000, "Gabinete Mesh + Fans <= $65k"),
@@ -2408,6 +2408,63 @@ def detectar_precio_target(titulo, precio, categoria=""):
         ) and 45_000 <= precio <= 159_999:
             return "Cafetera Cápsulas Nespresso/Dolce Gusto < $160k"
 
+    # 27. Relojes de marca (ganga según marca; sin smartwatches ni accesorios/pared/despertador/kids)
+    if re.search(r"\breloj\b", tc_ms) and not re.search(
+        r"\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|"
+        r"estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b",
+        tc_ms,
+    ):
+        if re.search(r"\b(seiko|citizen|orient|tissot|bulova|hamilton|victorinox)\b", tc_ms) and 45_000 <= precio <= 180_000:
+            return "Reloj Marca Top <= $180k"
+        if re.search(r"\b(g[\-\s]?shock|edifice)\b", tc_ms) and 40_000 <= precio <= 130_000:
+            return "Reloj Casio G-Shock/Edifice <= $130k"
+        if re.search(r"\b(casio|timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b", tc_ms) and 20_000 <= precio <= 75_000:
+            return "Reloj Marca <= $75k"
+
+    # 28. Smartwatches de marca o buenas specs (AMOLED + GPS)
+    if re.search(
+        r"\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|"
+        r"garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|"
+        r"huawei\s+watch|xiaomi\s+watch|mi\s+watch|redmi\s+watch|fitbit|polar)\b",
+        tc_ms,
+    ) and not re.search(
+        r"\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino)\b",
+        tc_ms,
+    ):
+        if re.search(r"\b(apple\s+watch|galaxy\s+watch\s*(?:5|6|7|ultra|fe)|garmin|huawei\s+watch\s+gt|polar)\b", tc_ms) and 70_000 <= precio <= 240_000:
+            return "Smartwatch Marca Top <= $240k"
+        if (
+            re.search(r"\b(amazfit|xiaomi\s+watch|redmi\s+watch|huawei\s+watch\s+fit|fitbit|galaxy\s+fit)\b", tc_ms)
+            or (re.search(r"\bamoled\b", tc_ms) and re.search(r"\bgps\b", tc_ms))
+        ) and 25_000 <= precio <= 95_000:
+            return "Smartwatch Buenas Specs <= $95k"
+
+    # 29. Auriculares Inalámbricos (TWS / Bluetooth) de marca
+    if re.search(
+        r"\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|"
+        r"wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b",
+        tc_ms,
+    ) and re.search(
+        r"\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b",
+        tc_ms,
+    ) and not re.search(
+        r"\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga)\b",
+        tc_ms,
+    ):
+        if re.search(
+            r"\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm|wf[\-\s]?1000xm|bose\s+quietcomfort|"
+            r"galaxy\s+buds\s*(?:2\s+pro|3\s+pro|3\b)|sennheiser\s+momentum|beats\s+studio|jbl\s+tour|marshall)\b",
+            tc_ms,
+        ) and 40_000 <= precio <= 180_000:
+            return "Auriculares Inalámbricos Premium <= $180k"
+        if re.search(
+            r"\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|"
+            r"airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|"
+            r"edifier|philips|motorola\s+moto\s+buds)\b",
+            tc_ms,
+        ) and 15_000 <= precio <= 55_000:
+            return "Auriculares Inalámbricos Marca <= $55k"
+
     return None
 
 
@@ -3531,7 +3588,7 @@ def evaluar_lote_productos(
             if es_ninos:
                 desc_min_req = max(desc_min_req, 80)
 
-            if es_ticket_bajo and not tag_target:
+            if es_ticket_bajo and not tag_target and tipo_perf != "perfume":
                 desc_min_req = max(desc_min_req, 70)
 
             es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO

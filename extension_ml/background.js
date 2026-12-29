@@ -595,11 +595,16 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 
   let pagesRead = 0;
   let stoppedReason = "";
-  let minWinId = null;
-  let minTabId = null;
+  let origWinId = null;
+  let bgTabId = null;
   let lastBgUrl = "";
 
   try {
+    try {
+      const origTab = await chrome.tabs.get(tabId);
+      origWinId = origTab && typeof origTab.windowId === "number" ? origTab.windowId : null;
+    } catch (_) {}
+
     const res1 = await chrome.scripting.executeScript({
       target: { tabId },
       func: extraerDePaginaMLBg,
@@ -628,7 +633,7 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
       const knownPageUrls = Object.assign({}, p1.pageUrls || {});
       let nextUrl = p1.nextUrl || knownPageUrls["2"] || (p1.cardsCount >= 24 ? buildNextDesdeUrl(curUrl, startOffset + 48) : "");
       const visitedUrls = new Set([curUrl]);
-      let useBgWindowOnly = false;
+      let useBgTabOnly = false;
 
       const pageCounts = [allItems.length];
       for (let p = 2; p <= limitPages; p++) {
@@ -658,7 +663,7 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
         let pageData = null;
 
         // 1) Fast-path: fetch() same-origin desde la pestaña actual (sin abrir nada)
-        if (!useBgWindowOnly) {
+        if (!useBgTabOnly) {
           try {
             const fRes = await chrome.scripting.executeScript({
               target: { tabId },
@@ -682,46 +687,40 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
           } catch (_) {}
         }
 
-        // 2) Fallback robusto: ventana popup compacta NO minimizada y sin foco (Chrome en Windows sí renderiza el DOM completo)
+        // 2) Fallback robusto Windows: pestaña INACTIVA (active: false) en la misma ventana.
+        //    NUNCA roba foco ni cierra el popup, y se borra siempre en finally.
         if (!pageData || pageData.cardsCount === 0) {
-          useBgWindowOnly = true;
+          useBgTabOnly = true;
           try {
-            if (minWinId === null) {
-              const win = await chrome.windows.create({
-                url: absNext,
-                type: "popup",
-                width: 420,
-                height: 520,
-                left: 20,
-                top: 20,
-                focused: false,
-              });
-              minWinId = win && win.id ? win.id : null;
-              minTabId = win && win.tabs && win.tabs[0] ? win.tabs[0].id : null;
+            if (bgTabId === null) {
+              const createOpts = { url: absNext, active: false };
+              if (origWinId !== null) createOpts.windowId = origWinId;
+              const newTab = await chrome.tabs.create(createOpts);
+              bgTabId = newTab && typeof newTab.id === "number" ? newTab.id : null;
               lastBgUrl = "";
-            } else if (minTabId !== null) {
-              await chrome.tabs.update(minTabId, { url: absNext });
+            } else {
+              await chrome.tabs.update(bgTabId, { url: absNext, active: false });
             }
-            if (minTabId === null) {
-              stoppedReason = `no se pudo crear ventana auxiliar en pág ${p}`;
+            if (bgTabId === null) {
+              stoppedReason = `no se pudo abrir pestaña auxiliar en pág ${p}`;
               break;
             }
-            await esperarCargaPestana(minTabId, lastBgUrl, 15000);
+            await esperarCargaPestana(bgTabId, lastBgUrl, 15000);
             lastBgUrl = absNext;
             await chrome.scripting.executeScript({
-              target: { tabId: minTabId },
+              target: { tabId: bgTabId },
               func: esperarCardsEnDOM,
               args: [8000],
             }).catch(() => {});
             let bgRes = await chrome.scripting.executeScript({
-              target: { tabId: minTabId },
+              target: { tabId: bgTabId },
               func: extraerDePaginaMLBg,
             });
             let bd = bgRes && bgRes[0] ? bgRes[0].result : null;
             if (bd && !bd.stoppedReason && !bd.cardsCount) {
               await new Promise((r) => setTimeout(r, 1500));
               bgRes = await chrome.scripting.executeScript({
-                target: { tabId: minTabId },
+                target: { tabId: bgTabId },
                 func: extraerDePaginaMLBg,
               });
               bd = bgRes && bgRes[0] ? bgRes[0].result : null;
@@ -809,8 +808,8 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 
     return { ok: true, scanKey, items: allItems, pagesRead, pageCounts: [allItems.length], stoppedReason };
   } finally {
-    if (minWinId !== null) {
-      try { await chrome.windows.remove(minWinId); } catch (_) {}
+    if (bgTabId !== null) {
+      try { await chrome.tabs.remove(bgTabId); } catch (_) {}
     }
   }
 }

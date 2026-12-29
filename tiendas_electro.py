@@ -1218,6 +1218,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
     total = 0
     stats_por_tienda = {}
     todos_candidatos = []
+    casi_tope_electro = []
 
     with ThreadPoolExecutor(max_workers=8) as ex, requests.Session() as sesion:
         for fut in as_completed([ex.submit(traer_busquedas, t, busquedas) for t in tiendas]):
@@ -1251,6 +1252,12 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                 tope_max = regla["max"] * MULT_TOLERANCIA_OFERTON if (permitir_flex and desc_lista >= DESC_OFERTON_FLEXIBLE) else regla["max"]
                 if not (regla["min"] <= o["precio"] <= tope_max):
                     motivos[f"fuera_precio_{cat}"] += 1
+                    if tope_max < o["precio"] <= tope_max * 1.05:
+                        pct_arriba = (o["precio"] / tope_max - 1) * 100
+                        casi_tope_electro.append((
+                            pct_arriba, cat, tienda["nombre"],
+                            (p.get("productName") or "")[:52], o["precio"], tope_max,
+                        ))
                     continue
 
                 clave = f"{prefijo_clave}::{p.get('link')}"
@@ -1382,6 +1389,19 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
 
         for nombre_t, st in stats_por_tienda.items():
             print(f"   · {nombre_t}: {st['n_prods']} prods | {resumir_motivos_corto(st['motivos'], st['estado'])}", flush=True)
+    if casi_tope_electro:
+        casi_tope_electro.sort(key=lambda x: x[0])
+        vistos_ct = set()
+        mostrados = 0
+        for pct_a, cat_a, nom_t, tit_a, p_a, tope_a in casi_tope_electro:
+            k_ct = (nom_t, tit_a)
+            if k_ct in vistos_ct:
+                continue
+            vistos_ct.add(k_ct)
+            print(f"   👀 CASI-TOPE ELECTRO (+{pct_a:.1f}%): [{cat_a}] {tit_a} a {pesos(p_a)} vs tope {pesos(tope_a)} ({nom_t})", flush=True)
+            mostrados += 1
+            if mostrados >= 15:
+                break
     print(f"{emoji} === FIN BARRIDO {titulo}: {total} enviadas ===\n", flush=True)
     return total
 

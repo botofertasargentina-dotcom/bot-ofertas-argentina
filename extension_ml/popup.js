@@ -22,6 +22,9 @@ const QUICK_URLS = {
   pendrives: "https://listado.mercadolibre.com.ar/computacion/almacenamiento/pen-drives/nuevo/pendrive_OrderId_PRICE_PriceRange_2000-40000_NoIndex_True",
   auris: "https://listado.mercadolibre.com.ar/computacion/perifericos-pc/headsets-auriculares/nuevo/auricular-gamer_OrderId_PRICE_PriceRange_10000-95000_NoIndex_True",
   sillas: "https://listado.mercadolibre.com.ar/hogar-muebles-jardin/muebles-hogar/sillas-escritorio/nuevo/silla-gamer_OrderId_PRICE_PriceRange_90000-299999_NoIndex_True",
+  bicis: "https://listado.mercadolibre.com.ar/deportes-fitness/ciclismo/bicicletas/nuevo/carbono_OrderId_PRICE_PriceRange_800000-2500000_NoIndex_True",
+  relojes: "https://listado.mercadolibre.com.ar/joyas-relojes/relojes-pulsera/nuevo/reloj_OrderId_PRICE_PriceRange_20000-240000_NoIndex_True",
+  lafavjuguetes: "https://www.mercadolibre.com.ar/pagina/lafavjuguetes",
 };
 
 const PRESETS = {
@@ -32,19 +35,22 @@ const PRESETS = {
   mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: false, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
   blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
+  lafavjuguetes: { label: "LA FAVJUGUETES", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
   tv4k: { label: "TV 4K / QLED", precioMax: 1200000, soloOficial: false, soloBot: true, incluir: ["tv", "televisor", "smart"], excluirExtra: ["soporte", "control", "rack", "mesa"] },
   aire: { label: "AIRE SPLIT INVERTER", precioMax: 899999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["unidad exterior", "unidad interior", "evaporadora", "condensadora", "compresor", "plaqueta", "reparacion", "reparación", "service", "portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
   lavarropas: { label: "LAVADO", precioMax: 900000, soloOficial: false, soloBot: true, incluir: ["lavarropas", "lavasecarropas", "lavaseca"], excluirExtra: ["turbina", "reparacion", "reparación", "service", "motor", "plaqueta", "tambor", "fuelle", "correa", "ruleman", "semiautomatico", "semiautomático", "repuesto", "funda", "juguete", "mini", "portatil", "portátil"] },
   heladera: { label: "HELADERAS / FRIGOBAR", precioMax: 1000000, soloOficial: false, soloBot: true, incluir: ["heladera", "frigobar"], excluirExtra: ["anaquel", "estante", "repuesto", "burlete", "funda"] },
   colchones: { label: "COLCHONES / SOMMIER", precioMax: 600000, soloOficial: false, soloBot: true, incluir: ["colchon", "colchón", "sommier"], excluirExtra: ["cubrecolchon", "cubrecolchón", "cubresommier", "inflable", "infable", "broksol", "bestway", "intex", "plegable", "camping", "perro", "gato", "mascota", "cuna", "practicuna", "almohada", "protector", "sabana", "sábana"] },
   monitor: { label: "MONITOR", precioMax: 399999, soloOficial: false, soloBot: true, incluir: ["monitor"], excluirExtra: ["portatil", "portátil", "portable"] },
-  notebook: { label: "NOTEBOOKS", precioMax: 1350000, soloOficial: false, soloBot: true, incluir: ["notebook", "laptop"], excluirExtra: ["cargador", "bateria", "mochila", "funda", "repuesto"] },
+  notebook: { label: "NOTEBOOKS", precioMax: 1350000, soloOficial: false, soloBot: true, incluir: ["notebook", "laptop"], excluirExtra: ["cargador para", "bateria para", "funda para", "repuesto"] },
   celus: { label: "CELULARES", precioMax: 1150000, soloOficial: false, soloBot: true, incluir: [], excluirExtra: ["funda", "vidrio", "templado", "cargador", "cable"] },
   consolas: { label: "CONSOLAS PS5 / XBOX", precioMax: 1500000, soloOficial: false, soloBot: true, incluir: ["ps5", "playstation", "xbox"], excluirExtra: ["joystick", "control", "dualsense", "juego", "funda", "soporte", "reparacion", "reparación"] },
   teclados: { label: "TECLADOS MEC / MAG", precioMax: 95000, soloOficial: false, soloBot: true, incluir: ["teclado"], excluirExtra: ["keycap", "switch", "funda", "cable", "combo"] },
   mouse: { label: "MOUSE GAMER", precioMax: 89999, soloOficial: false, soloBot: true, incluir: ["mouse"], excluirExtra: ["pad", "mousepad", "skate", "grip", "cable", "combo"] },
-  auris: { label: "AURICULARES GAMER", precioMax: 95000, soloOficial: false, soloBot: true, incluir: ["auricular", "headset"], excluirExtra: ["soporte", "stand", "almohadilla", "earpad", "cable", "adaptador", "funda", "repuesto"] },
+  auris: { label: "AURICULARES GAMER / TWS", precioMax: 180000, soloOficial: false, soloBot: true, incluir: ["auricular", "headset", "airpods", "buds", "earbud"], excluirExtra: ["soporte", "stand", "almohadilla", "earpad", "cable", "adaptador", "funda", "repuesto"] },
   sillas: { label: "SILLAS GAMER TOP", precioMax: 299999, soloOficial: false, soloBot: true, incluir: ["silla"], excluirExtra: ["rueda", "piston", "base", "funda", "alfombra", "repuesto", "escritorio", "mesa", "infantil", "kids"] },
+  relojes: { label: "RELOJES / SMARTWATCH", precioMax: 240000, soloOficial: false, soloBot: true, incluir: ["reloj", "smartwatch", "watch"], excluirExtra: ["malla", "correa", "funda", "protector", "cargador", "cable", "pared", "despertador"] },
+  bicis: { label: "BICICLETAS / CARBONO", precioMax: 2500000, soloOficial: false, soloBot: true, incluir: ["bicicleta", "bici", "mtb", "ruta"], excluirExtra: ["casco", "inflador", "pedal", "asiento", "cubierta", "camara", "cadena", "luz", "candado", "repuesto", "guante", "funda"] },
   pendrives: { label: "PENDRIVES", precioMax: 39999, soloOficial: false, soloBot: true, incluir: ["pendrive", "pen drive", "memoria usb"], excluirExtra: ["adaptador", "cable", "hub", "funda"] },
   deportes: { label: "DEPORTES / CALZADO", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
   padel: { label: "PÁDEL / TENIS PRO", precioMax: 170000, soloOficial: false, soloBot: true, incluir: ["paleta", "pala", "raqueta"], excluirExtra: ["funda", "grip", "overgrip", "pelota", "bolso", "paletero", "junior"] },
@@ -244,13 +250,13 @@ function evaluarReglasBot(item) {
     if (fg >= 2000 && fg < 3000 && p <= 599999) return `Aire Inv ${fg}fg < $600k`;
   }
 
-  // 4. Lavasecarropas (>8kg) y Lavarropas automático >=5kg (sin turbina/reparación/repuestos)
+  // 4. Lavasecarropas (>=8kg) y Lavarropas automático >=5kg (sin turbina/reparación/repuestos)
   if ((t.includes("lavasecarropas") || t.includes("lavaseca")) &&
       !/\b(turbina|reparacion|service|mantenimiento|motor|plaqueta|placa|tambor|fuelle|correa|ruleman|rodamiento|puerta|tapa|resistencia|electrovalvula|presostato|manguera|filtro|bomba|repuesto|funda|cobertor|juguete|mini|portatil|por\s+calor)\b/.test(t)) {
     const mKg = t.match(/\b(\d{1,2}(?:[.,]\d)?)\s*(?:kg|k\b|\/\d)/);
     const kg = mKg ? parseFloat(mKg[1].replace(",", ".")) : null;
-    if ((kg === null || kg > 8.0) && p >= 300000 && p <= 900000) {
-      return "Lavasecarropas >8kg <= $900k";
+    if ((kg === null || kg >= 8.0) && p >= 300000 && p <= 900000) {
+      return "Lavasecarropas >=8kg <= $900k";
     }
   }
   if (t.includes("lavarropas") && !t.includes("lavaseca") &&
@@ -360,7 +366,9 @@ function evaluarReglasBot(item) {
   }
 
   // 8. Notebooks / Celulares / Tablets / Consolas / Pendrives
-  if (/\b(notebook|laptop)\b/.test(t) && !/\b(cargador|fuente|bateria|mochila|base|cooler|funda|estuche|repuesto|teclado|pantalla|chromebook|cable|adaptador|soporte)\b/.test(t)) {
+  if (/\b(notebook|laptop)\b/.test(t) &&
+      !/^\s*(cargador|fuente|bateria|mochila|base|cooler|funda|estuche|repuesto|teclado|pantalla|cable|adaptador|soporte)\b/.test(t) &&
+      !/\b(para\s+notebook|para\s+laptop|chromebook|reacondicionado|refurbished)\b/.test(t)) {
     const esNuevaGen = /\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|core\s*(?:ultra\s*)?[357]\s*(?:1\d{2}|2\d{2})[a-z]*|core\s+ultra\s*[57]|ryzen\s*(?:ai\s*)?[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3}|3\d{2})[a-z]*|r[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3})[a-z]*)\b/.test(t);
     if (esNuevaGen) {
       if (/\b(i7|r7|ryzen\s*(?:ai\s*)?7|ultra\s*7|core\s*7)\b/.test(t) && p >= 550000 && p <= 1350000) return "Notebook i7/R7 nueva gen <= $1.35M";
@@ -488,12 +496,26 @@ function evaluarReglasBot(item) {
     [() => /\b(auricular(?:es)?|headset|audifonos?)\b/.test(tg) && !/\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|vincha\s+de\s+repuesto)\b/.test(tg) && /\b(redragon|fantech|havit|mchose|vgn|atk|vsg|cougar|cooler\s+master|fifine|kz|moondrop|truthear)\b/.test(tg) && /\b(wireless|inalambric[oa]|2\.4\s*ghz|7\.1|anc|cancelacion|usb|50\s*mm|53\s*mm|hi[\-\s]?res|iem)\b/.test(tg) && p >= 10000, 35000, "Auricular Gamer Buenas Specs <= $35k"],
     [() => /\b(watercool|water\s+cool|refrigeracion\s+liquida)\b/.test(tg), 70000, "Watercooler <= $70k"],
     [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("gold"), 90000, "Fuente 80+ Gold <= $90k"],
-    [() => tg.includes("fuente") && tg.includes("full modular") && !tg.includes("semi") && !tg.includes("gabinete"), 100000, "Fuente Full Modular <= $100k"],
+    [() => tg.includes("fuente") && tg.includes("full modular") && !tg.includes("semi") && !tg.includes("gabinete"), 101500, "Fuente Full Modular <= $101.5k"],
     [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("silver"), 62000, "Fuente 80+ Silver <= $62k"],
     [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("bronze"), 59999, "Fuente 80+ Bronze < $60k"],
     [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("white"), 49999, "Fuente 80+ White < $50k"],
     [() => tg.includes("router") && tg.includes("ax3000"), 55000, "Router AX3000 <= $55k"],
     [() => tg.includes("router") && (tg.includes("ax1500") || tg.includes("ax1800")), 38000, "Router AX1500/1800 <= $38k"],
+    // Relojes de marca
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(seiko|citizen|orient|tissot|bulova|hamilton|victorinox)\b/.test(tg) && p >= 45000, 180000, "Reloj Marca Top <= $180k"],
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(g[\-\s]?shock|edifice)\b/.test(tg) && p >= 40000, 130000, "Reloj Casio G-Shock/Edifice <= $130k"],
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(casio|timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b/.test(tg) && p >= 20000, 75000, "Reloj Marca <= $75k"],
+    // Smartwatches
+    [() => /\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|huawei\s+watch|xiaomi\s+watch|mi\s+watch|redmi\s+watch|fitbit|polar)\b/.test(tg) && !/\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(apple\s+watch|galaxy\s+watch\s*(?:5|6|7|ultra|fe)|garmin|huawei\s+watch\s+gt|polar)\b/.test(tg) && p >= 70000, 240000, "Smartwatch Marca Top <= $240k"],
+    [() => /\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|huawei\s+watch|xiaomi\s+watch|mi\s+watch|redmi\s+watch|fitbit|polar)\b/.test(tg) && !/\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino)\b/.test(tg) && (/\b(amazfit|xiaomi\s+watch|redmi\s+watch|huawei\s+watch\s+fit|fitbit|galaxy\s+fit)\b/.test(tg) || (/\bamoled\b/.test(tg) && /\bgps\b/.test(tg))) && p >= 25000, 95000, "Smartwatch Buenas Specs <= $95k"],
+    // Auriculares inalámbricos TWS/BT de marca
+    [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga)\b/.test(tg) && /\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm|wf[\-\s]?1000xm|bose\s+quietcomfort|galaxy\s+buds\s*(?:2\s+pro|3\s+pro|3\b)|sennheiser\s+momentum|beats\s+studio|jbl\s+tour|marshall)\b/.test(tg) && p >= 40000, 180000, "Auriculares Inalámbricos Premium <= $180k"],
+    [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga)\b/.test(tg) && /\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|edifier|philips|motorola\s+moto\s+buds)\b/.test(tg) && p >= 15000, 55000, "Auriculares Inalámbricos Marca <= $55k"],
+    // Bicicletas (cuadro carbono en ML hasta $2.5M, R29 hidráulica <= $350k, R29 <= $200k)
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && /\bhidraulic[oa]s?\b/.test(tg) && p >= 80000, 350000, "Bici R29 Hidráulica <= $350k"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && p >= 60000, 200000, "Bici R29 <= $200k"],
   ];
   for (const [pred, tope, label] of hwChecks) {
     if (pred() && p <= tope) return label;
@@ -1077,8 +1099,11 @@ function detectPresetFromUrl(url) {
   if (low.includes("consola") || low.includes("ps5") || low.includes("xbox")) return "consolas";
   if (low.includes("teclado")) return "teclados";
   if (low.includes("mouse")) return "mouse";
-  if (low.includes("auricular") || low.includes("headset")) return "auris";
+  if (low.includes("lafavjuguetes")) return "lafavjuguetes";
+  if (low.includes("auricular") || low.includes("headset") || low.includes("airpods") || low.includes("buds")) return "auris";
   if (low.includes("silla-gamer") || low.includes("silla")) return "sillas";
+  if (low.includes("smartwatch") || low.includes("reloj")) return "relojes";
+  if (low.includes("bicicleta") || low.includes("ciclismo")) return "bicis";
   if (low.includes("pendrive") || low.includes("pen-drive")) return "pendrives";
   if (low.includes("celular") || low.includes("smartphone")) return "celus";
   if (low.includes("padel") || low.includes("raqueta")) return "padel";
@@ -1093,13 +1118,13 @@ function parseTopicNum(val) {
 
 function detectTopicRubroForItem(item) {
   const txt = norm(`${(item && item._regla) || ""} ${(item && item.titulo) || ""}`);
-  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x870|rtx|rx\s*\d{4}|teclado|mouse|auricular|headset|silla\s+gamer|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam)\b/.test(txt)) {
+  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x870|rtx|rx\s*\d{4}|teclado|mouse|auricular|headset|airpods|buds|silla\s+gamer|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam)\b/.test(txt)) {
     return "hardware";
   }
-  if (/\b(zapa|zapatilla|botin|paleta\s+padel|raqueta\s+tenis|indumentaria|remera|buzo|hoodie|campera|pantalon|jogger|short|ojota|sandalia|chinela|zueco|mochila|gorra|kids)\b/.test(txt)) {
+  if (/\b(zapa|zapatilla|botin|paleta\s+padel|raqueta\s+tenis|bici|bicicleta|indumentaria|remera|buzo|hoodie|campera|pantalon|jogger|short|ojota|sandalia|chinela|zueco|mochila|gorra|kids)\b/.test(txt)) {
     return "deportes";
   }
-  if (/\b(funko|bitty|banpresto|mcfarlane|blokees|minico|iron\s+studios|ichibansho|bandai|marvel\s+legends|hot\s+toys|hasbro|figura|perfume|edp|edt)\b/.test(txt)) {
+  if (/\b(funko|bitty|banpresto|mcfarlane|blokees|minico|iron\s+studios|ichibansho|bandai|marvel\s+legends|hot\s+toys|hasbro|figura|perfume|edp|edt|reloj|smartwatch|watch)\b/.test(txt)) {
     return "varios";
   }
   if (/\b(aire|inverter|frigorias|heladera|frigobar|freezer|lavarropas|lavaseca|tv\b|qled|oled|4k|air\s*fryer|microondas|cafetera|nespresso|dolce\s*gusto|caloventor|cocina|celular|smartphone|galaxy|iphone|moto\s+edge|tablet|colchon|sommier)\b/.test(txt)) {

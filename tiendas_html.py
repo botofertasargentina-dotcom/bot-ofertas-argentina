@@ -282,8 +282,10 @@ TIENDAS_HTML = [
         "url": "https://cyberkoopa.com",
         "rubro": "coleccionables",
         "metodo": "cyberkoopa",
+        "max_paginas": 5,
         "rutas": [
             "/ofertas-especiales",
+            "/buscar?q=banpresto",
             "/category/16",  # Banpresto
             "/category/19",  # Funko
             "/category/58",  # McFarlane Toys
@@ -294,6 +296,20 @@ TIENDAS_HTML = [
             "/category/49",  # NECA
             "/category/62",  # Jada Toys
             "/category/41",  # Marvel
+        ],
+    },
+    {
+        "nombre": "Ferbi",
+        "url": "https://ferbi.com.ar",
+        "rubro": "electro",
+        "metodo": "ferbi",
+        "max_paginas": 4,
+        "rutas": [
+            "/shop/category/celulares-reacondicionados-49",
+            "/shop/category/celulares-nuevo-61",
+            "/shop/category/smartwatches-31",
+            "/shop/category/audio-auriculares-reacondicionados-236",
+            "/shop/category/audio-auricular-nuevo-69",
         ],
     },
 ]
@@ -1236,6 +1252,27 @@ def evaluar_producto(item, rubro, previo_ult):
         t_low,
     ))
 
+    # Ferbi reacondicionados: exige >=50% OFF + excluye modelos muy viejos + debe cumplir filtros del bot
+    if item.get("tienda") == "Ferbi" and item.get("reacondicionado"):
+        if re.search(
+            r"\b(iphone\s*(?:6|7|8|x|xr|xs|11|se)\b|"
+            r"galaxy\s*(?:s[89]|s10|s20|s21|a0[1-4]|a1[0-3]|a2[0-3]|a3[0-2]|a5[0-2]|j\d)\b|"
+            r"moto\s*(?:g[1-9]\b|g10|g20|g22|g3[0-2]|g4[12]|g5[12]|e[1-7]\b|e13|e2[02]|e32|e40)|"
+            r"redmi\s*(?:[789]\b|10\b|a[1-3]))\b",
+            t_low,
+        ):
+            return False, "", 0
+        if desc < 50:
+            return False, "", 0
+        if TIENE_CORE and core is not None:
+            titulo_limpio = re.sub(r"\b(reacondicionad[oa]|usad[oa]|seminuev[oa]|grado\s*[abc]|aceptable|como\s+nuevo|re\s*bueno|bueno)\b", " ", titulo, flags=re.IGNORECASE)
+            titulo_limpio = re.sub(r"\s+", " ", titulo_limpio).strip()
+            extra_ctx = f"{cat} {item.get('descripcion', '')}".strip()
+            tag_f = core.detectar_precio_target(titulo_limpio, precio, extra_ctx)
+            if tag_f:
+                return True, f"FERBI REACOND -{desc}% | {tag_f}", 135 + desc
+        return False, "", 0
+
     # Regla universal cross-rubro: monitores, TVs, celus, bicis, etc. se detectan en CUALQUIER tienda
     # Incluye descripción/características de celulares cuando están disponibles
     if not EXCLUIR_ELECTRO_RE.search(t_low) and not es_acc_electro_grande and TIENE_CORE and core is not None:
@@ -2010,7 +2047,8 @@ def _scrapear_cyberkoopa(session, tienda):
         for page in range(1, max_paginas + 1):
             if r_idx > 0 or page > 1:
                 time.sleep(0.8)
-            url = f"{base}{ruta}" if page == 1 else f"{base}{ruta}?page={page}"
+            sep = "&" if "?" in ruta else "?"
+            url = f"{base}{ruta}" if page == 1 else f"{base}{ruta}{sep}page={page}"
             try:
                 r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
                 if _es_bloqueo_waf(r.status_code, r.text):
@@ -2099,6 +2137,104 @@ def _scrapear_cyberkoopa(session, tienda):
     return productos, False
 
 
+def _scrapear_ferbi(session, tienda):
+    """Scraper HTML SSR Odoo para Ferbi (ferbi.com.ar): reacondicionados (>=50% OFF) y nuevos."""
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    max_paginas = int(tienda.get("max_paginas", 4))
+    productos = []
+    vistos = set()
+
+    for r_idx, ruta in enumerate(tienda.get("rutas", [])):
+        for page in range(1, max_paginas + 1):
+            if r_idx > 0 or page > 1:
+                time.sleep(0.8)
+            url = f"{base}{ruta}" if page == 1 else f"{base}{ruta}/page/{page}"
+            try:
+                r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+                if _es_bloqueo_waf(r.status_code, r.text):
+                    print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                    return productos, True
+                if r.status_code != 200:
+                    break
+            except requests.RequestException as e:
+                print(f"   ⚠️ {tienda['nombre']}: error red en {url}: {e}", flush=True)
+                break
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select("form.oe_product_cart")
+            if not cards:
+                break
+
+            nuevos_pag = 0
+            for c in cards:
+                a_el = c.select_one('a[href*="/shop/"]')
+                if not a_el:
+                    continue
+                href = (a_el.get("href") or "").split("?")[0].strip()
+                if not href or "/shop/category/" in href:
+                    continue
+                link = urllib.parse.urljoin(base + "/", href)
+                if link in vistos:
+                    continue
+
+                card_txt_low = c.get_text(" ", strip=True).lower()
+                if any(k in card_txt_low for k in ("sin stock", "agotado", "out of stock")):
+                    continue
+
+                img_el = c.select_one("img")
+                titulo = html.unescape((img_el.get("alt") or "").strip()) if img_el else ""
+                if not titulo:
+                    t_el = c.select_one("a[itemprop='name'], h6 a, .o_wsale_products_item_title a")
+                    titulo = html.unescape(t_el.get_text(" ", strip=True)) if t_el else ""
+                if not titulo:
+                    continue
+
+                # Omitir "Precio sin impuestos nacionales" (3er .oe_currency_value)
+                cur_vals = c.select(".oe_currency_value")
+                del_el = c.select_one("del .oe_currency_value, s .oe_currency_value")
+                precio = parsear_precio_ar(cur_vals[0].get_text(" ", strip=True)) if cur_vals else 0
+                precio_lista = parsear_precio_ar(del_el.get_text(" ", strip=True)) if del_el else 0
+                if not precio_lista and len(cur_vals) >= 2:
+                    p_cand = parsear_precio_ar(cur_vals[1].get_text(" ", strip=True))
+                    if p_cand > precio:
+                        precio_lista = p_cand
+                if precio < PRECIO_MINIMO_ARS:
+                    continue
+                precio_lista = max(precio, precio_lista)
+                desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+
+                imagen = None
+                if img_el:
+                    src = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                    if src:
+                        imagen = urllib.parse.urljoin(base + "/", src)
+
+                m_id = re.search(r"-(\d+)$", href.rstrip("/"))
+                pid = m_id.group(1) if m_id else hashlib.md5(link.encode("utf-8")).hexdigest()[:10]
+                es_reac = ("reacondicionado" in ruta.lower()) or ("reacondicionado" in titulo.lower())
+                vistos.add(link)
+                nuevos_pag += 1
+                productos.append({
+                    "uid": f"HTML_{slug_t}_{pid}",
+                    "tienda": tienda["nombre"],
+                    "titulo": titulo,
+                    "precio": precio,
+                    "precio_lista": precio_lista,
+                    "descuento": desc,
+                    "link": link,
+                    "imagen": imagen,
+                    "categoria": ruta,
+                    "reacondicionado": es_reac,
+                })
+
+            if nuevos_pag == 0:
+                break
+
+    productos.sort(key=lambda x: (-x["descuento"], x["precio"]))
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
@@ -2114,6 +2250,7 @@ SCRAPERS = {
     "calm_next": _scrapear_calm_next,
     "occ_spartacus": _scrapear_cannon_occ,
     "cyberkoopa": _scrapear_cyberkoopa,
+    "ferbi": _scrapear_ferbi,
 }
 
 

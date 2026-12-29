@@ -62,6 +62,11 @@ NUEVOS_TOPES = {
     "router ax1800": 38_000,
     "router ax3000": 55_000,
     "silla gamer": 299_999,
+    "fuente full modular": 101_500,
+    "i3 13100f": 158_000,
+    "nvme 512gb": 125_000,
+    "ssd 512gb": 102_000,
+    "ryzen 7 7800x3d": 607_999,
 }
 
 # Queries extra genéricas (sin marcas ni modelos fijos)
