@@ -1,49 +1,22 @@
 {
   "HTML_CYBERKOOPA_8980": {
-    "exp": 1798724840.0547054,
+    "exp": 1798732877.5539107,
     "precio": 27270
   },
   "HTML_CYBERKOOPA_6580": {
-    "exp": 1798724840.0547054,
+    "exp": 1798732877.5539107,
     "precio": 10759
   },
   "HTML_CYBERKOOPA_6844": {
-    "exp": 1798724840.0547054,
+    "exp": 1798732877.5539107,
     "precio": 13169
   },
   "HTML_CYBERKOOPA_6768": {
-    "exp": 1798724840.0547054,
+    "exp": 1798732877.5539107,
     "precio": 14201
   },
   "HTML_CYBERKOOPA_6647": {
-    "exp": 1798724840.0547054,
+    "exp": 1798732877.5539107,
     "precio": 16778
-<<<<<<< Updated upstream
-=======
-  },
-  "HTML_CYBERKOOPA_6278": {
-    "exp": 1798704059.339937,
-    "precio": 19618
-  },
-  "HTML_CYBERKOOPA_13516": {
-    "exp": 1798704059.339937,
-    "precio": 51386
-  },
-  "HTML_CYBERKOOPA_13517": {
-    "exp": 1798704059.339937,
-    "precio": 51385
-  },
-  "HTML_CYBERKOOPA_8980": {
-    "exp": 1798713366.5630262,
-    "precio": 29500
-  },
-  "HTML_CYBERKOOPA_10831": {
-    "exp": 1798713366.5630262,
-    "precio": 13279
-  },
-  "HTML_CYBERKOOPA_10075": {
-    "exp": 1798725208.5735984,
-    "precio": 86000
->>>>>>> Stashed changes
   }
 }
