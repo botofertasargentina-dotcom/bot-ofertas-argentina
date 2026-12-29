@@ -21,9 +21,31 @@
       <input type="password" id="tgTokenInput" placeholder="123456:ABC..." />
     </label>
     <label>
-      TELEGRAM_CHAT_ID
-      <input type="text" id="tgChatIdInput" placeholder="-100... o tu chat id" />
+      TELEGRAM_CHAT_ID (grupo -100... o chat)
+      <input type="text" id="tgChatIdInput" placeholder="-1005858259183 o tu chat id" />
     </label>
+    <label class="check-label config-check">
+      <input type="checkbox" id="autoTopicCheck" checked />
+      Auto-Topic por rubro (solo grupos -100...)
+    </label>
+    <div class="config-row">
+      <label>
+        Electro
+        <input type="number" id="topicElectroInput" placeholder="2" min="1" />
+      </label>
+      <label>
+        Hard/Juegos
+        <input type="number" id="topicHardwareInput" placeholder="3" min="1" />
+      </label>
+      <label>
+        Deportes
+        <input type="number" id="topicDeportesInput" placeholder="4" min="1" />
+      </label>
+      <label>
+        Varios
+        <input type="number" id="topicVariosInput" placeholder="5" min="1" />
+      </label>
+    </div>
     <div class="config-divider">Afiliado Mercado Libre</div>
     <label>
       Autocompletar desde 1 link tuyo
@@ -65,8 +87,11 @@
     <button class="chip" data-quick="aire">Aires Inv</button>
     <button class="chip" data-quick="lavaseca">Lavaseca</button>
     <button class="chip" data-quick="heladera">Heladeras</button>
+    <button class="chip" data-quick="colchones">Colchones</button>
     <button class="chip" data-quick="monitor">Monitores</button>
     <button class="chip" data-quick="notebook">Notebooks</button>
+    <button class="chip" data-quick="celus">Celus</button>
+    <button class="chip" data-quick="pendrives">Pendrives</button>
     <button class="chip" data-quick="nike">Zapas Nike</button>
   </section>
 
@@ -76,13 +101,16 @@
         <option value="auto">⚡ Reglas del bot (Auto)</option>
         <option value="libre">Libre (ver todo)</option>
         <option value="banpresto">Banpresto &lt; $40k</option>
-        <option value="funko">Funko Pop &lt; $20k</option>
-        <option value="mcfarlane">McFarlane &lt; $30k / $12k</option>
+        <option value="funko">Funko Pop &lt; $20k / Bitty &lt; $8k</option>
+        <option value="mcfarlane">McFarlane &lt; $30k / $15k / $12k</option>
         <option value="blokees">Blokees &lt; $6.5k / $18k / $45k</option>
         <option value="minico">MiniCo &lt; $32k</option>
         <option value="aire">Aire Inverter (fg)</option>
         <option value="lavarropas">Lavarropas / Lavaseca</option>
+        <option value="colchones">Colchones / Sommier</option>
         <option value="monitor">Monitores (todos)</option>
+        <option value="celus">Celulares</option>
+        <option value="pendrives">Pendrives 64/128/256GB</option>
         <option value="deportes">Zapatillas / Botines</option>
       </select>
       <input type="number" id="precioMaxInput" placeholder="Precio máx ($)" min="0" step="500" />
@@ -90,11 +118,15 @@
     <div class="filter-row checks">
       <label class="check-label">
         <input type="checkbox" id="soloBotCheck" checked />
-        Solo reglas del bot 🎯
+        Solo bot 🎯
       </label>
       <label class="check-label">
         <input type="checkbox" id="soloOficialCheck" />
-        Solo Oficial ✔
+        Oficial ✔
+      </label>
+      <label class="check-label">
+        <input type="checkbox" id="soloNuevosCheck" />
+        Solo nuevos
       </label>
       <label class="check-label">
         <input type="checkbox" id="excluirBasuraCheck" checked />
@@ -102,7 +134,15 @@
       </label>
     </div>
     <div class="filter-row">
-      <input type="text" id="keywordInput" placeholder="Palabra clave opcional (ej: goku, inverter, 240hz)" />
+      <input type="text" id="keywordInput" placeholder="Palabra clave (ej: goku, inverter, 240hz)" />
+      <select id="topicOverrideSelect" title="Topic destino en el grupo de Telegram">
+        <option value="auto">Topic: Auto</option>
+        <option value="electro">Electro</option>
+        <option value="hardware">Hardware</option>
+        <option value="deportes">Deportes</option>
+        <option value="varios">Varios</option>
+        <option value="general">General</option>
+      </select>
     </div>
   </section>
 
@@ -111,7 +151,7 @@
     <div class="toolbar-btns">
       <button id="selectAllBtn" class="btn-link">Todos</button>
       <button id="selectNoneBtn" class="btn-link">Ninguno</button>
-      <button id="scan4Btn" class="btn-link" title="Leer hasta 4 páginas seguidas">📄 4 págs</button>
+      <button id="scan4Btn" class="btn-link" title="Re-escanear hasta 4 páginas sin abrir pestañas">📄 4 págs</button>
       <button id="reloadBtn" class="btn-link">🔄 Releer</button>
     </div>
   </div>

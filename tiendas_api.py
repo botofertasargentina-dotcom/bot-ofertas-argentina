@@ -57,6 +57,7 @@ TIENDAS_API = [
     {"nombre": "Cristóbal Colón", "url": "https://www.cristobalcolon.com", "tipo": "woocommerce", "rubro": "deportes"},
     {"nombre": "Xiaomi Store AR", "url": "https://xiaomistore.com.ar", "tipo": "woocommerce", "rubro": "electro", "per_page": 25, "max_paginas": 8},
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "tipo": "woocommerce", "rubro": "hardware"},
+    {"nombre": "Funko AR", "url": "https://funko.com.ar", "tipo": "woocommerce", "rubro": "coleccionables", "per_page": 50, "max_paginas": 5, "max_alertas": 6},
     # API JSON directa de catálogo (Hardware)
     {
         "nombre": "Compra Gamer",
@@ -374,7 +375,7 @@ def traer_woocommerce(session, tienda, max_paginas=7):
 
     for page in range(1, max_p + 1):
         url = f"{base}/wp-json/wc/store/v1/products"
-        params = {"per_page": per_page, "page": page}
+        params = {"per_page": per_page, "page": page, "orderby": "price", "order": "asc"}
         try:
             if usar_cffi and cffi_sess is not None:
                 r = cffi_sess.get(url, headers=headers, params=params, timeout=TIMEOUT_REQ)

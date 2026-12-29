@@ -327,7 +327,17 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
         mensaje_html = mensaje_html.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
 
     token = getattr(core, "TELEGRAM_TOKEN", None) or os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("TELEGRAM_TOKEN", "")
-    chat_id = getattr(core, "CHAT_ID", None) or os.getenv("TELEGRAM_CHAT_ID") or os.getenv("CHAT_ID", "")
+    if hasattr(core, "_resolver_destino_telegram"):
+        chat_id, topic_id = core._resolver_destino_telegram()
+    else:
+        chat_id = (
+            os.getenv("TELEGRAM_GROUP_CHAT_ID")
+            or getattr(core, "CHAT_ID", None)
+            or os.getenv("TELEGRAM_CHAT_ID")
+            or os.getenv("CHAT_ID", "")
+        ).strip()
+        raw_topic = (os.getenv("TELEGRAM_TOPIC_ID") or "").strip()
+        topic_id = int(raw_topic) if raw_topic.isdigit() and int(raw_topic) > 0 else None
 
     lock = getattr(core, "_telegram_send_lock", None)
     if lock is not None:
@@ -341,6 +351,8 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                 "caption": mensaje_html[:1024],
                 "parse_mode": "HTML",
             }
+            if topic_id is not None:
+                payload["message_thread_id"] = topic_id
             for intento in range(2):
                 try:
                     r = requests.post(url_photo, json=payload, timeout=15)

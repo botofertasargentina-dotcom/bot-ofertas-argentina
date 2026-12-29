@@ -32,7 +32,7 @@ DESC_MIN_INDU = 65                 # Descuento mínimo en prendas/calzado de ind
 DESC_MIN_INDU_ACC = 75             # Accesorios/ropa interior exigen >=75% OFF
 CAIDA_HISTORIAL_INDU = 0.65        # Alerta si cayó >=35% vs historial
 CAIDA_HISTORIAL_INDU_ACC = 0.60    # Accesorios exigen >=40% caída histórica
-MAX_PAGINAS_POR_RUTA = 2
+MAX_PAGINAS_POR_RUTA = 3
 PAUSA_REQ = 1.0
 TTL_ENVIADO = 48 * 3600            # 48h cooldown
 TTL_HISTORIAL = 60 * 24 * 3600
@@ -68,6 +68,8 @@ TIENDAS_TIENDANUBE = [
     {"nombre": "Somos Shift", "url": "https://www.somosshift.com.ar", "rubro": "coleccionables", "rutas": ["/figuras-coleccionables/", "/productos/"]},
     {"nombre": "Polybius", "url": "https://www.polybiustore.com.ar", "rubro": "coleccionables", "rutas": ["/figuras_y_juguetes/funko/", "/figuras_y_juguetes/", "/productos/"]},
     {"nombre": "Multiversos", "url": "https://www.multiversostoys.com.ar", "rubro": "coleccionables", "rutas": ["/juegos-y-juguetes/figuras-y-coleccionables/", "/productos/"]},
+    {"nombre": "Elektra Comics", "url": "https://www.elektracomics.com.ar", "rubro": "coleccionables", "rutas": ["/productos/"]},
+    {"nombre": "La Revistería", "url": "https://www.larevisteria.com", "rubro": "coleccionables", "rutas": ["/figuras/", "/merchandising/", "/productos/"]},
     {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
     {"nombre": "Key Biscayne", "url": "https://www.keybiscayne.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Prototype", "url": "https://www.prototype.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/hombre/", "/productos/"]},
@@ -194,7 +196,13 @@ def scrapear_tienda_tiendanube(session, tienda):
         if bloqueada:
             break
         for page in range(1, MAX_PAGINAS_POR_RUTA + 1):
-            url = f"{base}{ruta}" if page == 1 else f"{base}{ruta}?page={page}"
+            sep = "&" if "?" in ruta else "?"
+            params = []
+            if rubro == "coleccionables" and "sort_by=" not in ruta:
+                params.append("sort_by=price-ascending")
+            if page > 1:
+                params.append(f"page={page}")
+            url = f"{base}{ruta}{sep}{'&'.join(params)}" if params else f"{base}{ruta}"
             try:
                 r = session.get(url, headers=HEADERS, timeout=12)
                 if r.status_code in (403, 429):
@@ -238,10 +246,10 @@ def scrapear_tienda_tiendanube(session, tienda):
                     if "sin stock" in texto_card or "agotado" in texto_card:
                         continue
 
-                name_el = card.select_one(".js-item-name, .item-name")
+                name_el = card.select_one(".js-item-name, .item-name, .product-item_name")
                 link_el = card.select_one("a[href*='/productos/'], a.item-link")
-                price_el = card.select_one(".js-price-display, .item-price")
-                compare_el = card.select_one(".js-compare-price-display, .item-price-compare")
+                price_el = card.select_one(".js-price-display, .item-price, .product-item_price")
+                compare_el = card.select_one(".js-compare-price-display, .item-price-compare, .product-item_compare-price, .product-item_promo-price")
 
                 if not (name_el and link_el and price_el):
                     continue

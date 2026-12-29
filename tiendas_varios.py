@@ -23,6 +23,7 @@ RUBROS_VARIOS = {
     "bazar",
     "outdoor",
     "libreria",
+    "jugueteria",
     "varios",
 }
 

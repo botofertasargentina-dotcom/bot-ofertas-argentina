@@ -191,3 +191,8 @@ Springwall,https://springwall.com.ar,electro,tiendanube_jsonld,activa_html,200,j
 Piero,https://www.piero.com.ar,electro,spartacus,activa_html,200,spartacus,SAP Spartacus /c/Colchones /c/Sommiers /c/Ofertas,2026-12-28 23:45:00 UTC
 Suavestar,https://www.suavestar.com.ar,electro,spartacus,activa_html,200,spartacus,SAP Spartacus /c/Colchones /c/Sommiers /c/Ofertas,2026-12-28 23:45:00 UTC
 Sodimac,https://www.sodimac.com.ar,electro,por_detectar,pendiente_local,403,bloqueada_waf,HTTP 403 en Actions (Akamai/CF) - pendiente probar local IP AR,2026-12-28 23:45:00 UTC
+Calm,https://calmessimple.com.ar,electro,nextjs,activa_html,200,calm_next,61 productos __NEXT_DATA__ en /colchones y /combos,2026-12-29 00:27:00 UTC
+Cannon,https://www.cannon.com.ar,electro,spartacus,activa_html,200,occ_spartacus,67 productos OCC API ordenados por menor precio,2026-12-29 00:27:00 UTC
+Elektra Comics,https://www.elektracomics.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables sort price-asc,2026-12-29 00:27:00 UTC
+La Revistería,https://www.larevisteria.com,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables /figuras /merchandising /productos,2026-12-29 00:27:00 UTC
+Funko AR,https://funko.com.ar,coleccionables,woocommerce,activa_api,200,wc_store_api,WooCommerce Store API orderby=price asc,2026-12-29 00:27:00 UTC

@@ -466,7 +466,23 @@ def _enriquecer_detalle_cffi(sesion, item):
         pass
 
 
-def enviar_alerta_local(mensaje, foto=None, dry_run=False):
+def _topic_para_rubro_local(rubro):
+    """Devuelve topic_id por rubro cuando TELEGRAM_GROUP_CHAT_ID está configurado."""
+    if not (os.getenv("TELEGRAM_GROUP_CHAT_ID") or "").strip():
+        return None
+    r = (rubro or "").strip().lower()
+    if r == "electro":
+        return (os.getenv("TELEGRAM_TOPIC_ELECTRO") or "2").strip()
+    if r in ("hardware", "juegos"):
+        return (os.getenv("TELEGRAM_TOPIC_HARDWARE") or "3").strip()
+    if r in ("deportes", "outdoor", "indumentaria"):
+        return (os.getenv("TELEGRAM_TOPIC_DEPORTES") or "4").strip()
+    if r in ("perfumeria", "varios", "coleccionables"):
+        return (os.getenv("TELEGRAM_TOPIC_VARIOS") or "5").strip()
+    return None
+
+
+def enviar_alerta_local(mensaje, foto=None, dry_run=False, rubro=None):
     if dry_run:
         resumen = re.sub(r"<[^>]+>", "", mensaje).replace("\n", " | ")[:210]
         print(f"   🧪 [DRY-RUN] {resumen}", flush=True)
@@ -481,7 +497,18 @@ def enviar_alerta_local(mensaje, foto=None, dry_run=False):
         raise RuntimeError(
             "Faltan TELEGRAM_BOT_TOKEN o TELEGRAM_CHAT_ID / TELEGRAM_GROUP_CHAT_ID en el entorno / archivo .env"
         )
-    return bool(core.enviar_telegram_seguro(mensaje, foto=foto))
+    topic_override = _topic_para_rubro_local(rubro) if rubro else None
+    prev_topic = os.environ.get("TELEGRAM_TOPIC_ID")
+    try:
+        if topic_override:
+            os.environ["TELEGRAM_TOPIC_ID"] = topic_override
+        return bool(core.enviar_telegram_seguro(mensaje, foto=foto))
+    finally:
+        if topic_override:
+            if prev_topic is None:
+                os.environ.pop("TELEGRAM_TOPIC_ID", None)
+            else:
+                os.environ["TELEGRAM_TOPIC_ID"] = prev_topic
 
 
 def _construir_mensaje_std(item, etiqueta, previo_ult=None, emoji="🛍️"):
@@ -1693,7 +1720,11 @@ def main():
 
     with _crear_sesion_cffi() as sesion:
         for tienda in tiendas_corrida:
+            topic_rubro = _topic_para_rubro_local(tienda.get("rubro"))
+            prev_topic = os.environ.get("TELEGRAM_TOPIC_ID")
             try:
+                if topic_rubro:
+                    os.environ["TELEGRAM_TOPIC_ID"] = topic_rubro
                 if tienda["metodo"] == "vtex_fravega":
                     total_alertas += _escanear_fravega(
                         sesion, tienda, vistos, historial,
@@ -1707,6 +1738,12 @@ def main():
             except Exception as e:
                 print(f"   ⚠️ Error en {tienda['nombre']}: {e}", flush=True)
                 continue
+            finally:
+                if topic_rubro:
+                    if prev_topic is None:
+                        os.environ.pop("TELEGRAM_TOPIC_ID", None)
+                    else:
+                        os.environ["TELEGRAM_TOPIC_ID"] = prev_topic
 
             if not args.dry_run:
                 guardar_json_atomico(ARCHIVO_VISTOS, vistos)

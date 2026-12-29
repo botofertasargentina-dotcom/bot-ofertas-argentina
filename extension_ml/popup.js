@@ -11,6 +11,9 @@ const QUICK_URLS = {
   monitor: "https://listado.mercadolibre.com.ar/computacion/monitores-accesorios/monitores/nuevo/monitor_OrderId_PRICE_NoIndex_True",
   notebook: "https://listado.mercadolibre.com.ar/computacion/laptops-accesorios/notebooks/nuevo/notebook_OrderId_PRICE_PriceRange_150000-1200000_NoIndex_True",
   nike: "https://listado.mercadolibre.com.ar/ropa-accesorios/calzado/zapatillas/nuevo/zapatillas-nike_OrderId_PRICE_PriceRange_15000-65000_NoIndex_True",
+  colchones: "https://listado.mercadolibre.com.ar/hogar-muebles-jardin/dormitorio/colchones-sommiers/nuevo/colchon_OrderId_PRICE_PriceRange_25000-350000_NoIndex_True",
+  celus: "https://listado.mercadolibre.com.ar/celulares-telefonos/celulares-smartphones/nuevo/celular-256gb_OrderId_PRICE_PriceRange_150000-650000_NoIndex_True",
+  pendrives: "https://listado.mercadolibre.com.ar/computacion/almacenamiento/pen-drives/nuevo/pendrive_OrderId_PRICE_PriceRange_2000-40000_NoIndex_True",
 };
 
 const PRESETS = {
@@ -23,7 +26,10 @@ const PRESETS = {
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
   aire: { label: "AIRE SPLIT INVERTER", precioMax: 899999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
   lavarropas: { label: "LAVADO", precioMax: 900000, soloOficial: false, soloBot: true, incluir: ["lavarropas", "lavasecarropas", "lavaseca"], excluirExtra: ["semiautomatico", "semiautomático", "repuesto", "funda", "juguete"] },
+  colchones: { label: "COLCHONES / SOMMIER", precioMax: 600000, soloOficial: false, soloBot: true, incluir: ["colchon", "colchón", "sommier"], excluirExtra: ["inflable", "camping", "perro", "gato", "mascota", "cuna", "practicuna", "almohada", "protector", "sabana", "sábana"] },
   monitor: { label: "MONITOR", precioMax: 399999, soloOficial: false, soloBot: true, incluir: ["monitor"], excluirExtra: [] },
+  celus: { label: "CELULARES", precioMax: 1150000, soloOficial: false, soloBot: true, incluir: [], excluirExtra: ["funda", "vidrio", "templado", "cargador", "cable"] },
+  pendrives: { label: "PENDRIVES", precioMax: 39999, soloOficial: false, soloBot: true, incluir: ["pendrive", "pen drive", "memoria usb"], excluirExtra: ["adaptador", "cable", "hub", "funda"] },
   deportes: { label: "DEPORTES / CALZADO", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
 };
 
@@ -46,8 +52,17 @@ let rawItems = [];
 let filteredItems = [];
 let selectedUids = new Set();
 let vistosMap = {};
-let tgConfig = { token: "", chatId: "" };
+let tgConfig = {
+  token: "",
+  chatId: "",
+  autoTopic: true,
+  topicElectro: "2",
+  topicHardware: "3",
+  topicDeportes: "4",
+  topicVarios: "5",
+};
 let affConfig = { mattWord: "", mattTool: "", requireAff: false, autoSec: true };
+let activeScanKey = "";
 
 const els = {};
 
@@ -343,7 +358,7 @@ function evaluarReglasBot(item) {
     if (/\b128\s*gb\b/.test(t) && p >= 3000 && p <= 24999) return "Pendrive 128GB < $25k";
     if (/\b64\s*gb\b/.test(t) && p >= 2000 && p <= 12999) return "Pendrive 64GB < $13k";
   }
-  if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
+  if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|moto\s+edge|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
       !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad|moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b/.test(t)) {
     const tSinVirt = t
       .replace(/(?:expandible|virtual|fusion|extendida|dinamica|ram\s*plus|ram\s*boost)\s*(?:de|a|hasta)?\s*\d{1,2}\s*gb/g, " ")
@@ -453,8 +468,10 @@ function evaluarReglasBot(item) {
     if (pred() && p <= tope) return label;
   }
 
-  // 10. Deportes / Calzado / Pádel & Tenis (reglas tiendas_resto.py; excluye kids)
-  if (!KIDS_RE.test(item.titulo)) {
+  // 10. Deportes / Calzado / Pádel & Tenis (reglas tiendas_resto.py; Kids solo si >80% OFF)
+  if (KIDS_RE.test(item.titulo)) {
+    if (desc > 80) return `Kids -${desc}%`;
+  } else {
     // Paletas de pádel y raquetas de tenis adulto (solo líneas Pro Carbono / Grafito)
     const excluirPR = /\b(funda|grip|overgrip|cubregrip|pelota|tubo|bolso|paletero|mochila|cuerda|antivibrador|protector|munequera|junior|jr|juvenil|nino|nina|kids|infantil|19"|21"|23"|25"|26")\b/.test(t);
     if (!excluirPR) {
@@ -490,7 +507,7 @@ function evaluarReglasBot(item) {
       if (!esNike && !esTop && !esResto && !esTopper && desc >= 75) return `Zapa -${desc}%`;
     }
     if (/\b(remeras?|buzos?|hoodies?|camperas?|pantalon(?:es)?|joggers?|shorts?|bermudas?|calzas?|conjuntos?)\b/.test(t)) {
-      if (esTop && desc >= 60) return `Indumentaria Top -${desc}%`;
+      if (esTop && desc >= 66) return `Indumentaria Top -${desc}%`;
       if (!esTop && desc >= 70) return `Indumentaria -${desc}%`;
     }
   }
@@ -1021,9 +1038,58 @@ function detectPresetFromUrl(url) {
   if (low.includes("minico") || low.includes("iron-studios") || low.includes("iron studios")) return "minico";
   if (low.includes("inverter")) return "aire";
   if (low.includes("lavaseca") || low.includes("lavarropa")) return "lavarropas";
+  if (low.includes("colchon") || low.includes("sommier")) return "colchones";
   if (low.includes("monitor")) return "monitor";
+  if (low.includes("pendrive") || low.includes("pen-drive")) return "pendrives";
+  if (low.includes("celular") || low.includes("smartphone")) return "celus";
   if (low.includes("zapatilla") || low.includes("botin")) return "deportes";
   return "auto";
+}
+
+function parseTopicNum(val) {
+  const n = parseInt(String(val || "").trim(), 10);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+function detectTopicRubroForItem(item) {
+  const txt = norm(`${(item && item._regla) || ""} ${(item && item.titulo) || ""}`);
+  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x870|rtx|rx\s*\d{4}|teclado|mouse|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam)\b/.test(txt)) {
+    return "hardware";
+  }
+  if (/\b(zapa|zapatilla|botin|paleta\s+padel|raqueta\s+tenis|indumentaria|remera|buzo|hoodie|campera|pantalon|jogger|short|ojota|sandalia|chinela|zueco|mochila|gorra|kids)\b/.test(txt)) {
+    return "deportes";
+  }
+  if (/\b(funko|bitty|banpresto|mcfarlane|blokees|minico|iron\s+studios|ichibansho|bandai|marvel\s+legends|hot\s+toys|hasbro|figura|perfume|edp|edt)\b/.test(txt)) {
+    return "varios";
+  }
+  if (/\b(aire|inverter|frigorias|heladera|frigobar|freezer|lavarropas|lavaseca|tv\b|qled|oled|4k|air\s*fryer|microondas|caloventor|cocina|celular|smartphone|galaxy|iphone|moto\s+edge|tablet|colchon|sommier)\b/.test(txt)) {
+    return "electro";
+  }
+  return "varios";
+}
+
+function detectTopicIdForItem(item, cfg = tgConfig) {
+  const c = cfg || tgConfig;
+  const chatId = String(c.chatId || "").trim();
+  if (!chatId.startsWith("-100")) return null;
+  if (c.autoTopic === false) return null;
+  const rubro = detectTopicRubroForItem(item);
+  if (rubro === "electro") return parseTopicNum(c.topicElectro);
+  if (rubro === "hardware") return parseTopicNum(c.topicHardware);
+  if (rubro === "deportes") return parseTopicNum(c.topicDeportes);
+  return parseTopicNum(c.topicVarios);
+}
+
+function resolveTopicIdForSend(item) {
+  const chatId = String(tgConfig.chatId || "").trim();
+  if (!chatId.startsWith("-100")) return null;
+  const ov = els.topicOverrideSelect ? els.topicOverrideSelect.value : "auto";
+  if (ov === "general") return null;
+  if (ov === "electro") return parseTopicNum(tgConfig.topicElectro);
+  if (ov === "hardware") return parseTopicNum(tgConfig.topicHardware);
+  if (ov === "deportes") return parseTopicNum(tgConfig.topicDeportes);
+  if (ov === "varios") return parseTopicNum(tgConfig.topicVarios);
+  return detectTopicIdForItem(item, tgConfig);
 }
 
 function applyPresetInputs(presetKey) {
@@ -1558,6 +1624,7 @@ function applyFiltersAndRender() {
   const precioMax = parseInt(els.precioMaxInput.value, 10) || 0;
   const soloBot = els.soloBotCheck.checked;
   const soloOficial = els.soloOficialCheck.checked;
+  const soloNuevos = els.soloNuevosCheck ? els.soloNuevosCheck.checked : false;
   const excluirBasura = els.excluirBasuraCheck.checked;
   const kwRaw = (els.keywordInput.value || "").trim().toLowerCase();
   const kwTerms = kwRaw ? kwRaw.split(/\s+/).filter(Boolean) : [];
@@ -1570,6 +1637,7 @@ function applyFiltersAndRender() {
       const tLow = it.titulo.toLowerCase();
       if (precioMax > 0 && it.precio > precioMax) return false;
       if (soloOficial && !it.es_tienda_oficial) return false;
+      if (soloNuevos && isSentRecently(it.uid)) return false;
       if (soloBot && !it._regla) return false;
       if (exclList.some((bad) => tLow.includes(bad))) return false;
       if (preset.incluir.length > 0 && !preset.incluir.some((inc) => tLow.includes(inc))) return false;
@@ -1756,27 +1824,69 @@ async function esperarCardsEnDOM(maxMs = 4500) {
   return false;
 }
 
-async function scanActiveTab(autoPreset = false, maxPaginas = 1) {
+async function scanActiveTab(autoPreset = false, maxPaginas = 1, forceRefresh = false) {
   const limitPages = Math.max(1, Math.min(4, Number(maxPaginas) || 1));
-  setStatus(limitPages > 1 ? `Leyendo pág 1/${limitPages}...` : "");
+  setStatus(limitPages > 1 ? `Leyendo hasta ${limitPages} págs en 2º plano...` : "");
   els.counterLabel.textContent = limitPages > 1 ? `Leyendo pág 1/${limitPages}...` : "Leyendo página...";
   if (els.scan4Btn) els.scan4Btn.disabled = true;
   if (els.reloadBtn) els.reloadBtn.disabled = true;
 
-  let bgTabId = null;
-  let lastBgUrl = "";
   try {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab || !tab.id) {
       els.resultsList.innerHTML = `<div class="empty-msg">No se encontró una pestaña activa.</div>`;
       return;
     }
+    const baseUrl = String(tab.url || "").split("#")[0];
+    activeScanKey = baseUrl;
+
     if (autoPreset) {
-      const detected = detectPresetFromUrl(tab.url || "");
+      const detected = detectPresetFromUrl(baseUrl);
       els.presetSelect.value = detected;
       applyPresetInputs(detected);
     }
 
+    if (!baseUrl.toLowerCase().includes("mercadolibre.com.ar")) {
+      rawItems = [];
+      filteredItems = [];
+      els.counterLabel.textContent = "Fuera de Mercado Libre";
+      els.resultsList.innerHTML = `<div class="empty-msg">Abrí una búsqueda en <b>mercadolibre.com.ar</b> o usá los botones de arriba.</div>`;
+      updateButtons();
+      return;
+    }
+
+    // Delegar al service worker background.js (evita abrir pestañas en tu ventana y cerrar el popup)
+    const resp = await chrome.runtime.sendMessage({
+      action: "SCAN_4_PAGES",
+      tabId: tab.id,
+      baseUrl,
+      limitPages,
+      forceRefresh,
+    });
+
+    if (resp && resp.ok && Array.isArray(resp.items)) {
+      rawItems = resp.items;
+      selectedUids.clear();
+      applyFiltersAndRender();
+
+      const noEnviados = filteredItems.filter((i) => !isSentRecently(i.uid));
+      if (noEnviados.length > 0 && noEnviados.length <= 5) {
+        noEnviados.forEach((i) => selectedUids.add(i.uid));
+        renderList();
+      }
+
+      if (limitPages > 1) {
+        const tagCache = resp.fromCache ? " (caché rápido)" : "";
+        if (resp.stoppedReason) {
+          setStatus(`Leídas ${resp.pagesRead} pág(s) (${rawItems.length} pubs)${tagCache}. Corte: ${resp.stoppedReason}.`, "info");
+        } else {
+          setStatus(`✅ Leídas ${resp.pagesRead} pág(s) (${rawItems.length} publicaciones únicas)${tagCache}.`, "ok");
+        }
+      }
+      return;
+    }
+
+    // Fallback directo 1 página si el service worker no respondió
     const res = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: extraerDePaginaML,
@@ -1786,162 +1896,14 @@ async function scanActiveTab(autoPreset = false, maxPaginas = 1) {
       rawItems = [];
       filteredItems = [];
       els.counterLabel.textContent = "Fuera de Mercado Libre";
-      els.resultsList.innerHTML = `<div class="empty-msg">${escapeHtml(payload?.error || "Abrí una búsqueda en mercadolibre.com.ar o usá los botones de arriba.")}</div>`;
+      els.resultsList.innerHTML = `<div class="empty-msg">${escapeHtml((resp && resp.error) || (payload && payload.error) || "Abrí una búsqueda en mercadolibre.com.ar o usá los botones de arriba.")}</div>`;
       updateButtons();
       return;
     }
-
-    const seenUids = new Set();
-    const mergeItems = (arr) => {
-      let added = 0;
-      for (const it of arr || []) {
-        if (!it || !it.uid || seenUids.has(it.uid)) continue;
-        seenUids.add(it.uid);
-        rawItems.push(it);
-        added++;
-      }
-      return added;
-    };
-
-    rawItems = [];
-    mergeItems(payload.items || []);
+    rawItems = payload.items || [];
     selectedUids.clear();
     applyFiltersAndRender();
-
-    let pagesRead = 1;
-    let stoppedReason = payload.stoppedReason || "";
-
-    if (limitPages > 1 && payload.isListing && !stoppedReason) {
-      let curUrl = String(tab.url || "").split("#")[0];
-      const knownPageUrls = Object.assign({}, payload.pageUrls || {});
-      let nextUrl = payload.nextUrl || knownPageUrls["2"] || (payload.cardsCount >= 24 ? buildNextDesdeUrl(curUrl, 49) : "");
-      const visitedUrls = new Set([curUrl]);
-      let useBgOnly = false;
-
-      for (let p = 2; p <= limitPages; p++) {
-        if (!nextUrl && knownPageUrls[String(p)]) {
-          nextUrl = knownPageUrls[String(p)];
-        }
-        if (!nextUrl) break;
-        let absNext = "";
-        try {
-          absNext = new URL(nextUrl, curUrl).href.split("#")[0];
-        } catch (_) {
-          break;
-        }
-        if (visitedUrls.has(absNext)) break;
-        visitedUrls.add(absNext);
-
-        setStatus(`Leyendo pág ${p}/${limitPages}... (${rawItems.length} pubs hasta ahora)`, "info");
-        els.counterLabel.textContent = `Leyendo pág ${p}/${limitPages}...`;
-
-        let pageData = null;
-
-        // 1) Fast-path: fetch() con cookies de sesión
-        if (!useBgOnly) {
-          try {
-            const fRes = await chrome.scripting.executeScript({
-              target: { tabId: tab.id },
-              func: extraerUrlPorFetch,
-              args: [absNext],
-            });
-            const fd = fRes && fRes[0] ? fRes[0].result : null;
-            if (fd && fd.blocked) {
-              stoppedReason = fd.reason || `ML pidió verificación en pág ${p}`;
-              break;
-            }
-            if (fd && fd.cardsCount > 0) {
-              pageData = {
-                items: fd.items,
-                nextUrl: fd.nextUrl,
-                pageUrls: fd.pageUrls || {},
-                cardsCount: fd.cardsCount,
-                stoppedReason: "",
-              };
-            }
-          } catch (_) {
-            // seguimos al fallback de pestaña en segundo plano
-          }
-        }
-
-        // 2) Fallback robusto: pestaña silenciosa en segundo plano con espera real de hidratación DOM
-        if (!pageData || pageData.cardsCount === 0) {
-          useBgOnly = true;
-          try {
-            if (bgTabId === null) {
-              const created = await chrome.tabs.create({
-                url: absNext,
-                active: false,
-                index: typeof tab.index === "number" ? tab.index + 1 : undefined,
-              });
-              bgTabId = created.id;
-              lastBgUrl = "";
-            } else {
-              await chrome.tabs.update(bgTabId, { url: absNext });
-            }
-            await esperarCargaPestana(bgTabId, lastBgUrl, 15000);
-            lastBgUrl = absNext;
-            await chrome.scripting.executeScript({
-              target: { tabId: bgTabId },
-              func: esperarCardsEnDOM,
-              args: [6000],
-            }).catch(() => {});
-            let bgRes = await chrome.scripting.executeScript({
-              target: { tabId: bgTabId },
-              func: extraerDePaginaML,
-            });
-            let bd = bgRes && bgRes[0] ? bgRes[0].result : null;
-            if (bd && !bd.stoppedReason && !bd.cardsCount) {
-              await new Promise((r) => setTimeout(r, 1500));
-              bgRes = await chrome.scripting.executeScript({
-                target: { tabId: bgTabId },
-                func: extraerDePaginaML,
-              });
-              bd = bgRes && bgRes[0] ? bgRes[0].result : null;
-            }
-            if (!bd || bd.stoppedReason) {
-              stoppedReason = (bd && bd.stoppedReason) ? `${bd.stoppedReason} en pág ${p}` : `sin respuesta en pág ${p}`;
-              break;
-            }
-            if (!bd.cardsCount) {
-              stoppedReason = `sin más resultados en pág ${p}`;
-              break;
-            }
-            pageData = bd;
-          } catch (_) {
-            stoppedReason = `no se pudo abrir pág ${p}`;
-            break;
-          }
-        }
-
-        if (pageData.pageUrls) {
-          Object.assign(knownPageUrls, pageData.pageUrls);
-        }
-        const added = mergeItems(pageData.items || []);
-        pagesRead = p;
-        applyFiltersAndRender();
-        if (added === 0 && pageData.cardsCount === 0) {
-          stoppedReason = `sin más resultados en pág ${p}`;
-          break;
-        }
-        curUrl = absNext;
-        nextUrl = pageData.nextUrl || knownPageUrls[String(p + 1)] || (pageData.cardsCount >= 24 ? buildNextDesdeUrl(curUrl, 1 + p * 48) : "");
-      }
-    }
-
-    const noEnviados = filteredItems.filter((i) => !isSentRecently(i.uid));
-    if (noEnviados.length > 0 && noEnviados.length <= 5) {
-      noEnviados.forEach((i) => selectedUids.add(i.uid));
-      renderList();
-    }
-
-    if (limitPages > 1) {
-      if (stoppedReason) {
-        setStatus(`Leídas ${pagesRead} pág(s) (${rawItems.length} pubs). Corte: ${stoppedReason}.`, "info");
-      } else {
-        setStatus(`✅ Leídas ${pagesRead} pág(s) (${rawItems.length} publicaciones únicas).`, "ok");
-      }
-    }
+    setStatus(`Leída pág 1 (${rawItems.length} pubs).`, "info");
   } catch (err) {
     rawItems = [];
     filteredItems = [];
@@ -1949,9 +1911,6 @@ async function scanActiveTab(autoPreset = false, maxPaginas = 1) {
     els.resultsList.innerHTML = `<div class="empty-msg">Abrí una página normal de <b>mercadolibre.com.ar</b> y probá de nuevo.</div>`;
     updateButtons();
   } finally {
-    if (bgTabId !== null) {
-      chrome.tabs.remove(bgTabId).catch(() => {});
-    }
     if (els.scan4Btn) els.scan4Btn.disabled = false;
     if (els.reloadBtn) els.reloadBtn.disabled = false;
   }
@@ -1962,6 +1921,8 @@ async function sendOneToTelegram(item) {
   const captionHtml = buildTelegramHtml(item);
   // <pre> habilita el botón nativo de copiar en 1 clic en Telegram (igual que tiendas.py)
   const listoX = `📋 <b>Listo para X:</b>\n<pre>${escapeHtml(buildTextForX(item))}</pre>`;
+  const topicId = resolveTopicIdForSend(item);
+  const topicPatch = topicId ? { message_thread_id: topicId } : {};
 
   let ok = false;
   if (item.imagen) {
@@ -1974,6 +1935,7 @@ async function sendOneToTelegram(item) {
           photo: item.imagen,
           caption: captionHtml.slice(0, 1024),
           parse_mode: "HTML",
+          ...topicPatch,
         }),
       });
       ok = r.ok;
@@ -1991,6 +1953,7 @@ async function sendOneToTelegram(item) {
         text: captionHtml,
         parse_mode: "HTML",
         disable_web_page_preview: false,
+        ...topicPatch,
       }),
     });
     if (!r.ok) {
@@ -2007,6 +1970,7 @@ async function sendOneToTelegram(item) {
       text: listoX,
       parse_mode: "HTML",
       disable_web_page_preview: true,
+      ...topicPatch,
     }),
   });
 }
@@ -2088,13 +2052,25 @@ async function handleCopySelected() {
 
 async function loadStorage() {
   const data = await chrome.storage.local.get([
-    "tgToken", "tgChatId", "vistos_ml_ext",
+    "tgToken", "tgChatId", "tgAutoTopic",
+    "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios",
+    "vistos_ml_ext",
     "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec",
   ]);
   tgConfig.token = (data.tgToken || "").trim();
   tgConfig.chatId = (data.tgChatId || "").trim();
+  tgConfig.autoTopic = data.tgAutoTopic === undefined ? true : Boolean(data.tgAutoTopic);
+  tgConfig.topicElectro = String(data.tgTopicElectro || "2").trim();
+  tgConfig.topicHardware = String(data.tgTopicHardware || "3").trim();
+  tgConfig.topicDeportes = String(data.tgTopicDeportes || "4").trim();
+  tgConfig.topicVarios = String(data.tgTopicVarios || "5").trim();
   els.tgTokenInput.value = tgConfig.token;
   els.tgChatIdInput.value = tgConfig.chatId;
+  if (els.autoTopicCheck) els.autoTopicCheck.checked = tgConfig.autoTopic;
+  if (els.topicElectroInput) els.topicElectroInput.value = tgConfig.topicElectro;
+  if (els.topicHardwareInput) els.topicHardwareInput.value = tgConfig.topicHardware;
+  if (els.topicDeportesInput) els.topicDeportesInput.value = tgConfig.topicDeportes;
+  if (els.topicVariosInput) els.topicVariosInput.value = tgConfig.topicVarios;
 
   affConfig.mattWord = (data.mlMattWord || "").trim();
   affConfig.mattTool = (data.mlMattTool || "").trim();
@@ -2117,15 +2093,33 @@ if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", async () => {
     [
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
+      "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "affSampleInput", "mattWordInput", "mattToolInput", "autoSecCheck",
       "requireAffCheck", "detectAffTagBtn", "openLinkBuilderBtn",
       "saveConfigBtn", "clearHistoryBtn", "presetSelect", "precioMaxInput",
-      "soloBotCheck", "soloOficialCheck", "excluirBasuraCheck", "keywordInput",
+      "soloBotCheck", "soloOficialCheck", "soloNuevosCheck", "excluirBasuraCheck", "keywordInput",
+      "topicOverrideSelect",
       "counterLabel", "selectAllBtn", "selectNoneBtn", "scan4Btn", "reloadBtn",
       "resultsList", "statusBar", "copySelectedBtn", "sendTelegramBtn",
     ].forEach((id) => { els[id] = $(id); });
 
     await loadStorage();
+
+    // Actualización en vivo mientras background.js recorre págs 1..4
+    if (chrome && chrome.runtime && chrome.runtime.onMessage) {
+      chrome.runtime.onMessage.addListener((msg) => {
+        if (!msg || msg.type !== "SCAN_PROGRESS") return;
+        if (activeScanKey && msg.scanKey && msg.scanKey !== activeScanKey) return;
+        if (Array.isArray(msg.items) && msg.items.length > 0) {
+          rawItems = msg.items;
+          applyFiltersAndRender();
+        }
+        if (msg.loadingPage) {
+          els.counterLabel.textContent = `Leyendo pág ${msg.loadingPage}/${msg.limitPages}...`;
+          setStatus(`Leyendo pág ${msg.loadingPage}/${msg.limitPages} en 2º plano... (${rawItems.length} pubs)`, "info");
+        }
+      });
+    }
 
     els.toggleConfigBtn.addEventListener("click", () => {
       els.configPanel.classList.toggle("hidden");
@@ -2187,6 +2181,11 @@ if (typeof document !== "undefined") {
     els.saveConfigBtn.addEventListener("click", async () => {
       tgConfig.token = els.tgTokenInput.value.trim();
       tgConfig.chatId = els.tgChatIdInput.value.trim();
+      tgConfig.autoTopic = els.autoTopicCheck ? Boolean(els.autoTopicCheck.checked) : true;
+      tgConfig.topicElectro = els.topicElectroInput ? els.topicElectroInput.value.trim() : "2";
+      tgConfig.topicHardware = els.topicHardwareInput ? els.topicHardwareInput.value.trim() : "3";
+      tgConfig.topicDeportes = els.topicDeportesInput ? els.topicDeportesInput.value.trim() : "4";
+      tgConfig.topicVarios = els.topicVariosInput ? els.topicVariosInput.value.trim() : "5";
       affConfig.mattWord = els.mattWordInput ? els.mattWordInput.value.trim() : "";
       affConfig.mattTool = els.mattToolInput ? els.mattToolInput.value.trim() : "";
       affConfig.requireAff = els.requireAffCheck ? Boolean(els.requireAffCheck.checked) : false;
@@ -2194,6 +2193,11 @@ if (typeof document !== "undefined") {
       await chrome.storage.local.set({
         tgToken: tgConfig.token,
         tgChatId: tgConfig.chatId,
+        tgAutoTopic: tgConfig.autoTopic,
+        tgTopicElectro: tgConfig.topicElectro,
+        tgTopicHardware: tgConfig.topicHardware,
+        tgTopicDeportes: tgConfig.topicDeportes,
+        tgTopicVarios: tgConfig.topicVarios,
         mlMattWord: affConfig.mattWord,
         mlMattTool: affConfig.mattTool,
         mlRequireAff: affConfig.requireAff,
@@ -2225,6 +2229,7 @@ if (typeof document !== "undefined") {
     els.precioMaxInput.addEventListener("input", applyFiltersAndRender);
     els.soloBotCheck.addEventListener("change", applyFiltersAndRender);
     els.soloOficialCheck.addEventListener("change", applyFiltersAndRender);
+    if (els.soloNuevosCheck) els.soloNuevosCheck.addEventListener("change", applyFiltersAndRender);
     els.excluirBasuraCheck.addEventListener("change", applyFiltersAndRender);
     els.keywordInput.addEventListener("input", applyFiltersAndRender);
 
@@ -2236,7 +2241,7 @@ if (typeof document !== "undefined") {
       selectedUids.clear();
       renderList();
     });
-    els.scan4Btn.addEventListener("click", () => scanActiveTab(false, 4));
+    els.scan4Btn.addEventListener("click", () => scanActiveTab(false, 4, true));
     els.reloadBtn.addEventListener("click", async () => {
       let pages = 1;
       try {
@@ -2246,7 +2251,7 @@ if (typeof document !== "undefined") {
           pages = 4;
         }
       } catch (_) {}
-      await scanActiveTab(false, pages);
+      await scanActiveTab(false, pages, true);
     });
     els.copySelectedBtn.addEventListener("click", handleCopySelected);
     els.sendTelegramBtn.addEventListener("click", handleSendTelegram);
@@ -2259,7 +2264,7 @@ if (typeof document !== "undefined") {
         autoPages = 4;
       }
     } catch (_) {}
-    await scanActiveTab(true, autoPages);
+    await scanActiveTab(true, autoPages, false);
   });
 }
 
@@ -2268,6 +2273,8 @@ if (typeof module !== "undefined" && module.exports) {
     evaluarReglasBot,
     buildTextForX,
     detectPresetFromUrl,
+    detectTopicIdForItem,
+    detectTopicRubroForItem,
     buildAffiliateLink,
     parseAffiliateSample,
     generarLinksAfiliadoML,

@@ -182,13 +182,27 @@ h1 {
 }
 
 #keywordInput {
-  flex: 1;
+  flex: 1.5;
+  min-width: 0;
+}
+
+#topicOverrideSelect {
+  flex: 0.9;
+  min-width: 96px;
+}
+
+.config-row input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  font-size: 11px;
 }
 
 .checks {
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 11px;
   color: #c5d1db;
+  flex-wrap: wrap;
 }
 
 .check-label {

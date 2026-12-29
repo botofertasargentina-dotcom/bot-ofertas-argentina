@@ -555,6 +555,8 @@ def _scrapear_rest(session, tienda):
             "searchCriteria[filter_groups][1][filters][0][value]": "0",
             "searchCriteria[pageSize]": str(page_size),
             "searchCriteria[currentPage]": str(page),
+            "searchCriteria[sortOrders][0][field]": "price",
+            "searchCriteria[sortOrders][0][direction]": "ASC",
         }
         try:
             r = session.get(f"{base}/rest/V1/products", params=params, headers=HEADERS_JSON, timeout=TIMEOUT_REQ)
@@ -640,7 +642,13 @@ def _scrapear_html(session, tienda):
 
     for ruta in tienda.get("rutas", []):
         for page in range(1, max_paginas + 1):
-            url = f"{base}{ruta}" if page == 1 else f"{base}{ruta}?p={page}"
+            sep = "&" if "?" in ruta else "?"
+            params = []
+            if "product_list_order=" not in ruta:
+                params.append("product_list_order=price&product_list_dir=asc")
+            if page > 1:
+                params.append(f"p={page}")
+            url = f"{base}{ruta}{sep}{'&'.join(params)}" if params else f"{base}{ruta}"
             try:
                 r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
                 if _es_bloqueo_waf(r.status_code, r.text):

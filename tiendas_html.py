@@ -258,6 +258,25 @@ TIENDAS_HTML = [
             "/c/Ofertas",
         ],
     },
+    {
+        "nombre": "Calm",
+        "url": "https://calmessimple.com.ar",
+        "rubro": "electro",
+        "metodo": "calm_next",
+        "rutas": [
+            "/colchones",
+            "/combos",
+        ],
+    },
+    {
+        "nombre": "Cannon",
+        "url": "https://www.cannon.com.ar",
+        "occ_base": "https://api.cba37irei6-gpvsocied1-p1-public.model-t.cc.commerce.ondemand.com",
+        "occ_site": "cannonSite",
+        "rubro": "electro",
+        "metodo": "occ_spartacus",
+        "max_paginas": 3,
+    },
 ]
 
 # ==============================================================================
@@ -1759,6 +1778,180 @@ def _scrapear_piero_spartacus(session, tienda):
     return productos, False
 
 
+def _scrapear_calm_next(session, tienda):
+    """Scraper __NEXT_DATA__ para Calm es simple (/colchones, /combos)."""
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos = set()
+
+    def _add_calm_item(it, cat_ruta):
+        if not isinstance(it, dict):
+            return
+        nombre = html.unescape(str(it.get("name") or "").strip())
+        if not nombre:
+            return
+        stock = str(it.get("stock") or "").strip().lower()
+        if stock in ("outofstock", "sin stock", "0") and not it.get("backorder"):
+            return
+        precio = parsear_precio_ar(it.get("price"))
+        if precio < PRECIO_MINIMO_ARS:
+            return
+        reg = parsear_precio_ar(it.get("regular_price"))
+        precio_lista = max(precio, reg)
+        # Anexar medida si está en attributes
+        attrs_txt = ""
+        attrs = it.get("attributes")
+        if isinstance(attrs, dict):
+            attrs_txt = " ".join(str(v) for v in attrs.values() if v)
+        elif isinstance(attrs, list):
+            attrs_txt = " ".join(str(a.get("value") or a.get("option") or "") for a in attrs if isinstance(a, dict))
+        titulo = f"Calm {nombre} {attrs_txt}".strip() if "calm" not in nombre.lower() else f"{nombre} {attrs_txt}".strip()
+        titulo = re.sub(r"\s+", " ", titulo)
+        link_padre = str(it.get("linkPadre") or "").strip()
+        sku = str(it.get("sku") or it.get("id_prod") or it.get("id") or hashlib.md5(titulo.encode("utf-8")).hexdigest()[:10]).strip()
+        if link_padre.startswith("http"):
+            link = link_padre
+        elif link_padre.startswith("/"):
+            link = f"{base}{link_padre}"
+        elif it.get("sku"):
+            link = f"{base}/producto/{urllib.parse.quote(str(it['sku']).strip())}"
+        else:
+            link = f"{base}{cat_ruta}"
+        uid = f"HTML_{slug_t}_{re.sub(r'[^A-Za-z0-9]+', '_', sku)}_{precio}"
+        if uid in vistos:
+            return
+        vistos.add(uid)
+        img = str(it.get("image") or it.get("image_url") or "").strip() or None
+        desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+        productos.append({
+            "uid": uid,
+            "tienda": tienda["nombre"],
+            "titulo": titulo,
+            "precio": precio,
+            "precio_lista": precio_lista,
+            "descuento": desc,
+            "link": link,
+            "imagen": img if (img and img.startswith("http")) else None,
+            "categoria": cat_ruta,
+        })
+
+    for idx, ruta in enumerate(tienda.get("rutas", [])):
+        if idx > 0:
+            time.sleep(PAUSA_REQ)
+        try:
+            r = session.get(f"{base}{ruta}", headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+            if _es_bloqueo_waf(r.status_code, r.text):
+                print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                continue
+        except requests.RequestException as e:
+            print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            continue
+
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
+        if not m:
+            continue
+        try:
+            nd = json.loads(m.group(1))
+        except Exception:
+            continue
+        pp = (nd.get("props") or {}).get("pageProps") or {}
+        for p in (pp.get("products") or []):
+            _add_calm_item(p, ruta)
+        for grp in (pp.get("childrenProducts") or []):
+            if not isinstance(grp, dict):
+                continue
+            for p in (grp.get("products") or []):
+                _add_calm_item(p, ruta)
+                for ch in (p.get("children") or []):
+                    if isinstance(ch, dict):
+                        _add_calm_item(ch, ruta)
+    return productos, False
+
+
+def _scrapear_cannon_occ(session, tienda):
+    """Scraper SAP Spartacus OCC API (ordenado por menor precio) para Cannon."""
+    base = tienda["url"].rstrip("/")
+    occ_base = tienda["occ_base"].rstrip("/")
+    occ_site = tienda["occ_site"]
+    max_paginas = int(tienda.get("max_paginas", 3))
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos = set()
+
+    for page in range(max_paginas):
+        if page > 0:
+            time.sleep(0.7)
+        try:
+            r = session.get(
+                f"{occ_base}/occ/v2/{occ_site}/products/search",
+                params={
+                    "query": ":price-asc",
+                    "pageSize": "40",
+                    "currentPage": str(page),
+                    "fields": "FULL",
+                },
+                headers=HEADERS_JSON,
+                timeout=TIMEOUT_REQ,
+            )
+            if _es_bloqueo_waf(r.status_code, r.text):
+                print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en OCC — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                break
+            data = r.json()
+        except Exception as e:
+            print(f"   ⚠️ {tienda['nombre']}: error OCC p{page}: {e}", flush=True)
+            break
+
+        items = data.get("products") or []
+        if not items:
+            break
+        for p in items:
+            code = str(p.get("code") or "").strip()
+            if not code or code in vistos:
+                continue
+            stock_info = p.get("stock") or {}
+            if str(stock_info.get("stockLevelStatus") or "").lower() == "outofstock":
+                continue
+            nombre = html.unescape(str(p.get("name") or "").strip())
+            if not nombre:
+                continue
+            price_obj = p.get("price") or {}
+            precio = parsear_precio_ar(price_obj.get("value"))
+            if precio < PRECIO_MINIMO_ARS:
+                continue
+            list_obj = p.get("previousPrice") or p.get("listPrice") or p.get("strikeThroughPrice") or {}
+            precio_lista = max(precio, parsear_precio_ar(list_obj.get("value")) if isinstance(list_obj, dict) else 0)
+            desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+            rel_url = str(p.get("url") or "").strip()
+            link = urllib.parse.urljoin(base + "/", rel_url) if rel_url else f"{base}/p/{code}"
+            imagen = None
+            for img in (p.get("images") or []):
+                if isinstance(img, dict) and img.get("url"):
+                    iu = str(img["url"]).strip()
+                    imagen = iu if iu.startswith("http") else f"{occ_base}{iu}"
+                    break
+            vistos.add(code)
+            productos.append({
+                "uid": f"HTML_{slug_t}_{code}",
+                "tienda": tienda["nombre"],
+                "titulo": nombre,
+                "precio": precio,
+                "precio_lista": precio_lista,
+                "descuento": desc,
+                "link": link,
+                "imagen": imagen,
+                "categoria": "occ_price_asc",
+            })
+        pag = data.get("pagination") or {}
+        if page + 1 >= int(pag.get("totalPages") or 1):
+            break
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
@@ -1771,6 +1964,8 @@ SCRAPERS = {
     "grimoldi_api": _scrapear_grimoldi_api,
     "jsonld": _scrapear_jsonld,
     "spartacus": _scrapear_piero_spartacus,
+    "calm_next": _scrapear_calm_next,
+    "occ_spartacus": _scrapear_cannon_occ,
 }
 
 
