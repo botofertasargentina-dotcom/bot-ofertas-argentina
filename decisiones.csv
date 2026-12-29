@@ -119,3 +119,205 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-26 19:44:49,KELEDICIONES_43182,Kel Ediciones,libreria,GENERAL IN HIS LABYRINTH - Penguin,28948,31651,1,BUG_requiere_2comp
 2026-12-26 19:44:49,KELEDICIONES_40848,Kel Ediciones,libreria,SELECTED POEMS : BORGES - Penguin Modern Classic Bilingual Ed,48268,0,0,sin_comparable
 2026-12-26 19:44:50,KELEDICIONES_40847,Kel Ediciones,libreria,LABYRINTHS - Penguin Modern Classics,35388,0,0,sin_comparable
+2026-12-29 13:49:24,PIÑATA_1372,Piñata,bazar,Juego de Sábanas 1 1/2 Plaza Plus Hello Kitty,49700,49700,0,bug_sin_comparable
+2026-12-29 13:49:24,XLEXTRALARGE_31436,XL Extra Large,accesorios,DISNEY SHINE FICHERO CON SOLAPA NEGRO,38000,38000,0,bug_sin_comparable
+2026-12-29 13:49:24,SCANDINAVIAN_6936,Scandinavian,outdoor,Nexxt Performance Zapatillas Nova Pro Impermeables Mujer - White Red Rose,137258,146800,0,bug_sin_comparable
+2026-12-29 13:49:25,XLEXTRALARGE_30857,XL Extra Large,accesorios,FRIDDA MULE,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:25,SCANDINAVIAN_6935,Scandinavian,outdoor,Nexxt Performance Zapatillas Nova Pro Impermeables Mujer - Beige,137258,146800,0,bug_sin_comparable
+2026-12-29 13:49:25,XLEXTRALARGE_30855,XL Extra Large,accesorios,LALI MULE,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:25,SCANDINAVIAN_6931,Scandinavian,outdoor,Nexxt Performance Zapatillas Sierra Pro Impermeables Mujer - Beige Jam,115846,123900,0,bug_sin_comparable
+2026-12-29 13:49:25,XLEXTRALARGE_30842,XL Extra Large,accesorios,DOLLY OJOTA CON FAJA,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:25,SCANDINAVIAN_6866,Scandinavian,outdoor,Nexxt Performance Cuello Flowers Mag Mujer - Pink,13370,14300,0,bug_sin_comparable
+2026-12-29 13:49:25,XLEXTRALARGE_30841,XL Extra Large,accesorios,MORENA MULE,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:25,BONAFIDE_88,Bonafide,bebidas_cafe,Vizzio Almendras,5600,5600,0,bug_sin_comparable
+2026-12-29 13:49:25,PIÑATA_1317,Piñata,bazar,Alfombra de baño Snoopy,10600,10600,2,caro_vs_min
+2026-12-29 13:49:25,XLEXTRALARGE_30829,XL Extra Large,accesorios,YAISA OJOTA CON FAJA,65000,65000,0,bug_sin_comparable
+2026-12-29 13:49:25,SCANDINAVIAN_6146,Scandinavian,outdoor,Rollers Rollerblade Lightning 90 Mujer - Black Sangria,753797,806200,0,bug_sin_comparable
+2026-12-29 13:49:25,XLEXTRALARGE_30828,XL Extra Large,accesorios,YAISA OJOTA CON FAJA,65000,65000,0,bug_sin_comparable
+2026-12-29 13:49:25,PIÑATA_1258,Piñata,bazar,Juego de Sábanas 1 1/2 plaza Campeones - GOOOL!,38300,38300,3,caro_vs_min
+2026-12-29 13:49:26,XLEXTRALARGE_30823,XL Extra Large,accesorios,DIVA MULE,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:26,SCANDINAVIAN_6055,Scandinavian,outdoor,Columbia Sandalias Konos Hiker 2-Strap Mujer - Black Grill,146888,157100,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_30821,XL Extra Large,accesorios,GLAM MULE,65000,65000,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_30818,XL Extra Large,accesorios,LALI MULE,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:26,SCANDINAVIAN_6000,Scandinavian,outdoor,Mesa Hummer F Ultra Light Table - Black 26SHUCATB01_DE19028642_BLACK_UNICO,93220,99700,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_30815,XL Extra Large,accesorios,DAVI OJOTA  CON FAJA,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_30086,XL Extra Large,accesorios,JENNIFER TOTE NEGRO,85000,85000,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_27990,XL Extra Large,accesorios,PARADISE BOTA DE LLUVIA ALTA,50000,125900,0,bug_sin_comparable
+2026-12-29 13:49:26,SCANDINAVIAN_5845,Scandinavian,outdoor,Botas Impermeables Out N About III Conquest Mujer - Black Sea Salt,197285,211000,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_31674,XL Extra Large,accesorios,CAMILE TOTE NEGRO,82000,82000,0,bug_sin_comparable
+2026-12-29 13:49:26,XLEXTRALARGE_31660,XL Extra Large,accesorios,LORETTA BANDOLERA NEGRO,75000,75000,0,bug_sin_comparable
+2026-12-29 13:49:26,SCANDINAVIAN_5711,Scandinavian,outdoor,Nexxt Performance Zapatillas  Flash Mujer - Navy,96586,103300,0,bug_sin_comparable
+2026-12-29 13:49:26,KELEDICIONES_547943,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 2-  ACTIVITY w/Digital Pack A1+ *2nd Ed*,66139,66139,0,bug_sin_comparable
+2026-12-29 13:49:27,CEBRA_6836,Cebra,jugueteria,Juego De Agua De Emboque Antiestrés Animales Marinos,4490,8490,0,bug_sin_comparable
+2026-12-29 13:49:27,SCANDINAVIAN_5304,Scandinavian,outdoor,Nexxt Performance Zapatillas  Medford Pro Hombre - Syrah,109769,117400,0,bug_sin_comparable
+2026-12-29 13:49:27,XLEXTRALARGE_31649,XL Extra Large,accesorios,ASTRID BANDOLERA GRANDE NEGRO,82000,82000,0,bug_sin_comparable
+2026-12-29 13:49:27,RANDERS_167,Randers,varios,Kit Funcional ARG-007 Mancuernas + Barra 25Kg ARG-007,122321,122321,0,bug_sin_comparable
+2026-12-29 13:49:27,CEBRA_6625,Cebra,jugueteria,Auto A Batería Fiat 500 12 V Con Control Remoto,599990,799990,0,bug_sin_comparable
+2026-12-29 13:49:27,XLEXTRALARGE_31630,XL Extra Large,accesorios,CORALINE TOTE MEDIANO NEGRO,95000,95000,0,bug_sin_comparable
+2026-12-29 13:49:27,PIÑATA_444,Piñata,bazar,Alfombra de Baño Stitch - FACE,10600,10600,0,bug_sin_comparable
+2026-12-29 13:49:27,XLEXTRALARGE_31527,XL Extra Large,accesorios,MARA TOTE NEGRO,110000,110000,0,bug_sin_comparable
+2026-12-29 13:49:27,KELEDICIONES_547942,Kel Ediciones,libreria,CAMBRIDGE  PRIMARY PATH LEVEL 1 -  ACTIVITY w/Digital Pack A1 *2nd Ed*,66139,66139,0,bug_sin_comparable
+2026-12-29 13:49:27,XLEXTRALARGE_31505,XL Extra Large,accesorios,MARA BANDOLERA MINI NEGRO,89000,89000,0,bug_sin_comparable
+2026-12-29 13:49:28,XLEXTRALARGE_31488,XL Extra Large,accesorios,MALEN BANDOLERA BLANCO,69000,69000,0,bug_sin_comparable
+2026-12-29 13:49:28,RANDERS_161,Randers,varios,Bicicleta Spinning ARG-820SP ARG-820SP,452511,452511,0,bug_sin_comparable
+2026-12-29 13:49:28,PIÑATA_1274,Piñata,bazar,Repasador Minnie SWEET,6300,6300,2,caro_vs_min
+2026-12-29 13:49:28,CEBRA_5776,Cebra,jugueteria,Flota Flota Para Pileta - Varios Colores,4790,2990,1,BUG_requiere_2comp
+2026-12-29 13:49:28,PIÑATA_1273,Piñata,bazar,Repasador Stitch ICE CREAM,6300,6300,1,BUG_requiere_2comp
+2026-12-29 13:49:28,KELEDICIONES_547939,Kel Ediciones,libreria,"CAMBRIDGE  PRIMARY PATH LEVEL 5-   ST'S w/My Creative Journal, Cue Cards & eBook B1+ ",79373,79373,0,bug_sin_comparable
+2026-12-29 13:49:28,ELMUNDODELJUGUETE_3958202,El Mundo del Juguete,jugueteria,Triciclo Infantil Direccional Sport con Manija y Canasto Azul,110000,209900,0,bug_sin_comparable
+2026-12-29 13:49:29,SCANDINAVIAN_5297,Scandinavian,outdoor,Nexxt Performance Zapatillas  Kendall Pro Mujer - Aero,123514,132100,0,bug_sin_comparable
+2026-12-29 13:49:29,RANDERS_150,Randers,varios,Bicicleta Mountain Bike Rodado 29 Casus Negro Turquesa BKE-2129-ST,793204,793204,0,bug_sin_comparable
+2026-12-29 13:49:29,ELMUNDODELJUGUETE_3958201,El Mundo del Juguete,jugueteria,Triciclo Infantil Direccional Sport con Manija y Canasto Rosa,110000,209900,0,bug_sin_comparable
+2026-12-29 13:49:29,SCANDINAVIAN_5202,Scandinavian,outdoor,Eddie Bauer Chaleco Cirruslite Down Hombre - Black,187842,200900,0,bug_sin_comparable
+2026-12-29 13:49:29,KELEDICIONES_547921,Kel Ediciones,libreria,SHINING LIGHTS LEVEL 2  - Student's Book with Interactive eBook B1,79373,79373,0,bug_sin_comparable
+2026-12-29 13:49:29,CEBRA_3756,Cebra,jugueteria,Rompecabezas La Noche Estrellada - 1000 Piezas,14990,14990,1,BUG_requiere_2comp
+2026-12-29 13:49:30,PIÑATA_1257,Piñata,bazar,Juego de Sábanas 1 1/2 plaza GAMER - Level UP!,38300,38300,3,caro_vs_min
+2026-12-29 13:49:30,PIÑATA_1255,Piñata,bazar,Juego de Sábanas 1 1/2 plaza WILD,38300,38300,3,caro_vs_min
+2026-12-29 13:49:30,RANDERS_801,Randers,varios,Banco de Pesas Randers ARG-140-XP con Barra y 20 kg Discos ARG-140-XP,663411,663411,0,bug_sin_comparable
+2026-12-29 13:49:30,ELMUNDODELJUGUETE_3653201,El Mundo del Juguete,jugueteria,Pistola de Agua Eléctrica Recargable 12 Mt Potencia Water Gun Blanco,34900,56300,0,bug_sin_comparable
+2026-12-29 13:49:30,KELEDICIONES_547907,Kel Ediciones,libreria,CAMBRIDGE IGCSE  FIRST LANGUAGE ENGLISH -   Coursebook  *6Ed  w/ Digital Access (2 Ye,113505,113505,0,bug_sin_comparable
+2026-12-29 13:49:30,CEBRA_1944,Cebra,jugueteria,Juego Palo Lanzador De Agua Con Animales 25 Cm-182215398620,5990,9000,0,bug_sin_comparable
+2026-12-29 13:49:31,SCANDINAVIAN_4841,Scandinavian,outdoor,Columbia Zapatillas Crestwood Impermeable Hombre - Graphite Dark Adobe,194667,208200,0,bug_sin_comparable
+2026-12-29 13:49:31,PIÑATA_1252,Piñata,bazar,Juego de Sábanas 1 1/2 Plaza SWEET,38300,38300,3,caro_vs_min
+2026-12-29 13:49:31,KELEDICIONES_547733,Kel Ediciones,libreria,CAMBRIDGE IGCSE COMBINED & CO-ORDINATED SCIENCES   Coursebook with Digital Access (2 ,144739,144739,0,bug_sin_comparable
+2026-12-29 13:49:31,ELMUNDODELJUGUETE_3420401,El Mundo del Juguete,jugueteria,"Tablet De Dibujo 8,5 Pulgadas Multicolor Celeste",5000,10400,0,bug_sin_comparable
+2026-12-29 13:49:31,RANDERS_799,Randers,varios,Cinta Motorizada Randers 20km/h ARG-780-K Inclinación Motorizada y Bluetooth ARG-780-,3280335,2622504,1,BUG_requiere_2comp
+2026-12-29 13:49:31,SCANDINAVIAN_4832,Scandinavian,outdoor,Columbia Sandalias Trailstorm Hiker 3 Strap Hombre - Black Dark Grey,179146,191600,0,bug_sin_comparable
+2026-12-29 13:49:31,CEBRA_1937,Cebra,jugueteria,Tubo Lanza Agua 40 cm,4990,8490,0,bug_sin_comparable
+2026-12-29 13:49:31,SCANDINAVIAN_4148,Scandinavian,outdoor,Nexxt Performance Chaleco Lind Mujer - Black,75268,80500,0,bug_sin_comparable
+2026-12-29 13:49:32,PIÑATA_1133,Piñata,bazar,Alfombra de baño Spider-Man Alfombra de baño Spiderman,10600,10600,3,caro_vs_min
+2026-12-29 13:49:32,KELEDICIONES_547671,Kel Ediciones,libreria,B1 PRELIMINARY FOR SCHOOLS TRAINER 1-Prac test w/audio and ebook *Rev2020,83752,83752,0,bug_sin_comparable
+2026-12-29 13:49:32,ELMUNDODELJUGUETE_3200201,El Mundo del Juguete,jugueteria,Rollers Tiny 3 en 1 con Luces y Ruedas Intercambiables Talle S Turquesa,49900,92800,0,bug_sin_comparable
+2026-12-29 13:49:32,CEBRA_1876,Cebra,jugueteria,Juego De Mesa Salvando Al Pingüino - Viajero,7490,7490,1,BUG_requiere_2comp
+2026-12-29 13:49:32,PIÑATA_1132,Piñata,bazar,Alfombra de baño Avengers,10600,10600,2,caro_vs_min
+2026-12-29 13:49:32,RANDERS_787,Randers,varios,Cinta motorizada ARG-465-K 16km/h ARG-465-K,2335965,1462999,1,BUG_requiere_2comp
+2026-12-29 13:49:32,PIÑATA_1131,Piñata,bazar,Alfombra de baño Harry Potter,10600,10600,3,caro_vs_min
+2026-12-29 13:49:32,SCANDINAVIAN_4074,Scandinavian,outdoor,Botas Columbia Buxton Peak Mid II Hombre Impermeables Cordovan/Negro,169950,226600,0,bug_sin_comparable
+2026-12-29 13:49:32,ELMUNDODELJUGUETE_3171105,El Mundo del Juguete,jugueteria,Muñeca Barbie Básica Original 65º Aniversario Rubia,16000,36674,1,BUG_requiere_2comp
+2026-12-29 13:49:33,KELEDICIONES_547592,Kel Ediciones,libreria,PIPPA AND POP LEVEL 3 -  Pupil's Book with DIGITAL PACK,70518,70518,0,bug_sin_comparable
+2026-12-29 13:49:33,CEBRA_1213,Cebra,jugueteria,Juego Para Pileta Peces De Goma,6990,9990,0,bug_sin_comparable
+2026-12-29 13:49:33,PIÑATA_421,Piñata,bazar,Poncho Cambiador Amarillo,24990,24990,1,BUG_requiere_2comp
+2026-12-29 13:49:33,SCANDINAVIAN_3607,Scandinavian,outdoor,Columbia Zapatillas Crestwood Hombre - Shark Columbia Grey,172227,184200,0,bug_sin_comparable
+2026-12-29 13:49:33,ELMUNDODELJUGUETE_3112702,El Mundo del Juguete,jugueteria,Monopatín Infantíl Plegable Frozen 3 Ruedas Celeste,39900,74200,0,bug_sin_comparable
+2026-12-29 13:49:33,SCANDINAVIAN_3508,Scandinavian,outdoor,Chaleco Powder Lite Vest - City Grey,251608,269100,0,bug_sin_comparable
+2026-12-29 13:49:33,RANDERS_783,Randers,varios,Bicicleta Mountain Bike Jeico S1 Aluminio Rodado 29 Talle L - Gris BKE-JC-2129-LA-2,354936,354936,0,bug_sin_comparable
+2026-12-29 13:49:33,PIÑATA_128,Piñata,bazar,Poncho Cambiador Celeste,24990,24990,1,BUG_requiere_2comp
+2026-12-29 13:49:33,SCANDINAVIAN_3453,Scandinavian,outdoor,Nexxt Performance Botas Apreski Boulder Mujer - Oak,79475,85000,0,bug_sin_comparable
+2026-12-29 13:49:33,KELEDICIONES_547589,Kel Ediciones,libreria,PIPPA AND POP LEVEL 2 -  Pupil's Book with DIGITAL PACK,70518,70518,0,bug_sin_comparable
+2026-12-29 13:49:33,SCANDINAVIAN_3452,Scandinavian,outdoor,Nexxt Performance Botas Apreski Boulder Hombre - Oak,81064,86700,0,bug_sin_comparable
+2026-12-29 13:49:34,BONAFIDE_87,Bonafide,bebidas_cafe,Vizzio Pasas de Uva,4300,4300,0,bug_sin_comparable
+2026-12-29 13:49:34,PIÑATA_1360,Piñata,bazar,Bata Flannel Hello Kitty,31700,31700,2,caro_vs_min
+2026-12-29 13:49:34,CEBRA_755,Cebra,jugueteria,Set x4 Peces Buceadores Para Pileta,7990,10990,0,bug_sin_comparable
+2026-12-29 13:49:34,ELMUNDODELJUGUETE_3106002,El Mundo del Juguete,jugueteria,Piano Vaquita Didáctica con Luz y Sonido Amarillo,17900,34100,0,bug_sin_comparable
+2026-12-29 13:49:34,RANDERS_734,Randers,varios,Athletic Cinta motorizada 610T PLUS 16km/h 130kg 610T PLUS,2495436,2495436,0,bug_sin_comparable
+2026-12-29 13:49:34,KELEDICIONES_547586,Kel Ediciones,libreria,PIPPA AND POP LEVEL 1 -  Pupil's Book with DIGITAL PACK,70518,70518,0,bug_sin_comparable
+2026-12-29 13:49:35,CEBRA_637,Cebra,jugueteria,Juego De Cartas Lola-Mento,4290,8890,0,bug_sin_comparable
+2026-12-29 13:49:35,KELEDICIONES_547426,Kel Ediciones,libreria,CAMBRIDGE IGCSE BIOLOGY  -    Coursebook with Digital Access   *4th Edition*,120750,120750,0,bug_sin_comparable
+2026-12-29 13:49:35,ELMUNDODELJUGUETE_3078802,El Mundo del Juguete,jugueteria,Cartuchera Footy Smile con Luz Led Lila,14900,35000,0,bug_sin_comparable
+2026-12-29 13:49:35,RANDERS_725,Randers,varios,Doble Polea Crossover 150Kg ARG-63201 ARG-63201,2941549,1725460,1,BUG_requiere_2comp
+2026-12-29 13:49:35,CEBRA_7943,Cebra,jugueteria,Juego Atrapa El Caballito De Mar Para Pileta,9990,9990,1,BUG_requiere_2comp
+2026-12-29 13:49:36,PIÑATA_1358,Piñata,bazar,Bata Flannel STITCH,31700,31700,3,caro_vs_min
+2026-12-29 13:49:36,KELEDICIONES_547381,Kel Ediciones,libreria,CAMBRIDGE GLOBAL  ENGLISH   5 -   Learner's Book with Digital Access (1 Year) *2nd Ed,55545,55545,0,bug_sin_comparable
+2026-12-29 13:49:36,ELMUNDODELJUGUETE_3006702,El Mundo del Juguete,jugueteria,Set De 4 Sonajero Infantil De Animales Del Mar,17000,30400,0,bug_sin_comparable
+2026-12-29 13:49:36,CEBRA_7935,Cebra,jugueteria,Juego De Mesa Duelo De Martillos,5990,6990,0,bug_sin_comparable
+2026-12-29 13:49:36,PIÑATA_1315,Piñata,bazar,Alfombra de baño Spider-Man Action Alfombra de baño Spiderman - ACTION,10600,10600,4,caro_vs_min
+2026-12-29 13:49:36,RANDERS_639,Randers,varios,Mancuerna Recubierta PVC 5kg ARG-MPVC-005,54088,36253,1,BUG_requiere_2comp
+2026-12-29 13:49:36,PIÑATA_1281,Piñata,bazar,Delantal Mickey THUMBS UP!,17000,17000,1,BUG_requiere_2comp
+2026-12-29 13:49:36,KELEDICIONES_547378,Kel Ediciones,libreria,CAMBRIDGE GLOBAL  ENGLISH   4 -   Learner's Book with Digital Access (1 Year) *2nd Ed,55545,55545,0,bug_sin_comparable
+2026-12-29 13:49:37,PIÑATA_1276,Piñata,bazar,Repasador Stitch VIBES,6300,6300,1,BUG_requiere_2comp
+2026-12-29 13:49:37,PIÑATA_1270,Piñata,bazar,Juego de Sábanas de 1 1/2 Plaza Jurassic World - Woods Juego de Sábanas de 1 1/2 Plaz,42990,42990,2,caro_vs_min
+2026-12-29 13:49:37,CEBRA_7855,Cebra,jugueteria,Palo Lanzador De Agua Para Pileta 26cm,4990,5990,0,bug_sin_comparable
+2026-12-29 13:49:37,KELEDICIONES_547375,Kel Ediciones,libreria,CAMBRIDGE GLOBAL  ENGLISH   3 -   Learner's Book with Digital Access (1 Year) *2nd Ed,55545,55545,0,bug_sin_comparable
+2026-12-29 13:49:37,ELMUNDODELJUGUETE_3001701,El Mundo del Juguete,jugueteria,Set de Encastre Huevera Didáctica Matching 12 Piezas Números,18800,29800,0,bug_sin_comparable
+2026-12-29 13:49:37,RANDERS_539,Randers,varios,Bicicleta Mountain Bike Jeico F1 Acero Rodado 29 Talle L - Rojo Negro BKE-N-JC-FE29-L,354340,261449,1,BUG_requiere_2comp
+2026-12-29 13:49:38,CEBRA_7788,Cebra,jugueteria,Pileta Inflable Con Tobogán Y Juegos De Agua,114990,143990,0,bug_sin_comparable
+2026-12-29 13:49:38,ELMUNDODELJUGUETE_2966802,El Mundo del Juguete,jugueteria,Micro Proyector Spiderman Azul,8800,12200,0,bug_sin_comparable
+2026-12-29 13:49:38,KELEDICIONES_547372,Kel Ediciones,libreria,CAMBRIDGE GLOBAL  ENGLISH   2 -   Learner's Book with Digital Access (1 Year) *2nd Ed,55545,55545,0,bug_sin_comparable
+2026-12-29 13:49:38,RANDERS_404,Randers,varios,Set-5x Tubos de Resistencia ARG-035,53988,36186,3,caro_vs_min
+2026-12-29 13:49:39,ELMUNDODELJUGUETE_2697482,El Mundo del Juguete,jugueteria,Playset Baldecito Para Encastrar Incluye Accesorios Rosa,5300,10100,0,bug_sin_comparable
+2026-12-29 13:49:39,KELEDICIONES_546700,Kel Ediciones,libreria,COMPLETE PRELIMINARY FOR SCHOOLS -   Student's w/Online Practice *Rev2020,92607,92607,0,bug_sin_comparable
+2026-12-29 13:49:39,RANDERS_395,Randers,varios,Rueda de Abdominales ARG-014-X,45390,30423,2,caro_vs_min
+2026-12-29 13:49:40,RANDERS_179,Randers,varios,Piso Encastrable ARG-032 EVA 60*60 ARG-032,64321,64321,0,bug_sin_comparable
+2026-12-29 13:49:40,ELMUNDODELJUGUETE_2404989,El Mundo del Juguete,jugueteria,Chaleco Salvavidas Bestway Swin Safe Wonder Splash 51x46 cm,9300,15100,0,bug_sin_comparable
+2026-12-29 13:49:40,SBSLIBRERÍAINTERNACIONAL_20405,SBS Librería Internacional,libreria,CROCODILE IN THE HOUSE - READ AND IMAGINE BEGINNER,22300,22300,1,BUG_requiere_2comp
+2026-12-29 13:49:40,KELEDICIONES_546312,Kel Ediciones,libreria,FUN FOR  MOVERS- STUDENT`S w/Download Audio **4th Edition*,61727,61727,0,bug_sin_comparable
+2026-12-29 13:49:40,ELMUNDODELJUGUETE_2404945,El Mundo del Juguete,jugueteria,Pileta Inflable Bestway 3 Aros Splash n Smile Azul 100x25 cm,15100,24500,0,bug_sin_comparable
+2026-12-29 13:49:41,RANDERS_798,Randers,varios,Cinta Motorizada Randers 16km/h con Bluetooth ARG-463-X ARG-463-X,1832476,1459379,1,BUG_requiere_2comp
+2026-12-29 13:49:41,ELMUNDODELJUGUETE_2404413,El Mundo del Juguete,jugueteria,Piso Blando Encastrable De Goma Eva De Números,12000,18900,0,bug_sin_comparable
+2026-12-29 13:49:41,KELEDICIONES_321270,Kel Ediciones,libreria,CAMBRIDGE IGCSE AND O LEVEL HISTORY - Option B  *3rd Edition*,109480,109480,0,bug_sin_comparable
+2026-12-29 13:49:41,SBSLIBRERÍAINTERNACIONAL_16668,SBS Librería Internacional,libreria,EL SECRETO DEL TANQUE DE AGUA - LOQUELEO NARANJA - FALCONI,26910,29900,0,bug_sin_comparable
+2026-12-29 13:49:41,CEBRA_7704,Cebra,jugueteria,Balde Plegable Con Pala Rastrillo Y Moldes,17990,21990,0,bug_sin_comparable
+2026-12-29 13:49:41,ELMUNDODELJUGUETE_40250,El Mundo del Juguete,jugueteria,Set Valijita de Arte Chimola con Accesorios Dog Brownie,28800,36000,0,bug_sin_comparable
+2026-12-29 13:49:41,KELEDICIONES_183026,Kel Ediciones,libreria,"MONSTER NEXT DOOR, THE - Ladybird  Reader Level 2 *NEW*",19288,19288,0,bug_sin_comparable
+2026-12-29 13:49:41,SBSLIBRERÍAINTERNACIONAL_15755,SBS Librería Internacional,libreria,EL INVENTOR DE JUEGOS - LOQUELEO,27810,30900,0,bug_sin_comparable
+2026-12-29 13:49:42,RANDERS_770,Randers,varios,Bicicleta Mountain Bike Randers Kawill Rodado 29 Talle L - Azul Beige BKE-I-29-LE-2,735099,735099,0,bug_sin_comparable
+2026-12-29 13:49:42,ELMUNDODELJUGUETE_38705,El Mundo del Juguete,jugueteria,Toy Story Tattoo Tatuajes Temporales Lavables,3800,5200,0,bug_sin_comparable
+2026-12-29 13:49:42,KELEDICIONES_142141,Kel Ediciones,libreria,"SMARTEST GIANT IN TOWN, THE  - Pan Macmillan",25728,25728,0,bug_sin_comparable
+2026-12-29 13:49:42,SBSLIBRERÍAINTERNACIONAL_15752,SBS Librería Internacional,libreria,PEQUEÑO DRAGON APRENDE A VOLAR - PEQUELETRA - PEREZ AGUILAR,17910,19900,0,bug_sin_comparable
+2026-12-29 13:49:42,CEBRA_7701,Cebra,jugueteria,Set Snorkel Infantil Unicornio,18990,23990,0,bug_sin_comparable
+2026-12-29 13:49:42,RANDERS_743,Randers,varios,Cinta Motorizada ARG-790 20 km/h ARG-790,4082597,3222129,2,caro_vs_min
+2026-12-29 13:49:42,ELMUNDODELJUGUETE_37963,El Mundo del Juguete,jugueteria,Set De 5 Autos De Carrera Metálicos Racing Alloy Car Pullback,4990,6500,0,bug_sin_comparable
+2026-12-29 13:49:43,CEBRA_7696,Cebra,jugueteria,Set 4 Torpedos Con Luz Led Para Pileta,19990,24990,0,bug_sin_comparable
+2026-12-29 13:49:43,SBSLIBRERÍAINTERNACIONAL_15749,SBS Librería Internacional,libreria,SOCORRO! 12 CUENTOS PARA CAERSE DE MIEDO,26910,29900,0,bug_sin_comparable
+2026-12-29 13:49:43,RANDERS_733,Randers,varios,Athletic Cinta motorizada 460T 16km/h 120 kg 460T,1718280,1718280,0,bug_sin_comparable
+2026-12-29 13:49:44,ELMUNDODELJUGUETE_37940,El Mundo del Juguete,jugueteria,Bebé Reborn Cute Babies Con Ropa De Fiesta Y Mamadera,36000,39900,0,bug_sin_comparable
+2026-12-29 13:49:44,CEBRA_7678,Cebra,jugueteria,Antiparras Y Gorro De Natación,11990,14990,0,bug_sin_comparable
+2026-12-29 13:49:44,RANDERS_727,Randers,varios,Bicicleta de Spinning 20kg ARG-895SP ARG-895SP,1198674,738705,2,caro_vs_min
+2026-12-29 13:49:45,CEBRA_7669,Cebra,jugueteria,Libro Didáctico Con Actividades Sensoriales Animales,39990,49990,0,bug_sin_comparable
+2026-12-29 13:49:45,SBSLIBRERÍAINTERNACIONAL_15508,SBS Librería Internacional,libreria,GET READY FOR FLYERS (2ND.EDITION) - STUDENT'S BOOK + MULTIR,47795,47795,1,BUG_requiere_2comp
+2026-12-29 13:49:45,SBSLIBRERÍAINTERNACIONAL_13677,SBS Librería Internacional,libreria,CAN YOU SEE LIONS + MP3 AUDIO - READ AND IMAGINE 2,22300,22300,1,BUG_requiere_2comp
+2026-12-29 13:49:46,CEBRA_7633,Cebra,jugueteria,Tablet Interactiva Infantil Bilingüe,44990,55990,0,bug_sin_comparable
+2026-12-29 13:49:46,SBSLIBRERÍAINTERNACIONAL_166089,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 7 - CIELO ARRIBA - CABA,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:46,RANDERS_713,Randers,varios,Banco Multiangular Adidas 180Kg ADBE-10301 ADBE-10301,1637535,1637535,0,bug_sin_comparable
+2026-12-29 13:49:46,SBSLIBRERÍAINTERNACIONAL_165498,SBS Librería Internacional,libreria,CIENCIAS NATURALES 7 - CIELO ARRIBA - CABA,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:47,SBSLIBRERÍAINTERNACIONAL_165490,SBS Librería Internacional,libreria,CIENCIAS NATURALES 4 - CIELO ARRIBA - CABA,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:47,SBSLIBRERÍAINTERNACIONAL_165423,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 6 - CIELO ARRIBA - CABA,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:48,SBSLIBRERÍAINTERNACIONAL_165416,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 4 - CIELO ARRIBA - CABA,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:48,SBSLIBRERÍAINTERNACIONAL_165415,SBS Librería Internacional,libreria,CIENCIAS NATURALES 6 - CIELO ARRIBA - BONAERENSE,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:49,SBSLIBRERÍAINTERNACIONAL_165411,SBS Librería Internacional,libreria,CIENCIAS NATURALES 5 - CIELO ARRIBA - BONAERENSE,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:50,SBSLIBRERÍAINTERNACIONAL_165410,SBS Librería Internacional,libreria,CIENCIAS NATURALES 4 - CIELO ARRIBA - BONAERENSE,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:50,SBSLIBRERÍAINTERNACIONAL_165409,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 6 - CIELO ARRIBA - BONAERENSE,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:51,SBSLIBRERÍAINTERNACIONAL_165406,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 5 - CIELO ARRIBA - BONAERENSE,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:51,SBSLIBRERÍAINTERNACIONAL_165403,SBS Librería Internacional,libreria,CIENCIAS SOCIALES 4 - CIELO ARRIBA - BONAERENSE,25000,25000,0,bug_sin_comparable
+2026-12-29 13:49:51,SBSLIBRERÍAINTERNACIONAL_165346,SBS Librería Internacional,libreria,AL AULA PATO 1 - AREAS INTEGRADAS 1,62500,62500,0,bug_sin_comparable
+2026-12-29 13:49:53,SBSLIBRERÍAINTERNACIONAL_165209,SBS Librería Internacional,libreria,BINAREA 6 - BAJO LA LUPA - BONAERENSE,59000,59000,0,bug_sin_comparable
+2026-12-29 13:49:59,NATURALLIFE_8806,Natural Life,varios,ROYAL CANIN FHN SENSORY TASTE X 85 GR,4366,4366,0,bug_sin_comparable
+2026-12-29 13:50:00,NATURALLIFE_8395,Natural Life,varios,Pouch Homemade Delights Gato Adulto Sardina X 100 Gr,4576,4576,0,bug_sin_comparable
+2026-12-29 13:50:01,NATURALLIFE_8377,Natural Life,varios,Sieger Wet Katze Adulto Hairball Pollo X 340 Gr,8037,8037,0,bug_sin_comparable
+2026-12-29 13:50:01,NATURALLIFE_7969,Natural Life,varios,"Excellent Smart Gato Castrado x 7,5 Kg",88797,88797,0,bug_sin_comparable
+2026-12-29 13:50:02,NATURALLIFE_7833,Natural Life,varios,Royal Canin Mother & Babycat X 195 Grs,8802,8802,0,bug_sin_comparable
+2026-12-29 13:50:03,NATURALLIFE_6248,Natural Life,varios,Pro Plan Active Mind 7+ Perro Raza Pequeña x 3 Kg,55411,55411,0,bug_sin_comparable
+2026-12-29 13:50:04,NATURALLIFE_3757,Natural Life,varios,Pro Plan Veterinary Diets Gato Gastrointestinal x 1.5 Kg,32638,32638,0,bug_sin_comparable
+2026-12-29 13:50:06,NORAUTOAR_5824,Norauto AR,varios,3D Bug Remover,18500,18500,0,bug_sin_comparable
+2026-12-29 13:50:07,NATURALLIFE_3725,Natural Life,varios,Pouch Royal Canin Kitten X 85 Grs,4366,4400,1,BUG_requiere_2comp
+2026-12-29 13:50:08,NATURALLIFE_3597,Natural Life,varios,Pro Plan Veterinary Diets Gato Obesity Managment x 1.5 Kg,36188,36188,0,bug_sin_comparable
+2026-12-29 13:50:08,NORAUTOAR_5397,Norauto AR,varios,"Tweeter Domo 1"" 50 W RMS BT-120 (Par)",10610,10610,0,bug_sin_comparable
+2026-12-29 13:50:08,NATURALLIFE_3582,Natural Life,varios,PIEDRAS SANITARIAS ALTA GAMA NEGRA X 3.6 KG,7577,7577,0,bug_sin_comparable
+2026-12-29 13:50:08,NORAUTOAR_5277,Norauto AR,varios,Pintura en Aerosol Removible Stretch Azul 440 cc,15500,15041,2,caro_vs_min
+2026-12-29 13:50:09,NATURALLIFE_3581,Natural Life,varios,PIEDRAS SANITARIAS ALTA GAMA PERFUMADA LAVANDA X 3.6 KG,9357,7000,2,caro_vs_min
+2026-12-29 13:50:09,NORAUTOAR_5276,Norauto AR,varios,Pintura en Aerosol Removible Stretch Turquesa 440 cc,15500,20778,1,BUG_requiere_2comp
+2026-12-29 13:50:10,NATURALLIFE_3494,Natural Life,varios,Royal Canin Gato Indoor 1.5 Kg,40701,35370,1,BUG_requiere_2comp
+2026-12-29 13:50:10,NORAUTOAR_5275,Norauto AR,varios,Pintura en Aerosol Removible Stretch Violeta 440 cc,15500,15500,0,bug_sin_comparable
+2026-12-29 13:50:11,NATURALLIFE_3174,Natural Life,varios,Pedigree Biscrok Multi  X 500 Grs,8872,8300,3,caro_vs_min
+2026-12-29 13:50:11,NORAUTOAR_5274,Norauto AR,varios,Pintura en Aerosol Removible Stretch Bronce Oscuro 440 cc,15500,15500,0,bug_sin_comparable
+2026-12-29 13:50:12,NATURALLIFE_1826,Natural Life,varios,Royal Canin Gato Urinary Care X 1.5 Kg,44391,44391,0,bug_sin_comparable
+2026-12-29 13:50:12,NORAUTOAR_5273,Norauto AR,varios,Pintura en Aerosol Removible Stretch Amarillo Flúo 440 cc,15500,20778,1,BUG_requiere_2comp
+2026-12-29 13:50:12,NATURALLIFE_615,Natural Life,varios,PIPETA POWER ULTRA PARA PERROS 21 A 40 KG,10039,10039,0,bug_sin_comparable
+2026-12-29 13:50:13,NATURALLIFE_614,Natural Life,varios,PIPETA POWER ULTRA PARA PERROS 11 A 20 KG,7427,7427,0,bug_sin_comparable
+2026-12-29 13:50:13,NORAUTOAR_5272,Norauto AR,varios,Pintura en Aerosol Removible Stretch Verde Flúo 440 cc,15500,15500,0,bug_sin_comparable
+2026-12-29 13:50:13,NATURALLIFE_24231,Natural Life,varios,Modulador de Ansiedad Ohm Caja X 21 Comp.,14069,14069,0,bug_sin_comparable
+2026-12-29 13:50:14,NORAUTOAR_5271,Norauto AR,varios,Pintura en Aerosol Removible Stretch Bronce 440 cc,15500,15500,0,bug_sin_comparable
+2026-12-29 13:50:14,NATURALLIFE_24094,Natural Life,varios,High Pro Criadores Perro Adulto Cordero X 20 + 3 Kg,72882,72882,0,bug_sin_comparable
+2026-12-29 13:50:14,NORAUTOAR_5264,Norauto AR,varios,Correa Poly V Eurorepar 3PK751 Renault Clio II / Clio Mío 1.2 16V,9500,9500,0,bug_sin_comparable
+2026-12-29 13:50:15,NATURALLIFE_24001,Natural Life,varios,Eukanuba Gato Adulto Top Condition x 3 Kg,39988,39988,0,bug_sin_comparable
+2026-12-29 13:50:15,NORAUTOAR_5257,Norauto AR,varios,Correa Poly V Eurorepar 6PK1822 Renault Duster / Symbol / Logan,35500,35500,0,bug_sin_comparable
+2026-12-29 13:50:15,NORAUTOAR_5255,Norauto AR,varios,Correa Poly V Eurorepar 6PK1715 Citroën Berlingo / Peugeot Partner / Fiat Marea,24500,24500,0,bug_sin_comparable
+2026-12-29 13:50:15,NATURALLIFE_8879,Natural Life,varios,Pro Plan Urinary Care Gato Adulto x 15+3 KG,242509,242509,0,bug_sin_comparable
+2026-12-29 13:50:16,NORAUTOAR_5253,Norauto AR,varios,Correa Poly V Eurorepar 6PK1050 Citroën C3 / Fiat Bravo / Ford EcoSport / Fiesta / Ka,23500,23500,0,bug_sin_comparable
+2026-12-29 13:50:16,NORAUTOAR_5251,Norauto AR,varios,Correa Poly V Eurorepar 6PK1040 Peugeot Partner / Citroën Berlingo 1.9 D (DW8) 70 HP,23500,23500,0,bug_sin_comparable
+2026-12-29 13:50:17,NORAUTOAR_5250,Norauto AR,varios,Correa Poly V Eurorepar 6PK1000 Citroën C4 / C5 / Picasso / Peugeot 307 / 308 / 408,19000,19000,0,bug_sin_comparable
+2026-12-29 13:50:17,NORAUTOAR_5249,Norauto AR,varios,Correa Poly V Eurorepar 6PK1565 Citroën Picasso / Xsara / Chevrolet Tracker,30500,30500,0,bug_sin_comparable
+2026-12-29 13:50:18,NORAUTOAR_5248,Norauto AR,varios,Correa Poly V Eurorepar 6PK1710 Peugeot Partner / Citroën Berlingo 1.6 HDi (DV6),33000,33000,0,bug_sin_comparable
+2026-12-29 13:50:19,NORAUTOAR_5247,Norauto AR,varios,Correa Poly V Eurorepar 6PK1200 Peugeot 2.0 16V / Renault 1.9 D / 1.5 dCi,20000,20000,0,bug_sin_comparable
+2026-12-29 13:50:19,NORAUTOAR_5246,Norauto AR,varios,Correa Poly V Eurorepar 5PK1750 Renault Clio II / Sandero 1.6 (K4M),24500,24500,0,bug_sin_comparable
+2026-12-29 13:50:19,NORAUTOAR_5237,Norauto AR,varios,Correa Poly V Eurorepar 5PK1185 Fiat Cronos / Argo / Idea / Mobi / Palio / Siena,34500,34500,0,bug_sin_comparable
