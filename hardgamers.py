@@ -73,6 +73,18 @@ QUERIES_AGREGAR = [
     ("pendrive 64gb", 12_999, "Pendrive 64GB < $13k"),
     ("pendrive 128gb", 24_999, "Pendrive 128GB < $25k"),
     ("pendrive 256gb", 39_999, "Pendrive 256GB < $40k"),
+    # Marcas top periféricos (filtro aparte con mayor tope)
+    ("teclado magnetico razer", 95_000, "Teclado Magnético Razer <= $95k"),
+    ("teclado magnetico logitech", 95_000, "Teclado Magnético Logitech <= $95k"),
+    ("teclado magnetico corsair", 95_000, "Teclado Magnético Corsair <= $95k"),
+    ("teclado logitech", 55_000, "Teclado Mecánico Logitech <= $55k"),
+    ("teclado razer", 55_000, "Teclado Mecánico Razer <= $55k"),
+    ("teclado hyperx", 55_000, "Teclado Mecánico HyperX <= $55k"),
+    ("teclado corsair", 55_000, "Teclado Mecánico Corsair <= $55k"),
+    ("mouse logitech g pro", 75_000, "Mouse Logitech G Pro <= $75k"),
+    ("mouse logitech superlight", 85_000, "Mouse Logitech Superlight <= $85k"),
+    ("mouse razer viper", 75_000, "Mouse Razer Viper <= $75k"),
+    ("mouse razer deathadder v3", 75_000, "Mouse Razer DeathAdder V3 <= $75k"),
 ]
 
 
@@ -142,6 +154,8 @@ def parchear_filtro_hg():
         if "water" in q_low or "refrigeracion" in q_low:
             return "watercooling"
         if "teclado" in q_low:
+            if any(b in q_low for b in ("logitech", "razer", "hyperx", "corsair", "steelseries", "wooting", "keychron")):
+                return "teclado_mag_top" if "magnetico" in q_low else "teclado_mec_top"
             if any(w in q_low for w in ("magnetico", "hall", " he")) or q_low.endswith(" he"):
                 return "teclado_magnetico"
             return "teclado_mecanico"
@@ -184,6 +198,8 @@ def parchear_filtro_hg():
         if "mousepad" in q_low or "mouse pad" in q_low:
             return "mousepad"
         if "mouse" in q_low:
+            if any(b in q_low for b in ("logitech", "razer", "superlight", "viper", "deathadder")):
+                return "mouse_top"
             if "3950" in q_low or "3955" in q_low:
                 return "mouse_3950"
             return "mouse_3395"
@@ -196,6 +212,28 @@ def parchear_filtro_hg():
         if q_low == "mouse 3395":
             if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
                 return False
+
+        if q_low.startswith("mouse ") and any(b in q_low for b in ("logitech", "razer")):
+            if "mouse" not in t_norm or any(bad in t_norm for bad in ("pad", "mousepad", "skate", "grip", "cable", "receiver", "dongle", "combo")):
+                return False
+            if "superlight" in q_low:
+                return "logitech" in t_norm and "superlight" in t_norm
+            if "g pro" in q_low:
+                return "logitech" in t_norm and "pro" in t_norm
+            if "viper" in q_low:
+                return "razer" in t_norm and "viper" in t_norm
+            if "deathadder v3" in q_low:
+                return "razer" in t_norm and "deathadder" in t_norm and "v3" in t_norm
+
+        if q_low.startswith("teclado ") and any(b in q_low for b in ("logitech", "razer", "hyperx", "corsair")):
+            if "teclado" not in t_norm or any(bad in t_norm for bad in ("switch", "keycap", "cable", "funda", "combo", "pad", "reposamuneca")):
+                return False
+            marca = next(b for b in ("logitech", "razer", "hyperx", "corsair") if b in q_low)
+            if marca not in t_norm:
+                return False
+            if "magnetico" in q_low:
+                return any(w in t_norm for w in ("magnetico", "magnetic", "hall effect", "analog")) or bool(re.search(r"\bhe\d*\b", t_norm))
+            return any(w in t_norm for w in ("mecanico", "mechanical", "switch", "optical", "optico"))
 
         if q_low == "teclado mecanico":
             if "teclado" not in t_norm:

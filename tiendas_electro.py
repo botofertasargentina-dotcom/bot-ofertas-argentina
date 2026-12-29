@@ -707,7 +707,12 @@ def clasificar_lavaseca(p):
     nombre = normalizar(p.get("productName", ""))
     if "lavasecarropas" not in nombre and "lavaseca" not in nombre:
         return None, "no_coincide"
-    if re.search(r"\b(manguera|filtro|bomba|repuesto|funda|cobertor|juguete|por calor)\b", nombre):
+    if re.search(
+        r"\b(turbina|reparacion|service|mantenimiento|motor|plaqueta|placa|tambor|fuelle|"
+        r"correa|ruleman|rodamiento|puerta|tapa|resistencia|electrovalvula|presostato|"
+        r"manguera|filtro|bomba|repuesto|funda|cobertor|juguete|mini|portatil|por\s+calor)\b",
+        nombre,
+    ):
         return None, "repuesto_o_calor"
     m_kg = re.search(r"\b(\d{1,2})\s*(?:kg|k\b|/\d)", nombre)
     if m_kg and int(m_kg.group(1)) <= 8:
@@ -723,7 +728,9 @@ def clasificar_lavarropas(p):
     blob = f"{nombre} {texto}"
     if re.search(
         r"\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|"
-        r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|"
+        r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|turbina|reparacion|service|"
+        r"mantenimiento|motor|plaqueta|placa|tambor|fuelle|correa|ruleman|rodamiento|puerta|"
+        r"tapa|resistencia|electrovalvula|presostato|mini|portatil|"
         r"manguera|filtro|bomba|repuesto|funda|cobertor|base|soporte|carrito|ruedas?|"
         r"juguete|jabon|suavizante|quitamanchas|secarropas\s+por\s+calor|centrifugo|paleta|tacho)\b",
         blob,
@@ -893,8 +900,9 @@ def clasificar_aires(p):
     if not re.search(r"\b(aire\s+acondicionado|split)\b", nombre):
         return None, "no_coincide"
     if re.search(
-        r"\b(portatil|ventana|cortina\s+de\s+aire|control\s+remoto|deflector|soporte|mensula|"
-        r"ca[ñn]o|aislante|funda|filtro|placa|motor|turbina|capacitor|gas\s+refrigerante|instalacion)\b",
+        r"\b(unidad\s+exterior|unidad\s+interior|evaporadora|condensadora|compresor|plaqueta|"
+        r"reparacion|service|mantenimiento|portatil|ventana|cortina\s+de\s+aire|control\s+remoto|deflector|soporte|mensula|"
+        r"ca[ñn]o|aislante|funda|filtro|placa|motor|turbina|capacitor|gas\s+refrigerante|kit\s+(?:de\s+)?instalacion|instalacion)\b",
         nombre,
     ):
         return None, "accesorio_o_no_split"
@@ -980,53 +988,47 @@ def clasificar_consolas(p):
 
 
 def clasificar_sommier(p):
-    """Clasifica combos Sommier + Colchón (OBLIGATORIO ambos juntos)."""
+    """Clasifica combos Sommier + Colchón (OBLIGATORIO ambos juntos; usa slug/linkText y evita falso King Koil)."""
     nombre = normalizar(p.get("productName", ""))
-    if "sommier" not in nombre or "colchon" not in nombre:
+    slug = normalizar(p.get("linkText", "")).replace("-", " ")
+    blob = f"{nombre} {slug}".strip()
+    if not re.search(r"\bsommier\b", nombre) or not re.search(r"\bcolchon(?:es)?\b", nombre):
         return None, "falta_sommier_o_colchon"
-    if re.search(
-        r"\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|funda|protector|"
-        r"base\s+sola|base\s+de\s+sommier|base\s+sommier|solo\s+sommier|"
-        r"solo\s+colchon|colchon\s+solo|infantil|bebe|cuna)\b",
-        nombre,
-    ):
+    if core.EXCLUIR_SOMMIER_RE.search(blob):
         return None, "accesorio_o_individual"
-    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", nombre):
+    med = core.clasificar_medida_colchon(blob)
+    if med == "king":
         return "sommier_king", "Combo Sommier + Colchón King <$600k"
-    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", nombre):
+    if med == "queen":
         return "sommier_queen", "Combo Sommier + Colchón Queen <$500k"
-    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", nombre):
+    if med == "2p":
         return "sommier_2p", "Combo Sommier + Colchón 2 / 2 1/2 plazas <$450k"
-    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", nombre):
+    if med == "1pm":
         return "sommier_1pm", "Combo Sommier + Colchón 1 1/2 plaza <$340k"
-    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", nombre):
+    if med == "1p":
         return "sommier_1p", "Combo Sommier + Colchón 1 plaza <$250k"
     return None, "medida_no_detectada"
 
 
 def clasificar_colchon(p):
-    """Clasifica colchones solos (sin sommier, sin accesorios ni inflables/cuna/colchonetas)."""
+    """Clasifica colchones solos (sin sommier, sin cubrecolchón, sin inflables ni falso King Koil)."""
     nombre = normalizar(p.get("productName", ""))
-    if "colchon" not in nombre or "sommier" in nombre:
+    slug = normalizar(p.get("linkText", "")).replace("-", " ")
+    blob = f"{nombre} {slug}".strip()
+    if not re.search(r"\bcolchon(?:es)?\b", nombre) or re.search(r"\bsommier\b", nombre):
         return None, "no_es_colchon_solo"
-    if re.search(
-        r"\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|"
-        r"cuna|practicuna|bebe|moises|cambiador|colchoneta|yoga|gimnasia|"
-        r"pilates|playa|reposera|sillon|futon|almohada|cubre|funda|"
-        r"protector|sabana|acolchado|topper|respaldo|cabecera|antiescaras|"
-        r"masajeador|camilla|juguete|muneca|base\s+sola|base\s+de\s+sommier|catre)\b",
-        nombre,
-    ):
+    if core.EXCLUIR_COLCHON_RE.search(blob):
         return None, "accesorio_o_no_colchon"
-    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", nombre):
+    med = core.clasificar_medida_colchon(blob)
+    if med == "king":
         return "colchon_king", "Colchón King <$350k"
-    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", nombre):
+    if med == "queen":
         return "colchon_queen", "Colchón Queen <$200k"
-    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", nombre):
+    if med == "2p":
         return "colchon_2p", "Colchón 2 / 2 1/2 plazas <$160k"
-    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", nombre):
+    if med == "1pm":
         return "colchon_1pm", "Colchón 1 1/2 plaza <$120k"
-    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", nombre):
+    if med == "1p":
         return "colchon_1p", "Colchón 1 plaza <$70k"
     return None, "medida_no_detectada"
 
@@ -1057,6 +1059,10 @@ def clasificar_monitores(p):
     if core._es_monitor_accesorio(nombre):
         return None, "accesorio_monitor"
 
+    pulg = core._pulgadas_monitor(nombre)
+    if pulg is not None and pulg < 18.0:
+        return None, "monitor_portatil_chico"
+
     texto = texto_completo_producto(p)
     m_hz = re.search(r"\b(\d{3})\s*hz\b", nombre) or re.search(r"\b(\d{3})\s*hz\b", texto)
     if m_hz:
@@ -1074,8 +1080,7 @@ def clasificar_monitores(p):
     if core._es_monitor_qhd_real(nombre):
         return "mon_qhd", "Monitor QHD/2K <$260k"
 
-    pulg = core._pulgadas_monitor(nombre)
-    if pulg is not None and pulg <= 20.5:
+    if pulg is not None and 18.0 <= pulg <= 20.5:
         return "mon_19_barato", f'Monitor {pulg:g}" <$55k'
     if pulg is not None and 20.5 < pulg <= 22.5:
         return "mon_22_barato", f'Monitor {pulg:g}" <$70k'

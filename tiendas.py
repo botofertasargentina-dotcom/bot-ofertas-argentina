@@ -1396,14 +1396,33 @@ def tokens_modelo(titulo):
     }
 
 
+_COLORES_DEDUP_RE = frozenset({
+    "negro", "negra", "blanco", "blanca", "azul", "celeste", "turquesa", "rosa", "rosado", "rosada",
+    "rojo", "roja", "verde", "gris", "amarillo", "amarilla", "violeta", "lila", "naranja", "marron",
+    "beige", "dorado", "dorada", "plateado", "plateada", "bordo", "fucsia", "coral", "aqua", "crema",
+    "black", "white", "blue", "pink", "red", "green", "grey", "gray", "silver", "gold", "purple",
+    "yellow", "orange", "brown", "navy", "mint", "teal",
+})
+
+
 def clave_modelo_global(marca, titulo):
     unidad = re.compile(r"^\d+(gb|tb|mb|ml|g|gr|kg|w|hz|lt|lts|l|litros|pulg|btu|fg|cm|mm|u)$")
     modelos = sorted(
         t for t in tokens_modelo(titulo)
         if len(t) >= 4 and any(c.isalpha() for c in t) and not unidad.match(t)
     )
-    if marca and modelos:
-        return f"MOD_{marca.lower().strip()}_{'_'.join(modelos[:4])}"
+    m_norm = normalizar_texto(marca or "").strip()
+    if m_norm and modelos:
+        return f"MOD_{m_norm}_{'_'.join(modelos[:4])}"
+
+    # Fallback: normalizar sin colores (evita 2 luncheras iguales de distinto color y perfumes duplicados cross-tienda)
+    t_norm = normalizar_texto(titulo or "")
+    ruido_fb = _COLORES_DEDUP_RE | {"de", "del", "la", "el", "los", "las", "en", "con", "para", "por", "edp", "edt", "eau", "parfum", "toilette", "perfume", "fragancia", "unisex", "mujer", "hombre", "x", "cm"}
+    toks = [w for w in re.findall(r"[a-z0-9]+", t_norm) if len(w) > 1 and w not in ruido_fb]
+    if len(toks) >= 2:
+        vols = sorted(set(re.findall(r"\b\d{2,4}\s*ml\b", t_norm.replace(" ", ""))))
+        base_toks = toks[:5] + vols
+        return f"MODFB_{'_'.join(base_toks)}"
     return None
 
 
@@ -1498,7 +1517,7 @@ def _es_monitor_accesorio(texto):
         r"\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|"
         r"fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|"
         r"audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|"
-        r"conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|"
+        r"conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|portatil|portable|de\s+viaje|"
         r"para\s+\d*\s*monitores?|\d+\s+monitores)\b",
         t,
     ))
@@ -1520,11 +1539,11 @@ def _es_monitor_4k_real(texto):
 
 def _pulgadas_monitor(texto):
     t = normalizar_texto(texto)
-    m = re.search(r'\b(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\s*(?:"|\'\'|´´|”|″|pulg(?:adas)?\.?|in\b)', t)
+    m = re.search(r'\b(1[0-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\s*(?:"|\'\'|´´|”|″|pulg(?:adas)?\.?|in\b)', t)
     if m:
         ent, dec = m.group(1), m.group(2)
         return float(f"{ent}.{dec}") if dec else float(ent)
-    m2 = re.search(r"\bmonitor\s+(?:gamer\s+|led\s+|ips\s+|va\s+|fhd\s+|curvo\s+){0,3}(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\b(?!\s*(?:hz|ms|w|v|k|p))", t)
+    m2 = re.search(r"\bmonitor\s+(?:gamer\s+|led\s+|ips\s+|va\s+|fhd\s+|curvo\s+){0,3}(1[0-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\b(?!\s*(?:hz|ms|w|v|k|p))", t)
     if m2:
         ent, dec = m2.group(1), m2.group(2)
         return float(f"{ent}.{dec}") if dec else float(ent)
@@ -1572,7 +1591,8 @@ EXCLUIR_COLECCIONABLE_RE = re.compile(
 
 BANPRESTO_MINI_RE = re.compile(
     r"\b(?:wcf|wci|ewc|awc|world\s+collecta?ble(?:\s+figure)?|mega\s+wcf|"
-    r"tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure)\b",
+    r"piratas?\s+de\s+kaido|beasts?\s+pirates?|sofvime|sofvimate|"
+    r"tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|10)\s*cm)\b",
     re.IGNORECASE,
 )
 
@@ -1914,6 +1934,50 @@ def detectar_paleta_raqueta_target(titulo, precio):
     return None
 
 
+EXCLUIR_COLCHON_RE = re.compile(
+    r"\b(cubre\s*colch[oó]n(?:es)?|cubre\s*sommier|infl?able|hinchable|de\s+aire|aires|camping|pileta|agua|"
+    r"flotador|bestway|intex|broksol|coleman|klimber|natway|waterdog|spinit|plegable|"
+    r"perro|gato|mascota|cucha|cuna|practicuna|bebe|bebé|moises|moisés|cambiador|colchoneta|"
+    r"yoga|gimnasia|pilates|playa|reposera|sillon|sillón|futon|futón|almohada|cubre|funda|"
+    r"protector|sabana|sábana|acolchado|topper|respaldo|cabecera|antiescaras|"
+    r"masajeador|camilla|juguete|muñeca|muneca|base\s+sola|base\s+de\s+sommier|catre)\b",
+    re.IGNORECASE,
+)
+
+EXCLUIR_SOMMIER_RE = re.compile(
+    r"\b(respaldo|cabecera|almohada|sabana|sábana|acolchado|cubre|cubre\s*colch[oó]n(?:es)?|"
+    r"cubre\s*sommier|funda|protector|base\s+sola|base\s+de\s+sommier|base\s+sommier|"
+    r"solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?able|hinchable|plegable|"
+    r"infantil|bebe|bebé|cuna|broksol|bestway|intex|coleman)\b",
+    re.IGNORECASE,
+)
+
+MARCAS_TOP_PERIFERICOS_RE = re.compile(
+    r"\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|wooting|keychron|"
+    r"glorious|pulsar|lamzu|zowie|endgame\s+gear|finalmouse)\b",
+    re.IGNORECASE,
+)
+
+
+def clasificar_medida_colchon(texto):
+    """Detecta la medida real del colchón/sommier sin confundir la marca 'King Koil' con tamaño King.
+    Evalúa plazas y dimensiones explícitas SIEMPRE antes de 'queen' o 'king'.
+    Retorna: '1pm', '1p', '2p', 'queen', 'king', o None.
+    """
+    t = re.sub(r"\bking\s+koil\b", " ", normalizar_texto(texto or ""))
+    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t):
+        return "1pm"
+    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", t):
+        return "1p"
+    if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", t):
+        return "2p"
+    if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t):
+        return "queen"
+    if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t):
+        return "king"
+    return None
+
+
 def detectar_precio_target(titulo, precio, categoria=""):
     t = normalizar_texto(titulo)
     tc = normalizar_texto(f"{titulo} {categoria}")
@@ -1936,16 +2000,25 @@ def detectar_precio_target(titulo, precio, categoria=""):
 
     # 2. Lavasecarropas >8kg <= $900.000
     if ("lavasecarropas" in tc or "lavaseca" in tc) and precio <= 900_000:
-        m_kg = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*(?:kg|k\b|/\d)", t)
-        if not (m_kg and float(m_kg.group(1).replace(",", ".")) <= 8.0):
-            return "Lavasecarropas >8kg <= $900k"
+        tc_ls = "".join(c for c in unicodedata.normalize("NFKD", tc) if not unicodedata.combining(c))
+        if not re.search(
+            r"\b(turbina|reparacion|service|mantenimiento|motor|plaqueta|placa|tambor|fuelle|"
+            r"correa|ruleman|rodamiento|puerta|tapa|resistencia|electrovalvula|presostato|"
+            r"manguera|filtro|bomba|repuesto|funda|cobertor|juguete|mini|portatil|por\s+calor)\b",
+            tc_ls,
+        ):
+            m_kg = re.search(r"\b(\d{1,2}(?:[.,]\d)?)\s*(?:kg|k\b|/\d)", t)
+            if not (m_kg and float(m_kg.group(1).replace(",", ".")) <= 8.0):
+                return "Lavasecarropas >8kg <= $900k"
 
-    # 3. Lavarropas automático >=5kg (sin semiautomáticos, carga manual, clásicos ni "desagote auto")
+    # 3. Lavarropas automático >=5kg (sin semiautomáticos, carga manual, clásicos, repuestos ni "desagote auto")
     if "lavarropas" in tc and "lavasecarropas" not in tc and "lavaseca" not in tc:
         tc_sa = "".join(c for c in unicodedata.normalize("NFKD", tc) if not unicodedata.combining(c))
         if not re.search(
             r"\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|"
-            r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|"
+            r"lrdr\w*|ltdr\w*|codini|wanke|steelhome|columbia\s+lsc|turbina|reparacion|service|"
+            r"mantenimiento|motor|plaqueta|placa|tambor|fuelle|correa|ruleman|rodamiento|puerta|"
+            r"tapa|resistencia|electrovalvula|presostato|manguera|filtro|bomba|mini|portatil|"
             r"paleta|centrifugador|tacho|infantil|juguete|nino|nina|sonido|repuesto|funda)\b",
             tc_sa,
         ):
@@ -2013,53 +2086,41 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if pulg >= 50 and precio <= 500_000:
                 return f"TV {pulg}\" 4K <= $500k"
 
-    # 6. Combos Sommier + Colchón (OBLIGATORIO ambos juntos)
-    if "sommier" in t and ("colchon" in t or "colchón" in t) and not any(
-        w in tc for w in (
-            "respaldo", "cabecera", "almohada", "sabana", "sábana",
-            "acolchado", "cubre", "funda", "protector", "base sola",
-            "base de sommier", "base sommier", "solo sommier",
-            "solo colchon", "solo colchón", "colchon solo", "colchón solo",
-        )
-    ):
-        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t) and 220_000 <= precio <= 599_999:
+    # 6. Combos Sommier + Colchón (OBLIGATORIO ambos juntos; excluye cubrecolchón/plegable/inflable/King Koil falso)
+    tc_ms = "".join(c for c in unicodedata.normalize("NFKD", normalizar_texto(tc)) if not unicodedata.combining(c))
+    if re.search(r"\bsommier\b", tc_ms) and re.search(r"\bcolchon(?:es)?\b", tc_ms) and not EXCLUIR_SOMMIER_RE.search(tc_ms):
+        med = clasificar_medida_colchon(tc_ms)
+        if med == "king" and 220_000 <= precio <= 599_999:
             return "Sommier + Colchón King < $600k"
-        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t) and 180_000 <= precio <= 499_999:
+        if med == "queen" and 180_000 <= precio <= 499_999:
             return "Sommier + Colchón Queen < $500k"
-        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", t) and 150_000 <= precio <= 449_999:
+        if med == "2p" and 150_000 <= precio <= 449_999:
             return "Sommier + Colchón 2 / 2 1/2 plazas < $450k"
-        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t) and 110_000 <= precio <= 339_999:
+        if med == "1pm" and 110_000 <= precio <= 339_999:
             return "Sommier + Colchón 1 1/2 plaza < $340k"
-        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", t) and 80_000 <= precio <= 249_999:
+        if med == "1p" and 80_000 <= precio <= 249_999:
             return "Sommier + Colchón 1 plaza < $250k"
 
-    # 6b. Colchones solos (sin sommier, sin accesorios ni boludeces)
-    if ("colchon" in t or "colchón" in t) and "sommier" not in t and not re.search(
-        r"\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|"
-        r"cuna|practicuna|bebe|bebé|moises|moisés|cambiador|colchoneta|yoga|gimnasia|"
-        r"pilates|playa|reposera|sillon|sillón|futon|futón|almohada|cubre|funda|"
-        r"protector|sabana|sábana|acolchado|topper|respaldo|cabecera|antiescaras|"
-        r"masajeador|camilla|juguete|muñeca|muneca|base\s+sola|base\s+de\s+sommier|catre)\b",
-        tc,
-    ):
-        if re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t) and 120_000 <= precio <= 349_999:
+    # 6b. Colchones solos (sin sommier, sin cubrecolchón, sin inflables ni boludeces)
+    if re.search(r"\bcolchon(?:es)?\b", tc_ms) and not re.search(r"\bsommier\b", tc_ms) and not EXCLUIR_COLCHON_RE.search(tc_ms):
+        med = clasificar_medida_colchon(tc_ms)
+        if med == "king" and 120_000 <= precio <= 349_999:
             return "Colchón King < $350k"
-        if re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t) and 80_000 <= precio <= 199_999:
+        if med == "queen" and 80_000 <= precio <= 199_999:
             return "Colchón Queen < $200k"
-        if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", t) and 60_000 <= precio <= 159_999:
+        if med == "2p" and 60_000 <= precio <= 159_999:
             return "Colchón 2 / 2 1/2 plazas < $160k"
-        if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t) and 40_000 <= precio <= 119_999:
+        if med == "1pm" and 40_000 <= precio <= 119_999:
             return "Colchón 1 1/2 plaza < $120k"
-        if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", t) and 25_000 <= precio <= 69_999:
+        if med == "1p" and 25_000 <= precio <= 69_999:
             return "Colchón 1 plaza < $70k"
 
-    # 7. Aire Split Inverter por FRIGORÍAS reales (sin controles/soportes/ménsulas/portátiles)
-    if "aire acondicionado" in tc and "inverter" in tc and not any(
-        w in tc for w in (
-            "portatil", "portátil", "ventana", "control remoto", "soporte",
-            "mensula", "ménsula", "kit instalacion", "caño", "funda", "repuesto",
-            "deflector", "motor", "placa", "turbina",
-        )
+    # 7. Aire Split Inverter por FRIGORÍAS reales (sin unidad exterior/interior, controles, reparación ni portátiles)
+    if "aire acondicionado" in tc_ms and "inverter" in tc_ms and not re.search(
+        r"\b(unidad\s+exterior|unidad\s+interior|evaporadora|condensadora|compresor|plaqueta|placa|"
+        r"reparacion|service|mantenimiento|portatil|ventana|control\s+remoto|soporte|mensula|"
+        r"kit\s+(?:de\s+)?instalacion|cano|funda|repuesto|deflector|motor|turbina)\b",
+        tc_ms,
     ):
         fg = extraer_frigorias_aire(t) or extraer_frigorias_aire(tc)
         if fg >= 4000 and precio <= 899_999:
@@ -2172,26 +2233,27 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $260k (sin FHD) | 24" < $85k | 21"-22" < $70k | <=20" < $55k
+    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $260k (sin FHD ni portátiles <18") | 24" < $85k | 21"-22" < $70k | <=20" < $55k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
-        m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
-        if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
-            return "Monitor >310Hz < $350k"
-        if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 204_999:
-            return "Monitor 240Hz-309Hz < $205k"
-        if m_hz and 180 <= int(m_hz.group(1)) <= 239 and precio <= 174_999:
-            return "Monitor 180Hz-239Hz < $175k"
-        if _es_monitor_4k_real(t) and precio <= 399_999:
-            return "Monitor 4K < $400k"
-        if _es_monitor_qhd_real(t) and precio <= 259_999:
-            return "Monitor QHD/2K < $260k"
         pulg_m = _pulgadas_monitor(t)
-        if pulg_m is not None and pulg_m <= 20.5 and 20_000 <= precio <= 54_999:
-            return 'Monitor <=20" < $55k'
-        if pulg_m is not None and 20.5 < pulg_m <= 22.5 and 25_000 <= precio <= 69_999:
-            return 'Monitor 21"-22" < $70k'
-        if pulg_m is not None and 22.5 < pulg_m <= 24.5 and 25_000 <= precio <= 84_999:
-            return 'Monitor 24" < $85k'
+        if pulg_m is None or pulg_m >= 18.0:
+            m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
+            if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
+                return "Monitor >310Hz < $350k"
+            if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 204_999:
+                return "Monitor 240Hz-309Hz < $205k"
+            if m_hz and 180 <= int(m_hz.group(1)) <= 239 and precio <= 174_999:
+                return "Monitor 180Hz-239Hz < $175k"
+            if _es_monitor_4k_real(t) and precio <= 399_999:
+                return "Monitor 4K < $400k"
+            if _es_monitor_qhd_real(t) and precio <= 259_999:
+                return "Monitor QHD/2K < $260k"
+            if pulg_m is not None and 18.0 <= pulg_m <= 20.5 and 20_000 <= precio <= 54_999:
+                return 'Monitor <=20" < $55k'
+            if pulg_m is not None and 20.5 < pulg_m <= 22.5 and 25_000 <= precio <= 69_999:
+                return 'Monitor 21"-22" < $70k'
+            if pulg_m is not None and 22.5 < pulg_m <= 24.5 and 25_000 <= precio <= 84_999:
+                return 'Monitor 24" < $85k'
 
     # 18. Coleccionables / Figuras originales (Funko, Banpresto, McFarlane, Blokees, MiniCo / Iron Studios)
     tag_col = detectar_coleccionable_target(titulo, precio)
@@ -2237,31 +2299,47 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if re.search(r"\b(i3|r3|ryzen\s*(?:ai\s*)?3|ultra\s*3|core\s*3)\b", tc) and 300_000 <= precio <= 750_000:
                 return "Notebook i3/R3 nueva gen <= $750k"
 
+    # 22. Periféricos gamer: teclados magnéticos/mecánicos y mouse (topes separados para marcas top vs genéricas)
+    if re.search(r"\bteclado\b", t) and not re.search(r"\b(switch(?:es)?|keycap(?:s)?|cable|funda|combo|pad|mousepad|soporte|reposamuneca|tablet|ipad)\b", tc_ms):
+        es_top_per = bool(MARCAS_TOP_PERIFERICOS_RE.search(tc_ms))
+        es_mag = bool(re.search(r"\b(magnetico|magnetic|hall\s*effect|he\d*)\b", tc_ms))
+        es_mec = bool(re.search(r"\b(mecanico|mechanical)\b", tc_ms)) and not es_mag
+        if es_mag:
+            if es_top_per and 20_000 <= precio <= 95_000:
+                return "Teclado Magnético Marca Top <= $95k"
+            if not es_top_per and 15_000 <= precio <= 45_000:
+                return "Teclado Magnético/HE <= $45k"
+        if es_mec:
+            if es_top_per and 15_000 <= precio <= 55_000:
+                return "Teclado Mecánico Marca Top <= $55k"
+            if not es_top_per and 10_000 <= precio <= 26_000:
+                return "Teclado Mecánico <= $26k"
+    if re.search(r"\bmouse\b", t) and not re.search(r"\b(pad|mousepad|skates?|grip|cable|receiver|dongle|bateria|repuesto|combo)\b", tc_ms):
+        if re.search(r"\b(superlight|g\s*pro|viper|deathadder\s*v3|g502|pulsar|lamzu|zowie|glorious|endgame\s+gear|finalmouse)\b", tc_ms) and 20_000 <= precio <= 75_000:
+            return "Mouse Gamer Marca Top <= $75k"
+
     return None
 
 
 
 def es_relacion_calidad_precio_absurda(titulo, precio, diff_comp=0, cant_grupos=0):
-    t = normalizar_texto(titulo)
-    inicio_t = " ".join(t.split()[:3])
-    es_colchon_o_sommier = any(w in t for w in ("sommier", "colchon", "colchón")) and not any(
-        w in inicio_t for w in ("respaldo", "cabecera", "almohada", "sabana", "sábana", "funda", "protector", "cubresommier")
-    )
+    t = "".join(c for c in unicodedata.normalize("NFKD", normalizar_texto(titulo)) if not unicodedata.combining(c))
+    es_colchon_o_sommier = bool(re.search(r"\b(sommier|colchon(?:es)?)\b", t))
     if es_colchon_o_sommier:
-        es_king = bool(re.search(r"\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b", t))
-        es_queen = bool(re.search(r"\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b", t))
-        es_1_plaza = bool(re.search(
-            r"\b(1\s*plaza|una\s*plaza|1\s*pl|1\s*plaza\s*y\s*media|plaza\s*y\s*media|"
-            r"80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b",
-            t,
-        ))
-        solo_colchon = "sommier" not in t
-        if es_king:
+        solo_colchon = not re.search(r"\bsommier\b", t)
+        if solo_colchon and EXCLUIR_COLCHON_RE.search(t):
+            return True
+        if not solo_colchon and EXCLUIR_SOMMIER_RE.search(t):
+            return True
+        med = clasificar_medida_colchon(t)
+        if med == "king":
             return precio > (350_000 if solo_colchon else 600_000)
-        if es_queen:
+        if med == "queen":
             return precio > (200_000 if solo_colchon else 500_000)
-        if es_1_plaza:
+        if med == "1pm":
             return precio > (120_000 if solo_colchon else 340_000)
+        if med == "1p":
+            return precio > (70_000 if solo_colchon else 250_000)
         return precio > (160_000 if solo_colchon else 450_000)
 
     if cant_grupos >= 2 and diff_comp >= ESCAPE_DESCUENTO_REAL_PCT:
@@ -3954,8 +4032,20 @@ def obtener_link_final_hardgamers(session, hg_url):
 
 
 def _clave_dedup_hg_modelo(titulo):
-    """Agrupa variantes del mismo modelo (ej: 3 Arkham 25 320Hz aunque una tienda meta spam 180/240/280/300Hz)."""
-    t = normalizar_texto(titulo or "").replace("full hd", "fhd")
+    """Agrupa variantes del mismo modelo (ej: 3 Arkham/Arkhan 25 320Hz aunque una tienda meta spam 180/240/280/300Hz)."""
+    t = normalizar_texto(titulo or "").replace("full hd", "fhd").replace("arkhan", "arkham")
+    if "monitor" in t:
+        m_marca = re.search(
+            r"\b(arkham|asus|msi|lg|samsung|gigabyte|aoc|acer|benq|viewsonic|dell|hp|lenovo|"
+            r"philips|dahua|hikvision|koorui|redragon|noblex|tcl|xiaomi|valkyrie|solarmax|level\s*up)\b",
+            t,
+        )
+        m_pulg = re.search(r"\b(19|20|22|24|25|27|28|32|34)(?:\s*pulg(?:adas)?)?\b", t)
+        hz_vals_m = [int(h) for h in re.findall(r"\b(\d{2,3})\s*hz\b", t)]
+        if m_marca and hz_vals_m:
+            marca_k = re.sub(r"\s+", "", m_marca.group(1))
+            pulg_k = m_pulg.group(1) if m_pulg else "x"
+            return f"mon_{marca_k}_{pulg_k}_{max(hz_vals_m)}hz"
     ruido = {
         "monitor", "gamer", "gaming", "pulgadas", "pulg", "ips", "va", "tn", "led",
         "fhd", "hd", "1ms", "0", "5ms", "hdmi", "dp", "displayport", "vga", "usb",

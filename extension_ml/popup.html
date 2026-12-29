@@ -10,7 +10,7 @@
   <header>
     <div class="brand">
       <span class="logo">🛒</span>
-      <h1>Bot Ofertas ML</h1>
+      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.4.1</small></h1>
     </div>
     <button id="toggleConfigBtn" class="btn-icon" title="Configurar Telegram y afiliado ML">⚙️ Config</button>
   </header>
@@ -83,7 +83,9 @@
     <button class="chip" data-quick="banpresto">Banpresto</button>
     <button class="chip" data-quick="funko">Funko</button>
     <button class="chip" data-quick="mcfarlane">McFarlane</button>
+    <button class="chip" data-quick="blokees">Blokees</button>
     <button class="chip" data-quick="minico">MiniCo</button>
+    <button class="chip" data-quick="tv4k">TV 4K</button>
     <button class="chip" data-quick="aire">Aires Inv</button>
     <button class="chip" data-quick="lavaseca">Lavaseca</button>
     <button class="chip" data-quick="heladera">Heladeras</button>
@@ -91,8 +93,12 @@
     <button class="chip" data-quick="monitor">Monitores</button>
     <button class="chip" data-quick="notebook">Notebooks</button>
     <button class="chip" data-quick="celus">Celus</button>
+    <button class="chip" data-quick="consolas">Consolas</button>
+    <button class="chip" data-quick="teclados">Teclados</button>
+    <button class="chip" data-quick="mouse">Mouse</button>
     <button class="chip" data-quick="pendrives">Pendrives</button>
     <button class="chip" data-quick="nike">Zapas Nike</button>
+    <button class="chip" data-quick="padel">Pádel</button>
   </section>
 
   <section class="filters">
@@ -100,18 +106,25 @@
       <select id="presetSelect" title="Preset de categoría">
         <option value="auto">⚡ Reglas del bot (Auto)</option>
         <option value="libre">Libre (ver todo)</option>
-        <option value="banpresto">Banpresto &lt; $40k</option>
+        <option value="banpresto">Banpresto &lt; $40k / Mini &lt; $14k</option>
         <option value="funko">Funko Pop &lt; $20k / Bitty &lt; $8k</option>
         <option value="mcfarlane">McFarlane &lt; $30k / $15k / $12k</option>
         <option value="blokees">Blokees &lt; $6.5k / $18k / $45k</option>
         <option value="minico">MiniCo &lt; $32k</option>
+        <option value="tv4k">TV 4K / QLED</option>
         <option value="aire">Aire Inverter (fg)</option>
         <option value="lavarropas">Lavarropas / Lavaseca</option>
+        <option value="heladera">Heladeras / Frigobar</option>
         <option value="colchones">Colchones / Sommier</option>
         <option value="monitor">Monitores (todos)</option>
+        <option value="notebook">Notebooks</option>
         <option value="celus">Celulares</option>
+        <option value="consolas">Consolas PS5 / Xbox</option>
+        <option value="teclados">Teclados Mec/Mag</option>
+        <option value="mouse">Mouse Gamer</option>
         <option value="pendrives">Pendrives 64/128/256GB</option>
         <option value="deportes">Zapatillas / Botines</option>
+        <option value="padel">Pádel / Tenis Pro</option>
       </select>
       <input type="number" id="precioMaxInput" placeholder="Precio máx ($)" min="0" step="500" />
     </div>

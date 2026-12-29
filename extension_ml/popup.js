@@ -11,6 +11,12 @@ const QUICK_URLS = {
   monitor: "https://listado.mercadolibre.com.ar/computacion/monitores-accesorios/monitores/nuevo/monitor_OrderId_PRICE_NoIndex_True",
   notebook: "https://listado.mercadolibre.com.ar/computacion/laptops-accesorios/notebooks/nuevo/notebook_OrderId_PRICE_PriceRange_150000-1200000_NoIndex_True",
   nike: "https://listado.mercadolibre.com.ar/ropa-accesorios/calzado/zapatillas/nuevo/zapatillas-nike_OrderId_PRICE_PriceRange_15000-65000_NoIndex_True",
+  blokees: "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/blokees_OrderId_PRICE_PriceRange_2000-44999_NoIndex_True",
+  tv4k: "https://listado.mercadolibre.com.ar/electronica-audio-video/televisores/nuevo/smart-tv-4k_OrderId_PRICE_PriceRange_180000-1200000_NoIndex_True",
+  consolas: "https://listado.mercadolibre.com.ar/consolas-videojuegos/consolas/nuevo/consola_OrderId_PRICE_PriceRange_250000-1500000_NoIndex_True",
+  teclados: "https://listado.mercadolibre.com.ar/computacion/perifericos-pc/teclados/nuevo/teclado-mecanico-magnetico_OrderId_PRICE_PriceRange_15000-95000_NoIndex_True",
+  mouse: "https://listado.mercadolibre.com.ar/computacion/perifericos-pc/mouses/nuevo/mouse-gamer_OrderId_PRICE_PriceRange_15000-85000_NoIndex_True",
+  padel: "https://listado.mercadolibre.com.ar/deportes-fitness/tenis-padel-squash/paletas-padel/nuevo/paleta-padel-carbono_OrderId_PRICE_PriceRange_35000-145000_NoIndex_True",
   colchones: "https://listado.mercadolibre.com.ar/hogar-muebles-jardin/dormitorio/colchones-sommiers/nuevo/colchon_OrderId_PRICE_PriceRange_25000-350000_NoIndex_True",
   celus: "https://listado.mercadolibre.com.ar/celulares-telefonos/celulares-smartphones/nuevo/celular-256gb_OrderId_PRICE_PriceRange_150000-650000_NoIndex_True",
   pendrives: "https://listado.mercadolibre.com.ar/computacion/almacenamiento/pen-drives/nuevo/pendrive_OrderId_PRICE_PriceRange_2000-40000_NoIndex_True",
@@ -24,13 +30,20 @@ const PRESETS = {
   mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: false, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
   blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
-  aire: { label: "AIRE SPLIT INVERTER", precioMax: 899999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
-  lavarropas: { label: "LAVADO", precioMax: 900000, soloOficial: false, soloBot: true, incluir: ["lavarropas", "lavasecarropas", "lavaseca"], excluirExtra: ["semiautomatico", "semiautomático", "repuesto", "funda", "juguete"] },
-  colchones: { label: "COLCHONES / SOMMIER", precioMax: 600000, soloOficial: false, soloBot: true, incluir: ["colchon", "colchón", "sommier"], excluirExtra: ["inflable", "camping", "perro", "gato", "mascota", "cuna", "practicuna", "almohada", "protector", "sabana", "sábana"] },
-  monitor: { label: "MONITOR", precioMax: 399999, soloOficial: false, soloBot: true, incluir: ["monitor"], excluirExtra: [] },
+  tv4k: { label: "TV 4K / QLED", precioMax: 1200000, soloOficial: false, soloBot: true, incluir: ["tv", "televisor", "smart"], excluirExtra: ["soporte", "control", "rack", "mesa"] },
+  aire: { label: "AIRE SPLIT INVERTER", precioMax: 899999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["unidad exterior", "unidad interior", "evaporadora", "condensadora", "compresor", "plaqueta", "reparacion", "reparación", "service", "portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
+  lavarropas: { label: "LAVADO", precioMax: 900000, soloOficial: false, soloBot: true, incluir: ["lavarropas", "lavasecarropas", "lavaseca"], excluirExtra: ["turbina", "reparacion", "reparación", "service", "motor", "plaqueta", "tambor", "fuelle", "correa", "ruleman", "semiautomatico", "semiautomático", "repuesto", "funda", "juguete", "mini", "portatil", "portátil"] },
+  heladera: { label: "HELADERAS / FRIGOBAR", precioMax: 1000000, soloOficial: false, soloBot: true, incluir: ["heladera", "frigobar"], excluirExtra: ["anaquel", "estante", "repuesto", "burlete", "funda"] },
+  colchones: { label: "COLCHONES / SOMMIER", precioMax: 600000, soloOficial: false, soloBot: true, incluir: ["colchon", "colchón", "sommier"], excluirExtra: ["cubrecolchon", "cubrecolchón", "cubresommier", "inflable", "infable", "broksol", "bestway", "intex", "plegable", "camping", "perro", "gato", "mascota", "cuna", "practicuna", "almohada", "protector", "sabana", "sábana"] },
+  monitor: { label: "MONITOR", precioMax: 399999, soloOficial: false, soloBot: true, incluir: ["monitor"], excluirExtra: ["portatil", "portátil", "portable"] },
+  notebook: { label: "NOTEBOOKS", precioMax: 1350000, soloOficial: false, soloBot: true, incluir: ["notebook", "laptop"], excluirExtra: ["cargador", "bateria", "mochila", "funda", "repuesto"] },
   celus: { label: "CELULARES", precioMax: 1150000, soloOficial: false, soloBot: true, incluir: [], excluirExtra: ["funda", "vidrio", "templado", "cargador", "cable"] },
+  consolas: { label: "CONSOLAS PS5 / XBOX", precioMax: 1500000, soloOficial: false, soloBot: true, incluir: ["ps5", "playstation", "xbox"], excluirExtra: ["joystick", "control", "dualsense", "juego", "funda", "soporte", "reparacion", "reparación"] },
+  teclados: { label: "TECLADOS MEC / MAG", precioMax: 95000, soloOficial: false, soloBot: true, incluir: ["teclado"], excluirExtra: ["keycap", "switch", "funda", "cable", "combo"] },
+  mouse: { label: "MOUSE GAMER", precioMax: 89999, soloOficial: false, soloBot: true, incluir: ["mouse"], excluirExtra: ["pad", "mousepad", "skate", "grip", "cable", "combo"] },
   pendrives: { label: "PENDRIVES", precioMax: 39999, soloOficial: false, soloBot: true, incluir: ["pendrive", "pen drive", "memoria usb"], excluirExtra: ["adaptador", "cable", "hub", "funda"] },
   deportes: { label: "DEPORTES / CALZADO", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
+  padel: { label: "PÁDEL / TENIS PRO", precioMax: 170000, soloOficial: false, soloBot: true, incluir: ["paleta", "pala", "raqueta"], excluirExtra: ["funda", "grip", "overgrip", "pelota", "bolso", "paletero", "junior"] },
 };
 
 const EXCLUIR_BASE = [
@@ -41,7 +54,7 @@ const EXCLUIR_BASE = [
 
 const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|toddler|infant|youth|preescolar|colegial|boys?|girls?|gs|ps|td|baby)\b/i;
 
-const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
+const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|portatil|portable|de\s+viaje|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
 const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
 
@@ -112,9 +125,9 @@ function extraerFrigorias(tNorm) {
 }
 
 function pulgadasMonitor(tNorm) {
-  const m = tNorm.match(/\b(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\s*(?:"|''|´´|”|″|pulg(?:adas)?\.?|in\b)/);
+  const m = tNorm.match(/\b(1[0-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\s*(?:"|''|´´|”|″|pulg(?:adas)?\.?|in\b)/);
   if (m) return m[2] ? parseFloat(`${m[1]}.${m[2]}`) : parseFloat(m[1]);
-  const m2 = tNorm.match(/\bmonitor\s+(?:gamer\s+|led\s+|ips\s+|va\s+|fhd\s+|curvo\s+){0,3}(1[5-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\b(?!\s*(?:hz|ms|w|v|k|p))/);
+  const m2 = tNorm.match(/\bmonitor\s+(?:gamer\s+|led\s+|ips\s+|va\s+|fhd\s+|curvo\s+){0,3}(1[0-9]|2[0-9]|3[0-9]|4[0-9])(?:[.,](\d))?\b(?!\s*(?:hz|ms|w|v|k|p))/);
   if (m2) return m2[2] ? parseFloat(`${m2[1]}.${m2[2]}`) : parseFloat(m2[1]);
   return null;
 }
@@ -139,7 +152,7 @@ function evaluarReglasBot(item) {
       return "Funko Pop < $20k";
     }
     if (t.includes("banpresto")) {
-      const esMiniBan = /\b(wcf|wci|ewc|awc|world\s+collecta?ble(\s+figure)?|mega\s+wcf|tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure)\b/.test(t);
+      const esMiniBan = /\b(wcf|wci|ewc|awc|world\s+collecta?ble(\s+figure)?|mega\s+wcf|piratas?\s+de\s+kaido|beasts?\s+pirates?|sofvime|sofvimate|tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|10)\s*cm)\b/.test(t);
       if (esMiniBan) {
         if (p >= 4000 && p <= 13999) return "Banpresto mini/WCF < $14k";
       } else if (/\bq\s*posket\b/.test(t)) {
@@ -189,44 +202,47 @@ function evaluarReglasBot(item) {
     }
   }
 
-  // 2. Monitores (excluye KVM / switches / splitters / "2 monitores" / parlantes estudio)
+  // 2. Monitores (excluye KVM / switches / splitters / portátiles / <18" / "2 monitores" / parlantes estudio)
   if (/\bmonitor\b/.test(t) && !MON_ACC_RE.test(t)) {
-    const mHz = t.match(/\b(\d{3})\s*hz\b/);
-    if (mHz) {
-      const hz = parseInt(mHz[1], 10);
-      if (hz > 310 && p <= 349999) return `Monitor ${hz}Hz < $350k`;
-      if (hz >= 240 && hz <= 309 && p <= 204999) return `Monitor ${hz}Hz < $205k`;
-      if (hz >= 180 && hz <= 239 && p <= 174999) return `Monitor ${hz}Hz < $175k`;
-    }
-    if (!esFHD(t) && /\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b/.test(t) && p <= 399999) {
-      return "Monitor 4K < $400k";
-    }
-    if (!esFHD(t) && !/\b(?:1440\s*x\s*900|1600\s*x\s*900|1366\s*x\s*768|1280\s*x\s*720)\b/.test(t) && /\b(qhd|wqhd|2k|1440p|2560\s*x\s*1440|3440\s*x\s*1440)\b/.test(t) && p <= 259999) {
-      return "Monitor QHD/2K < $260k";
-    }
     const pulg = pulgadasMonitor(t);
-    if (pulg !== null && pulg <= 20.5 && p >= 20000 && p <= 54999) {
-      return `Monitor <=20" < $55k`;
-    }
-    if (pulg !== null && pulg > 20.5 && pulg <= 22.5 && p >= 25000 && p <= 69999) {
-      return `Monitor 21"-22" < $70k`;
-    }
-    if (pulg !== null && pulg > 22.5 && pulg <= 24.5 && p >= 25000 && p <= 84999) {
-      return `Monitor 24" < $85k`;
+    if (pulg === null || pulg >= 18) {
+      const mHz = t.match(/\b(\d{3})\s*hz\b/);
+      if (mHz) {
+        const hz = parseInt(mHz[1], 10);
+        if (hz > 310 && p <= 349999) return `Monitor ${hz}Hz < $350k`;
+        if (hz >= 240 && hz <= 309 && p <= 204999) return `Monitor ${hz}Hz < $205k`;
+        if (hz >= 180 && hz <= 239 && p <= 174999) return `Monitor ${hz}Hz < $175k`;
+      }
+      if (!esFHD(t) && /\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b/.test(t) && p <= 399999) {
+        return "Monitor 4K < $400k";
+      }
+      if (!esFHD(t) && !/\b(?:1440\s*x\s*900|1600\s*x\s*900|1366\s*x\s*768|1280\s*x\s*720)\b/.test(t) && /\b(qhd|wqhd|2k|1440p|2560\s*x\s*1440|3440\s*x\s*1440)\b/.test(t) && p <= 259999) {
+        return "Monitor QHD/2K < $260k";
+      }
+      if (pulg !== null && pulg >= 18 && pulg <= 20.5 && p >= 20000 && p <= 54999) {
+        return `Monitor <=20" < $55k`;
+      }
+      if (pulg !== null && pulg > 20.5 && pulg <= 22.5 && p >= 25000 && p <= 69999) {
+        return `Monitor 21"-22" < $70k`;
+      }
+      if (pulg !== null && pulg > 22.5 && pulg <= 24.5 && p >= 25000 && p <= 84999) {
+        return `Monitor 24" < $85k`;
+      }
     }
   }
 
-  // 3. Aires Split Inverter por frigorías reales
+  // 3. Aires Split Inverter por frigorías reales (sin unidad exterior/interior ni reparación)
   if ((t.includes("aire acondicionado") || t.includes("split")) && t.includes("inverter") &&
-      !/\b(portatil|ventana|control\s+remoto|soporte|mensula|kit\s+instalacion|cano|funda|repuesto|deflector|motor|placa|turbina)\b/.test(t)) {
+      !/\b(unidad\s+exterior|unidad\s+interior|evaporadora|condensadora|compresor|plaqueta|reparacion|service|mantenimiento|portatil|ventana|control\s+remoto|soporte|mensula|kit\s+(?:de\s+)?instalacion|cano|funda|repuesto|deflector|motor|placa|turbina)\b/.test(t)) {
     const fg = extraerFrigorias(t);
     if (fg >= 4000 && p <= 899999) return `Aire Inv ${fg}fg < $900k`;
     if (fg >= 3000 && fg < 4000 && p <= 699999) return `Aire Inv ${fg}fg < $700k`;
     if (fg >= 2000 && fg < 3000 && p <= 599999) return `Aire Inv ${fg}fg < $600k`;
   }
 
-  // 4. Lavasecarropas (>8kg) y Lavarropas automático >=5kg (carga superior < $400k, frontal < $500k)
-  if (t.includes("lavasecarropas") || t.includes("lavaseca")) {
+  // 4. Lavasecarropas (>8kg) y Lavarropas automático >=5kg (sin turbina/reparación/repuestos)
+  if ((t.includes("lavasecarropas") || t.includes("lavaseca")) &&
+      !/\b(turbina|reparacion|service|mantenimiento|motor|plaqueta|placa|tambor|fuelle|correa|ruleman|rodamiento|puerta|tapa|resistencia|electrovalvula|presostato|manguera|filtro|bomba|repuesto|funda|cobertor|juguete|mini|portatil|por\s+calor)\b/.test(t)) {
     const mKg = t.match(/\b(\d{1,2}(?:[.,]\d)?)\s*(?:kg|k\b|\/\d)/);
     const kg = mKg ? parseFloat(mKg[1].replace(",", ".")) : null;
     if ((kg === null || kg > 8.0) && p >= 300000 && p <= 900000) {
@@ -234,7 +250,7 @@ function evaluarReglasBot(item) {
     }
   }
   if (t.includes("lavarropas") && !t.includes("lavaseca") &&
-      !/\b(semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|lrdr|ltdr|codini|wanke|steelhome|columbia\s+lsc|paleta|centrifugador|tacho|infantil|juguete|repuesto|funda)\b/.test(t)) {
+      !/\b(turbina|reparacion|service|mantenimiento|motor|plaqueta|placa|tambor|fuelle|correa|ruleman|rodamiento|puerta|tapa|resistencia|electrovalvula|presostato|manguera|filtro|bomba|mini|portatil|semiautomatico|semi[\s\-]+automatico|carga\s+manual|manual|clasico|familia|lrdr|ltdr|codini|wanke|steelhome|columbia\s+lsc|paleta|centrifugador|tacho|infantil|juguete|repuesto|funda)\b/.test(t)) {
     const mKgLav = t.match(/\b(\d{1,2}(?:[.,]\d)?)\s*kg\b/);
     const kgLav = mKgLav ? parseFloat(mKgLav[1].replace(",", ".")) : null;
     const tSinDes = t.replace(/desagote\s+auto(?:matico)?/g, " ");
@@ -252,44 +268,38 @@ function evaluarReglasBot(item) {
     }
   }
 
+  // Helper interno: medida real sin confundir marca "King Koil" con tamaño King
+  const detectarMedidaColchon = (txt) => {
+    const s = txt.replace(/\bking\s+koil\b/g, " ");
+    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(s)) return "1pm";
+    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b/.test(s)) return "1p";
+    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(s)) return "2p";
+    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b/.test(s)) return "queen";
+    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b/.test(s)) return "king";
+    return null;
+  };
+  const tCol = `${t} ${norm(item.link || "").replace(/-/g, " ")}`;
+
   // 4b. Combo Sommier + Colchón (OBLIGATORIO ambos juntos)
-  if (t.includes("sommier") && t.includes("colchon") &&
-      !/\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo)\b/.test(t)) {
-    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b/.test(t) && p >= 220000 && p <= 599999) {
-      return "Sommier + Colchón King < $600k";
-    }
-    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b/.test(t) && p >= 180000 && p <= 499999) {
-      return "Sommier + Colchón Queen < $500k";
-    }
-    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(t) && p >= 150000 && p <= 449999) {
-      return "Sommier + Colchón 2 / 2 1/2 plazas < $450k";
-    }
-    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(t) && p >= 110000 && p <= 339999) {
-      return "Sommier + Colchón 1 1/2 plaza < $340k";
-    }
-    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b/.test(t) && p >= 80000 && p <= 249999) {
-      return "Sommier + Colchón 1 plaza < $250k";
-    }
+  if (/\bsommier\b/.test(t) && /\bcolchon(?:es)?\b/.test(t) &&
+      !/\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|cubre\s*colchon|cubre\s*sommier|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?able|hinchable|plegable|broksol|bestway|intex|coleman)\b/.test(tCol)) {
+    const med = detectarMedidaColchon(tCol);
+    if (med === "king" && p >= 220000 && p <= 599999) return "Sommier + Colchón King < $600k";
+    if (med === "queen" && p >= 180000 && p <= 499999) return "Sommier + Colchón Queen < $500k";
+    if (med === "2p" && p >= 150000 && p <= 449999) return "Sommier + Colchón 2 / 2 1/2 plazas < $450k";
+    if (med === "1pm" && p >= 110000 && p <= 339999) return "Sommier + Colchón 1 1/2 plaza < $340k";
+    if (med === "1p" && p >= 80000 && p <= 249999) return "Sommier + Colchón 1 plaza < $250k";
   }
 
-  // 4c. Colchones solos (sin sommier, sin accesorios ni inflables/cuna/colchonetas)
-  if (t.includes("colchon") && !t.includes("sommier") &&
-      !/\b(inflable|aire|camping|pileta|agua|flotador|perro|gato|mascota|cucha|cuna|practicuna|bebe|moises|cambiador|colchoneta|yoga|gimnasia|pilates|playa|reposera|sillon|futon|almohada|cubre|funda|protector|sabana|acolchado|topper|respaldo|cabecera|antiescaras|masajeador|camilla|juguete|muneca|base\s+sola|base\s+de\s+sommier|catre)\b/.test(t)) {
-    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b/.test(t) && p >= 120000 && p <= 349999) {
-      return "Colchón King < $350k";
-    }
-    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b/.test(t) && p >= 80000 && p <= 199999) {
-      return "Colchón Queen < $200k";
-    }
-    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(t) && p >= 60000 && p <= 159999) {
-      return "Colchón 2 / 2 1/2 plazas < $160k";
-    }
-    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(t) && p >= 40000 && p <= 119999) {
-      return "Colchón 1 1/2 plaza < $120k";
-    }
-    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b/.test(t) && p >= 25000 && p <= 69999) {
-      return "Colchón 1 plaza < $70k";
-    }
+  // 4c. Colchones solos (sin sommier, sin cubrecolchón, sin inflables/cuna/colchonetas)
+  if (/\bcolchon(?:es)?\b/.test(t) && !/\bsommier\b/.test(t) &&
+      !/\b(cubre\s*colchon|cubre\s*sommier|infl?able|hinchable|de\s+aire|aires|camping|pileta|agua|flotador|bestway|intex|broksol|coleman|klimber|natway|waterdog|spinit|plegable|perro|gato|mascota|cucha|cuna|practicuna|bebe|moises|cambiador|colchoneta|yoga|gimnasia|pilates|playa|reposera|sillon|futon|almohada|cubre|funda|protector|sabana|acolchado|topper|respaldo|cabecera|antiescaras|masajeador|camilla|juguete|muneca|base\s+sola|base\s+de\s+sommier|catre)\b/.test(tCol)) {
+    const med = detectarMedidaColchon(tCol);
+    if (med === "king" && p >= 120000 && p <= 349999) return "Colchón King < $350k";
+    if (med === "queen" && p >= 80000 && p <= 199999) return "Colchón Queen < $200k";
+    if (med === "2p" && p >= 60000 && p <= 159999) return "Colchón 2 / 2 1/2 plazas < $160k";
+    if (med === "1pm" && p >= 40000 && p <= 119999) return "Colchón 1 1/2 plaza < $120k";
+    if (med === "1p" && p >= 25000 && p <= 69999) return "Colchón 1 plaza < $70k";
   }
 
   // 5. Heladeras / Frigobares
@@ -449,8 +459,11 @@ function evaluarReglasBot(item) {
     [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && tg.includes("16gb"), 1400000, "RTX 5060 Ti 16GB <= $1.4M"],
     [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && !tg.includes("16gb"), 1000000, "RTX 5060 Ti 8GB <= $1M"],
     [() => tg.includes("rtx 5070") && /\bti\b/.test(tg), 2200000, "RTX 5070 Ti <= $2.2M"],
+    [() => tg.includes("teclado") && /\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|wooting|keychron)\b/.test(tg) && (/\b(magnetico|hall\s*effect|magnetic|analog)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 95000, "Teclado Magnético Marca Top <= $95k"],
     [() => tg.includes("teclado") && (/\b(magnetico|hall\s*effect|magnetic)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 45000, "Teclado HE <= $45k"],
+    [() => tg.includes("teclado") && /\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|keychron)\b/.test(tg) && /\b(mecanico|mechanical)\b/.test(tg) && !/\b(magnetico|hall)\b/.test(tg), 55000, "Teclado Mecánico Marca Top <= $55k"],
     [() => tg.includes("teclado") && /\b(mecanico|mechanical)\b/.test(tg) && !/\b(magnetico|hall)\b/.test(tg), 26000, "Teclado mecánico <= $26k"],
+    [() => tg.includes("mouse") && !/\b(pad|mousepad|skate|grip|combo)\b/.test(tg) && /\b(superlight|g\s*pro|viper|deathadder\s*v3|g502|pulsar|lamzu|zowie|glorious)\b/.test(tg), 75000, "Mouse Gamer Marca Top <= $75k"],
     [() => tg.includes("mouse") && tg.includes("3955"), 89999, "Mouse 3955 <= $90k"],
     [() => tg.includes("mouse") && tg.includes("3950"), 69999, "Mouse 3950 <= $70k"],
     [() => tg.includes("mouse") && tg.includes("3395se"), 35000, "Mouse 3395SE <= $35k"],
@@ -1036,12 +1049,19 @@ function detectPresetFromUrl(url) {
   if (low.includes("mcfarlane")) return "mcfarlane";
   if (low.includes("blokees")) return "blokees";
   if (low.includes("minico") || low.includes("iron-studios") || low.includes("iron studios")) return "minico";
+  if (low.includes("televisor") || low.includes("smart-tv") || low.includes("/4k")) return "tv4k";
   if (low.includes("inverter")) return "aire";
   if (low.includes("lavaseca") || low.includes("lavarropa")) return "lavarropas";
+  if (low.includes("heladera") || low.includes("frigobar")) return "heladera";
   if (low.includes("colchon") || low.includes("sommier")) return "colchones";
   if (low.includes("monitor")) return "monitor";
+  if (low.includes("notebook") || low.includes("laptop")) return "notebook";
+  if (low.includes("consola") || low.includes("ps5") || low.includes("xbox")) return "consolas";
+  if (low.includes("teclado")) return "teclados";
+  if (low.includes("mouse")) return "mouse";
   if (low.includes("pendrive") || low.includes("pen-drive")) return "pendrives";
   if (low.includes("celular") || low.includes("smartphone")) return "celus";
+  if (low.includes("padel") || low.includes("raqueta")) return "padel";
   if (low.includes("zapatilla") || low.includes("botin")) return "deportes";
   return "auto";
 }
