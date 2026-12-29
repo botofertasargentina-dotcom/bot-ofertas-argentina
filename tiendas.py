@@ -1858,7 +1858,7 @@ def detectar_celular_target(nombre, texto_extra, precio):
         or re.search(r"\bpixel\s*[78]a\b", n)
         or (tiene_12_256_plus and "5g" in t_full and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", t_full))
     )
-    if es_media_alta:
+    if es_media_alta and "oukitel" not in n:
         if 350_000 <= precio <= 600_000:
             return "celu_media_alta", "Celular Gama Media-Alta <= $600k"
         if precio > 600_000:
@@ -1995,7 +1995,7 @@ def clasificar_medida_colchon(texto):
     Evalúa plazas y dimensiones explícitas SIEMPRE antes de 'queen' o 'king'.
     Retorna: '1pm', '1p', '2p', 'queen', 'king', o None.
     """
-    t = re.sub(r"\b(king\s+koil|maxi\s*king|maxiking)\b", " ", normalizar_texto(texto or ""))
+    t = re.sub(r"\b(king\s+koil|maxi\s*king|maxiking|king\s+rest)\b", " ", normalizar_texto(texto or ""))
     if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|100\s*x?\s*200|200\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t):
         return "1pm"
     if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|0?80\s*x?\s*190|190\s*x?\s*0?80|0?90\s*x?\s*190|190\s*x?\s*0?90|0?80\s*x?\s*200|200\s*x?\s*0?80|0?90\s*x?\s*200|200\s*x?\s*0?90)\b", t):
@@ -4341,7 +4341,7 @@ def buscar_hardgamers(session, query, precio_tope):
         if img_el:
             raw_img = (img_el.get("data-src") or img_el.get("src") or "").strip()
             raw_low = raw_img.lower()
-            if not any(bad in raw_low for bad in (".svg", "star.svg", "image-not-available", "no-image")):
+            if not any(bad in raw_low for bad in (".svg", "star.svg", "image-not-available", "no-image", "no_image", "sin-imagen", "sin_imagen", "imagen-no-disponible", "imagen_no_disponible", "noimage", "nofound", "placeholder", "not-found", "not_found")):
                 if raw_img.startswith("//"):
                     imagen = f"https:{raw_img}"
                 elif raw_img.startswith("/"):
@@ -4378,6 +4378,12 @@ def _verificar_stock_destino_hg(session, url):
             "producto no disponible",
             "no se encuentra disponible en este momento",
             "no hay stock disponible",
+            "este producto está agotado",
+            "este producto esta agotado",
+            "avisarme cuando haya stock",
+            "sin stock por el momento",
+            "no disponible por el momento",
+            "producto agotado",
             "publicación finalizada",
             "publicacion finalizada",
         )

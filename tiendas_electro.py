@@ -902,7 +902,7 @@ def clasificar_moviles(p):
         or re.search(r"\bpixel\s*[78]a\b", nombre)
         or (tiene_12_256_plus and "5g" in texto and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", texto))
     )
-    if es_media_alta:
+    if es_media_alta and "oukitel" not in nombre:
         return "celu_media_alta", "Celular Gama Media-Alta <=$600k"
 
     if es_celu and "camon 30s pro" in nombre:

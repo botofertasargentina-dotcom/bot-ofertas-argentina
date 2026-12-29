@@ -1353,7 +1353,7 @@ def evaluar_producto(item, rubro, previo_ult):
             re.IGNORECASE,
         ):
             return False, "", 0
-        if (desc >= 65 or caida_hist >= 40) and re.search(
+        if (desc >= 65 or caida_hist >= 45) and re.search(
             r"\b(bandai|banpresto|funko|mcfarlane|blokees|iron\s*studios|minico|ichibansho|"
             r"s\.?h\.?\s*figuarts|hasbro|neca|hot\s*toys|mezco|super\s*7|jada\s*toys|"
             r"marvel\s*legends|black\s*series|tamashii|good\s*smile|nendoroid|figma|kotobukiya|jakks)\b",

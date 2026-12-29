@@ -327,7 +327,7 @@ function evaluarReglasBot(item) {
 
   // Helper interno: medida real sin confundir marca "King Koil" con tamaño King
   const detectarMedidaColchon = (txt) => {
-    const s = txt.replace(/\b(king\s+koil|maxi\s*king|maxiking)\b/g, " ");
+    const s = txt.replace(/\b(king\s+koil|maxi\s*king|maxiking|king\s+rest)\b/g, " ");
     if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|100\s*x?\s*200|200\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(s)) return "1pm";
     if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|0?80\s*x?\s*190|190\s*x?\s*0?80|0?90\s*x?\s*190|190\s*x?\s*0?90|0?80\s*x?\s*200|200\s*x?\s*0?80|0?90\s*x?\s*200|200\s*x?\s*0?90)\b/.test(s)) return "1p";
     if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(s)) return "2p";
