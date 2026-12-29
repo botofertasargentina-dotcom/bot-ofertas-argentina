@@ -25,6 +25,12 @@ const QUICK_URLS = {
   bicis: "https://listado.mercadolibre.com.ar/deportes-fitness/ciclismo/bicicletas/nuevo/carbono_OrderId_PRICE_PriceRange_800000-2500000_NoIndex_True",
   relojes: "https://listado.mercadolibre.com.ar/joyas-relojes/relojes-pulsera/nuevo/reloj_OrderId_PRICE_PriceRange_20000-240000_NoIndex_True",
   lafavjuguetes: "https://www.mercadolibre.com.ar/pagina/lafavjuguetes",
+  impresoras: "https://listado.mercadolibre.com.ar/computacion/impresion/impresoras/nuevo/impresora-wifi-color_OrderId_PRICE_PriceRange_45000-280000_NoIndex_True",
+  gabinetes: "https://listado.mercadolibre.com.ar/computacion/componentes-pc/gabinetes/nuevo/gabinete-gamer_OrderId_PRICE_PriceRange_30000-85000_NoIndex_True",
+  parlantes: "https://listado.mercadolibre.com.ar/electronica-audio-video/audio/parlantes-bluetooth/nuevo/parlante-bluetooth_OrderId_PRICE_PriceRange_15000-280000_NoIndex_True",
+  neumaticos: "https://listado.mercadolibre.com.ar/accesorios-vehiculos/neumaticos/nuevo/neumatico_OrderId_PRICE_PriceRange_28000-160000_NoIndex_True",
+  cascos: "https://listado.mercadolibre.com.ar/accesorios-vehiculos/motos/cascos/nuevo/casco-moto-ece-22-06_OrderId_PRICE_PriceRange_25000-195000_NoIndex_True",
+  herramientas: "https://listado.mercadolibre.com.ar/herramientas/herramientas-electricas/nuevo/taladro-18v_OrderId_PRICE_PriceRange_35000-165000_NoIndex_True",
 };
 
 const PRESETS = {
@@ -53,6 +59,12 @@ const PRESETS = {
   bicis: { label: "BICICLETAS / CARBONO", precioMax: 2500000, soloOficial: false, soloBot: true, incluir: ["bicicleta", "bici", "mtb", "ruta"], excluirExtra: ["casco", "inflador", "pedal", "asiento", "cubierta", "camara", "cadena", "luz", "candado", "repuesto", "guante", "funda"] },
   pendrives: { label: "PENDRIVES", precioMax: 39999, soloOficial: false, soloBot: true, incluir: ["pendrive", "pen drive", "memoria usb"], excluirExtra: ["adaptador", "cable", "hub", "funda"] },
   deportes: { label: "DEPORTES / CALZADO", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
+  impresoras: { label: "IMPRESORAS WIFI COLOR", precioMax: 279999, soloOficial: false, soloBot: true, incluir: ["impresora", "multifuncion", "multifunción"], excluirExtra: ["tinta", "cartucho", "toner", "cabezal", "botella", "repuesto", "monocromatica", "laser"] },
+  gabinetes: { label: "GABINETES GAMER TOP", precioMax: 84999, soloOficial: false, soloBot: true, incluir: ["gabinete"], excluirExtra: ["cooler", "fan", "ventilador", "riser", "tira led", "controladora", "filtro"] },
+  parlantes: { label: "PARLANTES BLUETOOTH", precioMax: 450000, soloOficial: false, soloBot: true, incluir: ["parlante", "speaker"], excluirExtra: ["radio reloj", "despertador", "horizon", "funda", "repuesto", "auto", "6x9"] },
+  neumaticos: { label: "NEUMÁTICOS R13-R17", precioMax: 159999, soloOficial: false, soloBot: true, incluir: ["neumatico", "neumático", "cubierta"], excluirExtra: ["usado", "recapado", "camara", "moto", "alineacion", "balanceo", "servicio"] },
+  cascos: { label: "CASCOS MOTO ECE 22.06", precioMax: 194999, soloOficial: false, soloBot: true, incluir: ["casco"], excluirExtra: ["visor", "mica", "bicicleta", "ciclismo", "kids", "infantil", "repuesto", "intercomunicador"] },
+  herramientas: { label: "HERRAMIENTAS 18V/20V TOP", precioMax: 165000, soloOficial: false, soloBot: true, incluir: ["taladro", "atornillador", "amoladora", "rotomartillo", "sierra"], excluirExtra: ["sin bateria", "solo cuerpo", "mecha", "disco", "repuesto", "aspiradora"] },
   padel: { label: "PÁDEL / TENIS PRO", precioMax: 170000, soloOficial: false, soloBot: true, incluir: ["paleta", "pala", "raqueta"], excluirExtra: ["funda", "grip", "overgrip", "pelota", "bolso", "paletero", "junior"] },
 };
 
@@ -147,6 +159,37 @@ function esFHD(tNorm) {
 }
 
 // Motor unificado con TODAS las reglas canónicas de los .py del repo
+const SW_RE = /\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|huawei\s+watch|xiaomi\s+watch|redmi\s+watch|fitbit|polar)\b/;
+const SW_BAD_RE = /\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino|band\b|smart\s*band|mi\s*band|galaxy\s+fit\s*[123]?|redmi\s+watch\s*(?:[123]\b|3\s+active|4\s+active|5\s+active|5\s+lite|lite|active)|mi\s+watch\s+lite|amazfit\s+(?:bip\s*(?:[123u]|lite)\b|gts\s*[12]\b|gtr\s*[12]\b)|galaxy\s+watch\s*[1-4]\b|apple\s+watch\s*(?:series\s*[1-6]\b|s[1-6]\b|se\s*1\b)|haylou|colmi|kieslect|gadnic|noblex|noga|soul|exo|stromberg|zl02|t500|t800|t900|w26|dt\d+|hk\d+)\b/;
+
+const IMP_BAD_RE = /^\s*(?:tinta|botella|kit\s+de\s+tinta|pack\s+tinta|cartucho|toner|cabezal|papel|resma)\b|\b(cartucho|tinta\s+para|botellas?\s+de\s+tinta|kit\s+de?\s+tintas?|pack\s+x?\s*\d*\s*tintas?|toner|resma|papel|cabezal|almohadilla|reset|chip|cable|fuente|transformador|bandeja|rodillo|fusor|drum|tambor|unidad\s+de\s+imagen|correa|engranaje|repuesto|reparacion|service|funda|soporte|mesa|termica|comanda|ticket|etiqueta|etiquetadora|portatil|bolsillo|instantanea|3d|filamento|pla\b|resina|monocromatic[oa]|blanco\s+y\s+negro|laser\s+mono|neverstop|m11\d|m21\d|gm\d{3,4}|hl[\-\s]?\d+|dcp[\-\s]?l\d+|mfc[\-\s]?l\d+|laserjet\s+(?:pro\s+)?m\d+|usad[oa]|reacondicionad[oa]|sin\s+cabezal|para\s+repuesto)\b/;
+const GAB_BAD_RE = /^\s*(?:cooler|refrigeracion|ventilador|fan|kit\s+cooler|pack\s+cooler)\b|\b(?:cooler|refrigeracion|ventilador|fan)s?\s+(?:para\s+|de\s+)?gabinete\b|\b(tira\s+led|controladora|hub|filtro\s+antipolvo|soporte\s+gpu|riser|panel\s+lateral|repuesto|kit\s+teclado|combo\s+gabinete)\b/;
+const NEU_CAP_STD = { 13: 64999, 14: 74999, 15: 84999, 16: 94999, 17: 119999 };
+const NEU_MIN_STD = { 13: 28000, 14: 32000, 15: 36000, 16: 42000, 17: 50000 };
+const NEU_CAP_TOP = { 13: 81999, 14: 94999, 15: 109999, 16: 129999, 17: 159999 };
+const NEU_MIN_TOP = { 13: 35000, 14: 40000, 15: 45000, 16: 52000, 17: 62000 };
+const NEU_MED_RE = /\b(1[4-9]5|2[0-9]5)\s*\/\s*([3-8][05])\s*(?:z?r|r\b|\/|\s|-)\s*(1[3-7])(?:\b|c)/;
+const NEU_BAD_RE = /\b(banco|rectificador|martillo|pistola|llave|clavadora|amoladora|taladro|compresor|inflador|criquet|gato|silla|alineacion|balanceo|rotacion|colocacion|servicio|camara\b|llanta\s+sola|taza\s+de\s+rueda|cubre\s+rueda|cadenas?\s+(?:de|para)\s+nieve|parche|tarugo|valvula|moto|cuatriciclo|bicicleta|carretilla|tractor|autoelevador|producto\s+test|usad[oa]|recapad[oa]|reconstruid[oa]|vulcanizad[oa]|detalle|falla|outlet|exhibicion)\b|\bdot\s*(?:201\d|202[0-4]|\d{2}(?:1\d|2[0-4])\b)|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b/;
+function neumaticoOk(tg) { return NEU_MED_RE.test(tg) && !NEU_BAD_RE.test(tg); }
+function neumaticoRod(tg) { const m = NEU_MED_RE.exec(tg); return m ? parseInt(m[3], 10) : 0; }
+function neumaticoTop(tg) { return /\b(michelin|bridgestone|pirelli|goodyear|continental|dunlop|yokohama|hankook|firestone|bfgoodrich|kumho|toyo|falken|nexen)\b/.test(tg); }
+const CASCO_BAD_RE = /\b(visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|interior|repuesto|tornillo|mecanismo|antiparra|guante|campera|baul|bicicleta|ciclismo|mtb|skate|ski|obra|industrial|nino|kids|infantil|usad[oa]|exhibicion|detalle|falla|outlet)\b|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b/;
+function cascoOk(tg) { return /\bcasco\b/.test(tg) && /\bece\s*(?:r?\s*)?22[\.\-\s]*06\b/.test(tg) && !CASCO_BAD_RE.test(tg); }
+function cascoTop(tg) { return /\b(ls2|mt\s+helmets|mt|hjc|agv|shoei|arai|shark|nolan|bell|scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars)\b/.test(tg); }
+function cascoTipo(tg) {
+  if (/\b(rebatible|modular|flip[\-\s]?up)\b/.test(tg)) return "rebatible";
+  if (/\b(cross|enduro|motocross|off[\-\s]?road|dual)\b/.test(tg)) return "cross";
+  if (/\b(abierto|jet\b|open\s+face)\b/.test(tg)) return "jet";
+  return "integral";
+}
+const PARL_RE = /\b(parlante|altavoz|speaker|jbl\s+(?:go|clip|flip|charge|xtreme|boombox|partybox)|marshall\s+(?:willen|emberton|middleton|acton|stanmore)|sony\s+(?:srs|ult\s+field)|bose\s+soundlink)\b/;
+const PARL_BAD_RE = /\b(funda|estuche|cargador|cable|soporte|tripode|correa|bateria\s+de\s+repuesto|repuesto|reparacion|placa|radio\s+reloj|despertador|horizon|imitacion|generico|simil|tipo\s+jbl|replica|auricular|barra\s+de\s+sonido|soundbar|techo|embutir|6x9|tweeter|subwoofer\s+auto|para\s+auto)\b/;
+function HERR_OK(tg) {
+  return /\b(dewalt|makita|bosch|milwaukee|metabo|einhell)\b/.test(tg) && /\b(18\s*v|20\s*v)\b/.test(tg) &&
+    /\b(taladro|atornillador|percutor|amoladora|llave\s+de\s+impacto|rotomartillo|sierra\s+circular|sierra\s+caladora)\b/.test(tg) &&
+    !/^\s*(?:bateria|cargador|maletin|disco|mecha|hoja)\b|\b(sin\s+bateria|solo\s+cuerpo|bare\s+tool|sin\s+cargador|mechas?|brocas?|discos?|puntas?|set\s+de|bateria\s+sola|cargador\s+de\s+bateria|cargador\s+18v|cargador\s+20v|maletin\s+vacio|bolso|carbon|carbones|mandril|interruptor|rotor|inducido|repuesto|accesorio|hoja\s+de|lija|cadena|espada|carretel|tanza|linterna|soplador|aspiradora|12\s*v|3\.6\s*v|4\s*v)\b/.test(tg);
+}
+
 function evaluarReglasBot(item) {
   const t = norm(item.titulo);
   const p = Number(item.precio) || 0;
@@ -502,13 +545,14 @@ function evaluarReglasBot(item) {
     [() => tg.includes("fuente") && (tg.includes("80 plus") || tg.includes("80+")) && tg.includes("white"), 49999, "Fuente 80+ White < $50k"],
     [() => tg.includes("router") && tg.includes("ax3000"), 55000, "Router AX3000 <= $55k"],
     [() => tg.includes("router") && (tg.includes("ax1500") || tg.includes("ax1800")), 38000, "Router AX1500/1800 <= $38k"],
-    // Relojes de marca
-    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(seiko|citizen|orient|tissot|bulova|hamilton|victorinox)\b/.test(tg) && p >= 45000, 180000, "Reloj Marca Top <= $180k"],
-    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(g[\-\s]?shock|edifice)\b/.test(tg) && p >= 40000, 130000, "Reloj Casio G-Shock/Edifice <= $130k"],
-    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(casio|timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b/.test(tg) && p >= 20000, 75000, "Reloj Marca <= $75k"],
-    // Smartwatches
-    [() => /\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|huawei\s+watch|xiaomi\s+watch|mi\s+watch|redmi\s+watch|fitbit|polar)\b/.test(tg) && !/\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(apple\s+watch|galaxy\s+watch\s*(?:5|6|7|ultra|fe)|garmin|huawei\s+watch\s+gt|polar)\b/.test(tg) && p >= 70000, 240000, "Smartwatch Marca Top <= $240k"],
-    [() => /\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|huawei\s+watch|xiaomi\s+watch|mi\s+watch|redmi\s+watch|fitbit|polar)\b/.test(tg) && !/\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino)\b/.test(tg) && (/\b(amazfit|xiaomi\s+watch|redmi\s+watch|huawei\s+watch\s+fit|fitbit|galaxy\s+fit)\b/.test(tg) || (/\bamoled\b/.test(tg) && /\bgps\b/.test(tg))) && p >= 25000, 95000, "Smartwatch Buenas Specs <= $95k"],
+    // Relojes de marca (sin líneas básicas baratas tipo F91/A158/A168/MQ24/W59/MTP-V00x)
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && !/\b(f[\-\s]?91|f[\-\s]?105|f[\-\s]?201|mq[\-\s]?24|mw[\-\s]?240|mw[\-\s]?59|w[\-\s]?59|w[\-\s]?217|w[\-\s]?218|w[\-\s]?800|ae[\-\s]?1000|ae[\-\s]?1200|mrw[\-\s]?200|la[\-\s]?20|la[\-\s]?670|lq[\-\s]?139|a158|a159|a168|ca[\-\s]?53|mtp[\-\s]?v00[1-6]|ltp[\-\s]?v00[1-6])\b/.test(tg) && /\b(seiko|citizen|orient|tissot|bulova|hamilton|victorinox)\b/.test(tg) && p >= 45000, 180000, "Reloj Marca Top <= $180k"],
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && !/\b(f[\-\s]?91|f[\-\s]?105|f[\-\s]?201|mq[\-\s]?24|mw[\-\s]?240|mw[\-\s]?59|w[\-\s]?59|w[\-\s]?217|w[\-\s]?218|w[\-\s]?800|ae[\-\s]?1000|ae[\-\s]?1200|mrw[\-\s]?200|la[\-\s]?20|la[\-\s]?670|lq[\-\s]?139|a158|a159|a168|ca[\-\s]?53|mtp[\-\s]?v00[1-6]|ltp[\-\s]?v00[1-6])\b/.test(tg) && /\b(g[\-\s]?shock|edifice)\b/.test(tg) && p >= 45000, 125000, "Reloj Casio G-Shock/Edifice <= $125k"],
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && !/\b(f[\-\s]?91|f[\-\s]?105|f[\-\s]?201|mq[\-\s]?24|mw[\-\s]?240|mw[\-\s]?59|w[\-\s]?59|w[\-\s]?217|w[\-\s]?218|w[\-\s]?800|ae[\-\s]?1000|ae[\-\s]?1200|mrw[\-\s]?200|la[\-\s]?20|la[\-\s]?670|lq[\-\s]?139|a158|a159|a168|ca[\-\s]?53|mtp[\-\s]?v00[1-6]|ltp[\-\s]?v00[1-6])\b/.test(tg) && /\bcasio\b/.test(tg) && /\b(duro|marlin|mdv[\-\s]?10[67]|mtp[\-\s]?1302)\b/.test(tg) && p >= 35000, 68000, "Reloj Casio Duro/MTP-1302 <= $68k"],
+    [() => /\breloj\b/.test(tg) && !/\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b/.test(tg) && !/\b(f[\-\s]?91|f[\-\s]?105|f[\-\s]?201|mq[\-\s]?24|mw[\-\s]?240|mw[\-\s]?59|w[\-\s]?59|w[\-\s]?217|w[\-\s]?218|w[\-\s]?800|ae[\-\s]?1000|ae[\-\s]?1200|mrw[\-\s]?200|la[\-\s]?20|la[\-\s]?670|lq[\-\s]?139|a158|a159|a168|ca[\-\s]?53|mtp[\-\s]?v00[1-6]|ltp[\-\s]?v00[1-6])\b/.test(tg) && /\b(timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b/.test(tg) && p >= 30000, 75000, "Reloj Marca <= $75k"],
+    // Smartwatches (sin smartbands / modelos viejos / gamas de entrada)
+    [() => SW_RE.test(tg) && !SW_BAD_RE.test(tg) && /\b(apple\s+watch\s*(?:series\s*(?:8|9|10)|s(?:8|9|10)\b|ultra|se\s*2)|galaxy\s+watch\s*(?:6|7|ultra|fe)|garmin|huawei\s+watch\s+gt\s*[45]|polar)\b/.test(tg) && p >= 75000, 235000, "Smartwatch Marca Top <= $235k"],
+    [() => SW_RE.test(tg) && !SW_BAD_RE.test(tg) && /\b(amazfit\s+(?:gtr\s*[34]|gts\s*[34]|balance|active|cheetah|t[\-\s]?rex|bip\s*5)|xiaomi\s+watch\s*(?:s[134]|2\b|2\s*pro)|redmi\s+watch\s*[45]\b|huawei\s+watch\s+fit\s*[23]|fitbit\s+(?:versa\s*[34]|sense))\b/.test(tg) && p >= 38000, 95000, "Smartwatch Buenas Specs <= $95k"],
     // Auriculares inalámbricos TWS/BT de marca
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga)\b/.test(tg) && /\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm|wf[\-\s]?1000xm|bose\s+quietcomfort|galaxy\s+buds\s*(?:2\s+pro|3\s+pro|3\b)|sennheiser\s+momentum|beats\s+studio|jbl\s+tour|marshall)\b/.test(tg) && p >= 40000, 180000, "Auriculares Inalámbricos Premium <= $180k"],
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga)\b/.test(tg) && /\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|edifier|philips|motorola\s+moto\s+buds)\b/.test(tg) && p >= 15000, 55000, "Auriculares Inalámbricos Marca <= $55k"],
@@ -516,6 +560,34 @@ function evaluarReglasBot(item) {
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && /\bhidraulic[oa]s?\b/.test(tg) && p >= 80000, 350000, "Bici R29 Hidráulica <= $350k"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && p >= 60000, 200000, "Bici R29 <= $200k"],
+    // Impresoras WiFi color
+    [() => /\b(impresora|multifuncion(?:al)?)\b/.test(tg) && /\b(wifi|wi[\-\s]?fi|inalambric[oa])\b/.test(tg) && !IMP_BAD_RE.test(tg) && /\b(sistema\s+continuo|ecotank|ink\s*tank|smart\s*tank|megatank|pixma\s+g[234567]\d{2,3}|epson\s+l[34568]\d{2,3}|brother\s+dcp[\-\s]?t\d{3,4}|hp\s+(?:smart\s+tank|gt\d{3,4}))\b/.test(tg) && p >= 70000, 279999, "Impresora Sistema Continuo WiFi Color < $280k"],
+    [() => /\b(impresora|multifuncion(?:al)?)\b/.test(tg) && /\b(wifi|wi[\-\s]?fi|inalambric[oa])\b/.test(tg) && !IMP_BAD_RE.test(tg) && /\b(multifuncion(?:al)?|3\s*en\s*1|all[\-\s]?in[\-\s]?one|escanea|copia|deskjet\s+(?:ink\s+advantage|27\d\d|28\d\d|41\d\d|42\d\d)|pixma\s+(?:mg|ts|tr)\d+|epson\s+xp[\-\s]?\d+)\b/.test(tg) && p >= 45000, 199999, "Impresora Multifuncional WiFi Color < $200k"],
+    // Gabinetes gamer marca top
+    [() => /\bgabinete\b/.test(tg) && !GAB_BAD_RE.test(tg) && /\b(corsair|nzxt|lian\s+li|fractal|be\s+quiet|phanteks|hyte|asus\s+(?:rog|tuf|ap201|a21|a31)|msi\s+(?:mag|mpg))\b/.test(tg) && p >= 35000, 84999, "Gabinete Gamer Premium < $85k"],
+    [() => /\bgabinete\b/.test(tg) && !GAB_BAD_RE.test(tg) && /\b(cooler\s+master|thermaltake|deepcool|cougar|xpg|antec|silverstone)\b/.test(tg) && p >= 30000, 64999, "Gabinete Gamer Marca Top < $65k"],
+    // Neumáticos R13-R17
+    [() => neumaticoOk(tg) && neumaticoTop(tg) && p >= NEU_MIN_TOP[neumaticoRod(tg)], NEU_CAP_TOP[neumaticoRod(tg)] || 0, "Neumático Marca Top"],
+    [() => neumaticoOk(tg) && !neumaticoTop(tg) && p >= NEU_MIN_STD[neumaticoRod(tg)], NEU_CAP_STD[neumaticoRod(tg)] || 0, "Neumático R13-R17"],
+    // Cascos ECE 22.06
+    [() => cascoOk(tg) && cascoTipo(tg) === "rebatible" && cascoTop(tg) && p >= 60000, 194999, "Casco Rebatible ECE 22.06 Top < $195k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "rebatible" && !cascoTop(tg) && p >= 45000, 134999, "Casco Rebatible ECE 22.06 < $135k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "cross" && cascoTop(tg) && p >= 55000, 174999, "Casco Cross ECE 22.06 Top < $175k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "cross" && !cascoTop(tg) && p >= 40000, 124999, "Casco Cross ECE 22.06 < $125k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "jet" && cascoTop(tg) && p >= 35000, 94999, "Casco Jet ECE 22.06 Top < $95k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "jet" && !cascoTop(tg) && p >= 25000, 74999, "Casco Jet ECE 22.06 < $75k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "integral" && cascoTop(tg) && p >= 50000, 154999, "Casco Integral ECE 22.06 Top < $155k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "integral" && !cascoTop(tg) && p >= 35000, 109999, "Casco Integral ECE 22.06 < $110k"],
+    // Parlantes Bluetooth de marca
+    [() => PARL_RE.test(tg) && !PARL_BAD_RE.test(tg) && /\b(jbl\s+go\s*[34]|srs[\-\s]?xb100)\b/.test(tg) && p >= 15000, 42000, "Parlante BT JBL Go / Sony XB100 <= $42k"],
+    [() => PARL_RE.test(tg) && !PARL_BAD_RE.test(tg) && /\bjbl\s+clip\s*[45]\b/.test(tg) && p >= 20000, 55000, "Parlante BT JBL Clip <= $55k"],
+    [() => PARL_RE.test(tg) && !PARL_BAD_RE.test(tg) && /\b(jbl\s+flip\s*[67]|ult\s+field\s*1|srs[\-\s]?xe200)\b/.test(tg) && p >= 40000, 115000, "Parlante BT JBL Flip / Sony <= $115k"],
+    [() => PARL_RE.test(tg) && !PARL_BAD_RE.test(tg) && /\b(jbl\s+charge\s*[56]|marshall\s+(?:emberton|willen)|bose\s+soundlink\s+flex)\b/.test(tg) && p >= 60000, 165000, "Parlante BT Charge/Marshall/Bose <= $165k"],
+    [() => PARL_RE.test(tg) && !PARL_BAD_RE.test(tg) && /\b(jbl\s+xtreme\s*[34]|marshall\s+(?:acton|stanmore|middleton)|ult\s+field\s*7)\b/.test(tg) && p >= 100000, 280000, "Parlante BT Xtreme/Marshall <= $280k"],
+    [() => PARL_RE.test(tg) && !PARL_BAD_RE.test(tg) && /\bjbl\s+(?:boombox\s*3|partybox)\b/.test(tg) && p >= 140000, 450000, "Parlante BT JBL Boombox/Partybox <= $450k"],
+    // Herramientas inalámbricas 18V/20V marca top (topes bajos)
+    [() => HERR_OK(tg) && /\b(dewalt|makita|bosch|milwaukee|metabo)\b/.test(tg) && p >= 50000, 165000, "Herramienta 18V/20V Marca Top <= $165k"],
+    [() => HERR_OK(tg) && /\beinhell\b/.test(tg) && p >= 35000, 95000, "Herramienta 18V Einhell <= $95k"],
   ];
   for (const [pred, tope, label] of hwChecks) {
     if (pred() && p <= tope) return label;
@@ -1102,6 +1174,12 @@ function detectPresetFromUrl(url) {
   if (low.includes("lafavjuguetes")) return "lafavjuguetes";
   if (low.includes("auricular") || low.includes("headset") || low.includes("airpods") || low.includes("buds")) return "auris";
   if (low.includes("silla-gamer") || low.includes("silla")) return "sillas";
+  if (low.includes("impresora")) return "impresoras";
+  if (low.includes("gabinete")) return "gabinetes";
+  if (low.includes("parlante")) return "parlantes";
+  if (low.includes("neumatico") || low.includes("cubierta")) return "neumaticos";
+  if (low.includes("casco")) return "cascos";
+  if (low.includes("taladro") || low.includes("herramienta")) return "herramientas";
   if (low.includes("smartwatch") || low.includes("reloj")) return "relojes";
   if (low.includes("bicicleta") || low.includes("ciclismo")) return "bicis";
   if (low.includes("pendrive") || low.includes("pen-drive")) return "pendrives";
@@ -1118,7 +1196,7 @@ function parseTopicNum(val) {
 
 function detectTopicRubroForItem(item) {
   const txt = norm(`${(item && item._regla) || ""} ${(item && item.titulo) || ""}`);
-  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x870|rtx|rx\s*\d{4}|teclado|mouse|auricular|headset|airpods|buds|silla\s+gamer|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam)\b/.test(txt)) {
+  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x870|rtx|rx\s*\d{4}|teclado|mouse|auricular|headset|airpods|buds|silla\s+gamer|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam|impresora|multifuncion|gabinete)\b/.test(txt)) {
     return "hardware";
   }
   if (/\b(zapa|zapatilla|botin|paleta\s+padel|raqueta\s+tenis|bici|bicicleta|indumentaria|remera|buzo|hoodie|campera|pantalon|jogger|short|ojota|sandalia|chinela|zueco|mochila|gorra|kids)\b/.test(txt)) {

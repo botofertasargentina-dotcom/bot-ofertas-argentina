@@ -1280,6 +1280,7 @@ def evaluar_producto(item, rubro, previo_ult):
         tag_target = core.detectar_precio_target(titulo, precio, extra_ctx)
         if tag_target:
             return True, f"TARGET: {tag_target}", 120 + desc
+        core.registrar_casi_tope(item.get("tienda", ""), titulo, precio, extra_ctx)
 
     if rubro == "deportes":
         if BOTIN_RE.search(titulo):
@@ -2354,6 +2355,8 @@ def ejecutar_html(dry_run=False, solo_rubro="", solo_tienda=""):
         guardar_json(archivo_vistos, vistos)
         guardar_json(archivo_historial, historial)
 
+    if TIENE_CORE and core is not None:
+        core.imprimir_casi_topes_vtex()
     print(f"✅ HTML/JSON finalizado. Revisados: {total_revisados} | Alertas enviadas: {total_enviadas}", flush=True)
     return total_enviadas
 

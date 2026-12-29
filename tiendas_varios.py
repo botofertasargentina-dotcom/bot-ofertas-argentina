@@ -98,8 +98,11 @@ def parchear_filtros_varios():
             return None
 
         # Cubiertas / neumáticos en Norauto: solo si son precio real de ganga
-        if re.search(r"\b(cubierta|neumatico|neumaticos)\b", nombre) and info["precio"] > CUBIERTA_MAX_PRECIO:
+        if re.search(r"\b(alineacion|balanceo|montaje|servicio|service|instalacion|reparacion)\b", nombre):
             return None
+        if re.search(r"\b(cubierta|cubiertas|neumatico|neumaticos)\b", nombre) or "daytona" in (info.get("link") or "").lower():
+            if not core.detectar_precio_target(info["titulo"], info["precio"], info.get("categoria", "")):
+                return None
 
         # Valijas, mochilas, carteras, blanquería
         if MODA_VALIJAS_RE.search(nombre) and info["descuento"] < DESCUENTO_MIN_MODA_VALIJAS:
@@ -166,6 +169,7 @@ def main():
     core.guardar_json_atomico(core.ARCHIVO_HISTORIAL, historial)
     core.guardar_json_atomico(core.ARCHIVO_TURNOS, turnos)
 
+    core.imprimir_casi_topes_vtex()
     sin_alertas = sorted(n for n, c, r in resultados if c == 0 and r > 0)
     sin_lectura = sorted(n for n, c, r in resultados if r == 0)
     if sin_alertas:

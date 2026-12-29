@@ -1,16 +1,29 @@
-// Service Worker MV3 — Bot Ofertas AR (Mercado Libre) v1.4.0
-// Escanea hasta 4 páginas en segundo plano SIN abrir pestañas en la ventana del usuario
-// ni cerrar el popup. Usa fast-path fetch() + fallback de ventana minimizada (siempre se cierra).
+// Service Worker MV3 — Bot Ofertas AR (Mercado Libre) v1.4.4
+// Escanea hasta 4 páginas seguidas SIN abrir NI cerrar pestañas o ventanas del navegador.
+// Usa: 1) DOM/estado de la pestaña actual, 2) fetch() same-origin con parser Nordic (_n.ctx.r) + __PRELOADED_STATE__ + JSON-LD + DOM,
+//      3) fallback de iframe oculto temporal dentro de la misma pestaña (siempre eliminado en finally).
 
 const CACHE_TTL_MS = 3 * 60 * 1000;
-const activeScans = new Map(); // scanKey -> Promise
+const activeScans = new Map();     // scanKey -> Promise
+const activeTabScans = new Map();  // tabId -> Promise
 
 function normalizeScanKey(rawUrl) {
   return String(rawUrl || "").split("#")[0].trim();
 }
 
+function stripDesdeFromUrl(rawUrl) {
+  const s = normalizeScanKey(rawUrl);
+  if (!s) return "";
+  return s.replace(/_Desde_\d+/gi, "").replace(/__+/g, "_").replace(/\/_+$/, "/");
+}
+
+function currentOffsetFromUrl(rawUrl) {
+  const m = String(rawUrl || "").match(/_Desde_(\d+)/i);
+  return m ? parseInt(m[1], 10) : 1;
+}
+
 function buildNextDesdeUrl(curUrl, nextOffset) {
-  const raw = String(curUrl || "").split("#")[0].trim();
+  const raw = normalizeScanKey(curUrl);
   if (!raw) return "";
   if (/_Desde_\d+/i.test(raw)) {
     return raw.replace(/_Desde_\d+/i, `_Desde_${nextOffset}`);
@@ -29,72 +42,185 @@ function buildNextDesdeUrl(curUrl, nextOffset) {
   }
 }
 
-function currentOffsetFromUrl(rawUrl) {
-  const m = String(rawUrl || "").match(/_Desde_(\d+)/i);
-  return m ? parseInt(m[1], 10) : 1;
-}
+// Helper reutilizable (serializado dentro de executeScript) para extraer ítems desde HTML/scripts Nordic (_n.ctx.r) o __PRELOADED_STATE__
+function parseStateObjectsFromDoc(doc, helpers) {
+  const { cleanLink, extractMla, hashStr } = helpers;
+  const items = [];
+  const seen = new Set();
+  let nextUrl = "";
 
-function esperarCargaPestana(tabId, prevUrl = "", timeoutMs = 15000) {
-  return new Promise((resolve) => {
-    let done = false;
-    let sawLoading = false;
-    const prevNorm = String(prevUrl || "").split("#")[0];
-    const esUrlValida = (u) => {
-      const s = String(u || "").split("#")[0];
-      if (!s || s === "about:blank" || !s.includes("mercadolibre.com.ar")) return false;
-      if (prevNorm && s === prevNorm && !sawLoading) return false;
-      return true;
-    };
-    const finish = (ok) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      try { chrome.tabs.onUpdated.removeListener(onUpd); } catch (_) {}
-      resolve(ok);
-    };
-    const onUpd = (id, info, tabObj) => {
-      if (id !== tabId) return;
-      if (info.status === "loading") sawLoading = true;
-      if (info.status === "complete" && esUrlValida(tabObj && tabObj.url)) {
-        setTimeout(() => finish(true), 450);
-      }
-    };
-    const timer = setTimeout(() => finish(false), timeoutMs);
-    chrome.tabs.onUpdated.addListener(onUpd);
-    chrome.tabs.get(tabId, (t) => {
-      if (!chrome.runtime.lastError && t) {
-        if (t.status === "loading") sawLoading = true;
-        else if (t.status === "complete" && esUrlValida(t.url)) {
-          setTimeout(() => finish(true), 450);
+  const extractBalancedJson = (raw, anchorIdx) => {
+    const start = raw.indexOf("{", anchorIdx);
+    if (start < 0) return "";
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+    for (let i = start; i < raw.length; i++) {
+      const ch = raw[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+      } else {
+        if (ch === '"') inStr = true;
+        else if (ch === "{") depth++;
+        else if (ch === "}") {
+          depth--;
+          if (depth === 0) return raw.slice(start, i + 1);
         }
       }
-    });
-  });
-}
+    }
+    return "";
+  };
 
-async function esperarCardsEnDOM(maxMs = 8000) {
-  const tieneContenido = () => Boolean(
-    document.querySelector(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper, h1.ui-pdp-title")
-    || (location.href || "").toLowerCase().includes("account-verification")
-    || (location.href || "").toLowerCase().includes("/login")
-  );
-  try { window.scrollTo(0, 600); } catch (_) {}
-  if (tieneContenido()) return true;
-  const fin = Date.now() + maxMs;
-  while (Date.now() < fin) {
-    await new Promise((r) => setTimeout(r, 250));
-    try { window.scrollTo(0, 600); } catch (_) {}
-    if (tieneContenido()) return true;
+  const findResultsContainer = (root, maxDepth = 6) => {
+    if (!root || typeof root !== "object") return null;
+    const directCandidates = [
+      root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
+      root && root.pageProps && root.pageProps.initialState,
+      root && root.pageState && root.pageState.initialState,
+      root && root.initialState,
+      root,
+    ];
+    for (const c of directCandidates) {
+      if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
+        const first = c.results[0];
+        if (first && typeof first === "object" && (first.polycard || first.title || first.permalink || first.id)) {
+          return c;
+        }
+      }
+    }
+    const queue = [{ obj: root, depth: 0 }];
+    const visited = new Set();
+    while (queue.length > 0) {
+      const { obj, depth } = queue.shift();
+      if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
+      visited.add(obj);
+      if (Array.isArray(obj.results) && obj.results.length > 0) {
+        const f = obj.results[0];
+        if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) {
+          return obj;
+        }
+      }
+      if (depth < maxDepth) {
+        const keys = Object.keys(obj);
+        for (let i = 0; i < keys.length && i < 40; i++) {
+          const val = obj[keys[i]];
+          if (val && typeof val === "object" && !Array.isArray(val)) {
+            queue.push({ obj: val, depth: depth + 1 });
+          }
+        }
+      }
+    }
+    return null;
+  };
+
+  const pushResultObj = (r) => {
+    if (!r || typeof r !== "object") return;
+    let titulo = String(
+      r.title ||
+      (r.polycard && r.polycard.metadata && r.polycard.metadata.title) ||
+      ""
+    ).replace(/\s+/g, " ").trim();
+    let rawUrl =
+      r.permalink ||
+      (r.polycard && r.polycard.metadata && r.polycard.metadata.url) ||
+      "";
+    if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+      if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
+      else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
+    }
+    let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+    let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+    let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+    let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
+    if (r.polycard && Array.isArray(r.polycard.components)) {
+      for (const c of r.polycard.components) {
+        if (!c || typeof c !== "object") continue;
+        if (!titulo && c.title && c.title.text) {
+          titulo = String(c.title.text).replace(/\s+/g, " ").trim();
+        }
+        if (c.price) {
+          if (!precio && c.price.current_price && c.price.current_price.value) {
+            precio = Number(c.price.current_price.value) || 0;
+          }
+          if (c.price.previous_price && c.price.previous_price.value) {
+            const pl = Number(c.price.previous_price.value) || 0;
+            if (pl > precio_lista) precio_lista = pl;
+          }
+        }
+        if (c.seller && c.seller.text) {
+          if (!vendedor) {
+            vendedor = String(c.seller.text)
+              .replace(/^\s*por\s+/i, "")
+              .replace(/\{icon_cockade\}/gi, "")
+              .trim();
+          }
+          if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) {
+            es_tienda_oficial = true;
+          }
+        }
+      }
+    }
+    const link = cleanLink(rawUrl);
+    if (!titulo || !link || precio <= 0) return;
+    const mla = extractMla(link) || String(r.id || (r.polycard && r.polycard.metadata && r.polycard.metadata.id) || "").toUpperCase();
+    const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+    if (seen.has(uid)) return;
+    precio = Math.round(precio);
+    precio_lista = Math.max(precio, Math.round(precio_lista || precio));
+    const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
+    let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
+    if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
+      const pic0 = r.polycard.pictures.pictures[0];
+      if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+      else if (pic0.url) imagen = String(pic0.url);
+    }
+    seen.add(uid);
+    items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+  };
+
+  const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
+  for (const sc of scripts) {
+    const raw = sc.textContent || "";
+    if (!raw || raw.length < 30) continue;
+    let jsonTxt = "";
+    if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
+      jsonTxt = raw.trim();
+    } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
+      const idx = raw.indexOf("_n.ctx.r");
+      jsonTxt = idx >= 0 ? extractBalancedJson(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+    } else if (raw.includes("__PRELOADED_STATE__")) {
+      jsonTxt = extractBalancedJson(raw, raw.indexOf("__PRELOADED_STATE__"));
+    }
+    if (!jsonTxt) continue;
+    let st;
+    try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
+    const init = findResultsContainer(st);
+    if (!init || !Array.isArray(init.results)) continue;
+    for (const r of init.results) pushResultObj(r);
+    if (!nextUrl) {
+      if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) {
+        nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
+      } else if (init.pagination && typeof init.pagination.next === "string") {
+        nextUrl = init.pagination.next.split("#")[0].trim();
+      } else if (init.paging && typeof init.paging.next === "string") {
+        nextUrl = init.paging.next.split("#")[0].trim();
+      }
+    }
+    if (items.length > 0) break;
   }
-  return false;
+
+  return { items, nextUrl };
 }
 
-// Inyectada en pestaña ML real (DOM + fallback __PRELOADED_STATE__ + JSON-LD)
+// Inyectada en la pestaña actual de ML (o evaluada sobre un frame hijo)
 function extraerDePaginaMLBg() {
   const host = location.hostname.toLowerCase();
   if (!host.includes("mercadolibre.com.ar")) {
-    return { error: "Abrí primero una búsqueda o publicación en mercadolibre.com.ar.", items: [], isListing: false, nextUrl: "", pageUrls: {}, stoppedReason: "" };
+    return { error: "Abrí primero una búsqueda o publicación en mercadolibre.com.ar.", items: [], isListing: false, nextUrl: "", pageUrls: {}, stoppedReason: "", noMoreResults: false };
   }
+
   const parseIntPrice = (txt) => {
     const digs = String(txt || "").replace(/[^\d]/g, "");
     return digs ? parseInt(digs, 10) : 0;
@@ -131,86 +257,6 @@ function extraerDePaginaMLBg() {
     if (!isOfficial && el.querySelector && el.querySelector("[aria-label*='oficial' i], [aria-label*='verific' i], [class*='verified' i]")) isOfficial = true;
     return { es_tienda_oficial: isOfficial, vendedor };
   };
-  const parsePreloadedState = (doc) => {
-    const out = [];
-    let nextUrl = "";
-    const scripts = Array.from(doc.querySelectorAll("script#__PRELOADED_STATE__, script"));
-    for (const sc of scripts) {
-      let jsonTxt = sc.id === "__PRELOADED_STATE__" ? (sc.textContent || "").trim() : "";
-      if (!jsonTxt) {
-        const raw = sc.textContent || "";
-        const idx = raw.indexOf("__PRELOADED_STATE__");
-        if (idx >= 0) {
-          const start = raw.indexOf("{", idx);
-          if (start >= 0) {
-            let depth = 0, inStr = false, esc = false, end = -1;
-            for (let i = start; i < raw.length; i++) {
-              const ch = raw[i];
-              if (inStr) {
-                if (esc) esc = false;
-                else if (ch === "\\") esc = true;
-                else if (ch === "\"") inStr = false;
-              } else {
-                if (ch === "\"") inStr = true;
-                else if (ch === "{") depth++;
-                else if (ch === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
-              }
-            }
-            if (end > start) jsonTxt = raw.slice(start, end);
-          }
-        }
-      }
-      if (!jsonTxt) continue;
-      let st;
-      try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-      const init = (st && st.pageState && st.pageState.initialState) || (st && st.initialState) || st;
-      const results = Array.isArray(init && init.results) ? init.results : [];
-      if (results.length === 0) continue;
-      for (const r of results) {
-        if (!r || typeof r !== "object") continue;
-        let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
-        let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-        if (rawUrl && !/^https?:\/\//i.test(rawUrl) && rawUrl.includes("mercadolibre.com")) {
-          rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
-        }
-        let precio = Number(r.price && (typeof r.price === "object" ? r.price.amount : r.price)) || 0;
-        let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? r.original_price.amount : r.original_price)) || precio;
-        let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
-        let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
-        if (r.polycard && Array.isArray(r.polycard.components)) {
-          for (const c of r.polycard.components) {
-            if (!c || typeof c !== "object") continue;
-            if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
-            if (!precio && c.price && c.price.current_price && c.price.current_price.value) {
-              precio = Number(c.price.current_price.value) || 0;
-              if (c.price.previous_price && c.price.previous_price.value) {
-                precio_lista = Number(c.price.previous_price.value) || precio;
-              }
-            }
-            if (c.seller && c.seller.text) {
-              if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
-              if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
-            }
-          }
-        }
-        const link = cleanLink(rawUrl);
-        if (!titulo || !link || precio <= 0) continue;
-        const mla = extractMla(link) || String(r.id || (r.polycard && r.polycard.metadata && r.polycard.metadata.id) || "").toUpperCase();
-        const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
-        precio = Math.round(precio);
-        precio_lista = Math.max(precio, Math.round(precio_lista || precio));
-        const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
-        let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
-        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0] && r.polycard.pictures.pictures[0].id) {
-          imagen = `https://http2.mlstatic.com/D_NQ_NP_${r.polycard.pictures.pictures[0].id}-O.webp`;
-        }
-        out.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
-      }
-      if (init && init.paging && init.paging.next) nextUrl = String(init.paging.next).split("#")[0].trim();
-      if (out.length > 0) break;
-    }
-    return { items: out, nextUrl };
-  };
   const extractPagination = (doc) => {
     const pageUrls = {};
     let nextUrl = "";
@@ -231,6 +277,11 @@ function extraerDePaginaMLBg() {
     if (!nextUrl && pageUrls["2"]) nextUrl = pageUrls["2"];
     return { nextUrl, pageUrls };
   };
+  const isEmptyPage = (doc) => {
+    if (doc.querySelector(".ui-search-rescue, .ui-search-empty, .ui-search-zrp")) return true;
+    const bodyTxt = doc.body ? (doc.body.textContent || "") : "";
+    return /no hay publicaciones que coincidan|us[aá] t[eé]rminos m[aá]s generales/i.test(bodyTxt);
+  };
 
   const items = [];
   const seen = new Set();
@@ -240,7 +291,11 @@ function extraerDePaginaMLBg() {
     if (!titleEl) continue;
     const titulo = (titleEl.innerText || titleEl.textContent || "").replace(/\s+/g, " ").trim();
     if (!titulo) continue;
-    const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href")) ? titleEl : card.querySelector("a[href*='mercadolibre.com.ar']");
+    const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href"))
+      ? titleEl
+      : (titleEl.querySelector && titleEl.querySelector("a[href]")
+        ? titleEl.querySelector("a[href]")
+        : card.querySelector("a.poly-component__title[href], a[href*='MLA'], a[href*='mercadolibre'], a[href^='/']"));
     if (!linkEl) continue;
     const link = cleanLink(linkEl.getAttribute("href") || linkEl.href);
     const mla = extractMla(link);
@@ -281,18 +336,108 @@ function extraerDePaginaMLBg() {
 
   const { nextUrl: domNextUrl, pageUrls } = extractPagination(document);
   let nextUrl = domNextUrl;
+  let noMoreResults = false;
+
   if (items.length === 0) {
-    const pre = parsePreloadedState(document);
-    if (pre.items.length > 0) {
-      return { error: "", items: pre.items, isListing: true, cardsCount: pre.items.length, nextUrl: nextUrl || pre.nextUrl, pageUrls, stoppedReason: "" };
+    // Fallback Nordic (_n.ctx.r) + __PRELOADED_STATE__
+    const scripts = Array.from(document.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
+    const extractBal = (raw, anchorIdx) => {
+      const start = raw.indexOf("{", anchorIdx);
+      if (start < 0) return "";
+      let depth = 0, inStr = false, esc = false;
+      for (let i = start; i < raw.length; i++) {
+        const ch = raw[i];
+        if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; }
+        else { if (ch === '"') inStr = true; else if (ch === "{") depth++; else if (ch === "}") { depth--; if (depth === 0) return raw.slice(start, i + 1); } }
+      }
+      return "";
+    };
+    const findInit = (root, maxD = 6) => {
+      if (!root || typeof root !== "object") return null;
+      const ds = [
+        root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
+        root.pageProps && root.pageProps.initialState,
+        root.pageState && root.pageState.initialState,
+        root.initialState,
+        root,
+      ];
+      for (const c of ds) {
+        if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) return c;
+      }
+      const q = [{ obj: root, d: 0 }], vis = new Set();
+      while (q.length) {
+        const { obj, d } = q.shift();
+        if (!obj || typeof obj !== "object" || d > maxD || vis.has(obj)) continue;
+        vis.add(obj);
+        if (Array.isArray(obj.results) && obj.results.length > 0 && (obj.results[0].polycard || obj.results[0].title || obj.results[0].permalink)) return obj;
+        if (d < maxD) for (const k of Object.keys(obj).slice(0, 40)) { const v = obj[k]; if (v && typeof v === "object" && !Array.isArray(v)) q.push({ obj: v, d: d + 1 }); }
+      }
+      return null;
+    };
+    for (const sc of scripts) {
+      const raw = sc.textContent || "";
+      let jsonTxt = "";
+      if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) jsonTxt = raw.trim();
+      else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) jsonTxt = extractBal(raw, Math.max(0, raw.indexOf("_n.ctx.r")));
+      else if (raw.includes("__PRELOADED_STATE__")) jsonTxt = extractBal(raw, raw.indexOf("__PRELOADED_STATE__"));
+      if (!jsonTxt) continue;
+      let st;
+      try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
+      const init = findInit(st);
+      if (!init) continue;
+      for (const r of init.results) {
+        if (!r || typeof r !== "object") continue;
+        let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
+        let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
+        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = rawUrl.startsWith("/") ? "https://www.mercadolibre.com.ar" + rawUrl : "https://" + rawUrl.replace(/^\/+/, "");
+        let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+        let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+        let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+        let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
+        if (r.polycard && Array.isArray(r.polycard.components)) {
+          for (const c of r.polycard.components) {
+            if (!c || typeof c !== "object") continue;
+            if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
+            if (c.price) {
+              if (!precio && c.price.current_price && c.price.current_price.value) precio = Number(c.price.current_price.value) || 0;
+              if (c.price.previous_price && c.price.previous_price.value) precio_lista = Math.max(precio_lista, Number(c.price.previous_price.value) || 0);
+            }
+            if (c.seller && c.seller.text) {
+              if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
+              if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
+            }
+          }
+        }
+        const link = cleanLink(rawUrl);
+        if (!titulo || !link || precio <= 0) continue;
+        const mla = extractMla(link) || String(r.id || "").toUpperCase();
+        const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+        if (seen.has(uid)) continue;
+        precio = Math.round(precio);
+        precio_lista = Math.max(precio, Math.round(precio_lista || precio));
+        const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
+        let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
+        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0] && r.polycard.pictures.pictures[0].id) {
+          imagen = `https://http2.mlstatic.com/D_NQ_NP_${r.polycard.pictures.pictures[0].id}-O.webp`;
+        }
+        seen.add(uid);
+        items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+      }
+      if (!nextUrl && init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
+      else if (!nextUrl && init.paging && init.paging.next) nextUrl = String(init.paging.next).split("#")[0].trim();
+      if (items.length > 0) break;
     }
   }
+
   let stoppedReason = "";
   const curLow = (location.href || "").toLowerCase();
   if (items.length === 0 && (curLow.includes("account-verification") || curLow.includes("/login") || curLow.includes("captcha"))) {
     stoppedReason = "ML pidió verificación";
+  } else if (items.length === 0 && isEmptyPage(document)) {
+    noMoreResults = true;
   }
-  if (items.length === 0 && !stoppedReason) {
+
+  if (items.length === 0 && !stoppedReason && !noMoreResults) {
     const h1 = document.querySelector("h1.ui-pdp-title");
     if (h1) {
       const titulo = h1.innerText.replace(/\s+/g, " ").trim();
@@ -314,10 +459,10 @@ function extraerDePaginaMLBg() {
       }
     }
   }
-  return { error: "", items, isListing: items.length > 0, cardsCount: items.length, nextUrl, pageUrls, stoppedReason };
+  return { error: "", items, isListing: items.length > 0 && !document.querySelector("h1.ui-pdp-title"), cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noMoreResults };
 }
 
-// Fast-path vía fetch() same-origin (DOM + __PRELOADED_STATE__ + JSON-LD)
+// Fast-path vía fetch() same-origin (DOM + JSON-LD + Nordic _n.ctx.r + __PRELOADED_STATE__)
 async function extraerUrlPorFetchBg(absUrl) {
   try {
     const resp = await fetch(absUrl, {
@@ -326,14 +471,14 @@ async function extraerUrlPorFetchBg(absUrl) {
     });
     const finalLow = (resp.url || "").toLowerCase();
     if (finalLow.includes("account-verification") || finalLow.includes("/login") || finalLow.includes("captcha")) {
-      return { blocked: true, reason: "ML pidió verificación", items: [], nextUrl: "", pageUrls: {}, cardsCount: 0 };
+      return { blocked: true, reason: "ML pidió verificación", items: [], nextUrl: "", pageUrls: {}, cardsCount: 0, noMoreResults: false };
     }
     if (!resp.ok || resp.status === 403 || resp.status === 429) {
-      return { blocked: resp.status === 403 || resp.status === 429, reason: `HTTP ${resp.status}`, items: [], nextUrl: "", pageUrls: {}, cardsCount: 0 };
+      return { blocked: resp.status === 403 || resp.status === 429, reason: `HTTP ${resp.status}`, items: [], nextUrl: "", pageUrls: {}, cardsCount: 0, noMoreResults: false };
     }
     const htmlText = await resp.text();
-    if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) && !htmlText.includes("poly-card")) {
-      return { blocked: true, reason: "ML pidió verificación", items: [], nextUrl: "", pageUrls: {}, cardsCount: 0 };
+    if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) && !htmlText.includes("poly-card") && !htmlText.includes("_n.ctx.r")) {
+      return { blocked: true, reason: "ML pidió verificación", items: [], nextUrl: "", pageUrls: {}, cardsCount: 0, noMoreResults: false };
     }
     const doc = new DOMParser().parseFromString(htmlText, "text/html");
     const parseIntPrice = (txt) => {
@@ -381,7 +526,11 @@ async function extraerUrlPorFetchBg(absUrl) {
       if (!titleEl) continue;
       const titulo = (titleEl.innerText || titleEl.textContent || "").replace(/\s+/g, " ").trim();
       if (!titulo) continue;
-      const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href")) ? titleEl : card.querySelector("a[href*='mercadolibre.com.ar']");
+      const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href"))
+        ? titleEl
+        : (titleEl.querySelector && titleEl.querySelector("a[href]")
+          ? titleEl.querySelector("a[href]")
+          : card.querySelector("a.poly-component__title[href], a[href*='MLA'], a[href*='mercadolibre'], a[href^='/']"));
       if (!linkEl) continue;
       const link = cleanLink(linkEl.getAttribute("href") || linkEl.href);
       const mla = extractMla(link);
@@ -461,55 +610,69 @@ async function extraerUrlPorFetchBg(absUrl) {
       }
     }
 
-    // Fallback __PRELOADED_STATE__
+    // Fallback Nordic (_n.ctx.r) + __PRELOADED_STATE__
     if (items.length === 0) {
-      const scripts = Array.from(doc.querySelectorAll("script#__PRELOADED_STATE__, script"));
-      for (const sc of scripts) {
-        let jsonTxt = sc.id === "__PRELOADED_STATE__" ? (sc.textContent || "").trim() : "";
-        if (!jsonTxt) {
-          const raw = sc.textContent || "";
-          const idx = raw.indexOf("__PRELOADED_STATE__");
-          if (idx >= 0) {
-            const start = raw.indexOf("{", idx);
-            if (start >= 0) {
-              let depth = 0, inStr = false, esc = false, end = -1;
-              for (let i = start; i < raw.length; i++) {
-                const ch = raw[i];
-                if (inStr) {
-                  if (esc) esc = false;
-                  else if (ch === "\\") esc = true;
-                  else if (ch === "\"") inStr = false;
-                } else {
-                  if (ch === "\"") inStr = true;
-                  else if (ch === "{") depth++;
-                  else if (ch === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
-                }
-              }
-              if (end > start) jsonTxt = raw.slice(start, end);
-            }
-          }
+      const extractBal = (raw, anchorIdx) => {
+        const start = raw.indexOf("{", anchorIdx);
+        if (start < 0) return "";
+        let depth = 0, inStr = false, esc = false;
+        for (let i = start; i < raw.length; i++) {
+          const ch = raw[i];
+          if (inStr) { if (esc) esc = false; else if (ch === "\\") esc = true; else if (ch === '"') inStr = false; }
+          else { if (ch === '"') inStr = true; else if (ch === "{") depth++; else if (ch === "}") { depth--; if (depth === 0) return raw.slice(start, i + 1); } }
         }
+        return "";
+      };
+      const findInit = (root, maxD = 6) => {
+        if (!root || typeof root !== "object") return null;
+        const ds = [
+          root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
+          root.pageProps && root.pageProps.initialState,
+          root.pageState && root.pageState.initialState,
+          root.initialState,
+          root,
+        ];
+        for (const c of ds) {
+          if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) return c;
+        }
+        const q = [{ obj: root, d: 0 }], vis = new Set();
+        while (q.length) {
+          const { obj, d } = q.shift();
+          if (!obj || typeof obj !== "object" || d > maxD || vis.has(obj)) continue;
+          vis.add(obj);
+          if (Array.isArray(obj.results) && obj.results.length > 0 && (obj.results[0].polycard || obj.results[0].title || obj.results[0].permalink)) return obj;
+          if (d < maxD) for (const k of Object.keys(obj).slice(0, 40)) { const v = obj[k]; if (v && typeof v === "object" && !Array.isArray(v)) q.push({ obj: v, d: d + 1 }); }
+        }
+        return null;
+      };
+      const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
+      for (const sc of scripts) {
+        const raw = sc.textContent || "";
+        let jsonTxt = "";
+        if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) jsonTxt = raw.trim();
+        else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) jsonTxt = extractBal(raw, Math.max(0, raw.indexOf("_n.ctx.r")));
+        else if (raw.includes("__PRELOADED_STATE__")) jsonTxt = extractBal(raw, raw.indexOf("__PRELOADED_STATE__"));
         if (!jsonTxt) continue;
         let st;
         try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-        const init = (st && st.pageState && st.pageState.initialState) || (st && st.initialState) || st;
-        const results = Array.isArray(init && init.results) ? init.results : [];
-        for (const r of results) {
+        const init = findInit(st);
+        if (!init) continue;
+        for (const r of init.results) {
           if (!r || typeof r !== "object") continue;
           let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
           let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-          if (rawUrl && !/^https?:\/\//i.test(rawUrl) && rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
-          let precio = Number(r.price && (typeof r.price === "object" ? r.price.amount : r.price)) || 0;
-          let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? r.original_price.amount : r.original_price)) || precio;
+          if (rawUrl && !/^https?:\/\//i.test(rawUrl)) rawUrl = rawUrl.startsWith("/") ? "https://www.mercadolibre.com.ar" + rawUrl : "https://" + rawUrl.replace(/^\/+/, "");
+          let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+          let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
           let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
           let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
           if (r.polycard && Array.isArray(r.polycard.components)) {
             for (const c of r.polycard.components) {
               if (!c || typeof c !== "object") continue;
               if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
-              if (!precio && c.price && c.price.current_price && c.price.current_price.value) {
-                precio = Number(c.price.current_price.value) || 0;
-                if (c.price.previous_price && c.price.previous_price.value) precio_lista = Number(c.price.previous_price.value) || precio;
+              if (c.price) {
+                if (!precio && c.price.current_price && c.price.current_price.value) precio = Number(c.price.current_price.value) || 0;
+                if (c.price.previous_price && c.price.previous_price.value) precio_lista = Math.max(precio_lista, Number(c.price.previous_price.value) || 0);
               }
               if (c.seller && c.seller.text) {
                 if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
@@ -519,7 +682,7 @@ async function extraerUrlPorFetchBg(absUrl) {
           }
           const link = cleanLink(rawUrl);
           if (!titulo || !link || precio <= 0) continue;
-          const mla = extractMla(link) || String(r.id || (r.polycard && r.polycard.metadata && r.polycard.metadata.id) || "").toUpperCase();
+          const mla = extractMla(link) || String(r.id || "").toUpperCase();
           const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
           if (seen.has(uid)) continue;
           precio = Math.round(precio);
@@ -532,14 +695,126 @@ async function extraerUrlPorFetchBg(absUrl) {
           seen.add(uid);
           items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
         }
-        if (!nextUrl && init && init.paging && init.paging.next) nextUrl = String(init.paging.next).split("#")[0].trim();
+        if (!nextUrl && init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
+        else if (!nextUrl && init.paging && init.paging.next) nextUrl = String(init.paging.next).split("#")[0].trim();
         if (items.length > 0) break;
       }
     }
-    return { blocked: false, reason: "", items, nextUrl, pageUrls, cardsCount: items.length };
+
+    const bodyTxt = doc.body ? (doc.body.textContent || "") : "";
+    const noMoreResults = items.length === 0 && (
+      Boolean(doc.querySelector(".ui-search-rescue, .ui-search-empty, .ui-search-zrp"))
+      || /no hay publicaciones que coincidan|us[aá] t[eé]rminos m[aá]s generales/i.test(bodyTxt)
+    );
+    return { blocked: false, reason: "", items, nextUrl, pageUrls, cardsCount: items.length, noMoreResults };
   } catch (_) {
-    return { blocked: false, reason: "error de red", items: [], nextUrl: "", pageUrls: {}, cardsCount: 0 };
+    return { blocked: false, reason: "error de red", items: [], nextUrl: "", pageUrls: {}, cardsCount: 0, noMoreResults: false };
   }
+}
+
+// Fallback CERO pestañas: iframe oculto temporal dentro de la misma pestaña ML (same-origin)
+async function cargarIframeOcultoEnTab(absUrl, waitMs = 5500) {
+  const FRAME_ID = "__bot_ofertas_ml_frame__";
+  let fr = document.getElementById(FRAME_ID);
+  if (!fr) {
+    fr = document.createElement("iframe");
+    fr.id = FRAME_ID;
+    fr.style.cssText = "position:fixed;width:420px;height:520px;opacity:0.001;pointer-events:none;z-index:-9999;bottom:0;right:0;border:0;";
+    document.body.appendChild(fr);
+  }
+  await new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; clearTimeout(t); resolve(); } };
+    const t = setTimeout(finish, waitMs);
+    fr.onload = () => setTimeout(finish, 750);
+    fr.onerror = finish;
+    fr.src = absUrl;
+  });
+  return true;
+}
+
+function quitarIframeOcultoEnTab() {
+  try {
+    const fr = document.getElementById("__bot_ofertas_ml_frame__");
+    if (fr && fr.parentNode) fr.parentNode.removeChild(fr);
+  } catch (_) {}
+}
+
+function extraerDeFrameMLBg() {
+  if (window === window.top) return null;
+  const host = (location.hostname || "").toLowerCase();
+  if (!host.includes("mercadolibre.com.ar")) return null;
+  const parseIntPrice = (txt) => {
+    const digs = String(txt || "").replace(/[^\d]/g, "");
+    return digs ? parseInt(digs, 10) : 0;
+  };
+  const cleanLink = (href) => {
+    if (!href) return "";
+    let out = href;
+    try { out = new URL(href, location.origin).href; } catch (_) {}
+    return out.split("#")[0].split("?")[0].trim();
+  };
+  const extractMla = (url) => {
+    const m = String(url || "").match(/(MLA-?\d+)/i);
+    return m ? m[1].toUpperCase().replace("-", "") : "";
+  };
+  const hashStr = (str) => {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+    return Math.abs(h).toString(36);
+  };
+  const items = [];
+  const seen = new Set();
+  for (const card of document.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper")) {
+    const titleEl = card.querySelector("a.poly-component__title, .poly-component__title, h2.ui-search-item__title, h3 a");
+    if (!titleEl) continue;
+    const titulo = (titleEl.innerText || titleEl.textContent || "").replace(/\s+/g, " ").trim();
+    if (!titulo) continue;
+    const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href"))
+      ? titleEl
+      : card.querySelector("a.poly-component__title[href], a[href*='MLA'], a[href*='mercadolibre'], a[href^='/']");
+    if (!linkEl) continue;
+    const link = cleanLink(linkEl.getAttribute("href") || linkEl.href);
+    const mla = extractMla(link);
+    const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+    if (seen.has(uid)) continue;
+    let precio = 0;
+    const curEl = card.querySelector(".poly-price__current, .ui-search-price__second-line");
+    if (curEl) {
+      const frac = curEl.querySelector(".andes-money-amount__fraction");
+      if (frac) precio = parseIntPrice(frac.textContent);
+    }
+    if (precio <= 0) continue;
+    let precio_lista = precio;
+    const oldEl = card.querySelector("s.andes-money-amount .andes-money-amount__fraction, .andes-money-amount--previous .andes-money-amount__fraction");
+    if (oldEl) { const pl = parseIntPrice(oldEl.textContent); if (pl > precio) precio_lista = pl; }
+    const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
+    let imagen = "";
+    const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
+    if (imgEl) {
+      const cand = imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "";
+      if (cand.startsWith("http")) imagen = cand;
+    }
+    const sellerEl = card.querySelector(".poly-component__seller, .ui-search-official-store-label");
+    const vendedor = sellerEl ? (sellerEl.innerText || sellerEl.textContent || "").replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim() : "";
+    const es_tienda_oficial = Boolean(sellerEl && /oficial|verified|cockade/i.test(sellerEl.innerHTML));
+    seen.add(uid);
+    items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+  }
+  const pageUrls = {};
+  const nextEl = document.querySelector("li.andes-pagination__button--next a[href], a[rel='next']");
+  const nextUrl = nextEl ? (nextEl.getAttribute("href") || "").split("#")[0].trim() : "";
+  for (const a of document.querySelectorAll(".andes-pagination a[href], a[href*='_Desde_']")) {
+    const h = (a.getAttribute("href") || "").split("#")[0].trim();
+    const txt = (a.textContent || "").trim();
+    if (/^[2-9]$/.test(txt) && !pageUrls[txt] && h) pageUrls[txt] = h;
+  }
+  const bodyTxt = document.body ? (document.body.textContent || "") : "";
+  const noMoreResults = items.length === 0 && (
+    Boolean(document.querySelector(".ui-search-rescue, .ui-search-empty, .ui-search-zrp"))
+    || /no hay publicaciones que coincidan|us[aá] t[eé]rminos m[aá]s generales/i.test(bodyTxt)
+  );
+  return { items, nextUrl, pageUrls, cardsCount: items.length, noMoreResults, stoppedReason: "" };
 }
 
 function broadcast(msg) {
@@ -595,24 +870,47 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 
   let pagesRead = 0;
   let stoppedReason = "";
-  let origWinId = null;
-  let bgTabId = null;
-  let lastBgUrl = "";
+  let usedIframe = false;
 
   try {
-    try {
-      const origTab = await chrome.tabs.get(tabId);
-      origWinId = origTab && typeof origTab.windowId === "number" ? origTab.windowId : null;
-    } catch (_) {}
-
     const res1 = await chrome.scripting.executeScript({
       target: { tabId },
       func: extraerDePaginaMLBg,
     });
-    const p1 = res1 && res1[0] ? res1[0].result : null;
+    let p1 = res1 && res1[0] ? res1[0].result : null;
     if (!p1 || p1.error) {
       return { ok: false, error: (p1 && p1.error) || "Abrí una búsqueda en mercadolibre.com.ar." };
     }
+
+    // Auto-recuperación si el usuario abrió una pestaña caída en _Desde_241_ sin resultados
+    let effectiveStartUrl = scanKey;
+    if ((!p1.items || p1.items.length === 0) && /_Desde_\d+/i.test(scanKey)) {
+      const recoveredUrl = stripDesdeFromUrl(scanKey);
+      if (recoveredUrl && recoveredUrl !== scanKey) {
+        try {
+          const rf = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: extraerUrlPorFetchBg,
+            args: [recoveredUrl],
+          });
+          const rd = rf && rf[0] ? rf[0].result : null;
+          if (rd && rd.items && rd.items.length > 0) {
+            p1 = {
+              error: "",
+              items: rd.items,
+              isListing: true,
+              cardsCount: rd.cardsCount,
+              nextUrl: rd.nextUrl,
+              pageUrls: rd.pageUrls || {},
+              stoppedReason: "",
+              noMoreResults: false,
+            };
+            effectiveStartUrl = recoveredUrl;
+          }
+        } catch (_) {}
+      }
+    }
+
     merge(p1.items || []);
     pagesRead = 1;
     stoppedReason = p1.stoppedReason || "";
@@ -628,14 +926,13 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
     });
 
     if (limitPages > 1 && p1.isListing && !stoppedReason) {
-      let curUrl = scanKey;
+      let curUrl = effectiveStartUrl;
       const startOffset = currentOffsetFromUrl(curUrl);
       const knownPageUrls = Object.assign({}, p1.pageUrls || {});
       let nextUrl = p1.nextUrl || knownPageUrls["2"] || (p1.cardsCount >= 24 ? buildNextDesdeUrl(curUrl, startOffset + 48) : "");
       const visitedUrls = new Set([curUrl]);
-      let useBgTabOnly = false;
-
       const pageCounts = [allItems.length];
+
       for (let p = 2; p <= limitPages; p++) {
         if (!nextUrl && knownPageUrls[String(p)]) nextUrl = knownPageUrls[String(p)];
         if (!nextUrl) break;
@@ -662,79 +959,52 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 
         let pageData = null;
 
-        // 1) Fast-path: fetch() same-origin desde la pestaña actual (sin abrir nada)
-        if (!useBgTabOnly) {
-          try {
-            const fRes = await chrome.scripting.executeScript({
-              target: { tabId },
-              func: extraerUrlPorFetchBg,
-              args: [absNext],
-            });
-            const fd = fRes && fRes[0] ? fRes[0].result : null;
-            if (fd && fd.blocked) {
-              stoppedReason = fd.reason || `ML pidió verificación en pág ${p}`;
-              break;
-            }
-            if (fd && fd.cardsCount > 0) {
-              pageData = {
-                items: fd.items,
-                nextUrl: fd.nextUrl,
-                pageUrls: fd.pageUrls || {},
-                cardsCount: fd.cardsCount,
-                stoppedReason: "",
-              };
-            }
-          } catch (_) {}
-        }
+        // 1) Fast-path: fetch() same-origin con parser DOM + JSON-LD + Nordic (_n.ctx.r) + __PRELOADED_STATE__
+        try {
+          const fRes = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: extraerUrlPorFetchBg,
+            args: [absNext],
+          });
+          const fd = fRes && fRes[0] ? fRes[0].result : null;
+          if (fd && fd.blocked) {
+            stoppedReason = fd.reason || `ML pidió verificación en pág ${p}`;
+            break;
+          }
+          if (fd && fd.noMoreResults) {
+            stoppedReason = `fin de resultados en pág ${p}`;
+            break;
+          }
+          if (fd && fd.cardsCount > 0) {
+            pageData = fd;
+          }
+        } catch (_) {}
 
-        // 2) Fallback robusto Windows: pestaña INACTIVA (active: false) en la misma ventana.
-        //    NUNCA roba foco ni cierra el popup, y se borra siempre en finally.
+        // 2) Fallback CERO pestañas: iframe oculto temporal dentro de la misma pestaña (NO abre ni cierra pestañas)
         if (!pageData || pageData.cardsCount === 0) {
-          useBgTabOnly = true;
+          usedIframe = true;
           try {
-            if (bgTabId === null) {
-              const createOpts = { url: absNext, active: false };
-              if (origWinId !== null) createOpts.windowId = origWinId;
-              const newTab = await chrome.tabs.create(createOpts);
-              bgTabId = newTab && typeof newTab.id === "number" ? newTab.id : null;
-              lastBgUrl = "";
-            } else {
-              await chrome.tabs.update(bgTabId, { url: absNext, active: false });
-            }
-            if (bgTabId === null) {
-              stoppedReason = `no se pudo abrir pestaña auxiliar en pág ${p}`;
-              break;
-            }
-            await esperarCargaPestana(bgTabId, lastBgUrl, 15000);
-            lastBgUrl = absNext;
             await chrome.scripting.executeScript({
-              target: { tabId: bgTabId },
-              func: esperarCardsEnDOM,
-              args: [8000],
-            }).catch(() => {});
-            let bgRes = await chrome.scripting.executeScript({
-              target: { tabId: bgTabId },
-              func: extraerDePaginaMLBg,
+              target: { tabId },
+              func: cargarIframeOcultoEnTab,
+              args: [absNext, 5500],
             });
-            let bd = bgRes && bgRes[0] ? bgRes[0].result : null;
-            if (bd && !bd.stoppedReason && !bd.cardsCount) {
-              await new Promise((r) => setTimeout(r, 1500));
-              bgRes = await chrome.scripting.executeScript({
-                target: { tabId: bgTabId },
-                func: extraerDePaginaMLBg,
-              });
-              bd = bgRes && bgRes[0] ? bgRes[0].result : null;
-            }
-            if (!bd || bd.stoppedReason) {
-              stoppedReason = (bd && bd.stoppedReason) ? `${bd.stoppedReason} en pág ${p}` : `sin respuesta en pág ${p}`;
+            const frRes = await chrome.scripting.executeScript({
+              target: { tabId, allFrames: true },
+              func: extraerDeFrameMLBg,
+            });
+            const hit = (frRes || []).map((x) => x && x.result).find((r) => r && (r.cardsCount > 0 || r.noMoreResults));
+            if (hit && hit.noMoreResults) {
+              stoppedReason = `fin de resultados en pág ${p}`;
               break;
             }
-            if (!bd.cardsCount) {
+            if (hit && hit.cardsCount > 0) {
+              pageData = hit;
+            } else {
               stoppedReason = `sin más resultados en pág ${p}`;
               break;
             }
-            pageData = bd;
-          } catch (e) {
+          } catch (_) {
             stoppedReason = `no se pudo leer pág ${p}`;
             break;
           }
@@ -763,7 +1033,6 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
         nextUrl = pageData.nextUrl || knownPageUrls[String(p + 1)] || (pageData.cardsCount >= 24 ? buildNextDesdeUrl(curUrl, startOffset + p * 48) : "");
       }
 
-      // Solo cachear corridas completas (NUNCA cachear un corte en pág 2)
       const cacheValido = allItems.length > 0 && (pagesRead >= limitPages || (pagesRead > 1 && !stoppedReason));
       if (cacheValido && chrome.storage && chrome.storage.session) {
         try {
@@ -808,8 +1077,13 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 
     return { ok: true, scanKey, items: allItems, pagesRead, pageCounts: [allItems.length], stoppedReason };
   } finally {
-    if (bgTabId !== null) {
-      try { await chrome.tabs.remove(bgTabId); } catch (_) {}
+    if (usedIframe) {
+      try {
+        await chrome.scripting.executeScript({
+          target: { tabId },
+          func: quitarIframeOcultoEnTab,
+        });
+      } catch (_) {}
     }
   }
 }
@@ -817,16 +1091,32 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || msg.action !== "SCAN_4_PAGES") return false;
   const scanKey = normalizeScanKey(msg.baseUrl);
+  const tabId = msg.tabId;
+  if (activeTabScans.has(tabId)) {
+    activeTabScans.get(tabId).then(sendResponse).catch((e) => sendResponse({ ok: false, error: String(e) }));
+    return true;
+  }
   if (activeScans.has(scanKey) && !msg.forceRefresh) {
     activeScans.get(scanKey).then(sendResponse).catch((e) => sendResponse({ ok: false, error: String(e) }));
     return true;
   }
   const p = runScan4Pages(msg);
   activeScans.set(scanKey, p);
+  activeTabScans.set(tabId, p);
   p.then(sendResponse)
     .catch((e) => sendResponse({ ok: false, error: e && e.message ? e.message : String(e) }))
     .finally(() => {
       if (activeScans.get(scanKey) === p) activeScans.delete(scanKey);
+      if (activeTabScans.get(tabId) === p) activeTabScans.delete(tabId);
     });
   return true;
 });
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    stripDesdeFromUrl,
+    buildNextDesdeUrl,
+    currentOffsetFromUrl,
+    parseStateObjectsFromDoc,
+  };
+}

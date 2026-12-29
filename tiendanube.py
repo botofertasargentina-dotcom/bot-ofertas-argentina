@@ -73,6 +73,7 @@ TIENDAS_TIENDANUBE = [
     {"nombre": "ToysToing", "url": "https://toystoing.com.ar", "rubro": "coleccionables", "rutas": ["/productos/"]},
     {"nombre": "Game City Comics", "url": "https://www.gamecitycomics.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {"nombre": "Hadriatica", "url": "https://hadriatica.com", "rubro": "coleccionables", "rutas": ["/productos/"]},
+    {"nombre": "FavJuguetes", "url": "https://favjuguetes.com.ar", "rubro": "coleccionables", "rutas": ["/funko-pop/", "/banpresto-kbebc/", "/jugueteria/munecos-y-figuras/", "/productos/"]},
     {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
     {"nombre": "Key Biscayne", "url": "https://www.keybiscayne.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Prototype", "url": "https://www.prototype.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/hombre/", "/productos/"]},
@@ -406,6 +407,8 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     es_target = bool(item["target"])
 
                     if not (es_desc_ok or es_baja_hist or es_target):
+                        if TIENE_CORE and core is not None and hasattr(core, "registrar_casi_tope"):
+                            core.registrar_casi_tope(item["tienda"], item["titulo"], precio, "")
                         continue
 
                     score = (100 if (es_target or item["descuento"] >= 70) else 0) + item["descuento"]
@@ -477,6 +480,8 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
         guardar_json(archivo_vistos, vistos)
         guardar_json(archivo_historial, historial)
 
+    if TIENE_CORE and core is not None and hasattr(core, "imprimir_casi_topes_vtex"):
+        core.imprimir_casi_topes_vtex()
     print(f"✅ Tiendanube finalizado ({etiqueta_corrida}). Alertas enviadas: {enviadas}", flush=True)
     return enviadas
 

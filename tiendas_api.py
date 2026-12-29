@@ -58,6 +58,7 @@ TIENDAS_API = [
     {"nombre": "Xiaomi Store AR", "url": "https://xiaomistore.com.ar", "tipo": "woocommerce", "rubro": "electro", "per_page": 25, "max_paginas": 8},
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "tipo": "woocommerce", "rubro": "hardware"},
     {"nombre": "Funko AR", "url": "https://funko.com.ar", "tipo": "woocommerce", "rubro": "coleccionables", "per_page": 50, "max_paginas": 5, "max_alertas": 6},
+    {"nombre": "Neumen", "url": "https://neumen.ar", "tipo": "woocommerce", "rubro": "varios", "per_page": 50, "max_paginas": 5, "max_alertas": 5},
     # API JSON directa de catálogo (Hardware)
     {
         "nombre": "Compra Gamer",
@@ -673,6 +674,10 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
         tag_target = core.detectar_precio_target(prod["nombre"], precio, prod.get("categoria", ""))
         if tag_target:
             return True, f"TARGET: {tag_target}", 120 + mejor_off
+        core.registrar_casi_tope(prod.get("tienda", ""), prod["nombre"], precio, prod.get("categoria", ""))
+
+    if rubro == "varios":
+        return False, "", 0
 
     if rubro == "deportes":
         if any(re.search(rf"\b{re.escape(p)}(?:s|es)?\b", nombre_low) for p in PALABRAS_ALTO_OFF_75):
@@ -956,6 +961,9 @@ def main():
                     print(f"   ⚠️ Error enviando {nombre}: {e}")
 
             print(f"· {nombre} [{tipo}/{rubro}]: {len(prods)} en stock | cand {len(candidatos)} | env {env_t}/{limite_tienda}")
+
+    if TIENE_CORE and core is not None:
+        core.imprimir_casi_topes_vtex()
 
     if not args.dry_run:
         guardar_json_atomico(archivo_vistos, vistos)

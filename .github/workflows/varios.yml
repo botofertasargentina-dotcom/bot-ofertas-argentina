@@ -84,9 +84,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ github.event.inputs.reset }}" = "true" ]; then
-            python -u tiendas_api.py --solo-rubro coleccionables --reset
+            python -u tiendas_api.py --solo-rubro coleccionables,varios --reset
           else
-            python -u tiendas_api.py --solo-rubro coleccionables
+            python -u tiendas_api.py --solo-rubro coleccionables,varios
           fi
 
       - name: Ejecutar HTML Coleccionables (CyberKoopa)

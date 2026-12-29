@@ -64,6 +64,12 @@ PRECIOS_NOTEBOOKS = {
     "alta_nueva": {"label": "NOTEBOOK i7 / RYZEN 7 (NUEVA GEN)", "min": 550_000, "max": 1_350_000},
 }
 
+# Impresoras WiFi a color
+PRECIOS_IMPRESORAS = {
+    "imp_continuo_wifi": {"label": "IMPRESORA SISTEMA CONTINUO WIFI COLOR < $280k", "min": 70_000, "max": 279_999},
+    "imp_multi_wifi": {"label": "IMPRESORA MULTIFUNCION WIFI COLOR < $200k", "min": 45_000, "max": 199_999},
+}
+
 # Pendrives USB
 PRECIOS_PENDRIVES = {
     "pendrive_64": {"label": "PENDRIVE 64GB < $13k", "min": 2_000, "max": 12_999},
@@ -1076,6 +1082,30 @@ def clasificar_pendrive(p):
     return None, "capacidad_no_objetivo"
 
 
+def clasificar_impresoras(p):
+    """Impresoras WiFi a color: sistema continuo < $280k, multifuncion < $200k."""
+    nombre = normalizar(p.get("productName", ""))
+    texto = texto_completo_producto(p)
+    if not re.search(r"\b(impresora|multifuncion|ecotank|smart\s*tank|ink\s*tank)\b", nombre):
+        return None, "no_coincide"
+    if re.search(
+        r"\b(tinta|tintas|botella|botellas|cartucho|cartuchos|toner|cabezal|repuesto|kit|cinta|papel|"
+        r"termica|etiquetas?|rotulador|matricial|3d|fotografica|laser|usada|reacondicionada|"
+        r"monocromatic[ao]|monocromo|blanco\s+y\s+negro|b\s*/\s*n|mono|mantenimiento|caja\s+de|sublimacion)\b",
+        nombre,
+    ):
+        return None, "accesorio_o_no_color"
+    if re.search(r"\b(monocromatic[ao]|blanco\s+y\s+negro)\b", texto):
+        return None, "monocromatica"
+    if not re.search(r"\b(wi\s*-?\s*fi|wifi|inalambric[ao])\b", texto):
+        return None, "sin_wifi"
+    if re.search(r"\b(ecotank|sistema\s+continuo|smart\s*tank|ink\s*tank|megatank|g3110|g4110|g5010|g6010|l3250|l3560|l4260|l5590|l6270)\b", nombre):
+        return "imp_continuo_wifi", "Impresora Sistema Continuo WiFi Color"
+    if re.search(r"\bmultifuncion\b", nombre):
+        return "imp_multi_wifi", "Impresora Multifuncion WiFi Color"
+    return None, "tipo_no_objetivo"
+
+
 def clasificar_monitores(p):
     nombre = normalizar(p.get("productName", ""))
     if not re.search(r"\bmonitor\b", nombre):
@@ -1519,6 +1549,11 @@ def main():
         clasificar_impresoras_3d, PRECIOS_IMPRESORAS_3D, "imp3d_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
+        activas, vistos, "IMPRESORAS WIFI COLOR", "🖨️",
+        (("impresora ecotank", 100), ("impresora sistema continuo", 100), ("impresora multifuncion wifi", 120)),
+        clasificar_impresoras, PRECIOS_IMPRESORAS, "imp_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
         activas, vistos, "CONSOLAS (PS5 / XBOX SERIES)", "🎮",
         (("playstation 5", 100), ("ps5", 100), ("xbox series", 100)),
         clasificar_consolas, PRECIOS_CONSOLAS, "consola_directo", dry_run=args.dry_run, flexible_oferton=False,
@@ -1569,6 +1604,7 @@ def main():
     core.guardar_json_atomico(core.ARCHIVO_HISTORIAL, historial)
     core.guardar_json_atomico(core.ARCHIVO_TURNOS, turnos)
 
+    core.imprimir_casi_topes_vtex()
     sin_alertas = sorted(n for n, c, r in resultados if c == 0 and r > 0)
     sin_lectura = sorted(n for n, c, r in resultados if r == 0)
     if sin_alertas:

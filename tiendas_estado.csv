@@ -201,3 +201,6 @@ ToysToing,https://toystoing.com.ar,coleccionables,tiendanube,activa_tn,200,tiend
 Game City Comics,https://www.gamecitycomics.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables /ofertas /productos,2026-12-29 04:05:00 UTC
 Hadriatica,https://hadriatica.com,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube coleccionables /productos,2026-12-29 04:05:00 UTC
 Ferbi,https://ferbi.com.ar,electro,odoo,activa_html,200,ferbi_html,HTML Odoo reacondicionados (>=50% OFF + modelos recientes) y nuevos (celulares/smartwatches/auriculares),2026-12-29 04:18:00 UTC
+FavJuguetes,https://favjuguetes.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube /funko-pop /banpresto /munecos-y-figuras (web propia; en ML es lafavjuguetes),2026-12-29 04:45:00 UTC
+Daytona,https://www.daytona.com.ar,varios,vtex,activa_varios,200/206,vtex_legacy,Neumaticos R13-R17 via detectar_precio_target (excluye servicios alineacion/balanceo),2026-12-29 04:45:00 UTC
+Neumen,https://neumen.ar,varios,woocommerce,activa_apis,200,woo_store_api,Neumaticos R13-R17 via detectar_precio_target (excluye Producto Test),2026-12-29 04:45:00 UTC

@@ -71,6 +71,16 @@ NUEVOS_TOPES = {
 
 # Queries extra genéricas (sin marcas ni modelos fijos)
 QUERIES_AGREGAR = [
+    ("gabinete gamer corsair", 84_999, "Gabinete gamer Corsair < $85k"),
+    ("gabinete gamer asus", 84_999, "Gabinete gamer Asus < $85k"),
+    ("gabinete gamer msi", 84_999, "Gabinete gamer Msi < $85k"),
+    ("gabinete gamer nzxt", 84_999, "Gabinete gamer Nzxt < $85k"),
+    ("gabinete gamer lian li", 84_999, "Gabinete gamer Lian Li < $85k"),
+    ("gabinete gamer cougar", 64_999, "Gabinete gamer Cougar < $65k"),
+    ("gabinete gamer xpg", 64_999, "Gabinete gamer Xpg < $65k"),
+    ("gabinete gamer thermaltake", 64_999, "Gabinete gamer Thermaltake < $65k"),
+    ("gabinete gamer cooler master", 64_999, "Gabinete gamer Cooler Master < $65k"),
+    ("gabinete gamer deepcool", 64_999, "Gabinete gamer Deepcool < $65k"),
     ("i5 14600kf", 390_000, "CPU Intel i5-14600KF <= $390k"),
     ("i7 14700kf", 550_000, "CPU Intel i7-14700KF <= $550k"),
     ("watercooler", 70_000, "Watercooler <= $70k"),
@@ -151,6 +161,8 @@ def parchear_filtro_hg():
 
     def nueva_familia(query):
         q_low = query.strip().lower()
+        if q_low.startswith("gabinete gamer"):
+            return "gabinete_top"
         if "fuente" in q_low:
             if "white" in q_low:
                 return "fuente_white"
@@ -226,6 +238,22 @@ def parchear_filtro_hg():
     def nuevo_coincide(query, t_low):
         q_low = _normalizar_gpu_sufijos(query.strip().lower())
         t_norm = _normalizar_gpu_sufijos(t_low)
+
+        if q_low.startswith("gabinete gamer"):
+            marca_q = q_low.replace("gabinete gamer", "").strip()
+            if not re.search(r"\b(gabinete|case|chasis)\b", t_norm):
+                return False
+            if re.search(
+                r"\b(cooler|coolers|fan|fans|ventilador(?:es)?|riser|kit|soporte|filtro|filtros|tira|tiras|led\s+strip|"
+                r"controladora|hub|fuente|panel|repuesto|cable|bracket|liquid|watercooler|aio|radiador|disipador|pasta)\b",
+                t_norm,
+            ):
+                # permitir "4 fans incluidos" en gabinetes reales, pero no coolers sueltos
+                if not re.search(r"\b(gabinete|case)\b.*\b(mid\s*tower|full\s*tower|atx|micro\s*atx|vidrio|templado|tempered|glass)\b", t_norm):
+                    return False
+                if re.search(r"^\s*(cooler|fan|ventilador|kit|riser|soporte)\b", t_norm):
+                    return False
+            return marca_q.replace(" ", "") in t_norm.replace(" ", "")
 
         if q_low.startswith("pendrive"):
             if re.search(r"\b(aerosol|aire\s+comprimido|limpiador|soplador|cable|adaptador|hub|micro\s*sd|sdhc|sdxc|ssd|nvme)\b", t_norm):

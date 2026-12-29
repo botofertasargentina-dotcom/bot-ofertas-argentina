@@ -1055,6 +1055,7 @@ TIENDAS_VTEX = [
     {"nombre": "SBS Librería Internacional", "url": "https://www.sbs.com.ar", "grupo": "sbs", "rubro": "libreria", "escanear": True},
     {"nombre": "Natural Life", "url": "https://www.natural-life.com.ar", "grupo": "naturallife", "rubro": "varios", "escanear": True},
     {"nombre": "Norauto AR", "url": "https://www.norauto.com.ar", "grupo": "norauto", "rubro": "varios", "escanear": True},
+    {"nombre": "Daytona", "url": "https://www.daytona.com.ar", "grupo": "daytona", "rubro": "varios", "escanear": True},
 
     # --- NUEVAS: FILTRO ESTÁNDAR (HTTP 206) ---
     {"nombre": "Shop Gallery", "url": "https://www.shopgallery.com", "grupo": "shopgallery", "rubro": "perfumeria", "escanear": True},
@@ -1585,7 +1586,7 @@ EXCLUIR_COLECCIONABLE_RE = re.compile(
     r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|"
     r"protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|"
     r"expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|"
-    r"sticker|poster|póster|taza|"
+    r"sticker|poster|póster|taza|pins?|pin\s+de|"
     r"sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b",
     re.IGNORECASE,
 )
@@ -2408,35 +2409,54 @@ def detectar_precio_target(titulo, precio, categoria=""):
         ) and 45_000 <= precio <= 159_999:
             return "Cafetera Cápsulas Nespresso/Dolce Gusto < $160k"
 
-    # 27. Relojes de marca (ganga según marca; sin smartwatches ni accesorios/pared/despertador/kids)
+    # 27. Relojes de marca (excluye líneas básicas baratas tipo Casio F91/A158/A168/MQ24/W59/MTP-V00x)
     if re.search(r"\breloj\b", tc_ms) and not re.search(
         r"\b(smartwatch|inteligente|de\s+pared|despertador|de\s+mesa|malla|correa|"
         r"estuche|caja|pila|bateria|vidrio|protector|repuesto|infantil|kids|nino)\b",
         tc_ms,
+    ) and not re.search(
+        r"\b(f[\-\s]?91|f[\-\s]?105|f[\-\s]?201|mq[\-\s]?24|mw[\-\s]?240|mw[\-\s]?59|w[\-\s]?59|"
+        r"w[\-\s]?217|w[\-\s]?218|w[\-\s]?800|ae[\-\s]?1000|ae[\-\s]?1200|mrw[\-\s]?200|"
+        r"la[\-\s]?20|la[\-\s]?670|lq[\-\s]?139|a158|a159|a168|ca[\-\s]?53|"
+        r"mtp[\-\s]?v00[1-6]|ltp[\-\s]?v00[1-6])\b",
+        tc_ms,
     ):
         if re.search(r"\b(seiko|citizen|orient|tissot|bulova|hamilton|victorinox)\b", tc_ms) and 45_000 <= precio <= 180_000:
             return "Reloj Marca Top <= $180k"
-        if re.search(r"\b(g[\-\s]?shock|edifice)\b", tc_ms) and 40_000 <= precio <= 130_000:
-            return "Reloj Casio G-Shock/Edifice <= $130k"
-        if re.search(r"\b(casio|timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b", tc_ms) and 20_000 <= precio <= 75_000:
+        if re.search(r"\b(g[\-\s]?shock|edifice)\b", tc_ms) and 45_000 <= precio <= 125_000:
+            return "Reloj Casio G-Shock/Edifice <= $125k"
+        if "casio" in tc_ms and re.search(r"\b(duro|marlin|mdv[\-\s]?10[67]|mtp[\-\s]?1302)\b", tc_ms) and 35_000 <= precio <= 68_000:
+            return "Reloj Casio Duro/MTP-1302 <= $68k"
+        if re.search(r"\b(timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b", tc_ms) and 30_000 <= precio <= 75_000:
             return "Reloj Marca <= $75k"
 
-    # 28. Smartwatches de marca o buenas specs (AMOLED + GPS)
+    # 28. Smartwatches de gama media/alta (excluye smartbands, modelos viejos y gamas de entrada)
     if re.search(
         r"\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|"
         r"garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|"
-        r"huawei\s+watch|xiaomi\s+watch|mi\s+watch|redmi\s+watch|fitbit|polar)\b",
+        r"huawei\s+watch|xiaomi\s+watch|redmi\s+watch|fitbit|polar)\b",
         tc_ms,
     ) and not re.search(
-        r"\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino)\b",
+        r"\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino|"
+        r"band\b|smart\s*band|mi\s*band|galaxy\s+fit\s*[123]?|"
+        r"redmi\s+watch\s*(?:[123]\b|3\s+active|4\s+active|5\s+active|5\s+lite|lite|active)|"
+        r"mi\s+watch\s+lite|amazfit\s+(?:bip\s*(?:[123u]|lite)\b|gts\s*[12]\b|gtr\s*[12]\b)|"
+        r"galaxy\s+watch\s*[1-4]\b|apple\s+watch\s*(?:series\s*[1-6]\b|s[1-6]\b|se\s*1\b)|"
+        r"haylou|colmi|kieslect|gadnic|noblex|noga|soul|exo|stromberg|zl02|t500|t800|t900|w26|dt\d+|hk\d+)\b",
         tc_ms,
     ):
-        if re.search(r"\b(apple\s+watch|galaxy\s+watch\s*(?:5|6|7|ultra|fe)|garmin|huawei\s+watch\s+gt|polar)\b", tc_ms) and 70_000 <= precio <= 240_000:
-            return "Smartwatch Marca Top <= $240k"
-        if (
-            re.search(r"\b(amazfit|xiaomi\s+watch|redmi\s+watch|huawei\s+watch\s+fit|fitbit|galaxy\s+fit)\b", tc_ms)
-            or (re.search(r"\bamoled\b", tc_ms) and re.search(r"\bgps\b", tc_ms))
-        ) and 25_000 <= precio <= 95_000:
+        if re.search(
+            r"\b(apple\s+watch\s*(?:series\s*(?:8|9|10)|s(?:8|9|10)\b|ultra|se\s*2)|"
+            r"galaxy\s+watch\s*(?:6|7|ultra|fe)|garmin|huawei\s+watch\s+gt\s*[45]|polar)\b",
+            tc_ms,
+        ) and 75_000 <= precio <= 235_000:
+            return "Smartwatch Marca Top <= $235k"
+        if re.search(
+            r"\b(amazfit\s+(?:gtr\s*[34]|gts\s*[34]|balance|active|cheetah|t[\-\s]?rex|bip\s*5)|"
+            r"xiaomi\s+watch\s*(?:s[134]|2\b|2\s*pro)|redmi\s+watch\s*[45]\b|"
+            r"huawei\s+watch\s+fit\s*[23]|fitbit\s+(?:versa\s*[34]|sense))\b",
+            tc_ms,
+        ) and 38_000 <= precio <= 95_000:
             return "Smartwatch Buenas Specs <= $95k"
 
     # 29. Auriculares Inalámbricos (TWS / Bluetooth) de marca
@@ -2465,6 +2485,211 @@ def detectar_precio_target(titulo, precio, categoria=""):
         ) and 15_000 <= precio <= 55_000:
             return "Auriculares Inalámbricos Marca <= $55k"
 
+    # 30. Impresoras WiFi color (Sistema Continuo < $280k | Multifuncional < $200k; sin monocromo ni insumos)
+    if re.search(r"\b(impresora|multifuncion(?:al)?)\b", tc_ms) and re.search(r"\b(wifi|wi[\-\s]?fi|inalambric[oa])\b", tc_ms) and not re.search(
+        r"^\s*(?:tinta|botella|kit\s+de\s+tinta|pack\s+tinta|cartucho|toner|cabezal|papel|resma)\b|"
+        r"\b(cartucho|tinta\s+para|botellas?\s+de\s+tinta|kit\s+de?\s+tintas?|pack\s+x?\s*\d*\s*tintas?|"
+        r"toner|resma|papel|cabezal|almohadilla|reset|chip|cable|fuente|transformador|"
+        r"bandeja|rodillo|fusor|drum|tambor|unidad\s+de\s+imagen|correa|engranaje|repuesto|"
+        r"reparacion|service|funda|soporte|mesa|termica|comanda|ticket|etiqueta|etiquetadora|"
+        r"portatil|bolsillo|instantanea|3d|filamento|pla\b|resina|monocromatic[oa]|blanco\s+y\s+negro|"
+        r"laser\s+mono|neverstop|m11\d|m21\d|gm\d{3,4}|hl[\-\s]?\d+|dcp[\-\s]?l\d+|mfc[\-\s]?l\d+|"
+        r"laserjet\s+(?:pro\s+)?m\d+|usad[oa]|reacondicionad[oa]|sin\s+cabezal|para\s+repuesto)\b",
+        tc_ms,
+    ):
+        if re.search(
+            r"\b(sistema\s+continuo|ecotank|ink\s*tank|smart\s*tank|megatank|"
+            r"pixma\s+g[234567]\d{2,3}|epson\s+l[34568]\d{2,3}|brother\s+dcp[\-\s]?t\d{3,4}|"
+            r"hp\s+(?:smart\s+tank|gt\d{3,4}))\b",
+            tc_ms,
+        ) and 70_000 <= precio <= 279_999:
+            return "Impresora Sistema Continuo WiFi Color < $280k"
+        if re.search(
+            r"\b(multifuncion(?:al)?|3\s*en\s*1|all[\-\s]?in[\-\s]?one|escanea|copia|"
+            r"deskjet\s+(?:ink\s+advantage|27\d\d|28\d\d|41\d\d|42\d\d)|"
+            r"pixma\s+(?:mg|ts|tr)\d+|epson\s+xp[\-\s]?\d+)\b",
+            tc_ms,
+        ) and 45_000 <= precio <= 199_999:
+            return "Impresora Multifuncional WiFi Color < $200k"
+
+    # 31. Gabinetes Gamer Marca Top (excluye coolers/fans/accesorios)
+    if re.search(r"\bgabinete\b", tc_ms) and not re.search(
+        r"^\s*(?:cooler|refrigeracion|ventilador|fan|kit\s+cooler|pack\s+cooler)\b|"
+        r"\b(?:cooler|refrigeracion|ventilador|fan)s?\s+(?:para\s+|de\s+)?gabinete\b|"
+        r"\b(tira\s+led|controladora|hub|filtro\s+antipolvo|soporte\s+gpu|riser|"
+        r"panel\s+lateral|repuesto|kit\s+teclado|combo\s+gabinete)\b",
+        tc_ms,
+    ):
+        if re.search(
+            r"\b(corsair|nzxt|lian\s+li|fractal|be\s+quiet|phanteks|hyte|"
+            r"asus\s+(?:rog|tuf|ap201|a21|a31)|msi\s+(?:mag|mpg))\b",
+            tc_ms,
+        ) and 35_000 <= precio <= 84_999:
+            return "Gabinete Gamer Premium < $85k"
+        if re.search(
+            r"\b(cooler\s+master|thermaltake|deepcool|cougar|xpg|antec|silverstone)\b",
+            tc_ms,
+        ) and 30_000 <= precio <= 64_999:
+            return "Gabinete Gamer Marca Top < $65k"
+
+    # 32. Neumáticos de auto nuevos R13–R17 (estándar vs Marca Top; sin herramientas, servicios, usados ni DOT viejo <=2024)
+    m_neu = re.search(r"\b(1[4-9]5|2[0-9]5)\s*/\s*([3-8][05])\s*(?:z?r|r\b|/|\s|-)\s*(1[3-7])(?:\b|c)", tc_ms)
+    if m_neu and not re.search(
+        r"\b(banco|rectificador|martillo|pistola|llave|clavadora|amoladora|taladro|"
+        r"compresor|inflador|criquet|gato|silla|alineacion|balanceo|rotacion|colocacion|"
+        r"servicio|camara\b|llanta\s+sola|taza\s+de\s+rueda|cubre\s+rueda|"
+        r"cadenas?\s+(?:de|para)\s+nieve|parche|tarugo|valvula|moto|cuatriciclo|bicicleta|"
+        r"carretilla|tractor|autoelevador|producto\s+test|usad[oa]|recapad[oa]|reconstruid[oa]|"
+        r"vulcanizad[oa]|detalle|falla|outlet|exhibicion)\b|"
+        r"\bdot\s*(?:201\d|202[0-4]|\d{2}(?:1\d|2[0-4])\b)|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b",
+        tc_ms,
+    ):
+        rod = int(m_neu.group(3))
+        es_neu_top = bool(re.search(
+            r"\b(michelin|bridgestone|pirelli|goodyear|continental|dunlop|yokohama|"
+            r"hankook|firestone|bfgoodrich|kumho|toyo|falken|nexen)\b",
+            tc_ms,
+        ))
+        caps_std = {13: 64_999, 14: 74_999, 15: 84_999, 16: 94_999, 17: 119_999}
+        mins_std = {13: 28_000, 14: 32_000, 15: 36_000, 16: 42_000, 17: 50_000}
+        caps_top = {13: 81_999, 14: 94_999, 15: 109_999, 16: 129_999, 17: 159_999}
+        mins_top = {13: 35_000, 14: 40_000, 15: 45_000, 16: 52_000, 17: 62_000}
+        if es_neu_top and mins_top[rod] <= precio <= caps_top[rod]:
+            return f"Neumático R{rod} Marca Top < ${round((caps_top[rod] + 1) / 1000)}k"
+        if not es_neu_top and mins_std[rod] <= precio <= caps_std[rod]:
+            return f"Neumático R{rod} < ${round((caps_std[rod] + 1) / 1000)}k"
+
+    # 33. Cascos de moto con certificación ECE 22.06 (nuevos y fabricación reciente)
+    if re.search(r"\bcasco\b", tc_ms) and re.search(r"\bece\s*(?:r?\s*)?22[\.\-\s]*06\b", tc_ms) and not re.search(
+        r"\b(visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|"
+        r"interior|repuesto|tornillo|mecanismo|antiparra|guante|campera|baul|bicicleta|"
+        r"ciclismo|mtb|skate|ski|obra|industrial|nino|kids|infantil|usad[oa]|exhibicion|"
+        r"detalle|falla|outlet)\b|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b",
+        tc_ms,
+    ):
+        es_casco_top = bool(re.search(
+            r"\b(ls2|mt\s+helmets|\bmt\b|hjc|agv|shoei|arai|shark|nolan|bell|"
+            r"scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars)\b",
+            tc_ms,
+        ))
+        if re.search(r"\b(rebatible|modular|flip[\-\s]?up)\b", tc_ms):
+            if es_casco_top and 60_000 <= precio <= 194_999:
+                return "Casco Rebatible ECE 22.06 Top < $195k"
+            if not es_casco_top and 45_000 <= precio <= 134_999:
+                return "Casco Rebatible ECE 22.06 < $135k"
+        elif re.search(r"\b(cross|enduro|motocross|off[\-\s]?road|dual)\b", tc_ms):
+            if es_casco_top and 55_000 <= precio <= 174_999:
+                return "Casco Cross ECE 22.06 Top < $175k"
+            if not es_casco_top and 40_000 <= precio <= 124_999:
+                return "Casco Cross ECE 22.06 < $125k"
+        elif re.search(r"\b(abierto|jet\b|open\s+face)\b", tc_ms):
+            if es_casco_top and 35_000 <= precio <= 94_999:
+                return "Casco Jet ECE 22.06 Top < $95k"
+            if not es_casco_top and 25_000 <= precio <= 74_999:
+                return "Casco Jet ECE 22.06 < $75k"
+        else:
+            if es_casco_top and 50_000 <= precio <= 154_999:
+                return "Casco Integral ECE 22.06 Top < $155k"
+            if not es_casco_top and 35_000 <= precio <= 109_999:
+                return "Casco Integral ECE 22.06 < $110k"
+
+    # 34. Parlantes Bluetooth de marca (sin radio reloj, accesorios ni imitación)
+    if re.search(
+        r"\b(parlante|altavoz|speaker|jbl\s+(?:go|clip|flip|charge|xtreme|boombox|partybox)|"
+        r"marshall\s+(?:willen|emberton|middleton|acton|stanmore)|sony\s+(?:srs|ult\s+field)|"
+        r"bose\s+soundlink)\b",
+        tc_ms,
+    ) and not re.search(
+        r"\b(funda|estuche|cargador|cable|soporte|tripode|correa|bateria\s+de\s+repuesto|"
+        r"repuesto|reparacion|placa|radio\s+reloj|despertador|horizon|imitacion|generico|"
+        r"simil|tipo\s+jbl|replica|auricular|barra\s+de\s+sonido|soundbar|techo|embutir|"
+        r"6x9|tweeter|subwoofer\s+auto|para\s+auto)\b",
+        tc_ms,
+    ):
+        if re.search(r"\b(jbl\s+go\s*[34]|srs[\-\s]?xb100)\b", tc_ms) and 15_000 <= precio <= 42_000:
+            return "Parlante BT JBL Go / Sony XB100 <= $42k"
+        if re.search(r"\bjbl\s+clip\s*[45]\b", tc_ms) and 20_000 <= precio <= 55_000:
+            return "Parlante BT JBL Clip <= $55k"
+        if re.search(r"\b(jbl\s+flip\s*[67]|ult\s+field\s*1|srs[\-\s]?xe200)\b", tc_ms) and 40_000 <= precio <= 115_000:
+            return "Parlante BT JBL Flip / Sony <= $115k"
+        if re.search(r"\b(jbl\s+charge\s*[56]|marshall\s+(?:emberton|willen)|bose\s+soundlink\s+flex)\b", tc_ms) and 60_000 <= precio <= 165_000:
+            return "Parlante BT Charge/Marshall/Bose <= $165k"
+        if re.search(r"\b(jbl\s+xtreme\s*[34]|marshall\s+(?:acton|stanmore|middleton)|ult\s+field\s*7)\b", tc_ms) and 100_000 <= precio <= 280_000:
+            return "Parlante BT Xtreme/Marshall <= $280k"
+        if re.search(r"\b(jbl\s+(?:boombox\s*3|partybox))\b", tc_ms) and 140_000 <= precio <= 450_000:
+            return "Parlante BT JBL Boombox/Partybox <= $450k"
+
+    # 35. Herramientas inalámbricas 18V/20V marca top (topes BIEN bajos = solo gangas reales, sin solo cuerpo/accesorios)
+    if re.search(r"\b(dewalt|makita|bosch|milwaukee|metabo|einhell)\b", tc_ms) and re.search(
+        r"\b(18\s*v|20\s*v)\b", tc_ms
+    ) and re.search(
+        r"\b(taladro|atornillador|percutor|amoladora|llave\s+de\s+impacto|rotomartillo|sierra\s+circular|sierra\s+caladora)\b",
+        tc_ms,
+    ) and not re.search(
+        r"^\s*(?:bateria|cargador|maletin|disco|mecha|hoja)\b|"
+        r"\b(sin\s+bateria|solo\s+cuerpo|bare\s+tool|sin\s+cargador|mechas?|brocas?|discos?|puntas?|"
+        r"set\s+de|bateria\s+sola|cargador\s+de\s+bateria|cargador\s+18v|cargador\s+20v|maletin\s+vacio|"
+        r"bolso|carbon|carbones|mandril|interruptor|rotor|inducido|repuesto|accesorio|hoja\s+de|"
+        r"lija|cadena|espada|carretel|tanza|linterna|soplador|aspiradora|12\s*v|3\.6\s*v|4\s*v)\b",
+        tc_ms,
+    ):
+        if re.search(r"\b(dewalt|makita|bosch|milwaukee|metabo)\b", tc_ms) and 50_000 <= precio <= 165_000:
+            return "Herramienta 18V/20V Marca Top <= $165k"
+        if "einhell" in tc_ms and 35_000 <= precio <= 95_000:
+            return "Herramienta 18V Einhell <= $95k"
+
+    return None
+
+
+CASI_TOPES_VTEX = []
+
+
+def registrar_casi_tope(tienda, titulo, precio, categoria=""):
+    """Registra un producto que quedó <= +5% arriba de un tope (para el resumen universal)."""
+    try:
+        ct = detectar_casi_tope_target(titulo, precio, categoria)
+        if ct:
+            CASI_TOPES_VTEX.append((tienda, (titulo or "")[:60], precio, ct))
+    except Exception:
+        pass
+
+
+def imprimir_casi_topes_vtex(limite=25):
+    """Resumen universal 👀 CASI-TOPE (<= +5%) de todo lo evaluado por el core VTEX."""
+    if not CASI_TOPES_VTEX:
+        return
+    items = sorted(CASI_TOPES_VTEX, key=lambda x: x[3][0])
+    print(f"\n👀 Resumen CASI-TOPE (<= +5%): {len(items)} detectadas", flush=True)
+    for tienda, tit, precio, (pct, tope, tag) in items[:limite]:
+        print(f"   👀 CASI-TOPE (+{pct:.1f}%): {tit} a {pesos(precio)} vs tope {pesos(tope)} [{tag}] ({tienda})", flush=True)
+
+
+def detectar_casi_tope_target(titulo, precio, categoria="", margen=1.05):
+    """Detecta si un producto quedó apenas arriba (<= +5%) de un tope de detectar_precio_target."""
+    try:
+        p = int(precio)
+    except Exception:
+        return None
+    if p <= 0:
+        return None
+    if detectar_precio_target(titulo, p, categoria):
+        return None
+    p_low = max(1, int(p / margen))
+    tag = detectar_precio_target(titulo, p_low, categoria)
+    if not tag:
+        return None
+    lo, hi = p_low, p
+    for _ in range(9):
+        mid = (lo + hi) // 2
+        if detectar_precio_target(titulo, mid, categoria):
+            lo = mid
+        else:
+            hi = mid
+    if lo <= 0 or lo >= p:
+        return None
+    pct = (p / lo - 1.0) * 100.0
+    if 0 < pct <= (margen - 1.0) * 100.0 + 0.15:
+        return (pct, lo, tag)
     return None
 
 
@@ -3504,6 +3729,13 @@ def evaluar_lote_productos(
                 continue
 
             tag_target = detectar_precio_target(info["titulo"], info["precio"], info["categoria"])
+            if not tag_target:
+                try:
+                    _ct = detectar_casi_tope_target(info["titulo"], info["precio"], info["categoria"])
+                    if _ct:
+                        CASI_TOPES_VTEX.append((nombre_tienda, info["titulo"][:60], info["precio"], _ct))
+                except Exception:
+                    pass
             if tag_target and rubro == "jugueteria" and not (
                 tag_target.startswith("Pañales")
                 or detectar_coleccionable_target(info["titulo"], info["precio"])
@@ -4418,6 +4650,7 @@ def ejecutar_tiendas():
     guardar_json_atomico(ARCHIVO_HISTORIAL, historial)
     guardar_json_atomico(ARCHIVO_TURNOS, turnos)
 
+    imprimir_casi_topes_vtex()
     sin_alertas = sorted(n for n, cnt, rev in resultados_tienda if cnt == 0 and rev > 0)
     bloqueadas_o_vacias = sorted(n for n, cnt, rev in resultados_tienda if rev == 0)
     if sin_alertas:

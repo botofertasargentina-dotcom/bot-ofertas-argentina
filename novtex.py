@@ -630,6 +630,7 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
         tag_target = core.detectar_precio_target(prod["nombre"], precio, prod.get("categoria", ""))
         if tag_target:
             return True, f"TARGET: {tag_target}"
+        core.registrar_casi_tope(prod.get("tienda", ""), prod["nombre"], precio, prod.get("categoria", ""))
 
     if rubro == "electro":
         if ACCESORIOS_ELECTRO_RE.search(nombre_low):
