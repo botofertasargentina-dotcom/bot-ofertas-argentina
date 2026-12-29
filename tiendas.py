@@ -1660,6 +1660,11 @@ def coleccionable_supera_tope_linea(titulo, precio):
 def detectar_coleccionable_target(titulo, precio):
     """Topes estrictos canónicos para figuras y coleccionables originales."""
     t = normalizar_texto(titulo)
+    # Funko Pop Pin (pines): solo si < $10k
+    if "funko" in t and re.search(r"\bpins?\b", t):
+        if re.search(r"\b(llavero|keychain|bootleg|replica|generico)\b", t):
+            return None
+        return "Funko Pop Pin < $10k" if 2_000 <= precio <= 9_999 else None
     if EXCLUIR_COLECCIONABLE_RE.search(t):
         return None
 
