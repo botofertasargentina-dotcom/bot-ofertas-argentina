@@ -676,6 +676,10 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
             return True, f"TARGET: {tag_target}", 120 + mejor_off
         core.registrar_casi_tope(prod.get("tienda", ""), prod["nombre"], precio, prod.get("categoria", ""))
 
+    # Colchones / sommiers: SOLO por parámetros objetivo, nunca por % inflado
+    if re.search(r"\b(colch[oó]n(?:es)?|sommier|cama\s+con\s+carro)\b", nombre_low):
+        return False, "", 0
+
     if rubro == "varios":
         return False, "", 0
 

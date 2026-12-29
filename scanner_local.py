@@ -43,6 +43,13 @@ if _tg_tok:
 if _tg_chat:
     os.environ.setdefault("TELEGRAM_CHAT_ID", _tg_chat)
     os.environ.setdefault("CHAT_ID", _tg_chat)
+# Enrutar alertas locales al grupo con Topics por rubro (salvo que TELEGRAM_USE_PRIVATE=1)
+if (os.getenv("TELEGRAM_USE_PRIVATE") or "").strip() != "1":
+    os.environ.setdefault("TELEGRAM_GROUP_CHAT_ID", "-1005858259183")
+    os.environ.setdefault("TELEGRAM_TOPIC_ELECTRO", "2")
+    os.environ.setdefault("TELEGRAM_TOPIC_HARDWARE", "3")
+    os.environ.setdefault("TELEGRAM_TOPIC_DEPORTES", "4")
+    os.environ.setdefault("TELEGRAM_TOPIC_VARIOS", "5")
 
 try:
     from curl_cffi import requests as cffi_requests
@@ -466,6 +473,26 @@ def _enriquecer_detalle_cffi(sesion, item):
         pass
 
 
+def _rubro_para_fravega_prefijo(prefijo):
+    p = (prefijo or "").strip().lower()
+    if p in ("mon", "nb", "consola", "imp3d", "imp", "pendrive"):
+        return "hardware"
+    if p in ("bici",):
+        return "deportes"
+    return "electro"
+
+
+def _rubro_para_item_local(tienda_rubro, titulo="", etiqueta=""):
+    txt = f"{etiqueta or ''} {titulo or ''}".lower()
+    if re.search(r"\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|rtx|rx\s*\d{4}|teclado|mouse|auricular\s+gamer|headset|silla\s+gamer|gabinete|fuente\s+80|watercool|pendrive|pen\s*drive|impresora|multifuncion|consola|ps5|xbox)\b", txt):
+        return "hardware"
+    if re.search(r"\b(zapatilla|botin|bicicleta|bici|paleta|raqueta|remera|buzo|campera|short|pantalon|ojota|sandalia|indumentaria)\b", txt):
+        return "deportes"
+    if re.search(r"\b(perfume|edp|edt|fragancia|funko|banpresto|mcfarlane|blokees|minico|iron\s+studios|reloj|smartwatch|neumatico|cubierta|casco)\b", txt):
+        return "varios"
+    return (tienda_rubro or "electro").strip().lower()
+
+
 def _topic_para_rubro_local(rubro):
     """Devuelve topic_id por rubro cuando TELEGRAM_GROUP_CHAT_ID está configurado."""
     if not (os.getenv("TELEGRAM_GROUP_CHAT_ID") or "").strip():
@@ -841,7 +868,7 @@ def _escanear_fravega(sesion, tienda, vistos, historial, dry_run=False, usar_his
                     f"🔗 {html.escape(link)}"
                 )
                 foto = te.extraer_imagen_vtex(p)
-                if enviar_alerta_local(mensaje, foto=foto, dry_run=dry_run):
+                if enviar_alerta_local(mensaje, foto=foto, dry_run=dry_run, rubro=_rubro_para_fravega_prefijo(prefijo)):
                     modelos_env.add(mod_key)
                     env_cat += 1
                     alertas += 1
@@ -1640,7 +1667,7 @@ def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, 
         if metodo in ("magento", "magento_perfumeria") and (not item.get("imagen") or not item.get("cuotas_csi")):
             _enriquecer_detalle_cffi(sesion, item)
         msg = _construir_mensaje_std(item, etiqueta, previo_ult=previo_ult, emoji=emoji)
-        if enviar_alerta_local(msg, foto=item.get("imagen"), dry_run=dry_run):
+        if enviar_alerta_local(msg, foto=item.get("imagen"), dry_run=dry_run, rubro=_rubro_para_item_local(rubro, item.get("titulo"), etiqueta)):
             modelos_env.add(mod_key)
             env += 1
             print(f"   {emoji} ENVIADA [{etiqueta}] ({nombre}): {item['titulo'][:48]} | {pesos(precio)}", flush=True)
@@ -1712,11 +1739,20 @@ def main():
 
     inicio = time.time()
     total_alertas = 0
+    _gid = (os.getenv("TELEGRAM_GROUP_CHAT_ID") or "").strip()
+    _dest_tg = (
+        f"Grupo {_gid} (Topics: Electro={os.getenv('TELEGRAM_TOPIC_ELECTRO', '2')}, "
+        f"HW={os.getenv('TELEGRAM_TOPIC_HARDWARE', '3')}, "
+        f"Deportes={os.getenv('TELEGRAM_TOPIC_DEPORTES', '4')}, "
+        f"Varios={os.getenv('TELEGRAM_TOPIC_VARIOS', '5')})"
+        if _gid else f"Chat privado {os.getenv('TELEGRAM_CHAT_ID', '')}"
+    )
     print(
         f"🚀 Scanner Local iniciado | Tiendas: {len(tiendas_corrida)} | "
         f"Historial={'ON' if args.usar_historial else 'OFF'} | Modo={'DRY-RUN' if args.dry_run else 'REAL'}",
         flush=True,
     )
+    print(f"📢 Destino Telegram: {_dest_tg}", flush=True)
 
     with _crear_sesion_cffi() as sesion:
         for tienda in tiendas_corrida:

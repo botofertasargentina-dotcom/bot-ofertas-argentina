@@ -1636,8 +1636,17 @@ def coleccionable_supera_tope_linea(titulo, precio):
     t = normalizar_texto(titulo or "")
     if "funko" in t and "bitty" in t and precio >= 8_000:
         return True
-    if "funko" in t and "pop" in t and "bitty" not in t and precio >= 20_000:
-        return True
+    if "funko" in t and "pop" in t and "bitty" not in t and not re.search(r"\bpins?\b", t):
+        es_ed_lim = bool(re.search(
+            r"\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|"
+            r"glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|"
+            r"deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b",
+            t,
+        ))
+        if es_ed_lim and precio > 20_000:
+            return True
+        if not es_ed_lim and precio >= 18_000:
+            return True
     if "ichibansho" in t and precio >= 60_000:
         return True
     if "banpresto" in t:
@@ -1674,10 +1683,18 @@ def detectar_coleccionable_target(titulo, precio):
             return "Funko Bitty < $8k"
         return None
 
-    # Funko Pop < $20k
+    # Funko Pop < $18k (ediciones limitadas hasta $20k)
     if "funko" in t and "pop" in t:
-        if 6_000 <= precio <= 19_999:
-            return "Funko Pop < $20k"
+        es_ed_lim = bool(re.search(
+            r"\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|"
+            r"glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|"
+            r"deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b",
+            t,
+        ))
+        if es_ed_lim and 6_000 <= precio <= 20_000:
+            return "Funko Pop Ed. Limitada <= $20k"
+        if 6_000 <= precio <= 17_999:
+            return "Funko Pop < $18k"
         return None
 
     # Ichibansho < $60k
@@ -1978,10 +1995,10 @@ def clasificar_medida_colchon(texto):
     Evalúa plazas y dimensiones explícitas SIEMPRE antes de 'queen' o 'king'.
     Retorna: '1pm', '1p', '2p', 'queen', 'king', o None.
     """
-    t = re.sub(r"\bking\s+koil\b", " ", normalizar_texto(texto or ""))
-    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t):
+    t = re.sub(r"\b(king\s+koil|maxi\s*king|maxiking)\b", " ", normalizar_texto(texto or ""))
+    if re.search(r"\b(1\s*plaza\s*y\s*media|1\s*1/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|100\s*x?\s*200|200\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b", t):
         return "1pm"
-    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|80\s*x?\s*190|190\s*x?\s*80|90\s*x?\s*190|190\s*x?\s*90)\b", t):
+    if re.search(r"\b(1\s*plaza|una\s*plaza|1\s*pl\b|0?80\s*x?\s*190|190\s*x?\s*0?80|0?90\s*x?\s*190|190\s*x?\s*0?90|0?80\s*x?\s*200|200\s*x?\s*0?80|0?90\s*x?\s*200|200\s*x?\s*0?90)\b", t):
         return "1p"
     if re.search(r"\b(2\s*plazas?\s*y\s*media|2\s*1/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b", t):
         return "2p"
@@ -2355,9 +2372,10 @@ def detectar_precio_target(titulo, precio, categoria=""):
         ) and 90_000 <= precio <= 299_999:
             return "Silla Gamer Marca Top < $300k"
 
-    # 24. Auriculares Gamer (2 tiers: Marca Top vs Buenas Specs)
+    # 24. Auriculares Gamer (2 tiers: Marca Top vs Buenas Specs; sin oficina/diademas H390)
     if re.search(r"\b(auricular(?:es)?|headset|audifonos?)\b", tc_ms) and not re.search(
-        r"\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|microfono\s+solo|vincha\s+de\s+repuesto)\b",
+        r"\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|microfono\s+solo|vincha\s+de\s+repuesto|"
+        r"h110|h111|h151|h340|h390|h540|h570|h600|h800|zone\s*(?:vibe|300|learn|wired)|diadema|call\s*center|oficina|escolar|manos\s*libres|vincha\s+usb\s+oficina)\b",
         tc_ms,
     ):
         es_auri_top = bool(re.search(
@@ -2370,10 +2388,10 @@ def detectar_precio_target(titulo, precio, categoria=""):
             tc_ms,
         ))
         if es_auri_top:
-            if es_auri_wireless and 25_000 <= precio <= 95_000:
-                return "Auricular Gamer Top Wireless <= $95k"
-            if not es_auri_wireless and 18_000 <= precio <= 65_000:
-                return "Auricular Gamer Top <= $65k"
+            if es_auri_wireless and 25_000 <= precio <= 85_000:
+                return "Auricular Gamer Top Wireless <= $85k"
+            if not es_auri_wireless and 18_000 <= precio <= 55_000:
+                return "Auricular Gamer Top <= $55k"
         else:
             es_auri_budget_marca = bool(re.search(
                 r"\b(redragon|fantech|havit|mchose|vgn|atk|vsg|cougar|cooler\s+master|fifine|kz|moondrop|truthear)\b",
@@ -2383,8 +2401,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
                 r"\b(wireless|inalambric[oa]|2\.4\s*ghz|7\.1|anc|cancelacion|usb|50\s*mm|53\s*mm|hi[\-\s]?res|iem)\b",
                 tc_ms,
             ))
-            if es_auri_budget_marca and tiene_buenas_specs and 10_000 <= precio <= 35_000:
-                return "Auricular Gamer Buenas Specs <= $35k"
+            if es_auri_budget_marca and tiene_buenas_specs and 10_000 <= precio <= 25_000:
+                return "Auricular Gamer Buenas Specs <= $25k"
 
     # 25. Microondas >20L < $110k
     if re.search(r"\b(horno\s+microondas|microondas)\b", tc_ms) and not re.search(
@@ -2435,14 +2453,17 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if re.search(r"\b(timex|swatch|fossil|tommy\s+hilfiger|festina|skagen|diesel|lacoste)\b", tc_ms) and 30_000 <= precio <= 75_000:
             return "Reloj Marca <= $75k"
 
-    # 28. Smartwatches de gama media/alta (excluye smartbands, modelos viejos y gamas de entrada)
+    # 28. Smartwatches de gama media/alta (excluye smartbands, modelos viejos, gamas de entrada y ropa Polar/fleece)
     if re.search(
         r"\b(smartwatch|reloj\s+inteligente|galaxy\s+watch|apple\s+watch|"
         r"garmin\s+(?:forerunner|venu|instinct|fenix|vivoactive)|amazfit|"
-        r"huawei\s+watch|xiaomi\s+watch|redmi\s+watch|fitbit|polar)\b",
+        r"huawei\s+watch|xiaomi\s+watch|redmi\s+watch|fitbit|"
+        r"polar\s+(?:ignite|vantage|pacer|grit\s*x|unite|m430|loop))\b",
         tc_ms,
     ) and not re.search(
         r"\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|cargador|cable|base|soporte|repuesto|infantil|kids|nino|"
+        r"campera|buzo|chaleco|pantalon|calza|remera|pullover|sweater|fleece|indumentaria|ropa|abrigo|microfleece|microchill|half\s*zip|"
+        r"polar\s+(?:hombre|mujer|unisex|tech|micro|quest|fast|ali|full\s*zip)|"
         r"band\b|smart\s*band|mi\s*band|galaxy\s+fit\s*[123]?|"
         r"redmi\s+watch\s*(?:[123]\b|3\s+active|4\s+active|5\s+active|5\s+lite|lite|active)|"
         r"mi\s+watch\s+lite|amazfit\s+(?:bip\s*(?:[123u]|lite)\b|gts\s*[12]\b|gtr\s*[12]\b)|"
@@ -2452,7 +2473,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
     ):
         if re.search(
             r"\b(apple\s+watch\s*(?:series\s*(?:8|9|10)|s(?:8|9|10)\b|ultra|se\s*2)|"
-            r"galaxy\s+watch\s*(?:6|7|ultra|fe)|garmin|huawei\s+watch\s+gt\s*[45]|polar)\b",
+            r"galaxy\s+watch\s*(?:6|7|ultra|fe)|garmin|huawei\s+watch\s+gt\s*[45]|"
+            r"polar\s+(?:ignite|vantage|pacer|grit\s*x|unite|m430|loop))\b",
             tc_ms,
         ) and 75_000 <= precio <= 235_000:
             return "Smartwatch Marca Top <= $235k"
@@ -2464,7 +2486,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         ) and 38_000 <= precio <= 95_000:
             return "Smartwatch Buenas Specs <= $95k"
 
-    # 29. Auriculares Inalámbricos (TWS / Bluetooth) de marca
+    # 29. Auriculares Inalámbricos (TWS / Bluetooth) de marca (sin Philips/gama baja)
     if re.search(
         r"\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|"
         r"wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b",
@@ -2473,22 +2495,23 @@ def detectar_precio_target(titulo, precio, categoria=""):
         r"\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b",
         tc_ms,
     ) and not re.search(
-        r"\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga)\b",
+        r"\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga|"
+        r"philips|tat\d+|tah\d+|tune\s*5[012]0|wh[\-\s]?ch5[12]0|redmi\s+buds\s*(?:play|essential|active|4\s+lite|6\s+play))\b",
         tc_ms,
     ):
         if re.search(
-            r"\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm|wf[\-\s]?1000xm|bose\s+quietcomfort|"
+            r"\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm\d?|wf[\-\s]?1000xm\d?|bose\s+quietcomfort|"
             r"galaxy\s+buds\s*(?:2\s+pro|3\s+pro|3\b)|sennheiser\s+momentum|beats\s+studio|jbl\s+tour|marshall)\b",
             tc_ms,
-        ) and 40_000 <= precio <= 180_000:
-            return "Auriculares Inalámbricos Premium <= $180k"
+        ) and 40_000 <= precio <= 160_000:
+            return "Auriculares Inalámbricos Premium <= $160k"
         if re.search(
             r"\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|"
             r"airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|"
-            r"edifier|philips|motorola\s+moto\s+buds)\b",
+            r"edifier)\b",
             tc_ms,
-        ) and 15_000 <= precio <= 55_000:
-            return "Auriculares Inalámbricos Marca <= $55k"
+        ) and 15_000 <= precio <= 45_000:
+            return "Auriculares Inalámbricos Marca <= $45k"
 
     # 30. Impresoras WiFi color (Sistema Continuo < $280k | Multifuncional < $200k; sin monocromo ni insumos)
     if re.search(r"\b(impresora|multifuncion(?:al)?)\b", tc_ms) and re.search(r"\b(wifi|wi[\-\s]?fi|inalambric[oa])\b", tc_ms) and not re.search(
@@ -3746,6 +3769,14 @@ def evaluar_lote_productos(
                 or detectar_coleccionable_target(info["titulo"], info["precio"])
             ):
                 tag_target = None
+
+            es_colchon_sommier = bool(
+                re.search(r"\b(colch[oó]n(?:es)?|sommier|cama\s+con\s+carro)\b", tc_low)
+                or nombre_tienda in ("Simmons AR", "La Cardeuse")
+            )
+            if es_colchon_sommier and not tag_target:
+                stats["desc_bajo"] += 1
+                continue
 
             es_tienda_lujo = nombre_tienda in TIENDAS_LUJO_SOLO_BUG
             es_ropa_acc = es_ropa_o_accesorio_no_calzado(info["titulo"], info["categoria"])

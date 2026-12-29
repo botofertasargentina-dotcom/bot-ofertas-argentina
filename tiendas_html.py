@@ -1282,6 +1282,13 @@ def evaluar_producto(item, rubro, previo_ult):
             return True, f"TARGET: {tag_target}", 120 + desc
         core.registrar_casi_tope(item.get("tienda", ""), titulo, precio, extra_ctx)
 
+    # Colchones / sommiers: SOLO por parámetros objetivo, nunca por % inflado
+    if (
+        re.search(r"\b(colch[oó]n(?:es)?|sommier|cama\s+con\s+carro)\b", t_low)
+        or item.get("tienda") in ("Springwall", "Piero", "Suavestar", "Calm", "Cannon")
+    ):
+        return False, "", 0
+
     if rubro == "deportes":
         if BOTIN_RE.search(titulo):
             if desc >= 66 or caida_hist >= 35:
@@ -1332,7 +1339,7 @@ def evaluar_producto(item, rubro, previo_ult):
 
     if rubro == "coleccionables":
         if TIENE_CORE and core is not None:
-            if getattr(core, "EXCLUIR_COLECCIONABLES_RE", None) and core.EXCLUIR_COLECCIONABLES_RE.search(titulo):
+            if getattr(core, "EXCLUIR_COLECCIONABLE_RE", None) and core.EXCLUIR_COLECCIONABLE_RE.search(titulo):
                 return False, "", 0
             tag_col = core.detectar_coleccionable_target(titulo, precio)
             if tag_col:

@@ -102,11 +102,11 @@ QUERIES_AGREGAR = [
     ("mouse razer viper", 75_000, "Mouse Razer Viper <= $75k"),
     ("mouse razer deathadder v3", 75_000, "Mouse Razer DeathAdder V3 <= $75k"),
     # Auriculares gamer (marcas top y wireless buenas specs)
-    ("auricular hyperx", 65_000, "Auricular HyperX <= $65k"),
-    ("auricular razer", 65_000, "Auricular Razer <= $65k"),
-    ("auricular logitech wireless", 95_000, "Auricular Logitech Wireless <= $95k"),
-    ("auricular corsair wireless", 95_000, "Auricular Corsair Wireless <= $95k"),
-    ("auricular wireless gamer", 35_000, "Auricular Gamer Wireless <= $35k"),
+    ("auricular hyperx", 55_000, "Auricular HyperX <= $55k"),
+    ("auricular razer", 55_000, "Auricular Razer <= $55k"),
+    ("auricular logitech wireless", 85_000, "Auricular Logitech Wireless <= $85k"),
+    ("auricular corsair wireless", 85_000, "Auricular Corsair Wireless <= $85k"),
+    ("auricular wireless gamer", 25_000, "Auricular Gamer Wireless <= $25k"),
 ]
 
 
@@ -280,7 +280,7 @@ def parchear_filtro_hg():
         if q_low.startswith("auricular"):
             if not re.search(r"\b(auricular(?:es)?|headset)\b", t_norm):
                 return False
-            if re.search(r"\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|vincha\s+de\s+repuesto)\b", t_norm):
+            if re.search(r"\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|vincha\s+de\s+repuesto|h110|h111|h151|h340|h390|h540|h570|h600|h800|zone|diadema|call\s*center|oficina|philips)\b", t_norm):
                 return False
             if "hyperx" in q_low:
                 return "hyperx" in t_norm

@@ -784,6 +784,10 @@ def evaluar_producto(item, rubro, previo_ult):
             return True, f"TARGET: {tag_target}", 120 + desc
         core.registrar_casi_tope(item.get("tienda", ""), titulo, precio, extra_ctx)
 
+    # Colchones / sommiers: SOLO por parámetros objetivo, nunca por % inflado
+    if re.search(r"\b(colch[oó]n(?:es)?|sommier|cama\s+con\s+carro)\b", t_low):
+        return False, "", 0
+
     if rubro == "deportes":
         if BOTIN_RE.search(titulo):
             if desc >= 66 or caida_hist >= 35:
@@ -904,8 +908,9 @@ def _enriquecer_detalle_magento(item):
                 raw_val = (m.group(2) or "").strip()
                 mejor_val = re.sub(r"\s+", "", raw_val) if raw_val else ""
         if mejor_n >= 3:
-            if mejor_val:
-                item["cuotas_txt"] = f"hasta {mejor_n} cuotas s/interés de {mejor_val}"
+            if item.get("precio", 0) > 0:
+                cuota_val = round(item["precio"] / mejor_n)
+                item["cuotas_txt"] = f"hasta {mejor_n} cuotas s/interés de {pesos(cuota_val)}"
             else:
                 item["cuotas_txt"] = f"hasta {mejor_n} cuotas s/interés"
     except Exception:
