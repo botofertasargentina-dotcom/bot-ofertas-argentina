@@ -454,10 +454,10 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                         elif es_marca_top and price < PRECIO_MAX_ZAPA_TOP:
                             motivo_ok = f"ZAPA TOP -{desc}%" if desc > 0 else "ZAPA TOP"
                             prio = 1
-                        elif es_marca_top and desc >= DESC_MIN_ZAPA_TOP:
+                        elif es_marca_top and desc >= DESC_MIN_ZAPA_TOP and (price <= 100_000 or desc >= 70):
                             motivo_ok = f"ZAPA TOP -{desc}%"
                             prio = 1
-                        elif es_marca_resto and (price < PRECIO_MAX_ZAPA_RESTO or desc >= DESC_MIN_ZAPA_RESTO):
+                        elif es_marca_resto and price <= 100_000 and (price < PRECIO_MAX_ZAPA_RESTO or desc >= DESC_MIN_ZAPA_RESTO):
                             motivo_ok = f"ZAPA -{desc}%" if desc > 0 else "ZAPA"
                             prio = 2
                         elif es_topper and (price < PRECIO_MAX_ZAPA_TOPPER or desc >= DESC_MIN_ZAPA_TOPPER):

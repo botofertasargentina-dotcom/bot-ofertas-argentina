@@ -83,7 +83,7 @@ QUERIES_AGREGAR = [
     ("gabinete gamer deepcool", 64_999, "Gabinete gamer Deepcool < $65k"),
     ("i5 14600kf", 390_000, "CPU Intel i5-14600KF <= $390k"),
     ("i7 14700kf", 550_000, "CPU Intel i7-14700KF <= $550k"),
-    ("watercooler", 70_000, "Watercooler <= $70k"),
+    ("watercooler", 70_500, "Watercooler <= $70.5k"),
     ("teclado hall effect", 45_000, "Teclado Hall Effect / HE <= $45k"),
     ("teclado he", 45_000, "Teclado HE <= $45k"),
     ("pendrive 64gb", 12_999, "Pendrive 64GB < $13k"),

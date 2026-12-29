@@ -59,6 +59,7 @@ TIENDAS_API = [
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "tipo": "woocommerce", "rubro": "hardware"},
     {"nombre": "Funko AR", "url": "https://funko.com.ar", "tipo": "woocommerce", "rubro": "coleccionables", "per_page": 50, "max_paginas": 5, "max_alertas": 6},
     {"nombre": "Neumen", "url": "https://neumen.ar", "tipo": "woocommerce", "rubro": "varios", "per_page": 50, "max_paginas": 5, "max_alertas": 5},
+    {"nombre": "Electrosof", "url": "https://tienda.electrosof.com.ar", "tipo": "woocommerce", "rubro": "hardware", "moneda": "USD", "search": "oukitel", "per_page": 30, "max_paginas": 2, "max_alertas": 3},
     # API JSON directa de catálogo (Hardware)
     {
         "nombre": "Compra Gamer",
@@ -365,6 +366,24 @@ def parsear_producto_woocommerce(p, base_url):
     }
 
 
+_DOLAR_OFICIAL_CACHE = {"val": 0.0}
+
+
+def _obtener_dolar_oficial(session):
+    if _DOLAR_OFICIAL_CACHE["val"] > 0:
+        return _DOLAR_OFICIAL_CACHE["val"]
+    try:
+        r = session.get("https://dolarapi.com/v1/dolares/oficial", timeout=8)
+        if r.status_code == 200:
+            v = float((r.json() or {}).get("venta") or 0)
+            if v > 500:
+                _DOLAR_OFICIAL_CACHE["val"] = v
+                return v
+    except Exception:
+        pass
+    return 0.0
+
+
 def traer_woocommerce(session, tienda, max_paginas=7):
     base = tienda["url"].rstrip("/")
     per_page = int(tienda.get("per_page", 50))
@@ -377,6 +396,8 @@ def traer_woocommerce(session, tienda, max_paginas=7):
     for page in range(1, max_p + 1):
         url = f"{base}/wp-json/wc/store/v1/products"
         params = {"per_page": per_page, "page": page, "orderby": "price", "order": "asc"}
+        if tienda.get("search"):
+            params["search"] = str(tienda["search"])
         try:
             if usar_cffi and cffi_sess is not None:
                 r = cffi_sess.get(url, headers=headers, params=params, timeout=TIMEOUT_REQ)
@@ -409,6 +430,13 @@ def traer_woocommerce(session, tienda, max_paginas=7):
                 continue
             prod = parsear_producto_woocommerce(p, base)
             if prod:
+                if (tienda.get("moneda") or "").upper() == "USD" or (p.get("prices") or {}).get("currency_code") == "USD":
+                    tc_usd = _obtener_dolar_oficial(session)
+                    if tc_usd <= 0:
+                        continue
+                    prod["precio"] = round(prod["precio"] * tc_usd)
+                    prod["precio_lista"] = round(prod["precio_lista"] * tc_usd)
+                    prod["tienda"] = tienda["nombre"]
                 productos.append(prod)
         if len(items) < per_page:
             break
@@ -696,9 +724,9 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
         if es_zapa_real:
             if es_nike and (precio < 65_000 or off_lista >= 60):
                 return True, ("Zapatilla Nike < $65k" if precio < 65_000 else f"Zapatilla Nike -{off_lista}%"), max(mejor_off, 65 if precio < 65_000 else 0)
-            if es_top and (precio < 50_000 or off_lista >= 60):
+            if es_top and (precio < 50_000 or (off_lista >= 60 and (precio <= 100_000 or off_lista >= 70))):
                 return True, ("Zapatilla Top < $50k" if precio < 50_000 else f"Zapatilla Top -{off_lista}%"), max(mejor_off, 62 if precio < 50_000 else 0)
-            if es_resto and (precio < 30_000 or off_lista >= 60):
+            if es_resto and precio <= 100_000 and (precio < 30_000 or off_lista >= 60):
                 return True, ("Zapatilla < $30k" if precio < 30_000 else f"Zapatilla -{off_lista}%"), max(mejor_off, 60 if precio < 30_000 else 0)
             if es_topper and (precio < 25_000 or off_lista >= 65):
                 return True, ("Zapatilla Topper < $25k" if precio < 25_000 else f"Zapatilla Topper -{off_lista}%"), mejor_off

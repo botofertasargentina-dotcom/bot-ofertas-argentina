@@ -1305,9 +1305,9 @@ def evaluar_producto(item, rubro, previo_ult):
         if ZAPATILLA_RE.search(titulo):
             if es_nike and (precio < 65_000 or desc >= 60):
                 return True, ("ZAPA NIKE < $65k" if precio < 65_000 else f"ZAPA NIKE -{desc}%"), max(desc, 65 if precio < 65_000 else 0) + 20
-            if es_top and (precio < 50_000 or desc >= 60):
+            if es_top and (precio < 50_000 or (desc >= 60 and (precio <= 100_000 or desc >= 70))):
                 return True, ("ZAPA TOP < $50k" if precio < 50_000 else f"ZAPA TOP -{desc}%"), max(desc, 62 if precio < 50_000 else 0) + 15
-            if es_resto and (precio < 30_000 or desc >= 60):
+            if es_resto and precio <= 100_000 and (precio < 30_000 or desc >= 60):
                 return True, ("ZAPA < $30k" if precio < 30_000 else f"ZAPA -{desc}%"), max(desc, 60 if precio < 30_000 else 0) + 10
             if es_topper and (precio < 25_000 or desc >= 65):
                 return True, ("ZAPA TOPPER < $25k" if precio < 25_000 else f"ZAPA TOPPER -{desc}%"), max(desc, caida_hist) + 5
