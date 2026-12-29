@@ -80,7 +80,7 @@ TIENDAS_TIENDANUBE = [
     {"nombre": "Tienda MTG", "url": "https://tiendamtg.com.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
     {"nombre": "Motomercado", "url": "https://www.motomercado.com.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
     {"nombre": "Muvin", "url": "https://www.muvin.com.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
-    {"nombre": "Vinker", "url": "https://www.vinker.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
+    {"nombre": "FAS Motos", "url": "https://fasmotos.com.ar", "rubro": "cascos", "rutas": ["/cascos4/"]},
     {"nombre": "LocuraMagic", "url": "https://www.locuramagic.com", "rubro": "coleccionables", "rutas": ["/productos/"]},
     {"nombre": "Neumáticos Gallo", "url": "https://tienda.neumaticosgallo.com.ar", "rubro": "neumaticos", "rutas": ["/productos/"]},
     {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
