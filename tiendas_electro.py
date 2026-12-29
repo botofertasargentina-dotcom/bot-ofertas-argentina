@@ -110,7 +110,8 @@ PRECIOS_PEQUENOS = {
 # Celulares (4 tiers sin engaño de RAM virtual) y Tablets
 PRECIOS_MOVILES = {
     "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
-    "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 549_999},
+    "celu_edge50_fusion": {"label": "MOTO EDGE 50 FUSION < $550k", "min": 350_000, "max": 549_999},
+    "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 600_000},
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
     "celu_4_256": {"label": "CELULAR 4/256 ECONÓMICO", "min": 110_000, "max": 230_000},
@@ -836,7 +837,10 @@ def clasificar_moviles(p):
     if es_gama_alta:
         return "celu_gama_alta", "Celular Gama Alta <=$1.15M"
 
-    # Tier 2: Gama Media-Alta ($350k - $680k)
+    if re.search(r"\bedge\s*50\s*fusion\b", nombre):
+        return "celu_edge50_fusion", "Moto Edge 50 Fusion <$550k"
+
+    # Tier 2: Gama Media-Alta ($350k - $600k)
     es_media_alta = bool(
         re.search(r"\bgalaxy\s*a5[56]\b", nombre)
         or re.search(r"\bgalaxy\s*s2[3-5]\s*fe\b", nombre)
@@ -850,7 +854,7 @@ def clasificar_moviles(p):
         or (tiene_12_256_plus and "5g" in texto and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", texto))
     )
     if es_media_alta:
-        return "celu_media_alta", "Celular Gama Media-Alta <$550k"
+        return "celu_media_alta", "Celular Gama Media-Alta <=$600k"
 
     if es_celu and "camon 30s pro" in nombre:
         return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"

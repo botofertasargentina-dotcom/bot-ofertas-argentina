@@ -33,7 +33,8 @@ BASE_URL = "https://www.stockcenter.com.ar"
 DB_PATH = os.environ.get("STOCKCENTER_DB", "stockcenter_v2.db")
 PAUSA_SEGUNDOS = 1.0
 TTL_ALERTA_HORAS = 48
-MAX_PRODUCTOS_POR_CORRIDA = 150
+MAX_PRODUCTOS_POR_CORRIDA = 200
+MAX_ALERTAS_POR_TIENDA = 8
 MAX_CATS_POR_CORRIDA = 10
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -608,15 +609,21 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
     precio = prod["precio"]
     lista = prod["precio_lista"]
 
-    # 1. Excluir kids / niños (nombre, URL, categoría/breadcrumb o solo talles <= 34)
-    if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low) or KIDS_RE.search(categoria_low):
-        return False, ""
-    if _es_solo_talles_ninos(prod.get("talles")):
-        return False, ""
-
     off_lista = round((1 - (precio / lista)) * 100) if lista > precio else 0
     baja_hist = round((1 - (precio / precio_anterior)) * 100) if (precio_anterior and precio_anterior > precio) else 0
     mejor_off = max(off_lista, baja_hist)
+
+    # 1. Excluir kids / niños (salvo ganga > 80% OFF)
+    es_kids = bool(
+        KIDS_RE.search(nombre_low)
+        or KIDS_RE.search(url_low)
+        or KIDS_RE.search(categoria_low)
+        or _es_solo_talles_ninos(prod.get("talles"))
+    )
+    if es_kids:
+        if off_lista > 80:
+            return True, f"Kids -{off_lista}%"
+        return False, ""
 
     # Regla universal cross-rubro: monitores, TVs, celus, bicis, etc. se detectan en CUALQUIER tienda
     if TIENE_CORE and core is not None and not ACCESORIOS_ELECTRO_RE.search(nombre_low):
@@ -679,10 +686,10 @@ def evaluar_oferta(prod, precio_anterior, rubro="deportes"):
             if off_lista >= 60:
                 return True, f"Zapatilla -{off_lista}%"
 
-    # 4b. Indumentaria deportiva (top >= 60% OFF, resto >= 70% OFF)
+    # 4b. Indumentaria deportiva (top > 65% OFF, resto >= 70% OFF)
     if INDUMENTARIA_RE.search(nombre_low):
         texto_marca_ind = f"{marca_low} {nombre_low}"
-        if _tiene_marca(texto_marca_ind, MARCAS_TOP) and mejor_off >= 60:
+        if _tiene_marca(texto_marca_ind, MARCAS_TOP) and mejor_off >= 66:
             return True, f"Indumentaria Top -{mejor_off}%"
         if mejor_off >= 70:
             return True, f"Indumentaria -{mejor_off}%"
@@ -856,6 +863,23 @@ def _extraer_productos_mobify(html_text, base_url, marca_default="Puma"):
     return productos
 
 
+def _score_candidato_novtex(prod, motivo):
+    off = round((1 - (prod["precio"] / prod["precio_lista"])) * 100) if prod.get("precio_lista", 0) > prod["precio"] else 0
+    m_low = str(motivo or "").lower()
+    bonus = 0
+    if "target:" in m_low:
+        bonus += 40
+    elif "zapatilla nike" in m_low:
+        bonus += 25
+    elif "zapatilla marca top" in m_low:
+        bonus += 20
+    elif "indumentaria top" in m_low or "botines" in m_low:
+        bonus += 15
+    elif "kids" in m_low:
+        bonus += 10
+    return off + bonus
+
+
 def escanear_tienda(tienda, conn, dry_run=False):
     nombre = tienda["nombre"]
     base_url = tienda["base_url"]
@@ -883,6 +907,7 @@ def escanear_tienda(tienda, conn, dry_run=False):
 
     urls_productos = []
     listas_por_cat = []
+    candidatos = []
     revisados = 0
     alertas_enviadas = 0
 
@@ -910,15 +935,9 @@ def escanear_tienda(tienda, conn, dry_run=False):
                         precio_anterior = prev[0] if prev else None
                         ultima_alerta = prev[2] if prev else None
                         es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
-                        alerta_ts = None
                         if es_oferta and not en_cooldown_alerta(ultima_alerta):
-                            msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
-                            ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
-                            if ok is not False:
-                                alertas_enviadas += 1
-                                if not dry_run:
-                                    alerta_ts = datetime.now(timezone.utc).isoformat()
-                        if not dry_run:
+                            candidatos.append((_score_candidato_novtex(prod, motivo), -prod["precio"], prod, motivo, precio_anterior))
+                        elif not dry_run:
                             guardar_producto_db(
                                 conn,
                                 prod["url"],
@@ -926,7 +945,7 @@ def escanear_tienda(tienda, conn, dry_run=False):
                                 prod["marca"],
                                 prod["precio"],
                                 prod["precio_lista"],
-                                ultima_alerta=alerta_ts,
+                                ultima_alerta=None,
                             )
                 urls_productos = list(vistos_mob)
             else:
@@ -967,17 +986,9 @@ def escanear_tienda(tienda, conn, dry_run=False):
                     ultima_alerta = prev[2] if prev else None
 
                     es_oferta, motivo = evaluar_oferta(prod, precio_anterior, rubro=rubro)
-                    alerta_ts = None
-
                     if es_oferta and not en_cooldown_alerta(ultima_alerta):
-                        msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
-                        ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
-                        if ok is not False:
-                            alertas_enviadas += 1
-                            if not dry_run:
-                                alerta_ts = datetime.now(timezone.utc).isoformat()
-
-                    if not dry_run:
+                        candidatos.append((_score_candidato_novtex(prod, motivo), -prod["precio"], prod, motivo, precio_anterior))
+                    elif not dry_run:
                         guardar_producto_db(
                             conn,
                             prod["url"],
@@ -985,8 +996,30 @@ def escanear_tienda(tienda, conn, dry_run=False):
                             prod["marca"],
                             prod["precio"],
                             prod["precio_lista"],
-                            ultima_alerta=alerta_ts,
+                            ultima_alerta=None,
                         )
+
+            # Ordenar de mejor a menor (score/%OFF + marca top, desempate más barato) y enviar hasta MAX_ALERTAS_POR_TIENDA
+            candidatos.sort(key=lambda x: (x[0], x[1]), reverse=True)
+            for _, _, prod, motivo, precio_anterior in candidatos:
+                alerta_ts = None
+                if alertas_enviadas < MAX_ALERTAS_POR_TIENDA:
+                    msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
+                    ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
+                    if ok is not False:
+                        alertas_enviadas += 1
+                        if not dry_run:
+                            alerta_ts = datetime.now(timezone.utc).isoformat()
+                if not dry_run:
+                    guardar_producto_db(
+                        conn,
+                        prod["url"],
+                        prod["nombre"],
+                        prod["marca"],
+                        prod["precio"],
+                        prod["precio_lista"],
+                        ultima_alerta=alerta_ts,
+                    )
         except BloqueoHTTP as e:
             print(f"[BLOQUEO] {nombre} cortado por {e}.", flush=True)
 

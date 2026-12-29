@@ -17,7 +17,7 @@ const PRESETS = {
   auto: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
   libre: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: false, incluir: [], excluirExtra: [] },
   banpresto: { label: "BANPRESTO ORIGINALES", precioMax: 39999, soloOficial: true, soloBot: false, incluir: ["banpresto", "bandai"], excluirExtra: [] },
-  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: false, soloBot: true, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "pocket", "bitty pop", "bitty", "mini figura", "minifigura", "protector", "funda", "caja dañada"] },
+  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: false, soloBot: true, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "pocket", "mini figura", "minifigura", "protector", "funda", "caja dañada"] },
   mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: false, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
   blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
@@ -37,7 +37,7 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
-const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|bitty|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -117,7 +117,10 @@ function evaluarReglasBot(item) {
 
   // 1. Coleccionables / Juguetes
   if (!EXCLUIR_COL_RE.test(item.titulo)) {
-    if (t.includes("funko") && t.includes("pop") && p >= 6000 && p <= 19999) {
+    if (t.includes("funko") && t.includes("bitty")) {
+      if (p >= 2000 && p <= 7999) return "Funko Bitty < $8k";
+    }
+    if (t.includes("funko") && t.includes("pop") && !t.includes("bitty") && p >= 6000 && p <= 19999) {
       return "Funko Pop < $20k";
     }
     if (t.includes("banpresto")) {
@@ -160,7 +163,8 @@ function evaluarReglasBot(item) {
     }
     // Otras figuras premium (>= 65% OFF salvo líneas ya aclaradas con tope propio)
     const superaLinea =
-      (t.includes("funko") && t.includes("pop") && p >= 20000) ||
+      (t.includes("funko") && t.includes("bitty") && p >= 8000) ||
+      (t.includes("funko") && t.includes("pop") && !t.includes("bitty") && p >= 20000) ||
       (t.includes("ichibansho") && p >= 60000) ||
       (t.includes("minico") && p >= 32000) ||
       (t.includes("banpresto") && p > 49999 && !/\b(grandista|masterlise|ichiban\s*kuji|king\s+of\s+artist|maximatic|smsp)\b/.test(t));
@@ -366,6 +370,10 @@ function evaluarReglasBot(item) {
         /\b(?:12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:12|16)\s*gb\b/.test(tSinVirt) ||
         (/\b(?:12|16)\s*gb\b/.test(tSinVirt) && /\b(?:256|512)\s*gb\b/.test(tSinVirt))
       );
+      if (/\bedge\s*50\s*fusion\b/.test(t)) {
+        if (p >= 350000 && p <= 549999) return "Moto Edge 50 Fusion < $550k";
+        return null;
+      }
       const esMediaAlta = (
         /\bgalaxy\s*a5[56]\b/.test(t) ||
         /\bgalaxy\s*s2[3-5]\s*fe\b/.test(t) ||
@@ -378,8 +386,8 @@ function evaluarReglasBot(item) {
         /\bpixel\s*[78]a\b/.test(t) ||
         (tiene12_256 && t.includes("5g") && /\b(?:amoled|oled|poled|snapdragon|dimensity)\b/.test(t))
       );
-      if (esMediaAlta && p >= 350000 && p <= 549999) {
-        return "Celular Gama Media-Alta < $550k";
+      if (esMediaAlta && p >= 350000 && p <= 600000) {
+        return "Celular Gama Media-Alta <= $600k";
       }
       const tiene8_256 = (
         /\b(?:8|12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:8|12|16)\s*gb\b/.test(tSinVirt) ||

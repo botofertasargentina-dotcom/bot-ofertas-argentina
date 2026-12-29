@@ -84,7 +84,7 @@ TIENDAS_MAGENTO = [
             "/mujer/indumentaria.html",
             "/hombre/accesorios/mochilas.html",
         ],
-        "max_paginas": 2,
+        "max_paginas": 4,
     },
     {
         "nombre": "Trip Store",
@@ -98,7 +98,7 @@ TIENDAS_MAGENTO = [
             "/hombre/indumentaria.html",
             "/mujer/indumentaria.html",
         ],
-        "max_paginas": 2,
+        "max_paginas": 4,
     },
     {
         "nombre": "Casa del Audio",
@@ -112,7 +112,7 @@ TIENDAS_MAGENTO = [
             "/climatizacion.html",
             "/belleza-y-cuidado-personal.html",
         ],
-        "max_paginas": 2,
+        "max_paginas": 4,
     },
     {
         "nombre": "Solo Deportes",
@@ -124,7 +124,7 @@ TIENDAS_MAGENTO = [
             "/calzado.html",
             "/indumentaria.html",
         ],
-        "max_paginas": 1,
+        "max_paginas": 3,
     },
     {
         "nombre": "Tienda Newsan",
@@ -141,7 +141,7 @@ TIENDAS_MAGENTO = [
             "/tecnologia.html",
             "/los-mas-vendidos.html",
         ],
-        "max_paginas": 2,
+        "max_paginas": 4,
     },
     {
         "nombre": "Oscar Barbieri",
@@ -161,7 +161,7 @@ TIENDAS_MAGENTO = [
             "/electrodomesticos/climatizacion/aire-acondicionado",
             "/celulares-notebooks-tecno/videojuegos/consolas",
         ],
-        "max_paginas": 2,
+        "max_paginas": 4,
     },
 ]
 
@@ -751,7 +751,11 @@ def evaluar_producto(item, rubro, previo_ult):
     url = item.get("link", "")
     cat = item.get("categoria", "")
 
-    if _es_excluido(titulo, url, cat):
+    if EXCLUIR_GLOBAL_RE.search(f"{titulo} {url} {cat}"):
+        return False, "", 0
+    if KIDS_RE.search(f"{titulo} {url} {cat}") or _talle_solo_ninos(titulo):
+        if desc > 80:
+            return True, f"KIDS -{desc}%", desc + 5
         return False, "", 0
 
     caida_hist = round(((previo_ult - precio) / previo_ult) * 100) if (previo_ult and previo_ult > precio) else 0
@@ -799,7 +803,7 @@ def evaluar_producto(item, rubro, previo_ult):
                 return True, f"ZAPA -{caida_hist}% hist", caida_hist
             return False, "", 0
         if INDUMENTARIA_RE.search(titulo):
-            if es_top and (desc >= 60 or caida_hist >= 35):
+            if es_top and (desc >= 66 or caida_hist >= 35):
                 return True, f"INDUMENTARIA TOP -{max(desc, caida_hist)}%", max(desc, caida_hist) + 10
             if not es_top and (desc >= 70 or caida_hist >= 35):
                 return True, f"INDUMENTARIA -{max(desc, caida_hist)}%", max(desc, caida_hist)

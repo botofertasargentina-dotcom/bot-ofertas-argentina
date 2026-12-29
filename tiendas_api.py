@@ -246,7 +246,7 @@ def parsear_producto_shopify(p, base_url):
     }
 
 
-def traer_shopify(session, tienda, max_paginas=4):
+def traer_shopify(session, tienda, max_paginas=6):
     base = tienda["url"].rstrip("/")
     collections = tienda.get("collections") or []
     productos = []
@@ -363,7 +363,7 @@ def parsear_producto_woocommerce(p, base_url):
     }
 
 
-def traer_woocommerce(session, tienda, max_paginas=5):
+def traer_woocommerce(session, tienda, max_paginas=7):
     base = tienda["url"].rstrip("/")
     per_page = int(tienda.get("per_page", 50))
     max_p = int(tienda.get("max_paginas", max_paginas))
@@ -644,9 +644,14 @@ def evaluar_producto(prod, precio_anterior, rubro, solo_zapatillas=False, estric
             return True, f"Bajó -{baja_hist}% vs historial", baja_hist
         return False, "", 0
 
-    if KIDS_RE.search(nombre_low) or KIDS_RE.search(url_low) or KIDS_RE.search(cat_low):
-        return False, "", 0
-    if _es_solo_talles_ninos(prod.get("talles")):
+    if (
+        KIDS_RE.search(nombre_low)
+        or KIDS_RE.search(url_low)
+        or KIDS_RE.search(cat_low)
+        or _es_solo_talles_ninos(prod.get("talles"))
+    ):
+        if off_lista > 80:
+            return True, f"Kids -{off_lista}%", off_lista + 5
         return False, "", 0
 
     es_zapa_real = (

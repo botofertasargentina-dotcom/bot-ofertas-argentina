@@ -1561,7 +1561,7 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
 
 EXCLUIR_COLECCIONABLE_RE = re.compile(
     r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
-    r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|bitty\s+pop|bitty|"
+    r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|"
     r"protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|"
     r"expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|"
     r"sticker|poster|póster|taza|"
@@ -1611,7 +1611,9 @@ def _es_mcfarlane_chico(t):
 def coleccionable_supera_tope_linea(titulo, precio):
     """True si la figura excede el tope estricto de su línea (impide saltarse el límite por % OFF genérico)."""
     t = normalizar_texto(titulo or "")
-    if "funko" in t and "pop" in t and precio >= 20_000:
+    if "funko" in t and "bitty" in t and precio >= 8_000:
+        return True
+    if "funko" in t and "pop" in t and "bitty" not in t and precio >= 20_000:
         return True
     if "ichibansho" in t and precio >= 60_000:
         return True
@@ -1636,6 +1638,12 @@ def detectar_coleccionable_target(titulo, precio):
     """Topes estrictos canónicos para figuras y coleccionables originales."""
     t = normalizar_texto(titulo)
     if EXCLUIR_COLECCIONABLE_RE.search(t):
+        return None
+
+    # Funko Bitty < $8k
+    if "funko" in t and "bitty" in t:
+        if 2_000 <= precio <= 7_999:
+            return "Funko Bitty < $8k"
         return None
 
     # Funko Pop < $20k
@@ -1746,7 +1754,7 @@ def detectar_celular_target(nombre, texto_extra, precio):
     ):
         return None, None
     es_celu = bool(re.search(
-        r"\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|"
+        r"\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|moto\s+edge|motorola\s+edge|"
         r"razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b",
         n,
     ))
@@ -1787,6 +1795,12 @@ def detectar_celular_target(nombre, texto_extra, precio):
         re.search(r"\b(?:12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:12|16)\s*gb\b", t_sin_virt)
         or (re.search(r"\b(?:12|16)\s*gb\b", t_sin_virt) and re.search(r"\b(?:256|512)\s*gb\b", t_sin_virt))
     )
+    # Caso puntual: Moto Edge 50 Fusion solo si < $550k
+    if re.search(r"\bedge\s*50\s*fusion\b", n):
+        if 350_000 <= precio <= 549_999:
+            return "celu_media_alta", "Moto Edge 50 Fusion < $550k"
+        return None, "edge_50_fusion_caro"
+
     es_media_alta = bool(
         re.search(r"\bgalaxy\s*a5[56]\b", n)
         or re.search(r"\bgalaxy\s*s2[3-5]\s*fe\b", n)
@@ -1800,9 +1814,9 @@ def detectar_celular_target(nombre, texto_extra, precio):
         or (tiene_12_256_plus and "5g" in t_full and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", t_full))
     )
     if es_media_alta:
-        if 350_000 <= precio <= 549_999:
-            return "celu_media_alta", "Celular Gama Media-Alta < $550k"
-        if precio >= 550_000:
+        if 350_000 <= precio <= 600_000:
+            return "celu_media_alta", "Celular Gama Media-Alta <= $600k"
+        if precio > 600_000:
             return None, "media_alta_caro"
 
     # Rechazar marcas desconocidas / genéricas (ej: VIVAHHX) en Tier 3

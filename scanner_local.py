@@ -1029,6 +1029,155 @@ def _nike_fallback_intelligent_search(sesion, base_url):
         return []
 
 
+def _scrapear_nike_playwright(tienda):
+    """Fallback usando Chrome real vía Playwright si Nike AR devuelve 403 por TLS/WAF."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("   💡 Para destrabar Nike AR en local: pip install playwright", flush=True)
+        return []
+    base = tienda["url"].rstrip("/")
+    items = []
+    vistos = set()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True)
+            ctx = browser.new_context(locale="es-AR", viewport={"width": 1366, "height": 900})
+            page = ctx.new_page()
+            for ruta in ("/zapatillas?order=OrderByBestDiscountDESC", "/sale?order=OrderByBestDiscountDESC"):
+                try:
+                    page.goto(f"{base}{ruta}", wait_until="domcontentloaded", timeout=25000)
+                    page.wait_for_timeout(3500)
+                    cards = page.evaluate("""() => {
+                        const out = [];
+                        document.querySelectorAll('a[href*="/p"]').forEach(a => {
+                            const href = a.href || '';
+                            if (!href.includes('/p')) return;
+                            const txt = (a.innerText || '').trim();
+                            if (!txt || txt.length < 6) return;
+                            const img = a.querySelector('img');
+                            out.push({href, txt, img: img ? (img.currentSrc || img.src || '') : ''});
+                        });
+                        return out;
+                    }""")
+                    for c in cards or []:
+                        link = (c.get("href") or "").split("#")[0]
+                        if not link or link in vistos:
+                            continue
+                        precios = re.findall(r"\$\s*([\d\.]+(?:,\d{1,2})?)", c.get("txt") or "")
+                        vals = [th.parsear_precio_ar(pv) for pv in precios]
+                        vals = [v for v in vals if v >= PRECIO_MINIMO_ARS]
+                        if not vals:
+                            continue
+                        precio = min(vals)
+                        lista = max(vals)
+                        desc = round(((lista - precio) / lista) * 100) if lista > precio else 0
+                        lineas = [ln.strip() for ln in (c.get("txt") or "").splitlines() if ln.strip() and "$" not in ln and "%" not in ln]
+                        titulo = lineas[0] if lineas else ""
+                        if not titulo:
+                            continue
+                        vistos.add(link)
+                        items.append({
+                            "uid": f"LOC_NIKE_{hashlib.md5(link.encode()).hexdigest()[:12]}",
+                            "tienda": tienda["nombre"],
+                            "titulo": f"Nike {titulo}" if "nike" not in titulo.lower() else titulo,
+                            "precio": precio,
+                            "precio_lista": lista,
+                            "descuento": desc,
+                            "link": link,
+                            "imagen": c.get("img") if str(c.get("img") or "").startswith("http") else None,
+                            "categoria": ruta,
+                            "cuotas_csi": 0,
+                            "talles": [],
+                        })
+                except Exception:
+                    continue
+            browser.close()
+    except Exception as e:
+        print(f"   ⚠️ Nike AR Playwright err: {type(e).__name__}", flush=True)
+    return items
+
+
+def _scrapear_adidas_playwright(tienda):
+    """Fallback usando Chrome real vía Playwright si Adidas AR devuelve 403 por TLS/WAF."""
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        print("   💡 Para destrabar Adidas AR en local: pip install playwright", flush=True)
+        return []
+    base = tienda["url"].rstrip("/")
+    items = []
+    vistos = set()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(channel="chrome", headless=True)
+            ctx = browser.new_context(locale="es-AR", viewport={"width": 1366, "height": 900})
+            page = ctx.new_page()
+            for q in ("zapatillas-outlet", "outlet"):
+                try:
+                    page.goto(f"{base}/{q}", wait_until="domcontentloaded", timeout=25000)
+                    page.wait_for_timeout(4000)
+                    cards = page.evaluate("""() => {
+                        const out = [];
+                        document.querySelectorAll("[data-auto-id='glass-product-card'], article").forEach(card => {
+                            const a = card.querySelector("a[href*='.html']");
+                            if (!a) return;
+                            const nameEl = card.querySelector("[data-auto-id='product-card-title'], p, h3");
+                            const saleEl = card.querySelector(".gl-price-item--sale, [data-auto-id='product-card-price-sale']");
+                            const stdEl = card.querySelector(".gl-price-item--crossed, [data-auto-id='product-card-price']");
+                            const img = card.querySelector("img");
+                            out.push({
+                                href: a.href || '',
+                                title: nameEl ? nameEl.innerText.trim() : '',
+                                sale: saleEl ? saleEl.innerText.trim() : '',
+                                std: stdEl ? stdEl.innerText.trim() : '',
+                                txt: (card.innerText || '').trim(),
+                                img: img ? (img.currentSrc || img.src || '') : ''
+                            });
+                        });
+                        return out;
+                    }""")
+                    for c in cards or []:
+                        link = (c.get("href") or "").split("#")[0]
+                        if not link or link in vistos or not c.get("title"):
+                            continue
+                        p_sale = th.parsear_precio_ar(c.get("sale"))
+                        p_std = th.parsear_precio_ar(c.get("std"))
+                        if not (p_sale or p_std):
+                            precios = re.findall(r"\$\s*([\d\.]+(?:,\d{1,2})?)", c.get("txt") or "")
+                            vals = [th.parsear_precio_ar(pv) for pv in precios]
+                            vals = [v for v in vals if v >= PRECIO_MINIMO_ARS]
+                            if not vals:
+                                continue
+                            p_sale, p_std = min(vals), max(vals)
+                        precio = p_sale if p_sale > 0 else p_std
+                        lista = max(precio, p_std)
+                        if precio < PRECIO_MINIMO_ARS:
+                            continue
+                        desc = round(((lista - precio) / lista) * 100) if lista > precio else 0
+                        tit = c["title"].strip()
+                        vistos.add(link)
+                        items.append({
+                            "uid": f"LOC_ADIDAS_{hashlib.md5(link.encode()).hexdigest()[:12]}",
+                            "tienda": "Adidas AR",
+                            "titulo": f"Adidas {tit}" if "adidas" not in tit.lower() else tit,
+                            "precio": precio,
+                            "precio_lista": lista,
+                            "descuento": desc,
+                            "link": link,
+                            "imagen": c.get("img") if str(c.get("img") or "").startswith("http") else None,
+                            "categoria": q,
+                            "cuotas_csi": 0,
+                            "talles": [],
+                        })
+                except Exception:
+                    continue
+            browser.close()
+    except Exception as e:
+        print(f"   ⚠️ Adidas AR Playwright err: {type(e).__name__}", flush=True)
+    return items
+
+
 def _scrapear_nike_vtex(sesion, tienda):
     _calentar_cookies(sesion, tienda["url"])
     raw_prods, errs = _vtex_buscar_cffi(
@@ -1043,6 +1192,9 @@ def _scrapear_nike_vtex(sesion, tienda):
     if errs and not raw_prods and any("403" in str(e) for e in errs):
         print("   🔄 Nike AR legacy 403 — probando VTEX Intelligent Search...", flush=True)
         raw_prods = _nike_fallback_intelligent_search(sesion, tienda["url"])
+        if not raw_prods:
+            print("   🌐 Nike AR IS 403 — probando Chrome real (Playwright)...", flush=True)
+            return _scrapear_nike_playwright(tienda)
     elif errs:
         print(f"   ⚠️ Nike AR avisos: {', '.join(errs[:4])}", flush=True)
     items = []
@@ -1193,6 +1345,9 @@ def _scrapear_adidas(sesion, tienda):
             if it["link"] and it["link"] not in vistos_links:
                 vistos_links.add(it["link"])
                 productos.append(it)
+    if not productos:
+        print("   🌐 Adidas AR 403 — probando Chrome real (Playwright)...", flush=True)
+        productos = _scrapear_adidas_playwright(tienda)
     return productos
 
 
