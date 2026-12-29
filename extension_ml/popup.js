@@ -206,7 +206,7 @@ function evaluarReglasBot(item) {
     } else if (t.includes("funko") && t.includes("pop") && !t.includes("bitty")) {
       const esEdLim = /\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b/.test(t);
       if (esEdLim && p >= 6000 && p <= 20000) return "Funko Pop Ed. Limitada <= $20k";
-      if (p >= 6000 && p <= 17999) return "Funko Pop < $18k";
+      if (p >= 6000 && p <= 18600) return "Funko Pop <= $18.6k";
     }
     if (t.includes("banpresto")) {
       const esMiniBan = /\b(wcf|wci|ewc|awc|world\s+collecta?ble(\s+figure)?|mega\s+wcf|piratas?\s+de\s+kaido|beasts?\s+pirates?|sofvime|sofvimate|tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|10)\s*cm)\b/.test(t);
@@ -249,7 +249,7 @@ function evaluarReglasBot(item) {
     // Otras figuras premium (>= 65% OFF salvo líneas ya aclaradas con tope propio)
     const superaLinea =
       (t.includes("funko") && t.includes("bitty") && p >= 8000) ||
-      (t.includes("funko") && t.includes("pop") && !t.includes("bitty") && ((/\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b/.test(t)) ? p > 20000 : p >= 18000)) ||
+      (t.includes("funko") && t.includes("pop") && !t.includes("bitty") && ((/\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b/.test(t)) ? p > 20000 : p > 18600)) ||
       (t.includes("ichibansho") && p >= 60000) ||
       (t.includes("minico") && p >= 32000) ||
       (t.includes("banpresto") && p > 49999 && !/\b(grandista|masterlise|ichiban\s*kuji|king\s+of\s+artist|maximatic|smsp)\b/.test(t));

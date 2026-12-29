@@ -1646,7 +1646,7 @@ def coleccionable_supera_tope_linea(titulo, precio):
         ))
         if es_ed_lim and precio > 20_000:
             return True
-        if not es_ed_lim and precio >= 18_000:
+        if not es_ed_lim and precio > 18_600:
             return True
     if "ichibansho" in t and precio >= 60_000:
         return True
@@ -1684,7 +1684,7 @@ def detectar_coleccionable_target(titulo, precio):
             return "Funko Bitty < $8k"
         return None
 
-    # Funko Pop < $18k (ediciones limitadas hasta $20k)
+    # Funko Pop <= $18.6k (ediciones limitadas hasta $20k)
     if "funko" in t and "pop" in t:
         es_ed_lim = bool(re.search(
             r"\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|"
@@ -1694,8 +1694,8 @@ def detectar_coleccionable_target(titulo, precio):
         ))
         if es_ed_lim and 6_000 <= precio <= 20_000:
             return "Funko Pop Ed. Limitada <= $20k"
-        if 6_000 <= precio <= 17_999:
-            return "Funko Pop < $18k"
+        if 6_000 <= precio <= 18_600:
+            return "Funko Pop <= $18.6k"
         return None
 
     # Ichibansho < $60k

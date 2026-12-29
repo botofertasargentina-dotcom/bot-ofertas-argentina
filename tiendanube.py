@@ -191,8 +191,8 @@ def _es_target_coleccionable(titulo, precio):
     if TIENE_CORE and core is not None and hasattr(core, "detectar_coleccionable_target"):
         return core.detectar_coleccionable_target(titulo, precio) or ""
     t = titulo.lower()
-    if "funko" in t and "pop" in t and 6_000 <= precio <= 19_999:
-        return "Funko Pop < $20k"
+    if "funko" in t and "pop" in t and 6_000 <= precio <= 18_600:
+        return "Funko Pop <= $18.6k"
     if "banpresto" in t and 10_000 <= precio <= 39_999:
         return "Banpresto < $40k"
     return ""
