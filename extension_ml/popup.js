@@ -973,100 +973,91 @@ async function generarLinksAfiliadoML(urls, tag) {
   const limpias = (urls || []).map((u) => String(u || "").trim()).filter(Boolean);
   if (limpias.length === 0) return { map: {}, okCount: 0, reason: "empty" };
 
-  // Runtime real de extensión: ejecutar same-origin dentro de una pestaña oculta del Link Builder
+  // 1) Intentar primero API directa SIN abrir ninguna pestaña ni sacar foco
+  let directReason = "skip";
+  try {
+    const ctx = await fetchMlLinkBuilderContext();
+    if (ctx.loggedIn && ctx.csrf) {
+      const useTag = String(tag || ctx.detectedTag || "").trim();
+      if (useTag) {
+        const resp = await fetch("https://www.mercadolibre.com.ar/affiliate-program/api/v2/affiliates/createLink", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "content-type": "application/json",
+            "accept": "application/json, text/plain, */*",
+            "x-csrf-token": ctx.csrf,
+          },
+          body: JSON.stringify({ urls: limpias, tag: useTag }),
+        });
+        if (resp.ok) {
+          const data = await resp.json().catch(() => null);
+          const list = Array.isArray(data) ? data : (data && Array.isArray(data.urls) ? data.urls : []);
+          const map = {};
+          let okCount = 0;
+          list.forEach((entry, idx) => {
+            if (!entry || typeof entry !== "object") return;
+            const orig = String(entry.origin_url || entry.original_url || limpias[idx] || "").trim();
+            const short = String(entry.short_url || entry.shortUrl || entry.long_url || entry.url || "").trim();
+            if (orig && /^https?:\/\//i.test(short)) {
+              map[orig] = short;
+              okCount++;
+            }
+          });
+          if (okCount > 0) {
+            return { map, okCount, method: "direct_api", reason: "ok", tagUsed: useTag };
+          }
+          directReason = "empty_response";
+        } else {
+          directReason = `http_${resp.status}`;
+        }
+      } else {
+        directReason = "no_tag";
+      }
+    } else {
+      directReason = !ctx.loggedIn ? "not_logged_in" : "no_csrf";
+    }
+  } catch (_) {
+    directReason = "network";
+  }
+
+  // 2) Fallback: solo usar una pestaña oculta del Link Builder si YA está abierta
+  //    (nunca abrir pestañas nuevas que roben foco o dejen el Link Builder vacío a la vista)
   if (
     typeof chrome !== "undefined" &&
     chrome.tabs &&
-    typeof chrome.tabs.create === "function" &&
     typeof chrome.tabs.query === "function" &&
     chrome.scripting &&
     typeof chrome.scripting.executeScript === "function"
   ) {
-    let tabId = null;
-    let createdTabId = null;
     try {
       const existing = await chrome.tabs.query({
         url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder*",
       });
-      if (existing && existing[0] && existing[0].id) {
-        tabId = existing[0].id;
-      } else {
-        const created = await chrome.tabs.create({
-          url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder",
-          active: false,
+      const tabId = existing && existing[0] && existing[0].id ? existing[0].id : null;
+      if (tabId) {
+        const execRes = await chrome.scripting.executeScript({
+          target: { tabId },
+          func: inPageCreateAffiliateLinks,
+          args: [limpias, String(tag || "").trim()],
         });
-        createdTabId = created && created.id ? created.id : null;
-        tabId = createdTabId;
-        if (tabId) {
-          await waitTabComplete(tabId, 15000);
-          await new Promise((r) => setTimeout(r, 800));
-        }
+        const payload = execRes && execRes[0] ? execRes[0].result : null;
+        if (payload && payload.okCount > 0) return payload;
       }
-      if (!tabId) return { map: {}, okCount: 0, reason: "no_tab" };
-      const execRes = await chrome.scripting.executeScript({
-        target: { tabId },
-        func: inPageCreateAffiliateLinks,
-        args: [limpias, String(tag || "").trim()],
-      });
-      const payload = execRes && execRes[0] ? execRes[0].result : null;
-      if (!payload) return { map: {}, okCount: 0, reason: "empty_script_result" };
-      return payload;
-    } catch (e) {
-      return { map: {}, okCount: 0, reason: `tab_err_${(e && e.message ? e.message.slice(0, 24) : "unknown")}` };
-    } finally {
-      if (createdTabId) {
-        try { await chrome.tabs.remove(createdTabId); } catch (_) {}
-      }
-    }
+    } catch (_) {}
   }
 
-  // Fallback para entornos sin chrome.tabs (ej. tests en Node VM)
-  let ctx;
-  try {
-    ctx = await fetchMlLinkBuilderContext();
-  } catch (_) {
-    return { map: {}, okCount: 0, reason: "network" };
-  }
-  if (!ctx.loggedIn) return { map: {}, okCount: 0, reason: "not_logged_in" };
-  if (!ctx.csrf) return { map: {}, okCount: 0, reason: "no_csrf" };
-  const useTag = String(tag || ctx.detectedTag || "").trim();
-  if (!useTag) return { map: {}, okCount: 0, reason: "no_tag" };
-
-  try {
-    const resp = await fetch("https://www.mercadolibre.com.ar/affiliate-program/api/v2/affiliates/createLink", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "content-type": "application/json",
-        "accept": "application/json, text/plain, */*",
-        "x-csrf-token": ctx.csrf,
-      },
-      body: JSON.stringify({ urls: limpias, tag: useTag }),
-    });
-    if (!resp.ok) {
-      return { map: {}, okCount: 0, reason: `http_${resp.status}` };
-    }
-    const data = await resp.json().catch(() => null);
-    const list = Array.isArray(data) ? data : (data && Array.isArray(data.urls) ? data.urls : []);
-    const map = {};
-    let okCount = 0;
-    list.forEach((entry, idx) => {
-      if (!entry || typeof entry !== "object") return;
-      const orig = String(entry.origin_url || entry.original_url || limpias[idx] || "").trim();
-      const short = String(entry.short_url || entry.shortUrl || entry.long_url || entry.url || "").trim();
-      if (orig && /^https?:\/\//i.test(short)) {
-        map[orig] = short;
-        okCount++;
-      }
-    });
-    return { map, okCount, reason: okCount > 0 ? "ok" : "empty_response", tagUsed: useTag };
-  } catch (_) {
-    return { map: {}, okCount: 0, reason: "network" };
-  }
+  return { map: {}, okCount: 0, reason: directReason };
 }
 
 async function prepararLinksAfiliado(items) {
   const list = items || [];
+  if (!affConfig.mattWord && els.mattWordInput && els.mattWordInput.value.trim()) {
+    affConfig.mattWord = els.mattWordInput.value.trim();
+  }
+  if (!affConfig.mattTool && els.mattToolInput && els.mattToolInput.value.trim()) {
+    affConfig.mattTool = els.mattToolInput.value.trim();
+  }
   const summary = { secCount: 0, paramCount: 0, reason: "skipped" };
   if (list.length === 0) return summary;
 
@@ -2202,7 +2193,7 @@ async function loadStorage() {
     "tgToken", "tgChatId", "tgAutoTopic",
     "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios",
     "vistos_ml_ext",
-    "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec",
+    "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec", "mlAffSample",
   ]);
   tgConfig.token = (data.tgToken || "").trim();
   tgConfig.chatId = (data.tgChatId || "").trim();
@@ -2223,6 +2214,7 @@ async function loadStorage() {
   affConfig.mattTool = (data.mlMattTool || "").trim();
   affConfig.requireAff = Boolean(data.mlRequireAff);
   affConfig.autoSec = data.mlAutoSec === undefined ? true : Boolean(data.mlAutoSec);
+  if (els.affSampleInput && data.mlAffSample) els.affSampleInput.value = String(data.mlAffSample).trim();
   if (els.mattWordInput) els.mattWordInput.value = affConfig.mattWord;
   if (els.mattToolInput) els.mattToolInput.value = affConfig.mattTool;
   if (els.requireAffCheck) els.requireAffCheck.checked = affConfig.requireAff;
@@ -2349,6 +2341,7 @@ if (typeof document !== "undefined") {
         mlMattTool: affConfig.mattTool,
         mlRequireAff: affConfig.requireAff,
         mlAutoSec: affConfig.autoSec,
+        mlAffSample: els.affSampleInput ? els.affSampleInput.value.trim() : "",
       });
       els.configPanel.classList.add("hidden");
       renderList();
