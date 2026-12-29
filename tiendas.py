@@ -1056,6 +1056,7 @@ TIENDAS_VTEX = [
     {"nombre": "Natural Life", "url": "https://www.natural-life.com.ar", "grupo": "naturallife", "rubro": "varios", "escanear": True},
     {"nombre": "Norauto AR", "url": "https://www.norauto.com.ar", "grupo": "norauto", "rubro": "varios", "escanear": True},
     {"nombre": "Daytona", "url": "https://www.daytona.com.ar", "grupo": "daytona", "rubro": "varios", "escanear": True},
+    {"nombre": "LS2 921", "url": "https://ls2.921.com.ar", "grupo": "ls2_921", "rubro": "varios", "escanear": True},
 
     # --- NUEVAS: FILTRO ESTÁNDAR (HTTP 206) ---
     {"nombre": "Shop Gallery", "url": "https://www.shopgallery.com", "grupo": "shopgallery", "rubro": "perfumeria", "escanear": True},
@@ -2638,18 +2639,18 @@ def detectar_precio_target(titulo, precio, categoria=""):
         r"6x9|tweeter|subwoofer\s+auto|para\s+auto)\b",
         tc_ms,
     ):
-        if re.search(r"\b(jbl\s+go\s*[34]|srs[\-\s]?xb100)\b", tc_ms) and 15_000 <= precio <= 42_000:
-            return "Parlante BT JBL Go / Sony XB100 <= $42k"
-        if re.search(r"\bjbl\s+clip\s*[45]\b", tc_ms) and 20_000 <= precio <= 55_000:
-            return "Parlante BT JBL Clip <= $55k"
-        if re.search(r"\b(jbl\s+flip\s*[67]|ult\s+field\s*1|srs[\-\s]?xe200)\b", tc_ms) and 40_000 <= precio <= 115_000:
-            return "Parlante BT JBL Flip / Sony <= $115k"
-        if re.search(r"\b(jbl\s+charge\s*[56]|marshall\s+(?:emberton|willen)|bose\s+soundlink\s+flex)\b", tc_ms) and 60_000 <= precio <= 165_000:
-            return "Parlante BT Charge/Marshall/Bose <= $165k"
-        if re.search(r"\b(jbl\s+xtreme\s*[34]|marshall\s+(?:acton|stanmore|middleton)|ult\s+field\s*7)\b", tc_ms) and 100_000 <= precio <= 280_000:
-            return "Parlante BT Xtreme/Marshall <= $280k"
-        if re.search(r"\b(jbl\s+(?:boombox\s*3|partybox))\b", tc_ms) and 140_000 <= precio <= 450_000:
-            return "Parlante BT JBL Boombox/Partybox <= $450k"
+        if re.search(r"\b(jbl\s+go\s*[34]|srs[\-\s]?xb100)\b", tc_ms) and 15_000 <= precio <= 63_000:
+            return "Parlante BT JBL Go / Sony XB100 <= $63k"
+        if re.search(r"\bjbl\s+clip\s*[45]\b", tc_ms) and 20_000 <= precio <= 82_500:
+            return "Parlante BT JBL Clip <= $82.5k"
+        if re.search(r"\b(jbl\s+flip\s*[67]|ult\s+field\s*1|srs[\-\s]?xe200)\b", tc_ms) and 40_000 <= precio <= 172_500:
+            return "Parlante BT JBL Flip / Sony <= $172.5k"
+        if re.search(r"\b(jbl\s+charge\s*[56]|marshall\s+(?:emberton|willen)|bose\s+soundlink\s+flex)\b", tc_ms) and 60_000 <= precio <= 247_500:
+            return "Parlante BT Charge/Marshall/Bose <= $247.5k"
+        if re.search(r"\b(jbl\s+xtreme\s*[34]|marshall\s+(?:acton|stanmore|middleton)|ult\s+field\s*7)\b", tc_ms) and 100_000 <= precio <= 420_000:
+            return "Parlante BT Xtreme/Marshall <= $420k"
+        if re.search(r"\b(jbl\s+(?:boombox\s*3|partybox))\b", tc_ms) and 140_000 <= precio <= 675_000:
+            return "Parlante BT JBL Boombox/Partybox <= $675k"
 
     # 35. Herramientas inalámbricas 18V/20V marca top (topes BIEN bajos = solo gangas reales, sin solo cuerpo/accesorios)
     if re.search(r"\b(dewalt|makita|bosch|milwaukee|metabo|einhell)\b", tc_ms) and re.search(

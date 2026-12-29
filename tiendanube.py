@@ -74,6 +74,9 @@ TIENDAS_TIENDANUBE = [
     {"nombre": "Game City Comics", "url": "https://www.gamecitycomics.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {"nombre": "Hadriatica", "url": "https://hadriatica.com", "rubro": "coleccionables", "rutas": ["/productos/"]},
     {"nombre": "FavJuguetes", "url": "https://favjuguetes.com.ar", "rubro": "coleccionables", "rutas": ["/funko-pop/", "/banpresto-kbebc/", "/jugueteria/munecos-y-figuras/", "/productos/"]},
+    {"nombre": "Moto Delta", "url": "https://motodelta.com.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
+    {"nombre": "Boulevard Moto", "url": "https://www.boulevardmoto.com.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
+    {"nombre": "VXV Motos", "url": "https://vxvmotos.com.ar", "rubro": "cascos", "rutas": ["/cascos/"]},
     {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
     {"nombre": "Key Biscayne", "url": "https://www.keybiscayne.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Prototype", "url": "https://www.prototype.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/hombre/", "/productos/"]},
@@ -284,7 +287,7 @@ def scrapear_tienda_tiendanube(session, tienda):
                 pid = card.get("data-product-id") or hashlib.md5(link.encode("utf-8")).hexdigest()[:12]
                 uid = f"TN_{re.sub(r'[^A-Z0-9]', '', tienda['nombre'].upper())}_{pid}"
                 imagen = _extraer_imagen_card(card, base)
-                target = _es_target_coleccionable(titulo, precio) if rubro == "coleccionables" else ""
+                target = _es_target_coleccionable(titulo, precio) if rubro == "coleccionables" else ((core.detectar_precio_target(titulo, precio, "casco moto") or "") if (rubro == "cascos" and TIENE_CORE and core is not None) else "")
 
                 encontrados.append({
                     "uid": uid,
@@ -383,7 +386,15 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     "dias": (reg_hist.get("dias", {}) if isinstance(reg_hist, dict) else {}),
                 }
 
-                if rubro == "indumentaria":
+                if rubro == "cascos":
+                    es_target = bool(item["target"])
+                    if not es_target:
+                        if TIENE_CORE and core is not None and hasattr(core, "registrar_casi_tope"):
+                            core.registrar_casi_tope(item["tienda"], item["titulo"], precio, "casco moto")
+                        continue
+                    es_baja_hist = False
+                    score = 150 + item["descuento"]
+                elif rubro == "indumentaria":
                     es_acc = bool(ACCESORIOS_INDU_RE.search(item["titulo"]))
                     desc_req = DESC_MIN_INDU_ACC if es_acc else DESC_MIN_INDU
                     factor_hist = CAIDA_HISTORIAL_INDU_ACC if es_acc else CAIDA_HISTORIAL_INDU

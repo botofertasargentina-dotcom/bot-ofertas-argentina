@@ -89,6 +89,20 @@ jobs:
             python -u tiendas_api.py --solo-rubro coleccionables,varios
           fi
 
+      - name: Ejecutar Tiendanube Cascos Moto ECE 22.06
+        if: github.event.inputs.solo_resumen != 'true'
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendanube.py --solo-rubro cascos --reset
+          else
+            python -u tiendanube.py --solo-rubro cascos
+          fi
+
       - name: Ejecutar HTML Coleccionables (CyberKoopa)
         if: github.event.inputs.solo_resumen != 'true'
         continue-on-error: true

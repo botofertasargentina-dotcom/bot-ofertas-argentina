@@ -59,7 +59,6 @@ TIENDAS_API = [
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "tipo": "woocommerce", "rubro": "hardware"},
     {"nombre": "Funko AR", "url": "https://funko.com.ar", "tipo": "woocommerce", "rubro": "coleccionables", "per_page": 50, "max_paginas": 5, "max_alertas": 6},
     {"nombre": "Neumen", "url": "https://neumen.ar", "tipo": "woocommerce", "rubro": "varios", "per_page": 50, "max_paginas": 5, "max_alertas": 5},
-    {"nombre": "Electrosof", "url": "https://tienda.electrosof.com.ar", "tipo": "woocommerce", "rubro": "hardware", "moneda": "USD", "search": "oukitel", "per_page": 30, "max_paginas": 2, "max_alertas": 3},
     # API JSON directa de catálogo (Hardware)
     {
         "nombre": "Compra Gamer",
