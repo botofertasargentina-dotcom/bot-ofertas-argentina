@@ -1,26 +1,34 @@
 {
-  "MAG_TIENDAMOVISTAR_TM4ARTCT517NNE00": {
-    "exp": 1798667861.9697309,
-    "precio": 339999
+  "MAG_ROD_355695": {
+    "exp": 1798677982.1441143,
+    "precio": 880000
   },
-  "MAG_TIENDAMOVISTAR_TM5ARZTZ2352AM00": {
-    "exp": 1798667861.9697309,
-    "precio": 375999
+  "MAG_ROD_355448": {
+    "exp": 1798677982.1441143,
+    "precio": 880000
   },
-  "MAG_TIENDAMOVISTAR_internet_service_300f": {
-    "exp": 1798667861.9697309,
-    "precio": 27000
+  "MAG_ROD_355070": {
+    "exp": 1798677982.1441143,
+    "precio": 899999
+  },
+  "MAG_CASADELAUDIO_59eed3bf6ccc": {
+    "exp": 1798677982.1441143,
+    "precio": 15500
+  },
+  "MAG_TIENDANEWSAN_68c32826e6a9": {
+    "exp": 1798677982.1441143,
+    "precio": 949999
   },
   "MAG_OSCARBARBIERI_64e9b5f544e0": {
-    "exp": 1798667861.9697309,
+    "exp": 1798677982.1441143,
     "precio": 332985
   },
   "MAG_OSCARBARBIERI_ad5a07157930": {
-    "exp": 1798667861.9697309,
+    "exp": 1798677982.1441143,
     "precio": 1105805
   },
   "MAG_OSCARBARBIERI_e9cdd64a8bc7": {
-    "exp": 1798667861.9697309,
+    "exp": 1798677982.1441143,
     "precio": 1125999
   }
 }
