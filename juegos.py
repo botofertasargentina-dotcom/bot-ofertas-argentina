@@ -52,9 +52,9 @@ HEADERS_WEB = {
 }
 
 MAX_ALERTAS_EPIC = 4
-MAX_ALERTAS_MSSTORE = 14
+MAX_ALERTAS_MSSTORE = 18
 MAX_ALERTAS_STEAM = 8
-MAX_ALERTAS_XBOX = 6
+MAX_ALERTAS_XBOX = 8
 MAX_ALERTAS_XBOX_CONSOLA = 3
 MAX_ALERTAS_NINTENDO_BUGS = 2
 
@@ -91,17 +91,49 @@ KNOWN_PUBLISHERS_RE = re.compile(
     r"\b(?:rockstar|electronic\s+arts|ea\s+sports|ubisoft|capcom|square\s+enix|"
     r"bandai\s+namco|sega|bethesda|activision|blizzard|warner\s+bros|wb\s+games|"
     r"2k|take-two|cd\s+projekt|fromsoftware|sony|playstation|microsoft|"
-    r"xbox\s+game\s+studios|larian|konami|remedy|focus\s+entertainment|devolver|"
+    r"xbox\s+game\s+studios|larian|konami|remedy|focus\s+entertainment|"
     r"paradox|deep\s+silver|thq\s+nordic|krafton|kojima|505\s+games|atlus|"
     r"bioware|id\s+software|arkane|gearbox|frontier|expansive\s+worlds|avalanche|"
-    r"netherrealm|insomniac|valve|team\s+cherry|re-logic|coffee\s+stain|"
-    r"studio\s+mdhr|crystal\s+dynamics|rebellion|innersloth|sloclap|"
-    r"kepler\s+interactive|fatshark|za/um|11\s+bit\s+studios|tripwire|"
-    r"taleworlds|codemasters|lucasarts|frictional\s+games|landfall|neowiz|"
-    r"eidos|io\s+interactive|rocksteady|obsidian|supergiant|klei|annapurna|"
-    r"curve\s+games|team17|playway|hello\s+games|two\s+point|techland|"
-    r"saber\s+interactive|motion\s+twin|ghost\s+ship|mojang|nintendo|"
-    r"monomi\s+park|frozenbyte|new\s+blood|playful)\b",
+    r"netherrealm|insomniac|valve|crystal\s+dynamics|rebellion|"
+    r"codemasters|lucasarts|eidos|io\s+interactive|rocksteady|obsidian|"
+    r"supergiant|techland|saber\s+interactive|mojang|nintendo|"
+    r"disney|marvel|lucasfilm|riot|epic\s+games|snk|koei\s+tecmo|"
+    r"arc\s+system\s+works|spike\s+chunsoft|quantic\s+dream|supermassive|"
+    r"dontnod|hazelight|bohemia\s+interactive|milestone|nacon)\b",
+    re.IGNORECASE,
+)
+
+AAA_FRANCHISES_RE = re.compile(
+    r"\b(?:resident\s+evil|dirt\s*[2-5]|dirt\s+rally|jurassic\s+world|"
+    r"grand\s+theft\s+auto|gta\s+v|red\s+dead|the\s+witcher|cyberpunk\s*2077|"
+    r"elden\s+ring|dark\s+souls|sekiro|armored\s+core|assassin'?s\s+creed|"
+    r"far\s+cry|watch\s+dogs|rainbow\s+six|tom\s+clancy|splinter\s+cell|"
+    r"prince\s+of\s+persia|monster\s+hunter|devil\s+may\s+cry|street\s+fighter|"
+    r"mega\s*man|dragon'?s\s+dogma|dead\s+rising|final\s+fantasy|tomb\s+raider|"
+    r"kingdom\s+hearts|nier|dragon\s+quest|life\s+is\s+strange|just\s+cause|"
+    r"deus\s+ex|hitman|batman|arkham|mortal\s+kombat|hogwarts\s+legacy|"
+    r"middle[\-\s]earth|shadow\s+of\s+(?:mordor|war)|mad\s+max|"
+    r"lego\s+(?:star\s+wars|batman|marvel|harry\s+potter|jurassic)|injustice|"
+    r"doom|fallout|elder\s+scrolls|skyrim|starfield|dishonored|wolfenstein|"
+    r"prey|the\s+evil\s+within|quake|forza|halo|gears\s+of\s+war|gears\s*5|"
+    r"age\s+of\s+empires|sea\s+of\s+thieves|state\s+of\s+decay|minecraft|"
+    r"call\s+of\s+duty|diablo|starcraft|warcraft|crash\s+bandicoot|spyro|"
+    r"tony\s+hawk|battlefield|star\s+wars\s+jedi|mass\s+effect|dragon\s+age|"
+    r"dead\s+space|need\s+for\s+speed|titanfall|it\s+takes\s+two|a\s+way\s+out|"
+    r"fc\s*2[456]|fifa|f1\s*2[2-6]|wrc|bioshock|borderlands|civilization|"
+    r"xcom|mafia|nba\s*2k|wwe\s*2k|metal\s+gear|silent\s+hill|castlevania|"
+    r"tekken|soulcalibur|dragon\s+ball|naruto|one\s+piece|yakuza|"
+    r"like\s+a\s+dragon|persona|sonic|total\s+war|football\s+manager|"
+    r"god\s+of\s+war|spider[\-\s]?man|the\s+last\s+of\s+us|horizon|"
+    r"ghost\s+of\s+tsushima|uncharted|days\s+gone|detroit:\s+become\s+human|"
+    r"metro\s+(?:2033|last\s+light|exodus)|dying\s+light|saints\s+row|"
+    r"dead\s+island|crysis|alan\s+wake|control|max\s+payne|quantum\s+break|"
+    r"baldur'?s\s+gate|divinity:\s+original\s+sin|subnautica|hollow\s+knight|"
+    r"cuphead|hades|stardew\s+valley|terraria|portal|half[\-\s]life|"
+    r"left\s+4\s+dead|counter[\-\s]strike|payday|sniper\s+elite|warhammer|"
+    r"chivalry|mount\s*&\s*blade|kingdom\s+come|no\s+man'?s\s+sky|"
+    r"planet\s+(?:zoo|coaster)|cities:\s+skylines|crusader\s+kings|"
+    r"europa\s+universalis|hearts\s+of\s+iron|stellaris)\b",
     re.IGNORECASE,
 )
 
@@ -398,6 +430,7 @@ def _parsear_steam_pagina(html_text, vistos_ids):
         pos_pct, rev_count = _parsear_reviews_steam(rev_el.get("data-tooltip-html", "") if rev_el else "")
 
         es_gratis = (desc == 100 and price_usd == 0.0)
+        es_aaa_saga = bool(AAA_FRANCHISES_RE.search(titulo))
         valido = False
         etiqueta = ""
         score = 0
@@ -406,14 +439,14 @@ def _parsear_steam_pagina(html_text, vistos_ids):
             valido = True
             etiqueta = "GRATIS 100% (PC)"
             score = 950 + rev_count / 1000
-        elif desc >= 80 and ((rev_count >= 5000 and pos_pct >= 82) or (rev_count >= 15000 and pos_pct >= 78)):
+        elif es_aaa_saga and desc >= 75 and rev_count >= 1000 and pos_pct >= 75:
+            valido = True
+            etiqueta = f"OFERTÓN -{desc}%" if desc >= 80 else f"AAA -{desc}%"
+            score = 700 + desc * 2 + min(rev_count / 1000, 120)
+        elif desc >= 80 and rev_count >= 15000 and pos_pct >= 82:
             valido = True
             etiqueta = f"OFERTÓN -{desc}%"
             score = 600 + desc * 2 + min(rev_count / 1000, 120)
-        elif desc >= 75 and price_usd <= 5.0 and rev_count >= 15000 and pos_pct >= 88:
-            valido = True
-            etiqueta = f"JOYA -{desc}% (<= USD 5)"
-            score = 520 + desc * 2 + min(rev_count / 1000, 120)
 
         if not valido:
             continue
@@ -435,7 +468,7 @@ def _parsear_steam_pagina(html_text, vistos_ids):
             "link": f"https://store.steampowered.com/app/{appid}/",
             "imagen": f"https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/{appid}/header.jpg",
             "score": score,
-            "sort_key": (1 if es_gratis else 0, desc, rev_count, pos_pct),
+            "sort_key": (1 if es_gratis else 0, 1 if es_aaa_saga else 0, desc, rev_count, pos_pct),
         })
     return items
 
@@ -504,7 +537,7 @@ def escanear_msstore_pc(session, historial):
         "Accept": "application/json",
     }
 
-    for pg in range(1, 21):
+    for pg in range(1, 31):
         if pg > 1:
             time.sleep(0.3)
         url = (
@@ -560,10 +593,11 @@ def escanear_msstore_pc(session, historial):
             avg_rating = float(p.get("averageRating") or 0.0)
             rating_count = _parsear_count_corto(p.get("ratingCountFormatted"))
             known_pub = bool(KNOWN_PUBLISHERS_RE.search(pub))
-            # Filtro estricto: conocido/AAA o muchas buenas reseñas (sin mostrarlas en el mensaje)
+            es_aaa_saga = bool(AAA_FRANCHISES_RE.search(titulo))
+            # Filtro estricto: SOLO publishers conocidos o sagas AAA (cero indies desconocidos)
             if rating_count >= 30 and avg_rating < 3.5:
                 continue
-            is_known = (known_pub and (rating_count == 0 or avg_rating >= 3.5)) or (rating_count >= 150 and avg_rating >= 4.0)
+            is_known = bool((known_pub or es_aaa_saga) and (rating_count == 0 or avg_rating >= 3.5))
             if not is_known:
                 continue
 
@@ -577,7 +611,7 @@ def escanear_msstore_pc(session, historial):
                 0 < price_ars <= 1_500
                 and (off >= 50 or (off >= 30 and rating_count >= 500))
             )
-            es_oferton = (off >= 80 and price_ars > 0)
+            es_oferton = ((off >= 75 if es_aaa_saga else off >= 80) and price_ars > 0)
             es_baja_hist = (baja_hist >= 45 and price_ars > 0)
 
             if not (es_gratis or es_bug or es_oferton or es_baja_hist):
@@ -590,6 +624,8 @@ def escanear_msstore_pc(session, historial):
                 etiqueta = "BUG / REGALADO EN ARS (PC)"
             elif es_baja_hist and not es_oferton:
                 etiqueta = f"BAJA -{baja_hist}% vs hist (PC)"
+            elif es_aaa_saga and off < 80:
+                etiqueta = f"AAA -{off}% (PC)"
             else:
                 etiqueta = f"OFERTÓN -{off}% (PC)"
 
@@ -612,6 +648,7 @@ def escanear_msstore_pc(session, historial):
                 "sort_key": (
                     1 if es_gratis else 0,
                     1 if es_bug else 0,
+                    1 if es_aaa_saga else 0,
                     1 if off >= 90 else 0,
                     off,
                     round(avg_rating * 10),
@@ -942,7 +979,7 @@ def escanear_xbox(session, historial):
         "Accept": "application/json",
     }
 
-    for page in range(1, 7):
+    for page in range(1, 13):
         if page > 1:
             time.sleep(0.6)
         url = f"https://emerald.xboxservices.com/xboxcomfd/browse?locale=es-ar&pageNumber={page}"
@@ -993,22 +1030,17 @@ def escanear_xbox(session, historial):
             avg_rating = float(p.get("averageRating") or 0.0)
             pub_dev = f"{p.get('publisherName') or ''} {p.get('developerName') or ''}"
             known_pub = bool(KNOWN_PUBLISHERS_RE.search(pub_dev))
+            es_aaa_saga = bool(AAA_FRANCHISES_RE.search(titulo))
             plataforma = _mapear_plataforma_xbox(p.get("availableOn"))
             es_solo_consola = "PC" not in plataforma
 
             if es_solo_consola:
                 # Exclusivos solo de consola: únicamente los mejores y más populares
-                is_known = (
-                    (known_pub and rating_count >= 100 and avg_rating >= 4.0)
-                    or (rating_count >= 200 and avg_rating >= 4.3)
-                )
+                is_known = bool((known_pub or es_aaa_saga) and rating_count >= 100 and avg_rating >= 4.0)
             else:
                 if rating_count >= 30 and avg_rating < 3.5:
                     continue
-                is_known = (
-                    (known_pub and (rating_count == 0 or avg_rating >= 3.5))
-                    or (rating_count >= 150 and avg_rating >= 4.0)
-                )
+                is_known = bool((known_pub or es_aaa_saga) and (rating_count == 0 or avg_rating >= 3.5))
 
             uid = f"GAME_XBOX_{pid}"
             prev_h = historial.get(uid)
@@ -1019,9 +1051,9 @@ def escanear_xbox(session, historial):
             es_bug = (
                 is_known
                 and 0 < price_ars <= 1_500
-                and (off >= 50 or rating_count >= 250 or known_pub)
+                and (off >= 50 or rating_count >= 250 or known_pub or es_aaa_saga)
             )
-            es_oferton = is_known and off >= 80 and price_ars > 0
+            es_oferton = is_known and (off >= 75 if es_aaa_saga else off >= 80) and price_ars > 0
             es_baja_hist = is_known and baja_hist >= 45 and price_ars > 0
 
             if not (is_known and (es_gratis or es_bug or es_oferton or es_baja_hist)):
@@ -1042,6 +1074,8 @@ def escanear_xbox(session, historial):
                 etiqueta = f"BUG / REGALADO EN ARS ({plataforma})"
             elif es_baja_hist and not es_oferton:
                 etiqueta = f"BAJA -{baja_hist}% vs hist ({plataforma})"
+            elif es_aaa_saga and off < 80:
+                etiqueta = f"AAA -{off}% ({plataforma})"
             else:
                 etiqueta = f"OFERTÓN -{off}% ({plataforma})"
 
@@ -1064,6 +1098,7 @@ def escanear_xbox(session, historial):
                 "sort_key": (
                     1 if es_gratis else 0,
                     1 if es_bug else 0,
+                    1 if es_aaa_saga else 0,
                     off,
                     round(avg_rating * 10),
                     rating_count,

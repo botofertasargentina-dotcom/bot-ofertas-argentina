@@ -1125,6 +1125,8 @@ PALABRAS_EXCLUIDAS_GLOBAL = (
     "óleo calcáreo", "chupete", "mamadera", "babero",
     "bolsa plana", "bolsas freezer", "separadores de freezer", "set globos",
     "hoja caladora", "hoja de caladora", "autotest", "jibbitz",
+    "cubrecolchon", "cubrecolchón", "cubre colchon", "cubre colchón",
+    "cubresommier", "cubre sommier", "protector de colchon", "protector de colchón",
 )
 
 STOPWORDS = {
@@ -1839,6 +1841,12 @@ def detectar_celular_target(nombre, texto_extra, precio):
         if precio > 600_000:
             return None, "media_alta_caro"
 
+    # Caso puntual: Tecno Camon 30S Pro solo si < $350k
+    if "camon 30s pro" in n:
+        if 150_000 <= precio <= 349_999:
+            return "celu_camon_30s_pro", "Tecno Camon 30S Pro < $350k"
+        return None, "camon_30s_pro_caro"
+
     # Rechazar marcas desconocidas / genéricas (ej: VIVAHHX) en Tier 3
     if not MARCAS_CELU_CONOCIDAS_RE.search(t_full):
         return None, "marca_celu_desconocida"
@@ -1853,7 +1861,7 @@ def detectar_celular_target(nombre, texto_extra, precio):
         or (re.search(r"\b(?:8|12|16)\s*gb\b", t_sin_virt) and re.search(r"\b(?:256|512)\s*gb\b", t_sin_virt))
     )
     tiene_120hz = bool(re.search(r"\b(?:120|144)\s*hz\b", t_full))
-    if ("camon 30s pro" in n or tiene_8_256) and tiene_120hz:
+    if tiene_8_256 and tiene_120hz:
         return ("celu_8_256_120hz", "8GB/256GB + 120Hz <= $420k") if 150_000 <= precio <= 420_000 else (None, "8_256_caro")
     if tiene_8_256:
         return ("celu_bueno", "8GB/256GB <= $380k") if 150_000 <= precio <= 380_000 else (None, "8_256_caro")
@@ -2315,8 +2323,90 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if not es_top_per and 10_000 <= precio <= 26_000:
                 return "Teclado Mecánico <= $26k"
     if re.search(r"\bmouse\b", t) and not re.search(r"\b(pad|mousepad|skates?|grip|cable|receiver|dongle|bateria|repuesto|combo)\b", tc_ms):
-        if re.search(r"\b(superlight|g\s*pro|viper|deathadder\s*v3|g502|pulsar|lamzu|zowie|glorious|endgame\s+gear|finalmouse)\b", tc_ms) and 20_000 <= precio <= 75_000:
+        es_mouse_entrada = bool(re.search(
+            r"\b(m170|m185|m220|m280|m90|g203|g102|essential|deathadder\s+essential|"
+            r"harpoon|katar|pulsefire\s+core|rival\s+3|basilisk\s+x)\b",
+            tc_ms,
+        ))
+        es_mouse_sensor_top = bool(re.search(
+            r"\b(superlight|g\s*pro|hero\s*25k|hero\s*2|g502\s*x|g502\s*hero|focus\s*pro|focus\+|"
+            r"viper\s*v[23]|viper\s+ultimate|deathadder\s*v3|basilisk\s*v3|"
+            r"paw\s*3395|3395|3950|3955|pulsar|lamzu|zowie|endgame\s+gear|op1|xm2|finalmouse)\b",
+            tc_ms,
+        ))
+        if not es_mouse_entrada and es_mouse_sensor_top and 20_000 <= precio <= 75_000:
             return "Mouse Gamer Marca Top <= $75k"
+
+    # 23. Sillas Gamer Marca Top < $300k
+    if re.search(r"\bsilla\b", tc_ms) and re.search(r"\b(gamer|gaming|ergonomica)\b", tc_ms) and not re.search(
+        r"\b(ruedas?|piston|base|estrella|apoyabrazos|almohadon|cojin|funda|alfombra|repuesto|escritorio|mesa|infantil|kids|nino)\b",
+        tc_ms,
+    ):
+        if re.search(
+            r"\b(corsair|razer|dxracer|akracing|secretlab|cougar|vertagear|noblechairs|"
+            r"asus\s+rog|msi|cooler\s+master|thermaltake|thunderx3|aerocool|redragon|herman\s+miller|logitech)\b",
+            tc_ms,
+        ) and 90_000 <= precio <= 299_999:
+            return "Silla Gamer Marca Top < $300k"
+
+    # 24. Auriculares Gamer (2 tiers: Marca Top vs Buenas Specs)
+    if re.search(r"\b(auricular(?:es)?|headset|audifonos?)\b", tc_ms) and not re.search(
+        r"\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|microfono\s+solo|vincha\s+de\s+repuesto)\b",
+        tc_ms,
+    ):
+        es_auri_top = bool(re.search(
+            r"\b(hyperx|logitech|razer|steelseries|corsair|astro|sennheiser|epos|"
+            r"audio[\-\s]?technica|beyerdynamic|asus\s+rog|sony\s+inzone|jbl\s+quantum|turtle\s+beach)\b",
+            tc_ms,
+        ))
+        es_auri_wireless = bool(re.search(
+            r"\b(wireless|inalambric[oa]|bluetooth|lightspeed|slipstream|2\.4\s*ghz)\b",
+            tc_ms,
+        ))
+        if es_auri_top:
+            if es_auri_wireless and 25_000 <= precio <= 95_000:
+                return "Auricular Gamer Top Wireless <= $95k"
+            if not es_auri_wireless and 18_000 <= precio <= 65_000:
+                return "Auricular Gamer Top <= $65k"
+        else:
+            es_auri_budget_marca = bool(re.search(
+                r"\b(redragon|fantech|havit|mchose|vgn|atk|vsg|cougar|cooler\s+master|fifine|kz|moondrop|truthear)\b",
+                tc_ms,
+            ))
+            tiene_buenas_specs = bool(re.search(
+                r"\b(wireless|inalambric[oa]|2\.4\s*ghz|7\.1|anc|cancelacion|usb|50\s*mm|53\s*mm|hi[\-\s]?res|iem)\b",
+                tc_ms,
+            ))
+            if es_auri_budget_marca and tiene_buenas_specs and 10_000 <= precio <= 35_000:
+                return "Auricular Gamer Buenas Specs <= $35k"
+
+    # 25. Microondas >20L < $110k
+    if re.search(r"\b(horno\s+microondas|microondas)\b", tc_ms) and not re.search(
+        r"\b(para\s+microondas|plato|giratorio|puerta|panel|mica|magnetron|esterilizador|biberon|biberones|mamadera|tapa|mueble|porta|repisa)\b",
+        tc_ms,
+    ):
+        m_lt = re.search(r"\b(\d{2})\s*(?:l|lt|lts|litros)\b", tc_ms)
+        if (not m_lt or 20 < int(m_lt.group(1)) <= 50) and 45_000 <= precio <= 109_999:
+            return "Microondas >20L < $110k"
+
+    # 26. Cafetera cápsulas Nespresso / Dolce Gusto < $160k (sin café, cápsulas ni accesorios)
+    if re.search(r"\bcafetera\b", tc_ms) and not re.search(
+        r"\b(para\s+cafetera|para\s+nespresso|para\s+dolce|capsulas?\s+de\s+cafe|"
+        r"capsulas?\s+compatibles?|pack\s+x?\s*\d+|x\s*\d+\s*capsulas?|"
+        r"cafe\s+molido|cafe\s+en\s+grano|granos?|polvo|descafeinado|"
+        r"espumador|aeroccino|portacapsulas?|porta\s*capsulas?|organizador|"
+        r"descalcificador|limpiador|filtro|jarra|vaso|taza|repuesto|junta|anillo|"
+        r"deposito|tanque|bandeja|cuchara|tamper|molinillo|moka|italiana|"
+        r"francesa|prensa|embolo|goteo|manual|portatil)\b",
+        tc_ms,
+    ):
+        if re.search(
+            r"\b(nespresso|dolce\s*gusto|capsulas?|essenza|inissia|pixie|citiz|"
+            r"vertuo|genio\s*s|piccolo|minime|mini\s*me|lumio|infinissima|"
+            r"krups|delonghi|de\s*longhi|oster\s+prima\s*latte)\b",
+            tc_ms,
+        ) and 45_000 <= precio <= 159_999:
+            return "Cafetera Cápsulas Nespresso/Dolce Gusto < $160k"
 
     return None
 

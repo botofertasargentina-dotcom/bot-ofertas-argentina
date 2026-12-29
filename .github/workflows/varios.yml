@@ -89,6 +89,22 @@ jobs:
             python -u tiendas_api.py --solo-rubro coleccionables
           fi
 
+      - name: Ejecutar HTML Coleccionables (CyberKoopa)
+        if: github.event.inputs.solo_resumen != 'true'
+        continue-on-error: true
+        timeout-minutes: 6
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_GROUP_CHAT_ID: ${{ secrets.TELEGRAM_GROUP_CHAT_ID }}
+          TELEGRAM_TOPIC_ID: ${{ secrets.TELEGRAM_TOPIC_VARIOS }}
+        run: |
+          if [ "${{ github.event.inputs.reset }}" = "true" ]; then
+            python -u tiendas_html.py --solo-rubro coleccionables --reset
+          else
+            python -u tiendas_html.py --solo-rubro coleccionables
+          fi
+
       - name: Enviar Resumen Top 5 por rubro
         if: always()
         continue-on-error: true
@@ -118,6 +134,7 @@ jobs:
           if [ "${{ github.event.inputs.solo_resumen }}" != "true" ]; then
             for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl \
                      vistos_tn.json historial_tn.json vistos_apis_coleccionables.json historial_apis_coleccionables.json \
+                     vistos_html_coleccionables.json historial_html_coleccionables.json \
                      recientes_varios.jsonl top3_enviados.json; do
               [ -f "$f" ] && git add "$f"
             done

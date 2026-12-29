@@ -277,6 +277,25 @@ TIENDAS_HTML = [
         "metodo": "occ_spartacus",
         "max_paginas": 3,
     },
+    {
+        "nombre": "CyberKoopa",
+        "url": "https://cyberkoopa.com",
+        "rubro": "coleccionables",
+        "metodo": "cyberkoopa",
+        "rutas": [
+            "/ofertas-especiales",
+            "/category/16",  # Banpresto
+            "/category/19",  # Funko
+            "/category/58",  # McFarlane Toys
+            "/category/70",  # Blokees
+            "/category/34",  # Bandai
+            "/category/61",  # S.H. Figuarts
+            "/category/12",  # Hasbro
+            "/category/49",  # NECA
+            "/category/62",  # Jada Toys
+            "/category/41",  # Marvel
+        ],
+    },
 ]
 
 # ==============================================================================
@@ -291,6 +310,7 @@ KIDS_RE = re.compile(
 EXCLUIR_GLOBAL_RE = re.compile(
     r"\b(respaldo|cer[aá]mic[oa]s?|porcelanato|grifer[ií]a|"
     r"inodoro|bidet|bacha|pintura|ladrillo|cemento|vuelo|hotel|paquete\s+tur[ií]stico|"
+    r"cubrecolch[oó]n|cubre\s+colch[oó]n|cubresommier|cubre\s+sommier|"
     r"boca\s+juniors|river\s+plate|club\s+atletico\s+boca|club\s+atletico\s+river|"
     r"camiseta\s+boca|camiseta\s+river)\b",
     re.IGNORECASE,
@@ -1272,6 +1292,32 @@ def evaluar_producto(item, rubro, previo_ult):
             return True, f"OUTDOOR -{max(desc, caida_hist)}%", max(desc, caida_hist)
         return False, "", 0
 
+    if rubro == "coleccionables":
+        if TIENE_CORE and core is not None:
+            if getattr(core, "EXCLUIR_COLECCIONABLES_RE", None) and core.EXCLUIR_COLECCIONABLES_RE.search(titulo):
+                return False, "", 0
+            tag_col = core.detectar_coleccionable_target(titulo, precio)
+            if tag_col:
+                return True, f"TARGET: {tag_col}", 130 + desc
+        if re.search(
+            r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
+            r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|protector|funda|"
+            r"acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|"
+            r"accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza)\b",
+            titulo,
+            re.IGNORECASE,
+        ):
+            return False, "", 0
+        if (desc >= 65 or caida_hist >= 40) and re.search(
+            r"\b(bandai|banpresto|funko|mcfarlane|blokees|iron\s*studios|minico|ichibansho|"
+            r"s\.?h\.?\s*figuarts|hasbro|neca|hot\s*toys|mezco|super\s*7|jada\s*toys|"
+            r"marvel\s*legends|black\s*series|tamashii|good\s*smile|nendoroid|figma|kotobukiya|jakks)\b",
+            titulo,
+            re.IGNORECASE,
+        ):
+            return True, f"FIGURA -{max(desc, caida_hist)}%", 100 + max(desc, caida_hist)
+        return False, "", 0
+
     # Rubro electro
     if EXCLUIR_ELECTRO_RE.search(t_low):
         return False, "", 0
@@ -1952,6 +1998,107 @@ def _scrapear_cannon_occ(session, tienda):
     return productos, False
 
 
+def _scrapear_cyberkoopa(session, tienda):
+    """Scraper HTML SSR para CyberKoopa (cyberkoopa.com): ofertas + categorías de marcas originales."""
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    max_paginas = int(tienda.get("max_paginas", 3))
+    productos = []
+    vistos = set()
+
+    for r_idx, ruta in enumerate(tienda.get("rutas", [])):
+        for page in range(1, max_paginas + 1):
+            if r_idx > 0 or page > 1:
+                time.sleep(0.8)
+            url = f"{base}{ruta}" if page == 1 else f"{base}{ruta}?page={page}"
+            try:
+                r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+                if _es_bloqueo_waf(r.status_code, r.text):
+                    print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                    return productos, True
+                if r.status_code != 200:
+                    break
+            except requests.RequestException as e:
+                print(f"   ⚠️ {tienda['nombre']}: error red en {url}: {e}", flush=True)
+                break
+
+            soup = BeautifulSoup(r.text, "html.parser")
+            cards = soup.select(".product-card")
+            if not cards:
+                break
+
+            nuevos_pag = 0
+            for c in cards:
+                a_el = c.select_one('a[href*="/producto/"]')
+                if not a_el:
+                    continue
+                href = (a_el.get("href") or "").strip()
+                link = urllib.parse.urljoin(base + "/", href)
+                if link in vistos:
+                    continue
+
+                card_txt_low = c.get_text(" ", strip=True).lower()
+                if any(k in card_txt_low for k in ("sin stock", "agotado", "preventa", "pre-venta", "pre venta")):
+                    continue
+
+                h3 = c.select_one("h3")
+                titulo = html.unescape(h3.get_text(" ", strip=True)) if h3 else ""
+                if not titulo:
+                    titulo = html.unescape((a_el.get("aria-label") or "").replace("Ver detalles de ", "").strip())
+                if not titulo:
+                    continue
+                brand_el = c.select_one("p.product-brand")
+                marca = brand_el.get_text(" ", strip=True) if brand_el else ""
+                if marca and marca.lower() not in titulo.lower() and marca.lower() not in ("varias", "generico", "genérico"):
+                    titulo = f"{marca} {titulo}"
+
+                price_el = c.select_one(".price-section span.font-bold")
+                list_el = c.select_one(".price-section span.line-through")
+                precio = parsear_precio_ar(price_el.get_text(" ", strip=True)) if price_el else 0
+                if precio <= 0:
+                    montos = [parsear_precio_ar(m) for m in re.findall(r"\$\s*[\d.]+(?:,\d{2})?", card_txt_low)]
+                    montos = [m for m in montos if m > 0]
+                    if not montos:
+                        continue
+                    precio = min(montos)
+                    precio_lista = max(montos) if len(set(montos)) > 1 else 0
+                else:
+                    precio_lista = parsear_precio_ar(list_el.get_text(" ", strip=True)) if list_el else 0
+                if precio < PRECIO_MINIMO_ARS:
+                    continue
+                precio_lista = max(precio, precio_lista)
+                desc = round(((precio_lista - precio) / precio_lista) * 100) if precio_lista > precio else 0
+
+                img_el = c.select_one("img")
+                imagen = None
+                if img_el:
+                    src = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                    if src and "no-image" not in src.lower():
+                        imagen = urllib.parse.urljoin(base + "/", src)
+
+                m_id = re.search(r"-(\d+)$", href.rstrip("/"))
+                pid = m_id.group(1) if m_id else hashlib.md5(link.encode("utf-8")).hexdigest()[:10]
+                vistos.add(link)
+                nuevos_pag += 1
+                productos.append({
+                    "uid": f"HTML_{slug_t}_{pid}",
+                    "tienda": tienda["nombre"],
+                    "titulo": titulo,
+                    "precio": precio,
+                    "precio_lista": precio_lista,
+                    "descuento": desc,
+                    "link": link,
+                    "imagen": imagen,
+                    "categoria": ruta,
+                })
+
+            if nuevos_pag == 0:
+                break
+
+    productos.sort(key=lambda x: (-x["descuento"], x["precio"]))
+    return productos, False
+
+
 SCRAPERS = {
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
@@ -1966,6 +2113,7 @@ SCRAPERS = {
     "spartacus": _scrapear_piero_spartacus,
     "calm_next": _scrapear_calm_next,
     "occ_spartacus": _scrapear_cannon_occ,
+    "cyberkoopa": _scrapear_cyberkoopa,
 }
 
 

@@ -61,6 +61,7 @@ NUEVOS_TOPES = {
     "router ax1500": 38_000,
     "router ax1800": 38_000,
     "router ax3000": 55_000,
+    "silla gamer": 299_999,
 }
 
 # Queries extra genéricas (sin marcas ni modelos fijos)
@@ -85,6 +86,12 @@ QUERIES_AGREGAR = [
     ("mouse logitech superlight", 85_000, "Mouse Logitech Superlight <= $85k"),
     ("mouse razer viper", 75_000, "Mouse Razer Viper <= $75k"),
     ("mouse razer deathadder v3", 75_000, "Mouse Razer DeathAdder V3 <= $75k"),
+    # Auriculares gamer (marcas top y wireless buenas specs)
+    ("auricular hyperx", 65_000, "Auricular HyperX <= $65k"),
+    ("auricular razer", 65_000, "Auricular Razer <= $65k"),
+    ("auricular logitech wireless", 95_000, "Auricular Logitech Wireless <= $95k"),
+    ("auricular corsair wireless", 95_000, "Auricular Corsair Wireless <= $95k"),
+    ("auricular wireless gamer", 35_000, "Auricular Gamer Wireless <= $35k"),
 ]
 
 
@@ -203,11 +210,59 @@ def parchear_filtro_hg():
             if "3950" in q_low or "3955" in q_low:
                 return "mouse_3950"
             return "mouse_3395"
+        if "pendrive" in q_low:
+            return "pendrive"
+        if "silla" in q_low:
+            return "silla_gamer"
+        if "auricular" in q_low:
+            return "auricular_gamer"
         return orig_familia(query)
 
     def nuevo_coincide(query, t_low):
         q_low = _normalizar_gpu_sufijos(query.strip().lower())
         t_norm = _normalizar_gpu_sufijos(t_low)
+
+        if q_low.startswith("pendrive"):
+            if re.search(r"\b(aerosol|aire\s+comprimido|limpiador|soplador|cable|adaptador|hub|micro\s*sd|sdhc|sdxc|ssd|nvme)\b", t_norm):
+                return False
+            if not re.search(r"\b(pendrive|pen\s*drive|memoria\s+usb|flash\s+drive|usb\s+flash|cruzer|datatraveler|exodia)\b", t_norm):
+                return False
+            m_cap = re.search(r"\b(64|128|256)\s*gb\b", q_low)
+            if m_cap:
+                cap = m_cap.group(1)
+                return bool(re.search(rf"\b{cap}\s*gb\b", t_norm))
+            return True
+
+        if q_low == "silla gamer":
+            if "silla" not in t_norm or not re.search(r"\b(gamer|gaming|ergonomica)\b", t_norm):
+                return False
+            if re.search(r"\b(ruedas?|piston|base|estrella|apoyabrazos|almohadon|cojin|funda|alfombra|repuesto|escritorio|mesa|infantil|kids|nino)\b", t_norm):
+                return False
+            return bool(re.search(
+                r"\b(corsair|razer|dxracer|akracing|secretlab|cougar|vertagear|noblechairs|"
+                r"asus\s+rog|msi|cooler\s+master|thermaltake|thunderx3|aerocool|redragon|herman\s+miller|logitech)\b",
+                t_norm,
+            ))
+
+        if q_low.startswith("auricular"):
+            if not re.search(r"\b(auricular(?:es)?|headset)\b", t_norm):
+                return False
+            if re.search(r"\b(soporte|stand|almohadillas?|earpads?|cable|adaptador|splitter|funda|estuche|dongle|receptor|repuesto|vincha\s+de\s+repuesto)\b", t_norm):
+                return False
+            if "hyperx" in q_low:
+                return "hyperx" in t_norm
+            if "razer" in q_low:
+                return "razer" in t_norm
+            if "logitech" in q_low:
+                return "logitech" in t_norm and bool(re.search(r"\b(wireless|inalambric[oa]|lightspeed|2\.4\s*ghz|bluetooth)\b", t_norm))
+            if "corsair" in q_low:
+                return "corsair" in t_norm and bool(re.search(r"\b(wireless|inalambric[oa]|slipstream|2\.4\s*ghz|bluetooth)\b", t_norm))
+            if "wireless" in q_low:
+                return bool(re.search(r"\b(wireless|inalambric[oa]|2\.4\s*ghz)\b", t_norm)) and bool(re.search(
+                    r"\b(redragon|fantech|havit|mchose|vgn|atk|vsg|cougar|cooler\s+master|fifine|hyperx|logitech|razer|corsair|steelseries|jbl\s+quantum)\b",
+                    t_norm,
+                ))
+            return True
 
         if q_low == "mouse 3395":
             if "3395se" in t_norm or re.search(r"\bse\+?\b", t_norm):
@@ -216,12 +271,14 @@ def parchear_filtro_hg():
         if q_low.startswith("mouse ") and any(b in q_low for b in ("logitech", "razer")):
             if "mouse" not in t_norm or any(bad in t_norm for bad in ("pad", "mousepad", "skate", "grip", "cable", "receiver", "dongle", "combo")):
                 return False
+            if re.search(r"\b(g203|g102|m170|m185|m220|m280|m90|essential|basilisk\s*x)\b", t_norm):
+                return False
             if "superlight" in q_low:
                 return "logitech" in t_norm and "superlight" in t_norm
             if "g pro" in q_low:
-                return "logitech" in t_norm and "pro" in t_norm
+                return "logitech" in t_norm and bool(re.search(r"\bg\s*pro\b", t_norm))
             if "viper" in q_low:
-                return "razer" in t_norm and "viper" in t_norm
+                return "razer" in t_norm and "viper" in t_norm and bool(re.search(r"\b(v2|v3|ultimate|focus\s*pro|8k)\b", t_norm))
             if "deathadder v3" in q_low:
                 return "razer" in t_norm and "deathadder" in t_norm and "v3" in t_norm
 

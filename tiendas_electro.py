@@ -101,10 +101,11 @@ PRECIOS_COLCHON = {
     "colchon_king": {"label": "COLCHÓN KING < $350k", "min": 120_000, "max": 349_999},
 }
 
-# Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L <= $100k
+# Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L < $110k | Cafetera cápsulas Nespresso/Dolce Gusto < $160k
 PRECIOS_PEQUENOS = {
     "airfryer_6l": {"label": "AIR FRYER >=6L", "min": 30_000, "max": 80_000},
-    "microondas_20l": {"label": "MICROONDAS >20L", "min": 45_000, "max": 100_000},
+    "microondas_20l": {"label": "MICROONDAS >20L < $110k", "min": 45_000, "max": 109_999},
+    "cafetera_capsulas": {"label": "CAFETERA CÁPSULAS NESPRESSO/DOLCE GUSTO < $160k", "min": 45_000, "max": 159_999},
 }
 
 # Celulares (4 tiers sin engaño de RAM virtual) y Tablets
@@ -112,6 +113,7 @@ PRECIOS_MOVILES = {
     "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
     "celu_edge50_fusion": {"label": "MOTO EDGE 50 FUSION < $550k", "min": 350_000, "max": 549_999},
     "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 600_000},
+    "celu_camon_30s_pro": {"label": "TECNO CAMON 30S PRO < $350k", "min": 150_000, "max": 349_999},
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
     "celu_4_256": {"label": "CELULAR 4/256 ECONÓMICO", "min": 110_000, "max": 230_000},
@@ -182,7 +184,8 @@ BASURA_GENERAL_RE = re.compile(
     r"plato\s+microondas|plato\s+giratorio|"
     r"malla\s+metalica|malla\s+iman|malla\s+silicona|correa\s+para|malla\s+para|"
     r"corbatero|capturadora|cama\s+perro|cama\s+gato|cucha|rascador|mascotas?|"
-    r"hamaca|balancin|montessori|pikler|waldorf|pelotero|tobogan|trampolin|cama\s+elastica)\b",
+    r"hamaca|balancin|montessori|pikler|waldorf|pelotero|tobogan|trampolin|cama\s+elastica|"
+    r"cubrecolchon|cubre\s+colchon|cubresommier|cubre\s+sommier)\b",
     re.IGNORECASE,
 )
 
@@ -780,7 +783,28 @@ def clasificar_pequenos(p):
         litros = extraer_litros(nombre) or extraer_litros(texto_completo_producto(p))
         if litros is None or litros <= 20 or litros > 50:
             return None, "microondas_chico_o_sin_litros"
-        return "microondas_20l", f"{litros}L | Microondas >20L"
+        return "microondas_20l", f"{litros}L | Microondas >20L <$110k"
+
+    if re.search(r"\bcafetera\b", nombre):
+        if re.search(
+            r"\b(para\s+cafetera|para\s+nespresso|para\s+dolce|capsulas?\s+de\s+cafe|"
+            r"capsulas?\s+compatibles?|pack\s+x?\s*\d+|x\s*\d+\s*capsulas?|"
+            r"cafe\s+molido|cafe\s+en\s+grano|granos?|polvo|descafeinado|"
+            r"espumador|aeroccino|portacapsulas?|porta\s*capsulas?|organizador|"
+            r"descalcificador|limpiador|filtro|jarra|vaso|taza|repuesto|junta|anillo|"
+            r"deposito|tanque|bandeja|cuchara|tamper|molinillo|moka|italiana|"
+            r"francesa|prensa|embolo|goteo|manual|portatil)\b",
+            nombre,
+        ):
+            return None, "cafetera_excluida_o_accesorio"
+        if re.search(
+            r"\b(nespresso|dolce\s*gusto|capsulas?|essenza|inissia|pixie|citiz|"
+            r"vertuo|genio\s*s|piccolo|minime|mini\s*me|lumio|infinissima|"
+            r"krups|delonghi|de\s*longhi|oster\s+prima\s*latte)\b",
+            nombre,
+        ):
+            return "cafetera_capsulas", "Cafetera Nespresso/Dolce Gusto <$160k"
+        return None, "cafetera_no_capsulas"
 
     return None, "no_coincide"
 
@@ -876,7 +900,7 @@ def clasificar_moviles(p):
         return "celu_media_alta", "Celular Gama Media-Alta <=$600k"
 
     if es_celu and "camon 30s pro" in nombre:
-        return "celu_8_256_120hz", "8GB/256GB + 120Hz (Tecno Camon 30S Pro)"
+        return "celu_camon_30s_pro", "Tecno Camon 30S Pro <$350k"
 
     if es_celu:
         marca_txt = f"{nombre} {normalizar(p.get('brand', ''))}"
@@ -1223,7 +1247,8 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     continue
 
                 desc_lista = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
-                tope_max = regla["max"] * MULT_TOLERANCIA_OFERTON if (flexible_oferton and desc_lista >= DESC_OFERTON_FLEXIBLE) else regla["max"]
+                permitir_flex = flexible_oferton and cat not in ("celu_camon_30s_pro", "celu_edge50_fusion")
+                tope_max = regla["max"] * MULT_TOLERANCIA_OFERTON if (permitir_flex and desc_lista >= DESC_OFERTON_FLEXIBLE) else regla["max"]
                 if not (regla["min"] <= o["precio"] <= tope_max):
                     motivos[f"fuera_precio_{cat}"] += 1
                     continue
@@ -1440,8 +1465,11 @@ def main():
         clasificar_notebook, PRECIOS_NOTEBOOKS, "nb_directo", dry_run=args.dry_run, flexible_oferton=True,
     )
     alertas += escanear_categoria_directa(
-        activas, vistos, "PEQUEÑOS ELECTRO (AIR FRYER / MW)", "🍳",
-        (("airfryer", 120), ("freidora", 120), ("microondas", 150)),
+        activas, vistos, "PEQUEÑOS ELECTRO (AIR FRYER / MW / CAFETERA)", "🍳",
+        (
+            ("airfryer", 120), ("freidora", 120), ("microondas", 150),
+            ("cafetera nespresso", 100), ("cafetera dolce gusto", 100),
+        ),
         clasificar_pequenos, PRECIOS_PEQUENOS, "peq_directo", dry_run=args.dry_run, flexible_oferton=True,
     )
     alertas += escanear_categoria_directa(

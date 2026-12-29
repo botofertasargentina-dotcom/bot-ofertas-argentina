@@ -72,16 +72,18 @@ function esperarCargaPestana(tabId, prevUrl = "", timeoutMs = 15000) {
   });
 }
 
-async function esperarCardsEnDOM(maxMs = 6000) {
+async function esperarCardsEnDOM(maxMs = 8000) {
   const tieneContenido = () => Boolean(
     document.querySelector(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper, h1.ui-pdp-title")
     || (location.href || "").toLowerCase().includes("account-verification")
     || (location.href || "").toLowerCase().includes("/login")
   );
+  try { window.scrollTo(0, 600); } catch (_) {}
   if (tieneContenido()) return true;
   const fin = Date.now() + maxMs;
   while (Date.now() < fin) {
-    await new Promise((r) => setTimeout(r, 300));
+    await new Promise((r) => setTimeout(r, 250));
+    try { window.scrollTo(0, 600); } catch (_) {}
     if (tieneContenido()) return true;
   }
   return false;
@@ -628,6 +630,7 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
       const visitedUrls = new Set([curUrl]);
       let useBgWindowOnly = false;
 
+      const pageCounts = [allItems.length];
       for (let p = 2; p <= limitPages; p++) {
         if (!nextUrl && knownPageUrls[String(p)]) nextUrl = knownPageUrls[String(p)];
         if (!nextUrl) break;
@@ -679,16 +682,19 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
           } catch (_) {}
         }
 
-        // 2) Fallback silencioso: UNA ventana minimizada dedicada (nunca agrega tabs al usuario ni cierra popup)
+        // 2) Fallback robusto: ventana popup compacta NO minimizada y sin foco (Chrome en Windows sí renderiza el DOM completo)
         if (!pageData || pageData.cardsCount === 0) {
           useBgWindowOnly = true;
           try {
             if (minWinId === null) {
               const win = await chrome.windows.create({
                 url: absNext,
-                state: "minimized",
+                type: "popup",
+                width: 420,
+                height: 520,
+                left: 20,
+                top: 20,
                 focused: false,
-                type: "normal",
               });
               minWinId = win && win.id ? win.id : null;
               minTabId = win && win.tabs && win.tabs[0] ? win.tabs[0].id : null;
@@ -705,7 +711,7 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
             await chrome.scripting.executeScript({
               target: { tabId: minTabId },
               func: esperarCardsEnDOM,
-              args: [6500],
+              args: [8000],
             }).catch(() => {});
             let bgRes = await chrome.scripting.executeScript({
               target: { tabId: minTabId },
@@ -737,6 +743,7 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
 
         if (pageData.pageUrls) Object.assign(knownPageUrls, pageData.pageUrls);
         const added = merge(pageData.items || []);
+        pageCounts.push(added);
         pagesRead = p;
         broadcast({
           type: "SCAN_PROGRESS",
@@ -744,6 +751,7 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
           page: p,
           limitPages,
           pagesRead,
+          pageCounts,
           items: allItems,
           stoppedReason: "",
           done: false,
@@ -755,19 +763,36 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
         curUrl = absNext;
         nextUrl = pageData.nextUrl || knownPageUrls[String(p + 1)] || (pageData.cardsCount >= 24 ? buildNextDesdeUrl(curUrl, startOffset + p * 48) : "");
       }
-    }
 
-    if (chrome.storage && chrome.storage.session && allItems.length > 0) {
-      try {
-        await chrome.storage.session.set({
-          [cacheKey]: {
-            exp: Date.now() + CACHE_TTL_MS,
-            items: allItems,
-            pagesRead,
-            stoppedReason,
-          },
-        });
-      } catch (_) {}
+      // Solo cachear corridas completas (NUNCA cachear un corte en pág 2)
+      const cacheValido = allItems.length > 0 && (pagesRead >= limitPages || (pagesRead > 1 && !stoppedReason));
+      if (cacheValido && chrome.storage && chrome.storage.session) {
+        try {
+          await chrome.storage.session.set({
+            [cacheKey]: {
+              exp: Date.now() + CACHE_TTL_MS,
+              items: allItems,
+              pagesRead,
+              pageCounts,
+              stoppedReason,
+            },
+          });
+        } catch (_) {}
+      }
+
+      broadcast({
+        type: "SCAN_PROGRESS",
+        scanKey,
+        page: pagesRead,
+        limitPages,
+        pagesRead,
+        pageCounts,
+        items: allItems,
+        stoppedReason,
+        done: true,
+      });
+
+      return { ok: true, scanKey, items: allItems, pagesRead, pageCounts, stoppedReason };
     }
 
     broadcast({
@@ -776,12 +801,13 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
       page: pagesRead,
       limitPages,
       pagesRead,
+      pageCounts: [allItems.length],
       items: allItems,
       stoppedReason,
       done: true,
     });
 
-    return { ok: true, scanKey, items: allItems, pagesRead, stoppedReason };
+    return { ok: true, scanKey, items: allItems, pagesRead, pageCounts: [allItems.length], stoppedReason };
   } finally {
     if (minWinId !== null) {
       try { await chrome.windows.remove(minWinId); } catch (_) {}
