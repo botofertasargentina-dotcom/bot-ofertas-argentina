@@ -310,11 +310,11 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
     enviadas = 0
 
     consultas = [
-        ("zapatilla", "OrderByPriceASC"),
-        ("zapatilla", "OrderByBestDiscountDESC"),
-        ("botin", "OrderByBestDiscountDESC"),
-        ("paleta padel", "OrderByBestDiscountDESC"),
-        ("raqueta tenis", "OrderByBestDiscountDESC"),
+        ("zapatilla", "OrderByPriceASC", 3),
+        ("zapatilla", "OrderByBestDiscountDESC", 3),
+        ("botin", "OrderByBestDiscountDESC", 2),
+        ("paleta padel", "OrderByBestDiscountDESC", 1),
+        ("raqueta tenis", "OrderByBestDiscountDESC", 1),
     ]
 
     print("\n👟 === BARRIDO DIRECTO ZAPATILLAS / BOTINES ===", flush=True)
@@ -331,15 +331,24 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
         vistos_prod = set()
         candidatos_t = []
 
-        for q, orden in consultas:
-            try:
-                url = f"{base}/api/catalog_system/pub/products/search/?ft={q}&O={orden}&_from=0&_to=49"
-                r = sess.get(url, timeout=12)
-                if r.status_code not in (200, 206):
-                    continue
-                items = r.json() if r.text.strip().startswith("[") else []
-            except Exception:
-                continue
+        for q, orden, paginas in consultas:
+            items = []
+            for pg in range(paginas):
+                f_idx = pg * 50
+                t_idx = f_idx + 49
+                try:
+                    url = f"{base}/api/catalog_system/pub/products/search/?ft={q}&O={orden}&_from={f_idx}&_to={t_idx}"
+                    r = sess.get(url, timeout=12)
+                    if r.status_code not in (200, 206):
+                        break
+                    lote = r.json() if r.text.strip().startswith("[") else []
+                except Exception:
+                    break
+                if not lote:
+                    break
+                items.extend(lote)
+                if len(lote) < 50:
+                    break
 
             for p in items:
                 if not isinstance(p, dict):

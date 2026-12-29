@@ -204,3 +204,8 @@ Ferbi,https://ferbi.com.ar,electro,odoo,activa_html,200,ferbi_html,HTML Odoo rea
 FavJuguetes,https://favjuguetes.com.ar,coleccionables,tiendanube,activa_tn,200,tiendanube_html,HTML Tiendanube /funko-pop /banpresto /munecos-y-figuras (web propia; en ML es lafavjuguetes),2026-12-29 04:45:00 UTC
 Daytona,https://www.daytona.com.ar,varios,vtex,activa_varios,200/206,vtex_legacy,Neumaticos R13-R17 via detectar_precio_target (excluye servicios alineacion/balanceo),2026-12-29 04:45:00 UTC
 Neumen,https://neumen.ar,varios,woocommerce,activa_apis,200,woo_store_api,Neumaticos R13-R17 via detectar_precio_target (excluye Producto Test),2026-12-29 04:45:00 UTC
+Electrosof,https://tienda.electrosof.com.ar,hardware,woocommerce,candidata_usd,200,woo_store_api,"Mendoza 4.6★; no esta en HG; Woo publica precios en USD (ej. 2365 = USD 23.65) - requiere conversion",2026-12-29 17:51:00 UTC
+PC Hard Store,https://pchardstore.com.ar,hardware,tiendanube,candidata,200,tiendanube_html,"No esta en HG; Tiendanube hardware/celus/monitores - tiendanube.py hoy solo cubre coleccionables/indumentaria",2026-12-29 17:51:00 UTC
+Gerbio,https://gerbio.com.ar,hardware,custom,candidata,200,html_custom,"CABA 4.7★ (103 resenas); distribuidor B2B Lenovo/HP/Dell; no esta en HG",2026-12-29 17:51:00 UTC
+Lezama PC,https://lezamapc.com.ar,hardware,custom,candidata,200,html_custom,"Cordoba muy recomendada en Reddit; no esta en HG",2026-12-29 17:51:00 UTC
+Gordos Gaming,https://gordosgaming.com.ar,hardware,por_detectar,candidata,ERR_RED,error_red,"No respondio desde VM (timeout/conexion)",2026-12-29 17:51:00 UTC

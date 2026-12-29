@@ -1858,7 +1858,11 @@ def detectar_celular_target(nombre, texto_extra, precio):
         or re.search(r"\bpixel\s*[78]a\b", n)
         or (tiene_12_256_plus and "5g" in t_full and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", t_full))
     )
-    if es_media_alta and "oukitel" not in n:
+    if es_media_alta and "oukitel" in n:
+        if 150_000 <= precio <= 420_000:
+            return "celu_media_alta", "Oukitel Gama Media <= $420k"
+        return None, "oukitel_caro"
+    if es_media_alta:
         if 350_000 <= precio <= 600_000:
             return "celu_media_alta", "Celular Gama Media-Alta <= $600k"
         if precio > 600_000:
@@ -4384,12 +4388,16 @@ def _verificar_stock_destino_hg(session, url):
             "sin stock por el momento",
             "no disponible por el momento",
             "producto agotado",
+            "out of stock",
+            "sold out",
             "publicación finalizada",
             "publicacion finalizada",
         )
     ):
         return False
     if "schema.org/outofstock" in low and "schema.org/instock" not in low:
+        return False
+    if re.search(r"<(?:button|div|span|p)[^>]*class=[\"'][^\"']*(?:out-of-stock|sin-stock|agotado)[^\"']*[\"']", low):
         return False
     return True
 

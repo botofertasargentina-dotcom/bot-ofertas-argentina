@@ -119,6 +119,7 @@ PRECIOS_MOVILES = {
     "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
     "celu_edge50_fusion": {"label": "MOTO EDGE 50 FUSION < $550k", "min": 350_000, "max": 549_999},
     "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 600_000},
+    "celu_oukitel": {"label": "CELULAR OUKITEL", "min": 150_000, "max": 420_000},
     "celu_camon_30s_pro": {"label": "TECNO CAMON 30S PRO < $350k", "min": 150_000, "max": 349_999},
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
@@ -902,7 +903,9 @@ def clasificar_moviles(p):
         or re.search(r"\bpixel\s*[78]a\b", nombre)
         or (tiene_12_256_plus and "5g" in texto and re.search(r"\b(?:amoled|oled|poled|snapdragon|dimensity)\b", texto))
     )
-    if es_media_alta and "oukitel" not in nombre:
+    if es_media_alta and "oukitel" in nombre:
+        return "celu_oukitel", "Oukitel <=$420k"
+    if es_media_alta:
         return "celu_media_alta", "Celular Gama Media-Alta <=$600k"
 
     if es_celu and "camon 30s pro" in nombre:
