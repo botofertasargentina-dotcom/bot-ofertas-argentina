@@ -26,7 +26,7 @@ env:
 jobs:
   electro:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     steps:
       - name: Descargar código
@@ -54,7 +54,7 @@ jobs:
         run: python -u main.py
 
       - name: Ejecutar scanner Electro VTEX
-        timeout-minutes: 20
+        timeout-minutes: 32
         env:
           ML_CLIENT_ID: ${{ secrets.ML_CLIENT_ID }}
           ML_CLIENT_SECRET: ${{ secrets.ML_CLIENT_SECRET }}

@@ -10,7 +10,7 @@ import tiendas as core
 core.ARCHIVO_VISTOS = "vistos_varios.json"
 core.ARCHIVO_HISTORIAL = "historial_varios.json"
 core.ARCHIVO_TURNOS = "turnos_varios.json"
-core.MINUTOS_MAXIMOS = 12
+core.MINUTOS_MAXIMOS = 15
 core.MAX_COMP_POR_TIENDA = 25
 core.MAX_ALERTAS_POR_TIENDA = 6
 core.SEGUNDOS_POR_TIENDA = 90

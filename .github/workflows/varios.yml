@@ -30,7 +30,7 @@ env:
 jobs:
   varios:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 28
 
     steps:
       - name: Descargar código
@@ -50,7 +50,7 @@ jobs:
 
       - name: Ejecutar scanner Varios VTEX
         if: github.event.inputs.solo_resumen != 'true'
-        timeout-minutes: 15
+        timeout-minutes: 18
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

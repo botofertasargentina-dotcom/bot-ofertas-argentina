@@ -9,7 +9,7 @@ import tiendas as core
 
 core.ARCHIVO_VISTOS = "vistos_hg.json"
 core.ARCHIVO_HISTORIAL = "historial_hg.json"
-core.MINUTOS_MAXIMOS = 14
+core.MINUTOS_MAXIMOS = 20
 core.HG_PAUSA_REQ = 4.5
 core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo en NINGÚN producto
 core.HG_MAX_ALERTAS = 80

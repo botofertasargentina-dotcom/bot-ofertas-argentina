@@ -16,14 +16,15 @@ import tiendas as core
 core.ARCHIVO_VISTOS = "vistos_electro.json"
 core.ARCHIVO_HISTORIAL = "historial_electro.json"
 core.ARCHIVO_TURNOS = "turnos_electro.json"
-core.MINUTOS_MAXIMOS = 16
+core.MINUTOS_MAXIMOS = 28
+core.MAX_WORKERS_TIENDAS = 12
 core.MAX_COMP_POR_TIENDA = 60
 core.MAX_ALERTAS_POR_TIENDA = 10
 
 ARCHIVO_BASE_DATOS = "base_electro.jsonl"  # Registro histórico append-only
 
-SEGUNDOS_RETAIL = 240
-SEGUNDOS_RESTO = 60
+SEGUNDOS_RETAIL = 180
+SEGUNDOS_RESTO = 90
 
 # Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos, muebles y máquinas de helado)
 PRECIOS_FRIO = {
@@ -194,7 +195,7 @@ PRECIOS_MONITORES = {
 
 PRECIOS_BICIS = {
     "bici_r29": {"label": "BICICLETA RODADO 29", "min": 70_000, "max": 199_999},
-    "bici_carbono": {"label": "BICICLETA R29 CUADRO CARBONO", "min": 300_000, "max": 1_299_999},
+    "bici_carbono": {"label": "BICICLETA R29 CUADRO CARBONO", "min": 300_000, "max": 1_500_000},
 }
 
 UMBRAL_TICKET_BAJO = 20_000
@@ -1274,7 +1275,7 @@ def clasificar_bicis(p):
     if re.search(r"\b(bmx|freestyle|plegable)\b", texto):
         return None, "bmx_o_plegable"
     if re.search(r"\b(fibra\s+de\s+carbono|cuadro\s+de\s+carbono|cuadro\s+carbono|carbon\s+frame)\b", texto):
-        return "bici_carbono", "Bicicleta R29 Cuadro Carbono <$1.3M"
+        return "bici_carbono", "Bicicleta R29 Cuadro Carbono <=$1.5M"
     return "bici_r29", "Bicicleta Rodado 29 <$200k"
 
     return None, "otro_rodado_o_material"

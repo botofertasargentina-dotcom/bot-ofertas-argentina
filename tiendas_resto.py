@@ -9,7 +9,7 @@ import tiendas as core
 core.ARCHIVO_VISTOS = "vistos_resto.json"
 core.ARCHIVO_HISTORIAL = "historial_resto.json"
 core.ARCHIVO_TURNOS = "turnos_resto.json"
-core.MINUTOS_MAXIMOS = 16
+core.MINUTOS_MAXIMOS = 24
 core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop Gallery, etc.)
 
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas

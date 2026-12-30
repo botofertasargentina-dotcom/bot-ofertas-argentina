@@ -26,7 +26,7 @@ env:
 jobs:
   resto:
     runs-on: ubuntu-latest
-    timeout-minutes: 32
+    timeout-minutes: 42
 
     steps:
       - name: Descargar código
@@ -45,7 +45,7 @@ jobs:
         run: rm -f recientes_deportes.jsonl
 
       - name: Ejecutar scanner Resto VTEX (Deportes / Perfumería / Juguetería)
-        timeout-minutes: 20
+        timeout-minutes: 28
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

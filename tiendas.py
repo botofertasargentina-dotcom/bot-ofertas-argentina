@@ -186,7 +186,7 @@ ARCHIVO_LOG_CSV = "decisiones.csv"
 ERROR_TEMPORAL = object()
 
 # Tope interno en 17 min para cerrar limpio antes del timeout de 20m de GitHub Actions
-MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "17"))
+MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "28"))
 SEGUNDOS_POR_TIENDA = 240
 MAX_COMP_POR_TIENDA = 25
 TTL_DESCARTE_CON_ERRORES = 20 * 60
@@ -2421,8 +2421,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
         es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29\s*pulg|29er|mtb\s*29)\b", tc_ms))
         if es_r29:
             es_carbono = any(w in tc for w in ("fibra de carbono", "cuadro de carbono", "cuadro carbono", "carbono"))
-            if es_carbono and 300_000 <= precio <= 1_300_000:
-                return "Bicicleta R29 cuadro fibra de carbono <= $1.3M"
+            if es_carbono and 300_000 <= precio <= 1_500_000:
+                return "Bicicleta R29 cuadro fibra de carbono <= $1.5M"
             es_hidraulica = any(w in tc for w in ("hidraulico", "hidráulico", "hidraulicos", "hidráulicos"))
             if es_hidraulica and 80_000 <= precio <= 350_000:
                 return "Bicicleta R29 frenos hidráulicos <= $350k"
