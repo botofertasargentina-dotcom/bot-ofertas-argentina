@@ -132,6 +132,7 @@ PRECIOS_MOVILES = {
     "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 600_000},
     "celu_oukitel": {"label": "CELULAR OUKITEL", "min": 150_000, "max": 420_000},
     "celu_camon_30s_pro": {"label": "TECNO CAMON 30S PRO < $350k", "min": 150_000, "max": 349_999},
+    "celu_tcl_605": {"label": "TCL 605 8/256 < $320k", "min": 150_000, "max": 319_999},
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
     "celu_4_256": {"label": "CELULAR 4/256 ECONÓMICO", "min": 110_000, "max": 230_000},
@@ -396,7 +397,7 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
             }
             if topic_id is not None:
                 payload["message_thread_id"] = topic_id
-            for intento in range(2):
+            for intento in range(3):
                 try:
                     r = requests.post(url_photo, json=payload, timeout=15)
                     if r.status_code == 200:
@@ -409,15 +410,17 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                         rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
                         core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
                         return
-                    if r.status_code == 429 and intento == 0:
-                        try:
-                            wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
-                        except Exception:
-                            wait_s = 3
-                        wait_s = min(15, max(2, wait_s))
-                        print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s", flush=True)
-                        time.sleep(wait_s)
-                        continue
+                    if r.status_code == 429:
+                        if intento < 2:
+                            try:
+                                wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 5) + 2
+                            except Exception:
+                                wait_s = 7
+                            wait_s = min(40, max(2, wait_s))
+                            print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s ({intento+1}/3)", flush=True)
+                            time.sleep(wait_s)
+                            continue
+                        break
                     # Fallback: bajar la imagen localmente y subirla multipart si Telegram rechaza la URL
                     try:
                         ri = requests.get(foto_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=12)
@@ -1015,6 +1018,8 @@ def clasificar_moviles(p):
 
     if es_celu and "camon 30s pro" in nombre:
         return "celu_camon_30s_pro", "Tecno Camon 30S Pro <$350k"
+    if es_celu and re.search(r"\btcl\s*605\b", nombre):
+        return "celu_tcl_605", "TCL 605 8/256 <$320k"
 
     if es_celu:
         marca_txt = f"{nombre} {normalizar(p.get('brand', ''))}"
@@ -1272,7 +1277,7 @@ def clasificar_bicis(p):
     texto = texto_completo_producto(p)
     if not re.search(r"\b(rodado\s*29|r\s*29|r29|29\s*(?:\"|pulgadas))", texto):
         return None, "no_es_rodado_29"
-    if re.search(r"\b(bmx|freestyle|plegable)\b", texto):
+    if re.search(r"\b(bmx|freestyle|plegable|php|mbc066)\b", texto):
         return None, "bmx_o_plegable"
     if re.search(r"\b(fibra\s+de\s+carbono|cuadro\s+de\s+carbono|cuadro\s+carbono|carbon\s+frame)\b", texto):
         return "bici_carbono", "Bicicleta R29 Cuadro Carbono <=$1.5M"
@@ -1449,7 +1454,7 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                     continue
 
                 desc_lista = round((1 - o["precio"] / o["lista"]) * 100) if o["lista"] > o["precio"] else 0
-                permitir_flex = flexible_oferton and cat not in ("celu_camon_30s_pro", "celu_edge50_fusion")
+                permitir_flex = flexible_oferton and cat not in ("celu_camon_30s_pro", "celu_tcl_605", "celu_edge50_fusion")
                 tope_max = regla["max"] * MULT_TOLERANCIA_OFERTON if (permitir_flex and desc_lista >= DESC_OFERTON_FLEXIBLE) else regla["max"]
                 if not (regla["min"] <= o["precio"] <= tope_max):
                     motivos[f"fuera_precio_{cat}"] += 1

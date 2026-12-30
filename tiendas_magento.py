@@ -892,6 +892,26 @@ def _enriquecer_detalle_magento(item):
             if m_og and m_og.group(1).startswith("http"):
                 item["imagen"] = m_og.group(1).strip()
 
+        # 1b) Talles disponibles desde jsonConfig de Magento (ej. Open Sports / Trip Store)
+        if not item.get("talles"):
+            m_jc = re.search(r'"jsonConfig"\s*:\s*(\{.*?\})\s*,\s*"jsonSwatchConfig"', texto_html, re.S)
+            if m_jc:
+                try:
+                    jc = json.loads(m_jc.group(1))
+                    talles_ok = []
+                    for attr in (jc.get("attributes") or {}).values():
+                        meta = f"{attr.get('code', '')} {attr.get('label', '')}".lower()
+                        if any(k in meta for k in ("talle", "size")):
+                            for opt in (attr.get("options") or []):
+                                lbl = str(opt.get("label") or "").strip()
+                                prods = opt.get("products") or []
+                                if lbl and prods and lbl not in talles_ok:
+                                    talles_ok.append(lbl)
+                    if talles_ok:
+                        item["talles"] = talles_ok
+                except Exception:
+                    pass
+
         # 2) Mejor plan de cuotas sin interés (excluye 1 cuota / 1 pago)
         texto_plano = re.sub(r"<[^>]+>", " ", html.unescape(texto_html))
         texto_plano = re.sub(r"\s+", " ", texto_plano)
@@ -918,7 +938,7 @@ def _enriquecer_detalle_magento(item):
 
 
 def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
-    if not dry_run and not item.get("cuotas_txt"):
+    if not dry_run and (not item.get("cuotas_txt") or not item.get("talles")):
         _enriquecer_detalle_magento(item)
     etiqueta_vis = "PLAN FIBRA MOVISTAR" if etiqueta == "PLAN_FIBRA" else etiqueta
     linea_lista = (
@@ -933,6 +953,10 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
         f"💳 Financiación: {html.escape(item['cuotas_txt'])}\n"
         if item.get("cuotas_txt") else ""
     )
+    linea_talles = (
+        f"📏 Talles: {html.escape(', '.join(item['talles'][:14]))}\n"
+        if item.get("talles") else ""
+    )
     mensaje = (
         f"🛍️ <b>Oferta en {html.escape(item['tienda'])}</b>\n"
         f"📂 {html.escape(etiqueta_vis)}\n\n"
@@ -940,6 +964,7 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
         f"{linea_lista}"
         f"💰 <b>Precio: {pesos(item['precio'])}</b>\n"
         f"{linea_cuotas}"
+        f"{linea_talles}"
         f"{linea_hist}\n"
         f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en {html.escape(item['tienda'])}</a>"
     )

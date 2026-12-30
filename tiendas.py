@@ -2076,6 +2076,10 @@ def detectar_celular_target(nombre, texto_extra, precio):
         if 150_000 <= precio <= 349_999:
             return "celu_camon_30s_pro", "Tecno Camon 30S Pro < $350k"
         return None, "camon_30s_pro_caro"
+    if re.search(r"\btcl\s*605\b", n):
+        if 150_000 <= precio <= 319_999:
+            return "celu_tcl_605", "TCL 605 8/256 < $320k"
+        return None, "tcl_605_caro"
 
     # Rechazar marcas desconocidas / genéricas (ej: VIVAHHX) en Tier 3
     if not MARCAS_CELU_CONOCIDAS_RE.search(t_full):
@@ -2421,7 +2425,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29\s*pulg|29er|mtb\s*29)\b", tc_ms))
         if es_r29:
             es_carbono = any(w in tc for w in ("fibra de carbono", "cuadro de carbono", "cuadro carbono", "carbono"))
-            if es_carbono and 300_000 <= precio <= 1_500_000:
+            if es_carbono and not re.search(r"\b(php|mbc066)\b", tc_ms) and 300_000 <= precio <= 1_500_000:
                 return "Bicicleta R29 cuadro fibra de carbono <= $1.5M"
             es_hidraulica = any(w in tc for w in ("hidraulico", "hidráulico", "hidraulicos", "hidráulicos"))
             if es_hidraulica and 80_000 <= precio <= 350_000:
