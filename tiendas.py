@@ -1049,7 +1049,7 @@ TIENDAS_VTEX = [
     {"nombre": "Dash", "url": "https://www.tiendadash.com.ar", "grupo": "dash", "rubro": "deportes", "escanear": True},
     {"nombre": "Grid", "url": "https://www.grid.com.ar", "grupo": "grid", "rubro": "deportes", "escanear": True},
     {"nombre": "Newsport", "url": "https://www.newsport.com.ar", "grupo": "newsport", "rubro": "deportes", "escanear": True},
-    {"nombre": "Vallejo Calzados", "url": "https://www.vallejocalzados.com.ar", "grupo": "vallejo", "rubro": "deportes", "escanear": True, "max_alertas": 3},
+    {"nombre": "Vallejo Calzados", "url": "https://www.vallejocalzados.com.ar", "grupo": "vallejo", "rubro": "deportes", "escanear": True, "max_alertas": 2},
     {"nombre": "Sportline", "url": "https://www.sportline.com.ar", "grupo": "sportline", "rubro": "deportes", "escanear": True},
     {"nombre": "Seven Sport", "url": "https://www.sevensport.com.ar", "grupo": "sevensport", "rubro": "deportes", "escanear": True},
     {"nombre": "ShowSport", "url": "https://www.showsport.com.ar", "grupo": "showsport", "rubro": "deportes", "escanear": True},
@@ -1450,7 +1450,8 @@ def clave_modelo_global(marca, titulo):
     # Fallback: normalizar sin colores (evita 2 luncheras iguales de distinto color y perfumes duplicados cross-tienda)
     t_norm = normalizar_texto(titulo or "")
     ruido_fb = _COLORES_DEDUP_RE | {"de", "del", "la", "el", "los", "las", "en", "con", "para", "por", "edp", "edt", "eau", "parfum", "toilette", "perfume", "fragancia", "unisex", "mujer", "hombre", "x", "cm"}
-    toks = [w for w in re.findall(r"[a-z0-9]+", t_norm) if len(w) > 1 and w not in ruido_fb]
+    _sing = {"zapatos": "zapato", "zapatillas": "zapatilla", "botines": "botin", "sandalias": "sandalia", "ojotas": "ojota", "zuecos": "zueco", "mocasines": "mocasin", "mocassinos": "mocassino"}
+    toks = [_sing.get(w, w) for w in re.findall(r"[a-z0-9]+", t_norm) if len(w) > 1 and w not in ruido_fb]
     if len(toks) >= 2:
         vols = sorted(set(re.findall(r"\b\d{2,4}\s*ml\b", t_norm.replace(" ", ""))))
         base_toks = toks[:5] + vols
@@ -2232,8 +2233,10 @@ def detectar_precio_target(titulo, precio, categoria=""):
                 return f"Heladera {litros}L No Frost Inverter (TOP) < $1.4M"
             if not es_top_frio and precio <= 1_249_999:
                 return f"Heladera {litros}L No Frost Inverter < $1.25M"
-        if "no frost" in tc and "inverter" in tc and 300 <= litros <= 419 and precio <= 1_099_999:
+        if "no frost" in tc and "inverter" in tc and 390 <= litros <= 419 and precio <= 1_099_999:
             return f"Heladera {litros}L No Frost Inverter < $1.1M"
+        if "no frost" in tc and "inverter" in tc and 300 <= litros <= 389 and precio <= 1_000_000:
+            return "Heladera >300L No Frost Inverter <= $1M"
         if litros >= 250 and "inverter" in tc and precio <= 700_000:
             return "Heladera >=250L Inverter <= $700k"
         if litros >= 230 and precio <= 500_000:

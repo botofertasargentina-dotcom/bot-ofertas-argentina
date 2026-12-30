@@ -30,8 +30,9 @@ PRECIOS_FRIO = {
     "side_by_side": {"label": "HELADERA SIDE BY SIDE < $1M", "min": 400_000, "max": 999_999},
     "nfi_400_top": {"label": "NO FROST INVERTER >=420L (MARCA TOP)", "min": 500_000, "max": 1_399_999, "litros_min": 420},
     "nfi_400": {"label": "NO FROST INVERTER >=420L", "min": 500_000, "max": 1_249_999, "litros_min": 420},
-    "nfi_300_top": {"label": "NO FROST INVERTER 300-419L (MARCA TOP)", "min": 400_000, "max": 1_099_999, "litros_min": 300},
-    "nfi_300": {"label": "NO FROST INVERTER 300-419L", "min": 400_000, "max": 1_099_999, "litros_min": 300},
+    "nfi_390": {"label": "NO FROST INVERTER 390-419L < $1.1M", "min": 450_000, "max": 1_099_999, "litros_min": 390},
+    "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
+    "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
     "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 620_000, "litros_min": 200},
     "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 500_000, "litros_min": 200},
     "frigobar_40": {"label": "FRIGOBAR >=40L", "min": 70_000, "max": 200_000, "litros_min": 40},
@@ -678,9 +679,11 @@ def clasificar_frio(p):
             cat = "nfi_400_top" if es_top else "nfi_400"
             tag_m = "Marca TOP <$1.4M" if es_top else "Marca estándar <$1.25M"
             return cat, f"{litros}L | No Frost Inverter ({tag_m})"
+        if 390 <= litros <= 419:
+            return "nfi_390", f"{litros}L | No Frost Inverter (390-419L <$1.1M)"
         if litros >= 300:
             cat = "nfi_300_top" if es_top else "nfi_300"
-            tag_m = "300-419L Marca TOP <$1.1M" if es_top else "300-419L <$1.1M"
+            tag_m = "Marca TOP" if es_top else "Marca estándar <=$900k"
             return cat, f"{litros}L | No Frost Inverter ({tag_m})"
         return "nfi_200", f"{litros}L | No Frost Inverter >=200L"
     return "comun_200", f"{litros}L | Heladera común >=200L"

@@ -424,8 +424,12 @@ function evaluarReglasBot(item) {
       if (topFrio && p >= 500000 && p <= 1399999) return "Heladera NFI >=420L Top < $1.4M";
       if (p >= 500000 && p <= 1249999) return "Heladera NFI >=420L < $1.25M";
     }
-    if (litros >= 300 && litros <= 419 && t.includes("inverter") && t.includes("no frost") && p >= 400000 && p <= 1099999) {
+    if (litros >= 390 && litros <= 419 && t.includes("inverter") && t.includes("no frost") && p >= 450000 && p <= 1099999) {
       return `Heladera NFI ${litros}L < $1.1M`;
+    }
+    if (litros >= 300 && litros <= 389 && t.includes("inverter") && t.includes("no frost")) {
+      if (topFrio && p >= 400000 && p <= 1000000) return "Heladera NFI >=300L Top <= $1M";
+      if (p >= 400000 && p <= 900000) return "Heladera NFI >=300L <= $900k";
     }
     if (litros >= 200 && t.includes("inverter") && p >= 250000 && p <= 620000) return "Heladera Inv >=200L <= $620k";
     if (litros >= 200 && p >= 180000 && p <= 500000) return "Heladera >=200L <= $500k";

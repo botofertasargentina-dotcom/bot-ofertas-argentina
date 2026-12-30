@@ -15,9 +15,9 @@ core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop G
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
 TOPES_TOTAL_TIENDA_RESTO = {
-    "rossetti": 5,
+    "rossetti": 6,
     "tascani": 2,
-    "vallejo calzados": 3,
+    "vallejo calzados": 2,
 }
 MAX_SOLO_TALLE_CHICO_POR_TIENDA = 3  # Máx 3 ofertas solo talle 34/34.5/35 por tienda
 MAX_MELISSA_POR_CORRIDA = 1          # Máx 1 zapatilla/calzado Melissa por pasada
@@ -465,6 +465,9 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                             prio = 3
 
                 if not motivo_ok:
+                    continue
+                # Rossetti: solo marcas top, raquetas/paletas o altos ofertones (>=70% OFF)
+                if t.get("nombre", "").strip().lower() == "rossetti" and not (es_nike or es_marca_top or es_paleta_padel or es_raqueta_tenis or desc >= 70):
                     continue
 
                 clave_visto = f"deporte_directo::{link}"
