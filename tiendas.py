@@ -1045,7 +1045,7 @@ TIENDAS_VTEX = [
     {"nombre": "Woker", "url": "https://www.wokerbysporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
     {"nombre": "Paco García", "url": "https://www.pacogarcia.com.ar", "grupo": "pacogarcia", "rubro": "deportes", "escanear": True},
     {"nombre": "Sportotal", "url": "https://www.sportotal.com.ar", "grupo": "sportotal", "rubro": "deportes", "escanear": True},
-    {"nombre": "Rossetti", "url": "https://www.rossettideportes.com", "grupo": "rossetti", "rubro": "deportes", "escanear": True, "max_alertas": 6},
+    {"nombre": "Rossetti", "url": "https://www.rossettideportes.com", "grupo": "rossetti", "rubro": "deportes", "escanear": True, "max_alertas": 5},
     {"nombre": "Dash", "url": "https://www.tiendadash.com.ar", "grupo": "dash", "rubro": "deportes", "escanear": True},
     {"nombre": "Grid", "url": "https://www.grid.com.ar", "grupo": "grid", "rubro": "deportes", "escanear": True},
     {"nombre": "Newsport", "url": "https://www.newsport.com.ar", "grupo": "newsport", "rubro": "deportes", "escanear": True},

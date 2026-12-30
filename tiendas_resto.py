@@ -15,7 +15,7 @@ core.MAX_ALERTAS_POR_TIENDA = 15  # tope 15 (Rossetti, Rouge, Juleriaque, Shop G
 TTL_RESTO = 2 * 24 * 3600  # 48 horas (2 días) sin repetir ofertas ya enviadas
 MAX_ALERTAS_DIRECTO_POR_TIENDA = 15
 TOPES_TOTAL_TIENDA_RESTO = {
-    "rossetti": 6,
+    "rossetti": 5,
     "tascani": 2,
     "vallejo calzados": 2,
 }
@@ -466,9 +466,14 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
 
                 if not motivo_ok:
                     continue
-                # Rossetti: solo marcas top, raquetas/paletas o altos ofertones (>=70% OFF)
-                if t.get("nombre", "").strip().lower() == "rossetti" and not (es_nike or es_marca_top or es_paleta_padel or es_raqueta_tenis or desc >= 70):
-                    continue
+                # Rossetti: marcas top/raquetas/paletas/ofertones >=70%; Topper/Fila/Reebok solo <= $30k (máx 1)
+                if t.get("nombre", "").strip().lower() == "rossetti":
+                    _es_tfr = bool(re.search(r"\b(topper|fila|reebok)\b", texto_marca))
+                    if _es_tfr:
+                        if price > 30_000:
+                            continue
+                    elif not (es_nike or es_marca_top or es_paleta_padel or es_raqueta_tenis or desc >= 70):
+                        continue
 
                 clave_visto = f"deporte_directo::{link}"
                 previo = vistos.get(clave_visto)
@@ -493,10 +498,15 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                 limite_tienda_dir,
                 tier_fn=lambda x: (1 if x[0] else 0, x[1], -1 if x[2] >= 65 else 0),
             )
+        env_tfr_rossetti = 0
+        _es_rossetti = nom.strip().lower() == "rossetti"
         for solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id, es_raq_pal in candidatos_t:
             if env_t >= limite_tienda_dir:
                 break
             if solo_chico and env_chico >= MAX_SOLO_TALLE_CHICO_POR_TIENDA:
+                continue
+            _cand_tfr = _es_rossetti and bool(re.search(r"\b(topper|fila|reebok)\b", nombre_prod.lower()))
+            if _cand_tfr and env_tfr_rossetti >= 1:
                 continue
 
             lista_num = f"${list_price:,.0f}".replace(",", ".")
@@ -523,6 +533,8 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
                     if prod_id:
                         vistos[f"{prefijo}_{prod_id}"] = dict(reg)
                     env_t += 1
+                    if _cand_tfr:
+                        env_tfr_rossetti += 1
                     if solo_chico:
                         env_chico += 1
                     enviadas += 1
