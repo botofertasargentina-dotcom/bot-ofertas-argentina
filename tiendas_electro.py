@@ -28,9 +28,9 @@ SEGUNDOS_RESTO = 60
 # Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos, muebles y máquinas de helado)
 PRECIOS_FRIO = {
     "side_by_side": {"label": "HELADERA SIDE BY SIDE < $1M", "min": 400_000, "max": 999_999},
-    "nfi_400_top": {"label": "NO FROST INVERTER >=420L (MARCA TOP)", "min": 500_000, "max": 1_399_999, "litros_min": 420},
-    "nfi_400": {"label": "NO FROST INVERTER >=420L", "min": 500_000, "max": 1_249_999, "litros_min": 420},
-    "nfi_390": {"label": "NO FROST INVERTER 390-419L < $1.1M", "min": 450_000, "max": 1_099_999, "litros_min": 390},
+    "nfi_400_top": {"label": "NO FROST INVERTER >=420L (MARCA TOP)", "min": 500_000, "max": 1_299_999, "litros_min": 420},
+    "nfi_400": {"label": "NO FROST INVERTER >=420L", "min": 500_000, "max": 1_199_999, "litros_min": 420},
+    "nfi_390": {"label": "NO FROST INVERTER 390-419L < $1M", "min": 450_000, "max": 999_999, "litros_min": 390},
     "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
     "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
     "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 620_000, "litros_min": 200},
@@ -52,11 +52,11 @@ PRECIOS_TV = {
     "qled_55": {"label": "TV QLED/MINI LED 55\" 4K", "min": 250_000, "max": 700_000},
     "qled_60": {"label": "TV QLED/MINI LED 60\" 4K", "min": 300_000, "max": 1_000_000},
     "qled_65": {"label": "TV QLED/MINI LED 65\" 4K", "min": 350_000, "max": 1_200_000},
-    "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $2M", "min": 500_000, "max": 1_999_999},
+    "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $1.9M", "min": 500_000, "max": 1_899_999},
     "led_50": {"label": "TV LED 50\" 4K", "min": 180_000, "max": 480_000},
     "led_55": {"label": "TV LED 55\" 4K", "min": 220_000, "max": 600_000},
     "led_60_65": {"label": "TV LED 60\"/65\" 4K", "min": 280_000, "max": 850_000},
-    "led_75": {"label": "TV LED 75\"+ 4K < $1.8M", "min": 450_000, "max": 1_799_999},
+    "led_75": {"label": "TV LED 75\"+ 4K < $1.7M", "min": 450_000, "max": 1_699_999},
 }
 
 # Reglas de Notebooks (RTX gamer + generaciones anteriores + últimas generaciones)
@@ -120,7 +120,7 @@ PRECIOS_PEQUENOS = {
     "microondas_20l": {"label": "MICROONDAS >20L < $110k", "min": 45_000, "max": 109_999},
     "cafetera_capsulas": {"label": "CAFETERA CÁPSULAS NESPRESSO/DOLCE GUSTO < $160k", "min": 45_000, "max": 159_999},
     "cafetera_espresso": {"label": "CAFETERA ESPRESSO 15-20 BAR < $110k", "min": 40_000, "max": 109_999},
-    "pava_electrica": {"label": "PAVA ELÉCTRICA < $20k", "min": 8_000, "max": 19_999},
+    "pava_electrica": {"label": "PAVA ELÉCTRICA < $16k", "min": 8_000, "max": 15_999},
 }
 
 # Celulares (Flagship S25+ + 4 tiers sin engaño de RAM virtual) y Tablets (100% nuevas)
@@ -150,7 +150,7 @@ PRECIOS_AIRES = {
 }
 
 PRECIOS_LAVAVAJILLAS_TERMO = {
-    "lavavajillas_compacto": {"label": "LAVAVAJILLAS COMPACTO < $400k", "min": 150_000, "max": 399_999},
+    "lavavajillas_compacto": {"label": "LAVAVAJILLAS COMPACTO < $310k", "min": 150_000, "max": 309_999},
     "lavavajillas_grande": {"label": "LAVAVAJILLAS 12-15+ CUBIERTOS < $560k", "min": 220_000, "max": 559_999},
     "termotanque_elec_70": {"label": "TERMOTANQUE ELÉCTRICO >=70L < $290k", "min": 120_000, "max": 289_999},
     "termotanque_elec_40": {"label": "TERMOTANQUE ELÉCTRICO 40-69L < $250k", "min": 100_000, "max": 249_999},
@@ -163,6 +163,7 @@ PRECIOS_HOGAR_SEG_MOV = {
     "camara_media_top": {"label": "CÁMARA WIFI GAMA MEDIA TOP < $45k", "min": 15_000, "max": 44_999},
     "termo_stanley": {"label": "TERMO STANLEY < $85k", "min": 30_000, "max": 84_999},
     "termo_pro": {"label": "TERMO ACERO MARCA TOP < $40k", "min": 15_000, "max": 39_999},
+    "termo_coleman_bidon": {"label": "TERMO COLEMAN PLÁSTICO/BIDÓN < $15k", "min": 5_000, "max": 14_999},
     "silla_oficina_erg": {"label": "SILLA PC OFICINA ERGONÓMICA < $50k", "min": 20_000, "max": 49_999},
 }
 
@@ -416,7 +417,23 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                         print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s", flush=True)
                         time.sleep(wait_s)
                         continue
-                    break  # si Telegram rechaza la URL de la foto, hacemos fallback a texto
+                    # Fallback: bajar la imagen localmente y subirla multipart si Telegram rechaza la URL
+                    try:
+                        ri = requests.get(foto_url, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=12)
+                        if ri.status_code == 200 and ri.content and len(ri.content) < 9_500_000:
+                            data_mp = {"chat_id": chat_id, "caption": mensaje_html[:1024], "parse_mode": "HTML"}
+                            if topic_id is not None:
+                                data_mp["message_thread_id"] = topic_id
+                            r2 = requests.post(url_photo, data=data_mp, files={"photo": ("foto.jpg", ri.content)}, timeout=20)
+                            if r2.status_code == 200:
+                                print("Alerta enviada a Telegram (con foto multipart)!", flush=True)
+                                msg_id = (r2.json().get("result") or {}).get("message_id")
+                                rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
+                                core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
+                                return
+                    except Exception:
+                        pass
+                    break  # si Telegram rechaza la foto, hacemos fallback a texto
                 except Exception as e:
                     if intento == 0:
                         time.sleep(1.0)
@@ -677,10 +694,10 @@ def clasificar_frio(p):
         es_top = bool(MARCAS_TOP_FRIO_RE.search(f"{nombre} {marca}"))
         if litros >= 420:
             cat = "nfi_400_top" if es_top else "nfi_400"
-            tag_m = "Marca TOP <$1.4M" if es_top else "Marca estándar <$1.25M"
+            tag_m = "Marca TOP <$1.3M" if es_top else "Marca estándar <$1.2M"
             return cat, f"{litros}L | No Frost Inverter ({tag_m})"
         if 390 <= litros <= 419:
-            return "nfi_390", f"{litros}L | No Frost Inverter (390-419L <$1.1M)"
+            return "nfi_390", f"{litros}L | No Frost Inverter (390-419L <$1M)"
         if litros >= 300:
             cat = "nfi_300_top" if es_top else "nfi_300"
             tag_m = "Marca TOP" if es_top else "Marca estándar <=$900k"
@@ -713,11 +730,11 @@ def clasificar_tv(p):
     if not re.search(r"\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160)\b", texto):
         return None, "no_es_4k"
 
-    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", texto))
+    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", nombre))
     if pulg >= 75:
         if es_qled_mini:
-            return "qled_75", f'{pulg}" | Panel QLED/MiniLED 4K <$2M'
-        return "led_75", f'{pulg}" | Panel LED 4K <$1.8M'
+            return "qled_75", f'{pulg}" | Panel QLED/MiniLED 4K <$1.9M'
+        return "led_75", f'{pulg}" | Panel LED 4K <$1.7M'
     if es_qled_mini:
         return f"qled_{pulg}", f'{pulg}" | Panel QLED/MiniLED 4K'
     if pulg in (50, 55):
@@ -877,7 +894,7 @@ def clasificar_pequenos(p):
             nombre,
         ):
             return None, "pava_excluida"
-        return "pava_electrica", "Pava Eléctrica <$20k"
+        return "pava_electrica", "Pava Eléctrica <$16k"
 
     return None, "no_coincide"
 
@@ -933,6 +950,8 @@ def clasificar_moviles(p):
 
     if es_tablet:
         if re.search(r"\blenovo\s+idea\s*tab\b.*\b11\b|\bidea\s*tab\s*11\b", f"{nombre} {texto}"):
+            if re.search(r"\b4\s*gb\b", texto_sin_expandible) and not re.search(r"\b(?:6|8|12|16)\s*gb\b", texto_sin_expandible):
+                return None, "tablet_4gb_descartada"
             return "tablet_idea_tab11", "Lenovo Idea Tab 11 <$520k"
         es_tab_alta = bool(
             (re.search(r"\bipad\b", nombre) and not re.search(r"\b(ipad\s*[2-8]\b|a1822|a1893|a2197|32\s*gb|16\s*gb|mini\s*[1-5])\b", f"{nombre} {texto}"))
@@ -1274,7 +1293,7 @@ def clasificar_lavavajillas_termo(p):
         if n is not None and n >= 12 or re.search(r"\b(60\s*cm|completo)\b", nombre):
             return "lavavajillas_grande", "Lavavajillas 12-15+ cubiertos <$560k"
         if n is not None and n <= 8 or re.search(r"\b(compacto|mini|sobremesada|mesada)\b", nombre):
-            return "lavavajillas_compacto", "Lavavajillas compacto <$400k"
+            return "lavavajillas_compacto", "Lavavajillas compacto <$310k"
         return None, "cubiertos_no_determinados"
     if re.search(r"\btermotanque\b", nombre) and re.search(r"\b(electric[oa]s?|electrico)\b", nombre):
         if re.search(r"\b(gas|solar|colector)\b", nombre):
@@ -1307,6 +1326,8 @@ def clasificar_hogar_seg_mov(p):
     if re.search(r"\b(termo|botella\s+termica)\b", nombre):
         if re.search(r"\bstanley\b", nombre):
             return "termo_stanley", "Termo Stanley <$85k"
+        if "coleman" in nombre and not re.search(r"\b(acero|inox|stainless)\b", nombre):
+            return "termo_coleman_bidon", "Termo Coleman Plástico/Bidón <$15k"
         if re.search(r"\b(waterdog|coleman|contigo|hydro\s*flask|yeti|thermos|lumilagro\s+pro|owala)\b", nombre):
             return "termo_pro", "Termo marca top <$40k"
         return None, "marca_no_objetivo"

@@ -1707,6 +1707,8 @@ def coleccionable_supera_tope_linea(titulo, precio):
     if re.search(r"\bneca\b", t):
         if re.search(r"\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b", t) and precio >= 38_000:
             return True
+        if re.search(r"\bclassics?\b", t) and precio >= 45_000:
+            return True
         if re.search(r"\b(stitch|lilo|sesame\s+street|retro|reaction|re[\-\s]?action|glow\s+in\s+the\s+dark|gitd|mego|bendy|body\s*knocker|pocket|minifig|tiny|chibi|cute|vinyl|toon)\b", t) and precio >= 50_000:
             return True
         if precio >= 75_000:
@@ -1837,6 +1839,8 @@ def detectar_coleccionable_target(titulo, precio):
             return None
         if re.search(r"\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b", t):
             return "NECA Toony < $38k" if 18_000 <= precio <= 37_999 else None
+        if re.search(r"\bclassics?\b", t):
+            return "NECA Classics < $45k" if 18_000 <= precio <= 44_999 else None
         if re.search(
             r"\b(stitch|lilo|sesame\s+street|retro|reaction|re[\-\s]?action|glow\s+in\s+the\s+dark|"
             r"gitd|mego|bendy|body\s*knocker|pocket|minifig|tiny|chibi|cute|vinyl|toon|"
@@ -2229,12 +2233,12 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return "Heladera Side by Side < $1M"
         if "no frost" in tc and "inverter" in tc and litros >= 420:
             es_top_frio = bool(re.search(r"\b(samsung|lg|whirlpool|electrolux|bosch|general\s+electric|ge|ariston)\b", tc))
-            if es_top_frio and precio <= 1_399_999:
-                return f"Heladera {litros}L No Frost Inverter (TOP) < $1.4M"
-            if not es_top_frio and precio <= 1_249_999:
-                return f"Heladera {litros}L No Frost Inverter < $1.25M"
-        if "no frost" in tc and "inverter" in tc and 390 <= litros <= 419 and precio <= 1_099_999:
-            return f"Heladera {litros}L No Frost Inverter < $1.1M"
+            if es_top_frio and precio <= 1_299_999:
+                return f"Heladera {litros}L No Frost Inverter (TOP) < $1.3M"
+            if not es_top_frio and precio <= 1_199_999:
+                return f"Heladera {litros}L No Frost Inverter < $1.2M"
+        if "no frost" in tc and "inverter" in tc and 390 <= litros <= 419 and precio <= 999_999:
+            return f"Heladera {litros}L No Frost Inverter < $1M"
         if "no frost" in tc and "inverter" in tc and 300 <= litros <= 389 and precio <= 1_000_000:
             return "Heladera >300L No Frost Inverter <= $1M"
         if litros >= 250 and "inverter" in tc and precio <= 700_000:
@@ -2313,15 +2317,15 @@ def detectar_precio_target(titulo, precio, categoria=""):
     # 5. Smart TV 4K / QLED por pulgadas (ignora códigos /77 de Philips AR)
     if any(w in t for w in ("tv", "televisor", "smart tv")) and not any(w in tc for w in ("soporte", "control", "rack", "mesa", "tira led", "tiras led")):
         es_4k = any(w in tc for w in ("4k", "uhd", "qled", "oled", "miniled", "mini led"))
-        es_qled = any(w in tc for w in ("qled", "oled", "miniled", "mini led"))
+        es_qled = any(w in t for w in ("qled", "oled", "miniled", "mini led"))
         t_tv_clean = re.sub(r"/\s*77\b", " ", t)
         m_pulg = re.search(r"\b(50|55|58|60|65|70|75|85)pulg\b", t_tv_clean) or re.search(r"\b(50|55|58|60|65|70|75|85)\b(?!\s*hz)", t_tv_clean)
         if m_pulg and es_4k:
             pulg = int(m_pulg.group(1))
-            if pulg >= 75 and es_qled and 500_000 <= precio <= 1_999_999:
-                return f'TV {pulg}" QLED < $2M'
-            if pulg >= 75 and 450_000 <= precio <= 1_799_999:
-                return f'TV {pulg}" 4K < $1.8M'
+            if pulg >= 75 and es_qled and 500_000 <= precio <= 1_899_999:
+                return f'TV {pulg}" QLED < $1.9M'
+            if pulg >= 75 and 450_000 <= precio <= 1_699_999:
+                return f'TV {pulg}" 4K < $1.7M'
             if 65 <= pulg < 75 and es_qled and precio <= 1_200_000:
                 return f'TV {pulg}" QLED <= $1.2M'
             if 65 <= pulg < 75 and precio <= 950_000:
@@ -2431,7 +2435,9 @@ def detectar_precio_target(titulo, precio, categoria=""):
         r"usad[oa]|reacondicionad[oa]|refurbished|renovad[oa]|renewed|remanufacturad[oa]|exhibicion|caja\s+abierta|outlet)\b",
         tc_ms,
     ):
-        if re.search(r"\blenovo\s+idea\s*tab\b.*\b11\b|\bidea\s*tab\s*11\b", tc_ms) and 200_000 <= precio <= 519_999:
+        _tab_sin_exp = texto_sin_ram_virtual(tc_ms)
+        _tab_es_4gb = bool(re.search(r"\b4\s*gb\b", _tab_sin_exp) and not re.search(r"\b(?:6|8|12|16)\s*gb\b", _tab_sin_exp))
+        if not _tab_es_4gb and re.search(r"\blenovo\s+idea\s*tab\b.*\b11(?:pulg|\b)|\bidea\s*tab\s*11(?:pulg|\b)", tc_ms) and 200_000 <= precio <= 519_999:
             return "Lenovo Idea Tab 11 < $520k"
         es_tablet_gama_alta = bool(
             (re.search(r"\bipad\b", tc_ms) and not re.search(r"\b(ipad\s*[2-8]\b|a1822|a1893|a2197|32\s*gb|16\s*gb|mini\s*[1-5])\b", tc_ms))
@@ -2930,8 +2936,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
             (0 < cub <= 8)
             or re.search(r"\b(compacto|portatil|mesada|sobre\s*mesada|sobremesada|[3-6]\s*(?:l|litros))\b", t_tit_ms)
         )
-        if es_compacto and 150_000 <= precio <= 399_999:
-            return "Lavavajillas Compacto < $400k"
+        if es_compacto and 150_000 <= precio <= 309_999:
+            return "Lavavajillas Compacto < $310k"
         if (cub >= 12 or (cub == 0 and not es_compacto)) and 220_000 <= precio <= 559_999:
             return "Lavavajillas 12-15+ Cubiertos < $560k"
 
@@ -2966,8 +2972,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
         r"juguete|infantil|repuesto|base\s+sola|resistencia|tapa\s+para|filtro\s+para)\b",
         tc_ms,
     ):
-        if 8_000 <= precio <= 19_999:
-            return "Pava Eléctrica < $20k"
+        if 8_000 <= precio <= 15_999:
+            return "Pava Eléctrica < $16k"
 
     # 40. Monopatín eléctrico >= 500W < $450k (sin infantiles, ruedas ni repuestos)
     if re.search(r"\bmonopatin\b", tc_ms) and re.search(r"\belectric[oa]\b", tc_ms) and not re.search(
@@ -3012,7 +3018,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
             re.search(r"\b(waterdog|coleman|thermos|contigo|hydro\s*flask|zojirushi|montagne|kambukka|aladdin)\b", tc_ms)
             or ("lumilagro" in tc_ms and re.search(r"\b(acero|inox)\b", tc_ms))
         )
-        if es_termo_pro and 15_000 <= precio <= 39_999:
+        _es_coleman_bidon = "coleman" in tc_ms and not re.search(r"\b(acero|inox|stainless)\b", tc_ms)
+        if _es_coleman_bidon:
+            if 5_000 <= precio <= 14_999:
+                return "Termo Coleman Plástico/Bidón < $15k"
+        elif es_termo_pro and 15_000 <= precio <= 39_999:
             return "Termo Acero Marca Top < $40k"
 
     # 43. Silla PC / Oficina Ergonómica < $50k

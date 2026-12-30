@@ -266,6 +266,8 @@ function evaluarReglasBot(item) {
         }
         if (/\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b/.test(t)) {
           if (p >= 18000 && p <= 37999) return "NECA Toony < $38k";
+        } else if (/\bclassics?\b/.test(t)) {
+          if (p >= 18000 && p <= 44999) return "NECA Classics < $45k";
         } else if (/\b(stitch|lilo|sesame\s+street|retro|reaction|re[\-\s]?action|glow\s+in\s+the\s+dark|gitd|mego|bendy|body\s*knocker|pocket|minifig|tiny|chibi|cute|vinyl|toon|(?:4|5|6)\s*(?:\"|pulg)|1[2-5]\s*cm)\b/.test(t)) {
           if (p >= 18000 && p <= 49999) return "NECA Chico/Retro < $50k";
         } else if (p >= 42000 && p <= 74999) {
@@ -421,11 +423,11 @@ function evaluarReglasBot(item) {
       return "Heladera Side by Side < $1M";
     }
     if (litros >= 420 && t.includes("inverter") && t.includes("no frost")) {
-      if (topFrio && p >= 500000 && p <= 1399999) return "Heladera NFI >=420L Top < $1.4M";
-      if (p >= 500000 && p <= 1249999) return "Heladera NFI >=420L < $1.25M";
+      if (topFrio && p >= 500000 && p <= 1299999) return "Heladera NFI >=420L Top < $1.3M";
+      if (p >= 500000 && p <= 1199999) return "Heladera NFI >=420L < $1.2M";
     }
-    if (litros >= 390 && litros <= 419 && t.includes("inverter") && t.includes("no frost") && p >= 450000 && p <= 1099999) {
-      return `Heladera NFI ${litros}L < $1.1M`;
+    if (litros >= 390 && litros <= 419 && t.includes("inverter") && t.includes("no frost") && p >= 450000 && p <= 999999) {
+      return `Heladera NFI ${litros}L < $1M`;
     }
     if (litros >= 300 && litros <= 389 && t.includes("inverter") && t.includes("no frost")) {
       if (topFrio && p >= 400000 && p <= 1000000) return "Heladera NFI >=300L Top <= $1M";
