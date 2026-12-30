@@ -34,7 +34,7 @@ DB_PATH = os.environ.get("STOCKCENTER_DB", "stockcenter_v2.db")
 PAUSA_SEGUNDOS = 1.0
 TTL_ALERTA_HORAS = 48
 MAX_PRODUCTOS_POR_CORRIDA = 200
-MAX_ALERTAS_POR_TIENDA = 8
+MAX_ALERTAS_POR_TIENDA = 10
 MAX_CATS_POR_CORRIDA = 10
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -75,6 +75,7 @@ TIENDAS_NOVTEX = [
     },
     {
         "nombre": "Dexter",
+        "max_alertas": 12,
         "base_url": "https://www.dexter.com.ar",
         "dominio": "dexter.com.ar",
         "rubro": "deportes",
@@ -95,6 +96,7 @@ TIENDAS_NOVTEX = [
     },
     {
         "nombre": "Moov",
+        "max_alertas": 12,
         "base_url": "https://www.moov.com.ar",
         "dominio": "moov.com.ar",
         "rubro": "deportes",
@@ -1000,17 +1002,18 @@ def escanear_tienda(tienda, conn, dry_run=False):
                             ultima_alerta=None,
                         )
 
-            # Ordenar de mejor a menor (score/%OFF + marca top, desempate más barato) y enviar hasta MAX_ALERTAS_POR_TIENDA
+            max_al_tienda = int(tienda.get("max_alertas") or MAX_ALERTAS_POR_TIENDA)
+            # Ordenar de mejor a menor (score/%OFF + marca top, desempate más barato) y enviar hasta max_al_tienda
             candidatos.sort(key=lambda x: (x[0], x[1]), reverse=True)
             if core is not None and hasattr(core, "mezclar_top_por_tier"):
                 candidatos = core.mezclar_top_por_tier(
                     candidatos,
-                    MAX_ALERTAS_POR_TIENDA,
+                    max_al_tienda,
                     tier_fn=lambda x: int(x[0] // 10),
                 )
             for _, _, prod, motivo, precio_anterior in candidatos:
                 alerta_ts = None
-                if alertas_enviadas < MAX_ALERTAS_POR_TIENDA:
+                if alertas_enviadas < max_al_tienda:
                     msg = construir_mensaje(prod, motivo, precio_anterior, tienda_nombre=nombre, rubro=rubro)
                     ok = enviar_alerta(msg, foto=prod.get("imagen"), dry_run=dry_run)
                     if ok is not False:

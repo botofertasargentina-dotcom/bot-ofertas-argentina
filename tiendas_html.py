@@ -1361,7 +1361,7 @@ def evaluar_producto(item, rubro, previo_ult):
                 r"\b(bandai|banpresto|funko|mcfarlane|blokees|iron\s*studios|minico|ichibansho|"
                 r"s\.?h\.?\s*figuarts|hasbro|neca|hot\s*toys|mezco|super\s*7|jada\s*toys|"
                 r"marvel\s*legends|black\s*series|tamashii|good\s*smile|nendoroid|figma|kotobukiya|jakks|"
-                r"transformers|takara|playmobil)\b",
+                r"transformers|takara|playmobil|domez|jazwares)\b",
                 titulo,
                 re.IGNORECASE,
             )

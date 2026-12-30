@@ -28,10 +28,10 @@ SEGUNDOS_RESTO = 60
 # Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos, muebles y máquinas de helado)
 PRECIOS_FRIO = {
     "side_by_side": {"label": "HELADERA SIDE BY SIDE < $1M", "min": 400_000, "max": 999_999},
-    "nfi_400_top": {"label": "NO FROST INVERTER >=400L (MARCA TOP)", "min": 500_000, "max": 1_399_999, "litros_min": 400},
-    "nfi_400": {"label": "NO FROST INVERTER >=400L", "min": 500_000, "max": 1_249_999, "litros_min": 400},
-    "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
-    "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
+    "nfi_400_top": {"label": "NO FROST INVERTER >=420L (MARCA TOP)", "min": 500_000, "max": 1_399_999, "litros_min": 420},
+    "nfi_400": {"label": "NO FROST INVERTER >=420L", "min": 500_000, "max": 1_249_999, "litros_min": 420},
+    "nfi_300_top": {"label": "NO FROST INVERTER 300-419L (MARCA TOP)", "min": 400_000, "max": 1_099_999, "litros_min": 300},
+    "nfi_300": {"label": "NO FROST INVERTER 300-419L", "min": 400_000, "max": 1_099_999, "litros_min": 300},
     "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 620_000, "litros_min": 200},
     "comun_200": {"label": "HELADERA COMUN >=200L", "min": 180_000, "max": 500_000, "litros_min": 200},
     "frigobar_40": {"label": "FRIGOBAR >=40L", "min": 70_000, "max": 200_000, "litros_min": 40},
@@ -151,7 +151,8 @@ PRECIOS_AIRES = {
 PRECIOS_LAVAVAJILLAS_TERMO = {
     "lavavajillas_compacto": {"label": "LAVAVAJILLAS COMPACTO < $400k", "min": 150_000, "max": 399_999},
     "lavavajillas_grande": {"label": "LAVAVAJILLAS 12-15+ CUBIERTOS < $560k", "min": 220_000, "max": 559_999},
-    "termotanque_elec": {"label": "TERMOTANQUE ELÉCTRICO < $330k", "min": 120_000, "max": 329_999},
+    "termotanque_elec_70": {"label": "TERMOTANQUE ELÉCTRICO >=70L < $290k", "min": 120_000, "max": 289_999},
+    "termotanque_elec_40": {"label": "TERMOTANQUE ELÉCTRICO 40-69L < $250k", "min": 100_000, "max": 249_999},
 }
 
 PRECIOS_HOGAR_SEG_MOV = {
@@ -180,7 +181,7 @@ PRECIOS_CONSOLAS = {
 
 PRECIOS_MONITORES = {
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
-    "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 349_999},
+    "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 274_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 259_999},
     "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 100_000, "max": 204_999},
     "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
@@ -673,13 +674,13 @@ def clasificar_frio(p):
     if es_no_frost and es_inverter:
         marca = normalizar(p.get("brand", ""))
         es_top = bool(MARCAS_TOP_FRIO_RE.search(f"{nombre} {marca}"))
-        if litros >= 400:
+        if litros >= 420:
             cat = "nfi_400_top" if es_top else "nfi_400"
             tag_m = "Marca TOP <$1.4M" if es_top else "Marca estándar <$1.25M"
             return cat, f"{litros}L | No Frost Inverter ({tag_m})"
         if litros >= 300:
             cat = "nfi_300_top" if es_top else "nfi_300"
-            tag_m = "Marca TOP" if es_top else "Marca estándar <=$900k"
+            tag_m = "300-419L Marca TOP <$1.1M" if es_top else "300-419L <$1.1M"
             return cat, f"{litros}L | No Frost Inverter ({tag_m})"
         return "nfi_200", f"{litros}L | No Frost Inverter >=200L"
     return "comun_200", f"{litros}L | Heladera común >=200L"
@@ -1217,7 +1218,7 @@ def clasificar_monitores(p):
     if m_hz:
         hz = int(m_hz.group(1))
         if hz > 310:
-            return "mon_320hz", f"Monitor {hz}Hz <$350k"
+            return "mon_320hz", f"Monitor {hz}Hz <$275k"
         if 240 <= hz <= 309:
             return "mon_240hz", f"Monitor {hz}Hz <$205k"
         if 180 <= hz <= 239:
@@ -1262,7 +1263,7 @@ def clasificar_lavavajillas_termo(p):
     if re.search(r"\b(repuesto|pastilla|detergente|canasto|filtro|kit|soporte|funda|anodo|resistencia|valvula)\b", nombre):
         return None, "accesorio"
     if re.search(r"\blavavajillas?\b", nombre):
-        if re.search(r"\b(secarropas|lavarropas)\b", nombre):
+        if re.search(r"\b(secarropas|lavarropas|lavasecarropas|lavaseca|semi\s*automatico|semiautomatico)\b", nombre):
             return None, "no_coincide"
         texto = texto_completo_producto(p)
         m = re.search(r"\b(\d{1,2})\s*(?:cubiertos|servicios|puestos)\b", texto)
@@ -1275,7 +1276,13 @@ def clasificar_lavavajillas_termo(p):
     if re.search(r"\btermotanque\b", nombre) and re.search(r"\b(electric[oa]s?|electrico)\b", nombre):
         if re.search(r"\b(gas|solar|colector)\b", nombre):
             return None, "no_electrico"
-        return "termotanque_elec", "Termotanque eléctrico <$330k"
+        m_l = re.search(r"\b(\d{2,3})\s*(?:l|lt|lts|litros)\b", nombre) or re.search(r"\b(\d{2,3})\s*(?:l|lt|lts|litros)\b", texto_completo_producto(p))
+        lit = int(m_l.group(1)) if m_l else 0
+        if lit >= 70:
+            return "termotanque_elec_70", f"Termotanque eléctrico {lit}L <$290k"
+        if 40 <= lit < 70:
+            return "termotanque_elec_40", f"Termotanque eléctrico {lit}L <$250k"
+        return None, "litros_no_objetivo"
     return None, "no_coincide"
 
 

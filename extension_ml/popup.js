@@ -261,20 +261,33 @@ function evaluarReglasBot(item) {
         if (p >= 50000 && p <= 84999) return "Figma Original < $85k";
       }
       if (/\bneca\b/.test(t)) {
+        if (/\b(magnet|iman|keychain|llavero|pins?|badge|sticker|calco|taza|mug|vaso|gorra|remera|poster|puzzle|rompecabezas|blanket|manta|toalla|funda|display|stand\s+solo|base\s+sola|accessory\s+set|diorama\s+solo|plush|peluche|squishy|clip|charm|collar|pulsera|anillo|billetera|mochila|bolso|cartuchera|libreta|cuaderno|lampara|velador|reloj|blind\s*box|mystery|sorpresa|surtido|random|3\.75)\b/.test(t)) {
+          return null;
+        }
         if (/\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b/.test(t)) {
           if (p >= 18000 && p <= 37999) return "NECA Toony < $38k";
-        } else if (p >= 42000 && p <= 84999) {
-          return "NECA Original < $85k";
+        } else if (/\b(stitch|lilo|sesame\s+street|retro|reaction|re[\-\s]?action|glow\s+in\s+the\s+dark|gitd|mego|bendy|body\s*knocker|pocket|minifig|tiny|chibi|cute|vinyl|toon|(?:4|5|6)\s*(?:\"|pulg)|1[2-5]\s*cm)\b/.test(t)) {
+          if (p >= 18000 && p <= 49999) return "NECA Chico/Retro < $50k";
+        } else if (p >= 42000 && p <= 74999) {
+          return "NECA Original < $75k";
         }
       }
       if (/\bmarvel\s+legends\b/.test(t) && !/\b(titan\s+hero|epic\s+hero|bend\s+and\s+flex|mech\s+strike|stunt\s+squad|3\.75|retro\s+375|casco|helmet|escudo|shield|mascara)\b/.test(t)) {
-        if (p >= 22000 && p <= 46999) return "Marvel Legends < $47k";
+        if (p >= 10000 && p <= 24999) return "Marvel Legends < $25k";
       }
       if (/\bblack\s+series\b/.test(t) && !/\b(casco|helmet|lightsaber|sable|force\s+fx|micro\s+galaxy|mission\s+fleet|epic\s+hero|credit\s+collection\s+pin)\b/.test(t)) {
         if (p >= 22000 && p <= 49999) return "Star Wars Black Series < $50k";
       }
-      if (/\btransformers\b/.test(t) && /\b(hasbro|takara|studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture|core|voyager|leader|deluxe)\b/.test(t) &&
-          !/\b(authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|blokees|funko|mochila|lunchera|(?:[89]|1[0-2])\s*cm|mascara|disfraz|llavero|peluche)\b/.test(t)) {
+      if (/\bdomez\b/.test(t)) {
+        if (p >= 2000 && p <= 8999) return "Jazwares Domez < $9k";
+        return null;
+      }
+      if (/\btransformers\b/.test(t) && /\b(hasbro|takara|studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture|titans?\s*returns?|titan\s*master|core|voyager|leader|deluxe|legends)\b/.test(t) &&
+          !/\b(domez|jazwares|authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|blokees|funko|mochila|lunchera|(?:[89]|1[0-2])\s*cm|mascara|disfraz|llavero|peluche)\b/.test(t)) {
+        if (/\b(titans?\s*returns?|titan\s*master|prime\s*master|battle\s*master|micro\s*master|core\s+class|\bcore\b|legends\s+class|legion|scout|targetmaster|headmaster|mini[\s\-]*con|b4697)\b/.test(t)) {
+          if (p >= 5000 && p <= 14999) return "Transformers Chico/Titan < $15k";
+          return null;
+        }
         if (p >= 15000 && p <= 44999) return "Transformers Hasbro < $45k";
       }
       if (/\bplaymobil\b/.test(t) && !/\b(special\s+plus|duo\s*pack|figures|serie\s+\d|1[\.\s]*2[\.\s]*3|junior|starter\s+pack\s+mini)\b/.test(t)) {
@@ -304,7 +317,7 @@ function evaluarReglasBot(item) {
       const mHz = t.match(/\b(\d{3})\s*hz\b/);
       if (mHz) {
         const hz = parseInt(mHz[1], 10);
-        if (hz > 310 && p <= 349999) return `Monitor ${hz}Hz < $350k`;
+        if (hz > 310 && p <= 274999) return `Monitor ${hz}Hz < $275k`;
         if (hz >= 240 && hz <= 309 && p <= 204999) return `Monitor ${hz}Hz < $205k`;
         if (hz >= 180 && hz <= 239 && p <= 174999) return `Monitor ${hz}Hz < $175k`;
       }
@@ -407,13 +420,12 @@ function evaluarReglasBot(item) {
     if (/\bside[\s\-]*by[\s\-]*side\b/.test(t) && p >= 400000 && p <= 999999) {
       return "Heladera Side by Side < $1M";
     }
-    if (litros >= 400 && t.includes("inverter") && t.includes("no frost")) {
-      if (topFrio && p >= 500000 && p <= 1399999) return "Heladera NFI >=400L Top < $1.4M";
-      if (p >= 500000 && p <= 1249999) return "Heladera NFI >=400L < $1.25M";
+    if (litros >= 420 && t.includes("inverter") && t.includes("no frost")) {
+      if (topFrio && p >= 500000 && p <= 1399999) return "Heladera NFI >=420L Top < $1.4M";
+      if (p >= 500000 && p <= 1249999) return "Heladera NFI >=420L < $1.25M";
     }
-    if (litros >= 300 && t.includes("inverter") && t.includes("no frost")) {
-      if (topFrio && p >= 400000 && p <= 1000000) return "Heladera NFI >=300L Top <= $1M";
-      if (p >= 400000 && p <= 900000) return "Heladera NFI >=300L <= $900k";
+    if (litros >= 300 && litros <= 419 && t.includes("inverter") && t.includes("no frost") && p >= 400000 && p <= 1099999) {
+      return `Heladera NFI ${litros}L < $1.1M`;
     }
     if (litros >= 200 && t.includes("inverter") && p >= 250000 && p <= 620000) return "Heladera Inv >=200L <= $620k";
     if (litros >= 200 && p >= 180000 && p <= 500000) return "Heladera >=200L <= $500k";

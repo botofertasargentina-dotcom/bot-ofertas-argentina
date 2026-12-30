@@ -131,6 +131,7 @@ QUERIES_DIRECTAS_JUGUETERIA = (
     ("transformers", "OrderByBestDiscountDESC"),
     ("playmobil", "OrderByBestDiscountDESC"),
     ("lego", "OrderByPriceASC"),
+    ("domez", "OrderByPriceASC"),
 )
 QUERIES_DIRECTAS_VARIOS = (
     ("termo stanley", "OrderByPriceASC"),
@@ -779,8 +780,8 @@ HG_BUSQUEDAS = [
     ("monitor 240hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
     ("monitor 280hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
     ("monitor 300hz", 204_999, "Monitor 240Hz-309Hz < $205k"),
-    ("monitor 320hz", 349_999, "Monitor >310Hz < $350k"),
-    ("monitor 360hz", 349_999, "Monitor >310Hz < $350k"),
+    ("monitor 320hz", 274_999, "Monitor >310Hz < $275k"),
+    ("monitor 360hz", 274_999, "Monitor >310Hz < $275k"),
     ("monitor 24", 84_999, "Monitor 24\" < $85k"),
     ("monitor 22", 69_999, "Monitor 21\"-22\" < $70k"),
     ("monitor 19", 54_999, "Monitor <=20\" < $55k"),
@@ -1044,7 +1045,7 @@ TIENDAS_VTEX = [
     {"nombre": "Woker", "url": "https://www.wokerbysporting.com.ar", "grupo": "sporting", "rubro": "deportes", "escanear": True},
     {"nombre": "Paco García", "url": "https://www.pacogarcia.com.ar", "grupo": "pacogarcia", "rubro": "deportes", "escanear": True},
     {"nombre": "Sportotal", "url": "https://www.sportotal.com.ar", "grupo": "sportotal", "rubro": "deportes", "escanear": True},
-    {"nombre": "Rossetti", "url": "https://www.rossettideportes.com", "grupo": "rossetti", "rubro": "deportes", "escanear": True, "max_alertas": 5},
+    {"nombre": "Rossetti", "url": "https://www.rossettideportes.com", "grupo": "rossetti", "rubro": "deportes", "escanear": True, "max_alertas": 6},
     {"nombre": "Dash", "url": "https://www.tiendadash.com.ar", "grupo": "dash", "rubro": "deportes", "escanear": True},
     {"nombre": "Grid", "url": "https://www.grid.com.ar", "grupo": "grid", "rubro": "deportes", "escanear": True},
     {"nombre": "Newsport", "url": "https://www.newsport.com.ar", "grupo": "newsport", "rubro": "deportes", "escanear": True},
@@ -1604,7 +1605,7 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
     r"\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|max\s+factory|kotobukiya|"
     r"hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|"
     r"storm\s+collectibles|sideshow|funko|banpresto|ichibansho|ichiban\s*kuji|mcfarlane|blokees|"
-    r"minico|iron\s+studios|hasbro|takara\s*tomy|transformers|playmobil|"
+    r"minico|iron\s+studios|hasbro|takara\s*tomy|transformers|playmobil|domez|jazwares|"
     r"inart|myth\s+cloth|threezero|"
     r"zd\s+toys|joytoy|jada\s+toys|super7|hiya(?:\s*toys)?)\b",
     re.IGNORECASE,
@@ -1700,6 +1701,26 @@ def coleccionable_supera_tope_linea(titulo, precio):
             return True
     if "minico" in t and precio >= 32_000:
         return True
+    if "domez" in t and precio >= 9_000:
+        return True
+    if re.search(r"\bneca\b", t):
+        if re.search(r"\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b", t) and precio >= 38_000:
+            return True
+        if re.search(r"\b(stitch|lilo|sesame\s+street|retro|reaction|re[\-\s]?action|glow\s+in\s+the\s+dark|gitd|mego|bendy|body\s*knocker|pocket|minifig|tiny|chibi|cute|vinyl|toon)\b", t) and precio >= 50_000:
+            return True
+        if precio >= 75_000:
+            return True
+    if re.search(r"\bmarvel\s+legends\b", t) and precio >= 25_000:
+        return True
+    if re.search(r"\btransformers\b", t) and re.search(
+        r"\b(titan\s*master|titans?\s*returns?|prime\s*master|battle\s*master|micro\s*master|core\s+class|legends\s+class|legion|scout|targetmaster|headmaster|mini[\s\-]*con|domez|jazwares)\b",
+        t,
+    ) and precio >= 15_000:
+        return True
+    if re.search(r"\blego\b", t) and re.search(r"\bcreator\b", t):
+        m_lp = re.search(r"\b(\d{2,4})\s*(?:piezas?|pzs?|pcs?)\b", t)
+        if m_lp and int(m_lp.group(1)) < 250 and precio >= 25_000:
+            return True
     return False
 
 
@@ -1802,20 +1823,36 @@ def detectar_coleccionable_target(titulo, precio):
             return "Figma Original < $85k"
         return None
 
-    # NECA Original: Toony Terrors/Classics/Ben Cooper < $38k | Ultimate / 7" < $85k (piso $42k anti-bootleg)
+    # NECA Original: excluye basura/accesorios; Toony/Ben Cooper < $38k | chicos/Stitch/Retro/Glow < $50k | Ultimate/7"+ < $75k
     if re.search(r"\bneca\b", t):
+        if re.search(
+            r"\b(magnet|iman|keychain|llavero|pins?|badge|sticker|calco|taza|mug|vaso|gorra|remera|"
+            r"poster|puzzle|rompecabezas|blanket|manta|toalla|funda|display|stand\s+solo|base\s+sola|"
+            r"accessory\s+set|diorama\s+solo|plush|peluche|squishy|clip|charm|collar|pulsera|anillo|"
+            r"billetera|mochila|bolso|cartuchera|libreta|cuaderno|lampara|velador|reloj|blind\s*box|"
+            r"mystery|sorpresa|surtido|random|3\.75)\b",
+            t,
+        ):
+            return None
         if re.search(r"\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b", t):
             return "NECA Toony < $38k" if 18_000 <= precio <= 37_999 else None
-        if 42_000 <= precio <= 84_999:
-            return "NECA Original < $85k"
+        if re.search(
+            r"\b(stitch|lilo|sesame\s+street|retro|reaction|re[\-\s]?action|glow\s+in\s+the\s+dark|"
+            r"gitd|mego|bendy|body\s*knocker|pocket|minifig|tiny|chibi|cute|vinyl|toon|"
+            r"(?:4|5|6)\s*(?:\"|pulg)|1[2-5]\s*cm)\b",
+            t,
+        ):
+            return "NECA Chico/Retro < $50k" if 18_000 <= precio <= 49_999 else None
+        if 42_000 <= precio <= 74_999:
+            return "NECA Original < $75k"
         return None
 
-    # Marvel Legends (Hasbro 6"; sin línea infantil Titan/Epic Hero ni cascos/escudos)
+    # Marvel Legends (Hasbro 6"; tope bajado a < $25k)
     if re.search(r"\bmarvel\s+legends\b", t):
         if re.search(r"\b(titan\s+hero|epic\s+hero|bend\s+and\s+flex|mech\s+strike|stunt\s+squad|3\.75|retro\s+375|casco|helmet|escudo|shield|mascara)\b", t):
             return None
-        if 22_000 <= precio <= 46_999:
-            return "Marvel Legends < $47k"
+        if 10_000 <= precio <= 24_999:
+            return "Marvel Legends < $25k"
         return None
 
     # Star Wars The Black Series (Hasbro 6"; sin cascos/lightsabers/Micro Galaxy)
@@ -1826,9 +1863,17 @@ def detectar_coleccionable_target(titulo, precio):
             return "Star Wars Black Series < $50k"
         return None
 
-    # Transformers Hasbro / Takara (cualquier linea no infantil) al menor precio posible
-    if re.search(r"\btransformers\b", t) and re.search(r"\b(hasbro|takara|studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture|core|voyager|leader|deluxe)\b", t):
-        if not re.search(r"\b(authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|blokees|funko|mochila|lunchera|(?:[89]|1[0-2])\s*cm|mascara|disfraz|llavero|peluche)\b", t):
+    # Jazwares Domez (coleccionables chicos en cúpula, no son Hasbro): tope < $9k
+    if re.search(r"\bdomez\b", t):
+        if 2_000 <= precio <= 8_999:
+            return "Jazwares Domez < $9k"
+        return None
+
+    # Transformers Hasbro / Takara: chicos/Titan Master/Core/Legends < $15k | resto no infantil < $45k
+    if re.search(r"\btransformers\b", t) and re.search(r"\b(hasbro|takara|studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture|titans?\s*returns?|titan\s*master|core|voyager|leader|deluxe|legends)\b", t):
+        if not re.search(r"\b(domez|jazwares|authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|blokees|funko|mochila|lunchera|(?:[89]|1[0-2])\s*cm|mascara|disfraz|llavero|peluche)\b", t):
+            if re.search(r"\b(titans?\s*returns?|titan\s*master|prime\s*master|battle\s*master|micro\s*master|core\s+class|\bcore\b|legends\s+class|legion|scout|targetmaster|headmaster|mini[\s\-]*con|b4697)\b", t):
+                return "Transformers Chico/Titan < $15k" if 5_000 <= precio <= 14_999 else None
             if 15_000 <= precio <= 44_999:
                 return "Transformers Hasbro < $45k"
 
@@ -1867,8 +1912,11 @@ def detectar_coleccionable_target(titulo, precio):
             r"super\s+mario|sonic|disney|indiana\s+jones|lord\s+of\s+the\s+rings|fortnite|city\s+(?:auto|race|space|police|fire|f1)|f1\b|formula\s*1)\b",
             t,
         ))
-        if cant_pz >= 100 and es_linea_buena and 14_500 <= precio <= 39_999:
-            return f"LEGO {cant_pz} pzs < $40k"
+        if cant_pz >= 100 and es_linea_buena:
+            if re.search(r"\bcreator\b", t) and cant_pz < 250:
+                return f"LEGO Creator {cant_pz} pzs < $25k" if 10_000 <= precio <= 24_999 else None
+            if 14_500 <= precio <= 39_999:
+                return f"LEGO {cant_pz} pzs < $40k"
         if es_polybag and 4_000 <= precio <= 14_499:
             return "LEGO Polybag < $14.5k"
 
@@ -2178,14 +2226,14 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return f"Frigobar / Bajo mesada {litros}L <= $200k"
         if re.search(r"\bside[\s\-]*by[\s\-]*side\b", tc) and precio <= 999_999:
             return "Heladera Side by Side < $1M"
-        if "no frost" in tc and "inverter" in tc and litros >= 400:
+        if "no frost" in tc and "inverter" in tc and litros >= 420:
             es_top_frio = bool(re.search(r"\b(samsung|lg|whirlpool|electrolux|bosch|general\s+electric|ge|ariston)\b", tc))
             if es_top_frio and precio <= 1_399_999:
                 return f"Heladera {litros}L No Frost Inverter (TOP) < $1.4M"
             if not es_top_frio and precio <= 1_249_999:
                 return f"Heladera {litros}L No Frost Inverter < $1.25M"
-        if "no frost" in tc and "inverter" in tc and litros >= 300 and precio <= 1_000_000:
-            return "Heladera >300L No Frost Inverter <= $1M"
+        if "no frost" in tc and "inverter" in tc and 300 <= litros <= 419 and precio <= 1_099_999:
+            return f"Heladera {litros}L No Frost Inverter < $1.1M"
         if litros >= 250 and "inverter" in tc and precio <= 700_000:
             return "Heladera >=250L Inverter <= $700k"
         if litros >= 230 and precio <= 500_000:
@@ -2458,15 +2506,15 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: 4K < $400k | >310Hz < $350k | QHD/2K < $260k | 240-309Hz < $205k | 180-239Hz < $175k | 24" < $85k | 21"-22" < $70k | <=20" < $55k
+    # 17. Monitores: 4K < $400k | >310Hz < $275k | QHD/2K < $260k | 240-309Hz < $205k | 180-239Hz < $175k | 24" < $85k | 21"-22" < $70k | <=20" < $55k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         pulg_m = _pulgadas_monitor(t)
         if pulg_m is None or pulg_m >= 18.0:
             m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
             if _es_monitor_4k_real(t) and precio <= 399_999:
                 return "Monitor 4K < $400k"
-            if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
-                return "Monitor >310Hz < $350k"
+            if m_hz and int(m_hz.group(1)) > 310 and precio <= 274_999:
+                return "Monitor >310Hz < $275k"
             if _es_monitor_qhd_real(t) and precio <= 259_999:
                 return "Monitor QHD/2K < $260k"
             if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 204_999:
@@ -2865,32 +2913,38 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "einhell" in tc_ms and 35_000 <= precio <= 95_000:
             return "Herramienta 18V Einhell <= $95k"
 
-    # 36. Lavavajillas: compacto/mesada (<=8 cubiertos) < $400k | 12 a 15+ cubiertos < $560k
-    if re.search(r"\blavavajillas?\b", tc_ms) and not re.search(
-        r"^\s*(?:sal|abrillantador|detergente|pastillas?|jabon|tabletas?|limpiador|manguera|canasto|cesto|repuesto|bomba|electrovalvula|funda)\b|"
-        r"\b(para\s+lavavajillas?|apta\s+lavavajillas?|apto\s+lavavajillas?|sal\s+regeneradora|abrillantador|pastillas?\s+lavavajillas?|juguete|infantil)\b",
-        tc_ms,
+    t_tit_ms = "".join(c for c in unicodedata.normalize("NFKD", normalizar_texto(t)) if not unicodedata.combining(c))
+    # 36. Lavavajillas: matchear SIEMPRE en título (nunca en descripción para no traer lavarropas)
+    if re.search(r"\blavavajillas?\b", t_tit_ms) and not re.search(
+        r"\b(lavarropas|lavasecarropas|lavaseca|secarropas|semi\s*automatico|semiautomatico|"
+        r"para\s+lavavajillas?|apta\s+lavavajillas?|apto\s+lavavajillas?|sal\s+regeneradora|abrillantador|pastillas?\s+lavavajillas?|juguete|infantil)\b|"
+        r"^\s*(?:sal|abrillantador|detergente|pastillas?|jabon|tabletas?|limpiador|manguera|canasto|cesto|repuesto|bomba|electrovalvula|funda)\b",
+        t_tit_ms,
     ):
         m_cub = re.search(r"\b(\d{1,2})\s*cubiertos?\b", tc_ms)
         cub = int(m_cub.group(1)) if m_cub else 0
         es_compacto = bool(
             (0 < cub <= 8)
-            or re.search(r"\b(compacto|portatil|mesada|sobre\s*mesada|sobremesada|[3-6]\s*(?:l|litros))\b", tc_ms)
+            or re.search(r"\b(compacto|portatil|mesada|sobre\s*mesada|sobremesada|[3-6]\s*(?:l|litros))\b", t_tit_ms)
         )
         if es_compacto and 150_000 <= precio <= 399_999:
             return "Lavavajillas Compacto < $400k"
         if (cub >= 12 or (cub == 0 and not es_compacto)) and 220_000 <= precio <= 559_999:
             return "Lavavajillas 12-15+ Cubiertos < $560k"
 
-    # 37. Termotanque eléctrico < $330k (hogar >=40L, excluye mini 10-35L, gas, solar, instalaciones y repuestos)
-    if re.search(r"\btermotanque\b", tc_ms) and re.search(r"\belectric[oa]\b", tc_ms) and not re.search(
+    # 37. Termotanque eléctrico: >=70L < $290k | 40-69L < $250k (matchear en título)
+    if re.search(r"\btermotanque\b", t_tit_ms) and re.search(r"\belectric[oa]\b", t_tit_ms) and not re.search(
         r"^\s*(?:instalacion|servicio|anodo|resistencia|termostato|kit|conexion|soporte|tanque\s+auxiliar|prellenado|valvula)\b|"
         r"\b(instalacion\s+termotanque|para\s+termotanque|prellenado|solar|multigas|gas\s+natural|gas\s+envasado|"
-        r"anodo\s+de\s+magnesio|resistencia\s+electrica|repuesto|(?:10|15|20|25|30|35)\s*(?:l|lt|lts|litros)\b)\b",
-        tc_ms,
+        r"anodo\s+de\s+magnesio|resistencia\s+electrica|repuesto)\b",
+        t_tit_ms,
     ):
-        if 120_000 <= precio <= 329_999:
-            return "Termotanque Eléctrico < $330k"
+        m_lit_tt = re.search(r"\b(\d{2,3})\s*(?:l|lt|lts|litros)\b", t_tit_ms) or re.search(r"\b(\d{2,3})\s*(?:l|lt|lts|litros)\b", tc_ms)
+        lit_tt = int(m_lit_tt.group(1)) if m_lit_tt else 0
+        if lit_tt >= 70 and 120_000 <= precio <= 289_999:
+            return f"Termotanque Eléctrico {lit_tt}L < $290k"
+        if 40 <= lit_tt < 70 and 100_000 <= precio <= 249_999:
+            return f"Termotanque Eléctrico {lit_tt}L < $250k"
 
     # 38. Hidrolavadora inalámbrica < $45k (con batería, sin solo cuerpo ni lanzas/mangueras/accesorios)
     if re.search(r"\bhidrolavadora\b", tc_ms) and re.search(
