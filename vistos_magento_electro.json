@@ -1,122 +1,38 @@
 {
-  "MAG_ROD_356039": {
-    "exp": 1798777435.5691338,
-    "precio": 699999
-  },
-  "MAG_ROD_356074": {
-    "exp": 1798777435.5691338,
-    "precio": 889999
-  },
   "MAG_ROD_356040": {
-    "exp": 1798777435.5691338,
+    "exp": 1798810966.9788883,
     "precio": 1069999
   },
-  "MAG_ROD_087108": {
-    "exp": 1798777435.5691338,
-    "precio": 329999
-  },
-  "MAG_ROD_087054": {
-    "exp": 1798777435.5691338,
-    "precio": 297999
-  },
   "MAG_ROD_356126": {
-    "exp": 1798777435.5691338,
+    "exp": 1798810966.9788883,
     "precio": 1769000
   },
   "MAG_CASADELAUDIO_59eed3bf6ccc": {
-    "exp": 1798777435.5691338,
+    "exp": 1798810966.9788883,
     "precio": 15500
   },
   "MAG_CASADELAUDIO_f9a9b2da4f91": {
-    "exp": 1798777435.5691338,
+    "exp": 1798810966.9788883,
     "precio": 18900
   },
-  "MAG_OSCARBARBIERI_c8300d3a64df": {
-    "exp": 1798777435.5691338,
-    "precio": 273505
+  "MAG_OSCARBARBIERI_0af0be7bfcb6": {
+    "exp": 1798810966.9788883,
+    "precio": 1612224
   },
-  "MAG_OSCARBARBIERI_700ef1a8a45e": {
-    "exp": 1798777435.5691338,
-    "precio": 392199
-  },
-  "MAG_OSCARBARBIERI_ab2e36e17e42": {
-    "exp": 1798777435.5691338,
-    "precio": 244011
-  },
-  "MAG_OSCARBARBIERI_e9cdd64a8bc7": {
-    "exp": 1798777435.5691338,
-    "precio": 1125999
+  "MAG_OSCARBARBIERI_a47f45d1575e": {
+    "exp": 1798810966.9788883,
+    "precio": 1793259
   },
   "MAG_OSCARBARBIERI_8d379159ae28": {
-    "exp": 1798777435.5691338,
+    "exp": 1798810966.9788883,
     "precio": 1735380
   },
   "MAG_OSCARBARBIERI_ad5a07157930": {
-    "exp": 1798777435.5691338,
+    "exp": 1798810966.9788883,
     "precio": 1105805
   },
-  "MAG_ROD_355448": {
-    "exp": 1798786405.581414,
-    "precio": 880000
-  },
-  "MAG_ROD_355695": {
-    "exp": 1798786405.581414,
-    "precio": 880000
-  },
-  "MAG_ROD_355070": {
-    "exp": 1798786405.581414,
-    "precio": 899999
-  },
-  "MAG_ROD_355628": {
-    "exp": 1798786405.581414,
-    "precio": 319999
-  },
-  "MAG_ROD_355781": {
-    "exp": 1798786405.581414,
-    "precio": 285000
-  },
-  "MAG_ROD_355769": {
-    "exp": 1798786405.581414,
-    "precio": 249999
-  },
-  "MAG_OSCARBARBIERI_64223c13e604": {
-    "exp": 1798786405.581414,
-    "precio": 240189
-  },
-  "MAG_OSCARBARBIERI_de8501b6035a": {
-    "exp": 1798786405.581414,
-    "precio": 530149
-  },
-  "MAG_OSCARBARBIERI_0af0be7bfcb6": {
-    "exp": 1798786405.581414,
-    "precio": 1612224
-  },
-  "MAG_OSCARBARBIERI_f2e19b839214": {
-    "exp": 1798786405.581414,
-    "precio": 224998
-  },
-  "MAG_OSCARBARBIERI_a47f45d1575e": {
-    "exp": 1798786405.581414,
-    "precio": 1793259
-  },
-  "MAG_ROD_354102": {
-    "exp": 1798796806.2660925,
-    "precio": 319999
-  },
-  "MAG_ROD_354745": {
-    "exp": 1798796806.2660925,
-    "precio": 465000
-  },
-  "MAG_ROD_354638": {
-    "exp": 1798796806.2660925,
-    "precio": 899999
-  },
-  "MAG_ROD_354953": {
-    "exp": 1798796806.2660925,
-    "precio": 1349999
-  },
-  "MAG_ROD_354951": {
-    "exp": 1798796806.2660925,
-    "precio": 679999
+  "MAG_OSCARBARBIERI_e9cdd64a8bc7": {
+    "exp": 1798810966.9788883,
+    "precio": 1125999
   }
 }
