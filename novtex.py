@@ -184,7 +184,7 @@ RUTAS_NO_PRODUCTO = (
 
 # Reglas alineadas a tiendas_resto.py
 MARCAS_TOP = (
-    "nike", "adidas", "puma", "reebok", "new balance", "under armour",
+    "nike", "adidas", "puma", "new balance", "under armour",
     "asics", "fila", "jordan", "vans", "salomon",
 )
 PALABRAS_EXCLUIDAS = (
@@ -457,6 +457,12 @@ def extraer_datos_producto(html_doc, url):
             product_data = None
         if isinstance(product_data, dict):
             if product_data.get("available") is False:
+                return None
+            # Excluir productos solo retiro por sucursal (sin envío a domicilio, ej. Munro OUTLET)
+            if product_data.get("isOnlyAvailableForInStorePickup") is True:
+                return None
+            _low_msg = str((product_data.get("availability") or {}).get("lowStockMessageNewCC") or "").lower()
+            if "solo retiro" in _low_msg:
                 return None
 
             nombre = nombre or product_data.get("productName")
