@@ -553,7 +553,9 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "245k" in t or "245kf" in t, 349_999, "Ultra 5 245K/KF <= $350k"),
         # GPUs
         (lambda: "rx 7600" in t and "xt" not in t, 600_000, "RX 7600 <= $600k"),
-        (lambda: "rx 9060" in t and bool(re.search(r"\bxt\b", t)), 850_000, "RX 9060 XT <= $850k"),
+        (lambda: "rx 9060" in t and bool(re.search(r"\bxt\b", t)) and "8gb" in t, 899_999, "RX 9060 XT 8GB < $900k"),
+        (lambda: "rx 9060" in t and bool(re.search(r"\bxt\b", t)) and "8gb" not in t, 850_000, "RX 9060 XT <= $850k"),
+        (lambda: "rx 9070" in t and bool(re.search(r"\bgre\b", t)), 1_199_999, "RX 9070 GRE < $1.2M"),
         (lambda: "rx 9070" in t and bool(re.search(r"\bxt\b", t)), 1_500_000, "RX 9070 XT <= $1.5M"),
         (lambda: "rtx 4060" in t and not re.search(r"\bti\b", t), 900_000, "RTX 4060 <= $900k"),
         (lambda: "rtx 5060" in t and not re.search(r"\bti\b", t), 900_000, "RTX 5060 <= $900k"),

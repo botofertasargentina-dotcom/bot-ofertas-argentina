@@ -27,6 +27,9 @@ SEGUNDOS_RESTO = 60
 
 # Reglas escalonadas de frío (con pisos mínimos para bloquear repuestos, muebles y máquinas de helado)
 PRECIOS_FRIO = {
+    "side_by_side": {"label": "HELADERA SIDE BY SIDE < $1M", "min": 400_000, "max": 999_999},
+    "nfi_400_top": {"label": "NO FROST INVERTER >=400L (MARCA TOP)", "min": 500_000, "max": 1_399_999, "litros_min": 400},
+    "nfi_400": {"label": "NO FROST INVERTER >=400L", "min": 500_000, "max": 1_249_999, "litros_min": 400},
     "nfi_300_top": {"label": "NO FROST INVERTER >=300L (MARCA TOP)", "min": 400_000, "max": 1_000_000, "litros_min": 300},
     "nfi_300": {"label": "NO FROST INVERTER >=300L", "min": 400_000, "max": 900_000, "litros_min": 300},
     "nfi_200": {"label": "NO FROST INVERTER >=200L", "min": 250_000, "max": 620_000, "litros_min": 200},
@@ -630,16 +633,25 @@ def clasificar_frio(p):
             return None, "frigobar_chico_o_sin_litros"
         return "frigobar_40", f"{litros}L | Frigobar >=40L"
 
-    if litros is None or litros < 200 or litros > 650:
+    es_side_by_side = bool(re.search(r"\bside[\s\-]*by[\s\-]*side\b", texto))
+    if es_side_by_side and (litros is None or 300 <= litros <= 850):
+        lbl_l = f"{litros}L | " if litros else ""
+        return "side_by_side", f"{lbl_l}Heladera Side by Side < $1M"
+
+    if litros is None or litros < 200 or litros > 750:
         return None, "heladera_chica_o_sin_litros"
 
     es_no_frost = bool(re.search(r"no[\s-]?frost", texto))
     es_inverter = "inverter" in texto
 
     if es_no_frost and es_inverter:
+        marca = normalizar(p.get("brand", ""))
+        es_top = bool(MARCAS_TOP_FRIO_RE.search(f"{nombre} {marca}"))
+        if litros >= 400:
+            cat = "nfi_400_top" if es_top else "nfi_400"
+            tag_m = "Marca TOP <$1.4M" if es_top else "Marca estándar <$1.25M"
+            return cat, f"{litros}L | No Frost Inverter ({tag_m})"
         if litros >= 300:
-            marca = normalizar(p.get("brand", ""))
-            es_top = bool(MARCAS_TOP_FRIO_RE.search(f"{nombre} {marca}"))
             cat = "nfi_300_top" if es_top else "nfi_300"
             tag_m = "Marca TOP" if es_top else "Marca estándar <=$900k"
             return cat, f"{litros}L | No Frost Inverter ({tag_m})"

@@ -366,6 +366,13 @@ function evaluarReglasBot(item) {
     const mL = t.match(/\b(\d{2,3})\s*(?:lt|lts|l|litros)?\b/);
     const litros = mL ? parseInt(mL[1], 10) : 0;
     const topFrio = /\b(samsung|lg|whirlpool|electrolux|bosch|general\s+electric|ariston)\b/.test(t);
+    if (/\bside[\s\-]*by[\s\-]*side\b/.test(t) && p >= 400000 && p <= 999999) {
+      return "Heladera Side by Side < $1M";
+    }
+    if (litros >= 400 && t.includes("inverter") && t.includes("no frost")) {
+      if (topFrio && p >= 500000 && p <= 1399999) return "Heladera NFI >=400L Top < $1.4M";
+      if (p >= 500000 && p <= 1249999) return "Heladera NFI >=400L < $1.25M";
+    }
     if (litros >= 300 && t.includes("inverter") && t.includes("no frost")) {
       if (topFrio && p >= 400000 && p <= 1000000) return "Heladera NFI >=300L Top <= $1M";
       if (p >= 400000 && p <= 900000) return "Heladera NFI >=300L <= $900k";

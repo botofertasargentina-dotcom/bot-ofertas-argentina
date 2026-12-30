@@ -741,9 +741,11 @@ HG_BUSQUEDAS = [
     ("rx 9050", 600_000, "GPU Radeon RX 9050 <= $600k"),
     ("rx 9060", 800_000, "GPU Radeon RX 9060 <= $800k"),
     ("rx 9060 xt", 850_000, "GPU Radeon RX 9060 XT <= $850k"),
+    ("rx 9060 xt 8gb", 899_999, "GPU Radeon RX 9060 XT 8GB < $900k"),
     ("rx 7700 xt", 690_000, "GPU Radeon RX 7700 XT <= $690k"),
     ("rx 7800 xt", 840_000, "GPU Radeon RX 7800 XT <= $840k"),
     ("rx 9070", 1_200_000, "GPU Radeon RX 9070 <= $1.2M"),
+    ("rx 9070 gre", 1_199_999, "GPU Radeon RX 9070 GRE < $1.2M"),
     ("rx 9070 xt", 1_500_000, "GPU Radeon RX 9070 XT <= $1.5M"),
     ("rtx 4060", 510_000, "GPU GeForce RTX 4060 <= $510k"),
     ("rtx 4060 ti", 660_000, "GPU GeForce RTX 4060 Ti <= $660k"),
@@ -2037,6 +2039,14 @@ def detectar_precio_target(titulo, precio, categoria=""):
 
         if ("bajo mesada" in tc or "bajomesada" in tc or "frigobar" in tc) and litros >= 40 and precio <= 200_000:
             return f"Frigobar / Bajo mesada {litros}L <= $200k"
+        if re.search(r"\bside[\s\-]*by[\s\-]*side\b", tc) and precio <= 999_999:
+            return "Heladera Side by Side < $1M"
+        if "no frost" in tc and "inverter" in tc and litros >= 400:
+            es_top_frio = bool(re.search(r"\b(samsung|lg|whirlpool|electrolux|bosch|general\s+electric|ge|ariston)\b", tc))
+            if es_top_frio and precio <= 1_399_999:
+                return f"Heladera {litros}L No Frost Inverter (TOP) < $1.4M"
+            if not es_top_frio and precio <= 1_249_999:
+                return f"Heladera {litros}L No Frost Inverter < $1.25M"
         if "no frost" in tc and "inverter" in tc and litros >= 300 and precio <= 1_000_000:
             return "Heladera >300L No Frost Inverter <= $1M"
         if litros >= 250 and "inverter" in tc and precio <= 700_000:
@@ -4254,6 +4264,10 @@ def _hg_coincide_categoria(query, t_low):
         tokens_q = query.split()
         return all(tok in t_norm for tok in tokens_q)
     if "rtx" in query or "rx " in query:
+        if "9060 xt 8gb" in query:
+            return "9060" in t_norm and "xt" in t_norm and "8gb" in t_norm
+        if "9070 gre" in query:
+            return "9070" in t_norm and "gre" in t_norm
         if "5060 ti 16gb" in query:
             return "5060" in t_norm and "ti" in t_norm and "16gb" in t_norm
         if "super" in query:
@@ -4265,10 +4279,10 @@ def _hg_coincide_categoria(query, t_low):
             return base_num in t_norm and "ti" in t_norm
         if "xt" in query:
             base_num = query.split()[1]
-            return base_num in t_norm and "xt" in t_norm
+            return base_num in t_norm and "xt" in t_norm and "gre" not in t_norm
         if any(x in query for x in ("4060", "4070", "5060", "5070", "5080", "9050", "9060", "9070")):
             base_num = query.split()[1]
-            return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt"))
+            return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt", "gre"))
         tokens_q = query.split()
         return all(tok in t_norm for tok in tokens_q)
     if "monitor" in query:
