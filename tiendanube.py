@@ -377,7 +377,7 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                 precio = item["precio"]
                 if rubro == "coleccionables":
                     tl = item["titulo"].lower()
-                    for marca_diag in ("funko", "banpresto", "mcfarlane", "blokees", "minico", "hasbro", "hot toys", "bandai", "neca"):
+                    for marca_diag in ("funko", "banpresto", "mcfarlane", "blokees", "minico", "figuarts", "nendoroid", "figma", "neca", "marvel legends", "black series", "transformers", "playmobil", "hasbro", "hot toys", "bandai"):
                         if marca_diag in tl:
                             prev_m = min_por_marca.get(marca_diag)
                             if prev_m is None or precio < prev_m:

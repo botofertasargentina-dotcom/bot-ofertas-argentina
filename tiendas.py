@@ -122,8 +122,15 @@ QUERIES_DIRECTAS_JUGUETERIA = (
     ("mcfarlane", "OrderByPriceASC"),
     ("blokees", "OrderByPriceASC"),
     ("iron studios", "OrderByPriceASC"),
+    ("sh figuarts", "OrderByPriceASC"),
+    ("neca", "OrderByPriceASC"),
+    ("nendoroid", "OrderByPriceASC"),
     ("bandai", "OrderByBestDiscountDESC"),
     ("marvel legends", "OrderByBestDiscountDESC"),
+    ("black series", "OrderByBestDiscountDESC"),
+    ("transformers", "OrderByBestDiscountDESC"),
+    ("playmobil", "OrderByBestDiscountDESC"),
+    ("barbie signature", "OrderByPriceASC"),
 )
 
 # Límites y alcance
@@ -1586,10 +1593,11 @@ def extraer_frigorias_aire(texto):
 
 
 MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
-    r"\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|kotobukiya|"
+    r"\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|max\s+factory|kotobukiya|"
     r"hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|"
     r"storm\s+collectibles|sideshow|funko|banpresto|ichibansho|ichiban\s*kuji|mcfarlane|blokees|"
-    r"minico|iron\s+studios|hasbro|inart|myth\s+cloth|threezero|"
+    r"minico|iron\s+studios|hasbro|takara\s*tomy|transformers|playmobil|"
+    r"barbie\s+(?:signature|collector)|inart|myth\s+cloth|threezero|"
     r"zd\s+toys|joytoy|jada\s+toys|super7|hiya(?:\s*toys)?)\b",
     re.IGNORECASE,
 )
@@ -1597,10 +1605,14 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
 EXCLUIR_COLECCIONABLE_RE = re.compile(
     r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
     r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|"
+    r"ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|"
+    r"tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|"
     r"protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|"
     r"expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|"
-    r"sticker|poster|póster|taza|pins?|pin\s+de|"
-    r"sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b",
+    r"sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|"
+    r"c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|"
+    r"cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|"
+    r"pins?|pin\s+de|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b",
     re.IGNORECASE,
 )
 
@@ -1747,6 +1759,92 @@ def detectar_coleccionable_target(titulo, precio):
         if 8_000 <= precio <= 31_999:
             return "MiniCo / Iron Studios < $32k"
         return None
+
+    # Evitar falsos cruces de títulos mixtos (ej. "Funko STAR WARS Black Series" o "Transformers Blokees")
+    if "funko" in t or "blokees" in t:
+        return None
+
+    # S.H. Figuarts / Figuarts Mini / Figuarts Zero (Bandai Tamashii Original; piso $48k anti-bootleg)
+    if re.search(r"\b(s\.?\s*h\.?\s*figuarts|shfiguarts|figuarts)\b", t):
+        if re.search(r"\bfiguarts\s+mini\b", t):
+            return "Figuarts Mini < $32k" if 12_000 <= precio <= 31_999 else None
+        if 48_000 <= precio <= 84_999:
+            return "S.H. Figuarts Original < $85k"
+        return None
+
+    # Nendoroid Original (Good Smile Company; piso $42k anti-bootleg chino y excluye rubber mascot/strap/petit)
+    if "nendoroid" in t:
+        if re.search(r"\b(rubber|mascot|strap|petit|more|face\s+parts|outfit|pouch|plus)\b", t):
+            return None
+        if 42_000 <= precio <= 69_999:
+            return "Nendoroid Original < $70k"
+        return None
+
+    # Figma Original (Max Factory / Good Smile; piso $50k anti-bootleg y sin maniquíes Body-kun/archetype)
+    if re.search(r"\bfigma\b", t):
+        if re.search(r"\b(archetype|he\s+ver|she\s+ver|dibujo|boceto)\b", t):
+            return None
+        if 50_000 <= precio <= 84_999:
+            return "Figma Original < $85k"
+        return None
+
+    # NECA Original: Toony Terrors/Classics/Ben Cooper < $38k | Ultimate / 7" < $85k (piso $42k anti-bootleg)
+    if re.search(r"\bneca\b", t):
+        if re.search(r"\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b", t):
+            return "NECA Toony < $38k" if 18_000 <= precio <= 37_999 else None
+        if 42_000 <= precio <= 84_999:
+            return "NECA Original < $85k"
+        return None
+
+    # Marvel Legends (Hasbro 6"; sin línea infantil Titan/Epic Hero ni cascos/escudos)
+    if re.search(r"\bmarvel\s+legends\b", t):
+        if re.search(r"\b(titan\s+hero|epic\s+hero|bend\s+and\s+flex|mech\s+strike|stunt\s+squad|3\.75|retro\s+375|casco|helmet|escudo|shield|mascara)\b", t):
+            return None
+        if 22_000 <= precio <= 46_999:
+            return "Marvel Legends < $47k"
+        return None
+
+    # Star Wars The Black Series (Hasbro 6"; sin cascos/lightsabers/Micro Galaxy)
+    if re.search(r"\bblack\s+series\b", t):
+        if re.search(r"\b(casco|helmet|lightsaber|sable|force\s+fx|micro\s+galaxy|mission\s+fleet|epic\s+hero|credit\s+collection\s+pin)\b", t):
+            return None
+        if 22_000 <= precio <= 49_999:
+            return "Star Wars Black Series < $50k"
+        return None
+
+    # Transformers coleccionables Hasbro / Takara (Studio Series / Legacy / Generations / WFC / Masterpiece)
+    if re.search(r"\btransformers\b", t) and re.search(
+        r"\b(studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture)\b",
+        t,
+    ):
+        if not re.search(r"\b(core\s+class|authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|(?:[89]|1[0-2])\s*cm|mascara)\b", t):
+            if 22_000 <= precio <= 54_999:
+                return "Transformers Studio/Legacy < $55k"
+
+    # Barbie Signature / Collector (Mattel líneas coleccionista, nunca Barbie común/playa/fashionistas)
+    if re.search(r"\bbarbie\b", t) and re.search(
+        r"\b(signature|collector|inspiring\s+women|dia\s+de\s+muertos|holiday|tribute|looks|gold\s+label|black\s+label|pink\s+label|platinum\s+label|silkstone)\b",
+        t,
+    ):
+        if not re.search(r"\b(fashionistas?|beach|playa|color\s+reveal|cutie\s+reveal|chelsea|extra\s+mini)\b", t):
+            if 25_000 <= precio <= 54_999:
+                return "Barbie Signature/Collector < $55k"
+
+    # Playmobil Original (sets grandes >=70 piezas o licencias de colección; excluye blisters de 1-2 muñecos)
+    if re.search(r"\bplaymobil\b", t) and not re.search(
+        r"\b(special\s+plus|duo\s*pack|figures|serie\s+\d|1[\.\s]*2[\.\s]*3|junior|starter\s+pack\s+mini)\b",
+        t,
+    ):
+        m_pzs = re.search(r"\b(\d{2,4})\s*(?:piezas?|pzs?|pcs?)\b", t)
+        es_set_grande = bool(m_pzs and int(m_pzs.group(1)) >= 70)
+        es_licencia_col = bool(re.search(
+            r"\b(volver\s+al\s+futuro|back\s+to\s+the\s+future|delorean|ghostbusters|cazafantasmas|"
+            r"star\s+trek|auto\s+fantastico|knight\s+rider|kitt|brigada\s+a|a[\-\s]?team|magnum|"
+            r"naruto|asterix|porsche|ferrari|mercedes|volkswagen|combi|beetle|escarabajo|aston\s+martin|007|james\s+bond)\b",
+            t,
+        ))
+        if (es_set_grande or es_licencia_col) and 22_000 <= precio <= 47_999:
+            return "Playmobil Set/Licencia < $48k"
 
     return None
 

@@ -78,7 +78,7 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|portatil|portable|de\s+viaje|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
-const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -246,6 +246,48 @@ function evaluarReglasBot(item) {
     if ((t.includes("minico") || t.includes("iron studios")) && p >= 8000 && p <= 31999) {
       return "MiniCo / Iron Studios < $32k";
     }
+    if (!t.includes("funko") && !t.includes("blokees")) {
+      if (/\b(s\.?\s*h\.?\s*figuarts|shfiguarts|figuarts)\b/.test(t)) {
+        if (/\bfiguarts\s+mini\b/.test(t)) {
+          if (p >= 12000 && p <= 31999) return "Figuarts Mini < $32k";
+        } else if (p >= 48000 && p <= 84999) {
+          return "S.H. Figuarts Original < $85k";
+        }
+      }
+      if (t.includes("nendoroid") && !/\b(rubber|mascot|strap|petit|more|face\s+parts|outfit|pouch|plus)\b/.test(t)) {
+        if (p >= 42000 && p <= 69999) return "Nendoroid Original < $70k";
+      }
+      if (/\bfigma\b/.test(t) && !/\b(archetype|he\s+ver|she\s+ver|dibujo|boceto)\b/.test(t)) {
+        if (p >= 50000 && p <= 84999) return "Figma Original < $85k";
+      }
+      if (/\bneca\b/.test(t)) {
+        if (/\b(toony\s+(?:terrors?|classics?)|ben\s+cooper|head\s*knocker|scalers?)\b/.test(t)) {
+          if (p >= 18000 && p <= 37999) return "NECA Toony < $38k";
+        } else if (p >= 42000 && p <= 84999) {
+          return "NECA Original < $85k";
+        }
+      }
+      if (/\bmarvel\s+legends\b/.test(t) && !/\b(titan\s+hero|epic\s+hero|bend\s+and\s+flex|mech\s+strike|stunt\s+squad|3\.75|retro\s+375|casco|helmet|escudo|shield|mascara)\b/.test(t)) {
+        if (p >= 22000 && p <= 46999) return "Marvel Legends < $47k";
+      }
+      if (/\bblack\s+series\b/.test(t) && !/\b(casco|helmet|lightsaber|sable|force\s+fx|micro\s+galaxy|mission\s+fleet|epic\s+hero|credit\s+collection\s+pin)\b/.test(t)) {
+        if (p >= 22000 && p <= 49999) return "Star Wars Black Series < $50k";
+      }
+      if (/\btransformers\b/.test(t) && /\b(studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture)\b/.test(t) &&
+          !/\b(core\s+class|authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|(?:[89]|1[0-2])\s*cm|mascara)\b/.test(t)) {
+        if (p >= 22000 && p <= 54999) return "Transformers Studio/Legacy < $55k";
+      }
+      if (/\bbarbie\b/.test(t) && /\b(signature|collector|inspiring\s+women|dia\s+de\s+muertos|holiday|tribute|looks|gold\s+label|black\s+label|pink\s+label|platinum\s+label|silkstone)\b/.test(t) &&
+          !/\b(fashionistas?|beach|playa|color\s+reveal|cutie\s+reveal|chelsea|extra\s+mini)\b/.test(t)) {
+        if (p >= 25000 && p <= 54999) return "Barbie Signature/Collector < $55k";
+      }
+      if (/\bplaymobil\b/.test(t) && !/\b(special\s+plus|duo\s*pack|figures|serie\s+\d|1[\.\s]*2[\.\s]*3|junior|starter\s+pack\s+mini)\b/.test(t)) {
+        const mPz = t.match(/\b(\d{2,4})\s*(?:piezas?|pzs?|pcs?)\b/);
+        const esSetGrande = mPz && parseInt(mPz[1], 10) >= 70;
+        const esLicCol = /\b(volver\s+al\s+futuro|back\s+to\s+the\s+future|delorean|ghostbusters|cazafantasmas|star\s+trek|auto\s+fantastico|knight\s+rider|kitt|brigada\s+a|a[\-\s]?team|magnum|naruto|asterix|porsche|ferrari|mercedes|volkswagen|combi|beetle|escarabajo|aston\s+martin|007|james\s+bond)\b/.test(t);
+        if ((esSetGrande || esLicCol) && p >= 22000 && p <= 47999) return "Playmobil Set/Licencia < $48k";
+      }
+    }
     // Otras figuras premium (>= 65% OFF salvo líneas ya aclaradas con tope propio)
     const superaLinea =
       (t.includes("funko") && t.includes("bitty") && p >= 8000) ||
@@ -253,7 +295,7 @@ function evaluarReglasBot(item) {
       (t.includes("ichibansho") && p >= 60000) ||
       (t.includes("minico") && p >= 32000) ||
       (t.includes("banpresto") && p > 49999 && !/\b(grandista|masterlise|ichiban\s*kuji|king\s+of\s+artist|maximatic|smsp)\b/.test(t));
-    const esOtraPrem = /\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|kotobukiya|hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|storm\s+collectibles|sideshow|iron\s+studios|hasbro|inart|myth\s+cloth|threezero|zd\s+toys|joytoy|jada\s+toys|super7|hiya)\b/.test(t);
+    const esOtraPrem = /\b(tamashii|figuarts|bandai|neca|good\s+smile|nendoroid|figma|max\s+factory|kotobukiya|hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|storm\s+collectibles|sideshow|iron\s+studios|hasbro|takara\s*tomy|transformers|playmobil|barbie\s+(?:signature|collector)|inart|myth\s+cloth|threezero|zd\s+toys|joytoy|jada\s+toys|super7|hiya)\b/.test(t);
     if (!superaLinea && esOtraPrem && desc >= 65 && p >= 5000) {
       return `Coleccionable -${desc}%`;
     }

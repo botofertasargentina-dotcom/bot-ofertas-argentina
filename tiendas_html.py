@@ -1344,6 +1344,8 @@ def evaluar_producto(item, rubro, previo_ult):
             tag_col = core.detectar_coleccionable_target(titulo, precio)
             if tag_col:
                 return True, f"TARGET: {tag_col}", 130 + desc
+            if hasattr(core, "coleccionable_supera_tope_linea") and core.coleccionable_supera_tope_linea(titulo, precio):
+                return False, "", 0
         if re.search(
             r"\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|"
             r"generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|protector|funda|"
@@ -1353,13 +1355,18 @@ def evaluar_producto(item, rubro, previo_ult):
             re.IGNORECASE,
         ):
             return False, "", 0
-        if (desc >= 65 or caida_hist >= 45) and re.search(
-            r"\b(bandai|banpresto|funko|mcfarlane|blokees|iron\s*studios|minico|ichibansho|"
-            r"s\.?h\.?\s*figuarts|hasbro|neca|hot\s*toys|mezco|super\s*7|jada\s*toys|"
-            r"marvel\s*legends|black\s*series|tamashii|good\s*smile|nendoroid|figma|kotobukiya|jakks)\b",
-            titulo,
-            re.IGNORECASE,
-        ):
+        es_marca_col = bool(
+            (TIENE_CORE and core is not None and getattr(core, "MARCAS_COLECCIONABLES_PREMIUM_RE", None) and core.MARCAS_COLECCIONABLES_PREMIUM_RE.search(titulo))
+            or re.search(
+                r"\b(bandai|banpresto|funko|mcfarlane|blokees|iron\s*studios|minico|ichibansho|"
+                r"s\.?h\.?\s*figuarts|hasbro|neca|hot\s*toys|mezco|super\s*7|jada\s*toys|"
+                r"marvel\s*legends|black\s*series|tamashii|good\s*smile|nendoroid|figma|kotobukiya|jakks|"
+                r"transformers|takara|playmobil|barbie\s+(?:signature|collector))\b",
+                titulo,
+                re.IGNORECASE,
+            )
+        )
+        if (desc >= 65 or caida_hist >= 45) and es_marca_col:
             return True, f"FIGURA -{max(desc, caida_hist)}%", 100 + max(desc, caida_hist)
         return False, "", 0
 
