@@ -1,42 +1,30 @@
 {
-  "MAG_ROD_356039": {
-    "exp": 1798740197.8781407,
-    "precio": 699999
-  },
-  "MAG_ROD_356074": {
-    "exp": 1798740197.8781407,
-    "precio": 889999
-  },
-  "MAG_CASADELAUDIO_59eed3bf6ccc": {
-    "exp": 1798740197.8781407,
-    "precio": 15500
-  },
-  "MAG_OSCARBARBIERI_64e9b5f544e0": {
-    "exp": 1798740197.8781407,
-    "precio": 332985
-  },
-  "MAG_OSCARBARBIERI_ad5a07157930": {
-    "exp": 1798740197.8781407,
-    "precio": 1105805
-  },
-  "MAG_OSCARBARBIERI_e9cdd64a8bc7": {
-    "exp": 1798740197.8781407,
-    "precio": 1125999
-  },
   "MAG_ROD_355695": {
-    "exp": 1798753071.4832628,
+    "exp": 1798761562.100739,
     "precio": 880000
   },
   "MAG_ROD_355448": {
-    "exp": 1798753071.4832628,
+    "exp": 1798761562.100739,
     "precio": 880000
   },
   "MAG_ROD_354951": {
-    "exp": 1798753071.4832628,
+    "exp": 1798761562.100739,
     "precio": 679999
   },
   "MAG_ROD_355070": {
-    "exp": 1798753071.4832628,
+    "exp": 1798761562.100739,
     "precio": 899999
+  },
+  "MAG_CASADELAUDIO_59eed3bf6ccc": {
+    "exp": 1798761562.100739,
+    "precio": 15500
+  },
+  "MAG_OSCARBARBIERI_ad5a07157930": {
+    "exp": 1798761562.100739,
+    "precio": 1105805
+  },
+  "MAG_OSCARBARBIERI_e9cdd64a8bc7": {
+    "exp": 1798761562.100739,
+    "precio": 1125999
   }
 }
