@@ -154,7 +154,7 @@ MAX_WORKERS_TIENDAS = 8
 MAX_WORKERS_COMPETENCIA = 16
 MAX_REQ_POR_DOMINIO = 3
 PAUSA_ENTRE_REQUESTS = 0.08
-PAUSA_ENTRE_ALERTAS = 0.6
+PAUSA_ENTRE_ALERTAS = 1.8
 
 # --- TTL DE PERSISTENCIA ---
 TTL_ENVIADO = 14 * 24 * 3600
@@ -605,7 +605,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                                 wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
                             except Exception:
                                 wait_s = 3
-                            wait_s = min(15, max(2, wait_s))
+                            wait_s = min(30, max(3, wait_s + 2))
                             print(f"   ⚠️ sendPhoto HTTP 429, esperando {wait_s}s ({i+1}/{intentos})", flush=True)
                             time.sleep(wait_s)
                             continue
@@ -664,7 +664,15 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                     raise
                 wait_s = 1.5 * (i + 1)
                 if "429" in str(e):
-                    wait_s = max(3.0, wait_s)
+                    wait_s = max(5.0, wait_s)
+                    try:
+                        resp_e = getattr(e, "response", None)
+                        if resp_e is not None:
+                            ra = int((resp_e.json().get("parameters") or {}).get("retry_after") or 0)
+                            if ra > 0:
+                                wait_s = min(30.0, float(ra) + 2.0)
+                    except Exception:
+                        pass
                 print(f"   ⚠️ Retry Telegram ({i+1}/{intentos}): {e}", flush=True)
                 time.sleep(wait_s)
     return False
@@ -736,7 +744,7 @@ HG_BUSQUEDAS = [
     ("rx 7700 xt", 690_000, "GPU Radeon RX 7700 XT <= $690k"),
     ("rx 7800 xt", 840_000, "GPU Radeon RX 7800 XT <= $840k"),
     ("rx 9070", 1_200_000, "GPU Radeon RX 9070 <= $1.2M"),
-    ("rx 9070 xt", 1_150_000, "GPU Radeon RX 9070 XT <= $1.15M"),
+    ("rx 9070 xt", 1_500_000, "GPU Radeon RX 9070 XT <= $1.5M"),
     ("rtx 4060", 510_000, "GPU GeForce RTX 4060 <= $510k"),
     ("rtx 4060 ti", 660_000, "GPU GeForce RTX 4060 Ti <= $660k"),
     ("rtx 5060", 910_000, "GPU GeForce RTX 5060 <= $910k"),
@@ -745,7 +753,8 @@ HG_BUSQUEDAS = [
     ("rtx 4070", 880_000, "GPU GeForce RTX 4070 <= $880k"),
     ("rtx 4070 super", 990_000, "GPU GeForce RTX 4070 Super <= $990k"),
     ("rtx 5070", 1_500_000, "GPU GeForce RTX 5070 <= $1.5M"),
-    ("rtx 5070 ti", 1_380_000, "GPU GeForce RTX 5070 Ti <= $1.38M"),
+    ("rtx 5070 ti", 2_200_000, "GPU GeForce RTX 5070 Ti <= $2.2M"),
+    ("rtx 5080", 2_900_000, "GPU GeForce RTX 5080 <= $2.9M"),
     ("monitor qhd", 259_999, "Monitor QHD/2K < $260k"),
     ("monitor 2k", 259_999, "Monitor QHD/2K < $260k"),
     ("monitor 4k", 399_999, "Monitor 4K < $400k"),
@@ -4251,11 +4260,13 @@ def _hg_coincide_categoria(query, t_low):
             return "4070" in t_norm and "super" in t_norm
         if "ti" in query:
             base_num = query.split()[1]
-            return base_num in t_norm and "ti" in t_norm and "16gb" not in t_norm
+            if base_num == "5060":
+                return base_num in t_norm and "ti" in t_norm and "16gb" not in t_norm
+            return base_num in t_norm and "ti" in t_norm
         if "xt" in query:
             base_num = query.split()[1]
             return base_num in t_norm and "xt" in t_norm
-        if any(x in query for x in ("4060", "4070", "5060", "5070", "9050", "9060", "9070")):
+        if any(x in query for x in ("4060", "4070", "5060", "5070", "5080", "9050", "9060", "9070")):
             base_num = query.split()[1]
             return base_num in t_norm and not any(w in t_norm for w in ("super", "ti", "xt"))
         tokens_q = query.split()
@@ -4578,7 +4589,8 @@ def ejecutar_hardgamers(vistos, historial):
                 if clave_dup in enviados_vuelta:
                     continue
                 clave_mod_hg = _clave_dedup_hg_modelo(item["titulo"])
-                if clave_mod_hg and por_modelo_hg.get(clave_mod_hg, 0) >= 2:
+                limite_mod_hg = 2 if "monitor" in item["titulo"].lower() else 1
+                if clave_mod_hg and por_modelo_hg.get(clave_mod_hg, 0) >= limite_mod_hg:
                     continue
 
                 previo_min, previo_ult, mediana, cant_dias = actualizar_historial(historial, item["uid"], item["precio"])
