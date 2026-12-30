@@ -51,13 +51,16 @@ PRECIOS_TV = {
     "qled_55": {"label": "TV QLED/MINI LED 55\" 4K", "min": 250_000, "max": 700_000},
     "qled_60": {"label": "TV QLED/MINI LED 60\" 4K", "min": 300_000, "max": 1_000_000},
     "qled_65": {"label": "TV QLED/MINI LED 65\" 4K", "min": 350_000, "max": 1_200_000},
+    "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $2M", "min": 500_000, "max": 1_999_999},
     "led_50": {"label": "TV LED 50\" 4K", "min": 180_000, "max": 480_000},
     "led_55": {"label": "TV LED 55\" 4K", "min": 220_000, "max": 600_000},
     "led_60_65": {"label": "TV LED 60\"/65\" 4K", "min": 280_000, "max": 850_000},
+    "led_75": {"label": "TV LED 75\"+ 4K < $1.8M", "min": 450_000, "max": 1_799_999},
 }
 
-# Reglas de Notebooks (generaciones anteriores + filtro aparte últimas generaciones)
+# Reglas de Notebooks (RTX gamer + generaciones anteriores + últimas generaciones)
 PRECIOS_NOTEBOOKS = {
+    "gamer_rtx": {"label": "NOTEBOOK GAMER RTX < $1.55M", "min": 600_000, "max": 1_549_999},
     "basica": {"label": "NOTEBOOK BASICA", "min": 150_000, "max": 300_000},
     "entrada": {"label": "NOTEBOOK i3 / RYZEN 3", "min": 250_000, "max": 650_000},
     "entrada_nueva": {"label": "NOTEBOOK i3 / RYZEN 3 (NUEVA GEN)", "min": 300_000, "max": 750_000},
@@ -110,15 +113,18 @@ PRECIOS_COLCHON = {
     "colchon_king": {"label": "COLCHÓN KING < $350k", "min": 120_000, "max": 349_999},
 }
 
-# Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L < $110k | Cafetera cápsulas Nespresso/Dolce Gusto < $160k
+# Pequeños electro: Air Fryer >=6L <= $80k | Microondas >20L < $110k | Cafeteras | Pava < $20k
 PRECIOS_PEQUENOS = {
     "airfryer_6l": {"label": "AIR FRYER >=6L", "min": 30_000, "max": 80_000},
     "microondas_20l": {"label": "MICROONDAS >20L < $110k", "min": 45_000, "max": 109_999},
     "cafetera_capsulas": {"label": "CAFETERA CÁPSULAS NESPRESSO/DOLCE GUSTO < $160k", "min": 45_000, "max": 159_999},
+    "cafetera_espresso": {"label": "CAFETERA ESPRESSO 15-20 BAR < $110k", "min": 40_000, "max": 109_999},
+    "pava_electrica": {"label": "PAVA ELÉCTRICA < $20k", "min": 8_000, "max": 19_999},
 }
 
-# Celulares (4 tiers sin engaño de RAM virtual) y Tablets
+# Celulares (Flagship S25+ + 4 tiers sin engaño de RAM virtual) y Tablets (100% nuevas)
 PRECIOS_MOVILES = {
+    "celu_flagship_s25": {"label": "CELULAR FLAGSHIP NUEVO (S25+) < $1.2M", "min": 550_000, "max": 1_199_999},
     "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
     "celu_edge50_fusion": {"label": "MOTO EDGE 50 FUSION < $550k", "min": 350_000, "max": 549_999},
     "celu_media_alta": {"label": "CELULAR GAMA MEDIA-ALTA", "min": 350_000, "max": 600_000},
@@ -127,6 +133,8 @@ PRECIOS_MOVILES = {
     "celu_8_256_120hz": {"label": "CELULAR 8/256 120Hz", "min": 150_000, "max": 420_000},
     "celu_bueno": {"label": "CELULAR 8/256 BUEN SPEC", "min": 150_000, "max": 380_000},
     "celu_4_256": {"label": "CELULAR 4/256 ECONÓMICO", "min": 110_000, "max": 230_000},
+    "tablet_idea_tab11": {"label": "LENOVO IDEA TAB 11 < $520k", "min": 200_000, "max": 519_999},
+    "tablet_alta_nueva": {"label": "TABLET GAMA MEDIA-ALTA/ALTA < $650k", "min": 220_000, "max": 649_999},
     "tablet_120hz": {"label": "TABLET 120Hz BUENA", "min": 150_000, "max": 450_000},
     "tablet_90hz": {"label": "TABLET 90Hz", "min": 100_000, "max": 300_000},
 }
@@ -135,7 +143,25 @@ PRECIOS_MOVILES = {
 PRECIOS_AIRES = {
     "aire_inv_chico": {"label": "AIRE INVERTER <3000 FG", "min": 250_000, "max": 599_999},
     "aire_inv_3000": {"label": "AIRE INVERTER 3000-3999 FG", "min": 280_000, "max": 699_999},
-    "aire_inv_4000": {"label": "AIRE INVERTER >=4000 FG", "min": 350_000, "max": 899_999},
+    "aire_inv_4000": {"label": "AIRE INVERTER 4000-4499 FG", "min": 350_000, "max": 899_999},
+    "aire_inv_4500": {"label": "AIRE INVERTER 4500-4999 FG < $1.1M", "min": 400_000, "max": 1_099_999},
+    "aire_inv_5000": {"label": "AIRE INVERTER >=5000 FG < $1.35M", "min": 450_000, "max": 1_349_999},
+}
+
+PRECIOS_LAVAVAJILLAS_TERMO = {
+    "lavavajillas_compacto": {"label": "LAVAVAJILLAS COMPACTO < $400k", "min": 150_000, "max": 399_999},
+    "lavavajillas_grande": {"label": "LAVAVAJILLAS 12-15+ CUBIERTOS < $560k", "min": 220_000, "max": 559_999},
+    "termotanque_elec": {"label": "TERMOTANQUE ELÉCTRICO < $330k", "min": 120_000, "max": 329_999},
+}
+
+PRECIOS_HOGAR_SEG_MOV = {
+    "hidro_inalambrica": {"label": "HIDROLAVADORA INALÁMBRICA < $45k", "min": 15_000, "max": 44_999},
+    "monopatin_500w": {"label": "MONOPATÍN ELÉCTRICO >=500W < $450k", "min": 150_000, "max": 449_999},
+    "camara_entrada_top": {"label": "CÁMARA WIFI ENTRADA TOP < $35k", "min": 12_000, "max": 34_999},
+    "camara_media_top": {"label": "CÁMARA WIFI GAMA MEDIA TOP < $45k", "min": 15_000, "max": 44_999},
+    "termo_stanley": {"label": "TERMO STANLEY < $85k", "min": 30_000, "max": 84_999},
+    "termo_pro": {"label": "TERMO ACERO MARCA TOP < $40k", "min": 15_000, "max": 39_999},
+    "silla_oficina_erg": {"label": "SILLA PC OFICINA ERGONÓMICA < $50k", "min": 20_000, "max": 49_999},
 }
 
 PRECIOS_CLIMA_CHICO = {
@@ -153,11 +179,11 @@ PRECIOS_CONSOLAS = {
 }
 
 PRECIOS_MONITORES = {
+    "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 349_999},
+    "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 259_999},
     "mon_240hz": {"label": "MONITOR 240Hz-309Hz", "min": 100_000, "max": 204_999},
     "mon_180hz": {"label": "MONITOR 180Hz-239Hz", "min": 80_000, "max": 174_999},
-    "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
-    "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 259_999},
     "mon_19_barato": {"label": 'MONITOR <=20" < $55k', "min": 20_000, "max": 54_999},
     "mon_22_barato": {"label": 'MONITOR 21"-22" < $70k', "min": 25_000, "max": 69_999},
     "mon_24_barato": {"label": 'MONITOR 24" < $85k', "min": 25_000, "max": 84_999},
@@ -165,7 +191,7 @@ PRECIOS_MONITORES = {
 
 PRECIOS_BICIS = {
     "bici_r29": {"label": "BICICLETA RODADO 29", "min": 70_000, "max": 199_999},
-    "bici_carbono": {"label": "BICICLETA CUADRO CARBONO", "min": 300_000, "max": 1_299_999},
+    "bici_carbono": {"label": "BICICLETA R29 CUADRO CARBONO", "min": 300_000, "max": 1_299_999},
 }
 
 UMBRAL_TICKET_BAJO = 20_000
@@ -670,7 +696,11 @@ def clasificar_tv(p):
     ):
         return None, "no_coincide"
 
-    m = re.search(r"\b(50|55|60|65)\s*(?:\"|''|pulg|pulgadas)(?!\s*hz)", nombre)
+    nombre_tv = re.sub(r"/\s*77\b", " ", nombre)
+    m = (
+        re.search(r"\b(50|55|60|65|75|77|82|85)\s*(?:\"|''|pulg|pulgadas)(?!\s*hz)", nombre_tv)
+        or re.search(r"\b(?:smart\s*tv|televisor|tv|qled|led|uhd)\b.{0,28}\b(75|85)\b(?!\s*(?:hz|w|cm|kg))", nombre_tv)
+    )
     if not m:
         return None, "otra_pulgada"
     pulg = int(m.group(1))
@@ -680,6 +710,10 @@ def clasificar_tv(p):
         return None, "no_es_4k"
 
     es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", texto))
+    if pulg >= 75:
+        if es_qled_mini:
+            return "qled_75", f'{pulg}" | Panel QLED/MiniLED 4K <$2M'
+        return "led_75", f'{pulg}" | Panel LED 4K <$1.8M'
     if es_qled_mini:
         return f"qled_{pulg}", f'{pulg}" | Panel QLED/MiniLED 4K'
     if pulg in (50, 55):
@@ -695,11 +729,14 @@ def clasificar_notebook(p):
         return None, "accesorio_o_excluida"
 
     texto = texto_completo_producto(p)
-    if re.search(r"\b(reacondicionado|refurbished)\b", texto):
+    if re.search(r"\b(usad[oa]|reacondicionado|refurbished)\b", texto):
         return None, "accesorio_o_excluida"
 
     es_outlet = bool(re.search(r"\b(outlet|pixel quemado)\b", texto))
     tag_outlet = " · ⚠️ OUTLET" if es_outlet else ""
+
+    if not es_outlet and re.search(r"\brtx\s*(?:2050|3050|3060|3070|3080|4050|4060|4070|4080|4090|5050|5060|5070|5080|5090)?\b", f"{nombre} {texto}"):
+        return "gamer_rtx", "Notebook Gamer RTX <$1.55M"
 
     es_nueva_gen = bool(re.search(
         r"\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|"
@@ -806,13 +843,14 @@ def clasificar_pequenos(p):
 
     if re.search(r"\bcafetera\b", nombre):
         if re.search(
+            r"^\s*(?:espumador|aeroccino|filtro|jarra|vaso|taza|portacapsulas?|porta\s*capsulas?|organizador|descalcificador|limpiador|tamper|molinillo|aceite|lubricante|repuesto|capsulas?)\b|"
             r"\b(para\s+cafetera|para\s+nespresso|para\s+dolce|capsulas?\s+de\s+cafe|"
             r"capsulas?\s+compatibles?|pack\s+x?\s*\d+|x\s*\d+\s*capsulas?|"
-            r"cafe\s+molido|cafe\s+en\s+grano|granos?|polvo|descafeinado|"
-            r"espumador|aeroccino|portacapsulas?|porta\s*capsulas?|organizador|"
-            r"descalcificador|limpiador|filtro|jarra|vaso|taza|repuesto|junta|anillo|"
-            r"deposito|tanque|bandeja|cuchara|tamper|molinillo|moka|italiana|"
-            r"francesa|prensa|embolo|goteo|manual|portatil)\b",
+            r"cafe\s+molido|cafe\s+en\s+grano|granos?\s+de\s+cafe|polvo|descafeinado|"
+            r"aeroccino|portacapsulas?|porta\s*capsulas?|organizador|aceite\s+lubricante|"
+            r"descalcificador|limpiador|filtro\s+(?:de\s+papel|permanente|repuesto)|jarra\s+(?:de\s+)?repuesto|"
+            r"repuesto|junta|anillo|deposito\s+de|tanque\s+de|bandeja\s+de|cuchara|tamper|molinillo|"
+            r"moka|italiana|francesa|prensa|embolo|goteo|cafetera\s+de\s+filtro|manual|portatil|12\s*v|juguete|infantil)\b",
             nombre,
         ):
             return None, "cafetera_excluida_o_accesorio"
@@ -823,22 +861,35 @@ def clasificar_pequenos(p):
             nombre,
         ):
             return "cafetera_capsulas", "Cafetera Nespresso/Dolce Gusto <$160k"
-        return None, "cafetera_no_capsulas"
+        texto_caf = texto_completo_producto(p)
+        if re.search(r"\b(espresso|expreso|(?:15|19|20)\s*bar(?:es)?)\b", f"{nombre} {texto_caf}"):
+            return "cafetera_espresso", "Cafetera Espresso 15-20 Bar <$110k"
+        return None, "cafetera_no_objetivo"
+
+    if re.search(r"\bpava\b", nombre) and re.search(r"\belectric[oa]\b", nombre):
+        if re.search(
+            r"\b(12\s*v|24\s*v|auto\b|camion|encendedor|plegable|silicona|viaje|500\s*ml|600\s*ml|0[.,][56]\s*l|"
+            r"juguete|infantil|repuesto|base\s+sola|resistencia|tapa\s+para|filtro\s+para)\b",
+            nombre,
+        ):
+            return None, "pava_excluida"
+        return "pava_electrica", "Pava Eléctrica <$20k"
 
     return None, "no_coincide"
 
 
 def clasificar_moviles(p):
     nombre = normalizar(p.get("productName", ""))
+    texto = texto_completo_producto(p)
     if BASURA_GENERAL_RE.search(nombre) or re.search(
         r"\b(funda|vidrio|templado|cargador|cable|auricular|film|protector|soporte|"
-        r"malla|correa|usado|usada|reacondicionado|refurbished|renovad[oa]|renewed|remanufacturad[oa]|exhibicion|caja\s+abierta|"
+        r"malla|correa|usado|usada|reacondicionad[oa]|refurbished|renovad[oa]|renewed|remanufacturad[oa]|exhibicion|caja\s+abierta|outlet|"
         r"moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b",
         nombre,
-    ):
-        return None, "accesorio"
+    ) or re.search(r"\b(usad[oa]|reacondicionad[oa]|refurbished|renovad[oa]|renewed|remanufacturad[oa])\b", texto):
+        return None, "accesorio_o_usado"
 
-    es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|moto tab)\b", nombre))
+    es_tablet = bool(re.search(r"\b(tablet|ipad|galaxy tab|redmi pad|poco pad|xiaomi pad|moto tab|idea\s*tab)\b", nombre))
     es_celu = bool(re.search(
         r"\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola edge|"
         r"razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|bgh|pixel\s*\d+)\b",
@@ -846,8 +897,6 @@ def clasificar_moviles(p):
     ))
     if not es_tablet and not es_celu:
         return None, "no_coincide"
-
-    texto = texto_completo_producto(p)
 
     # Detectar 4GB física en el título (ej: (256+4GB), 4+4GB, 4/256, 4GB RAM)
     if es_celu and not es_tablet and core.es_celular_4gb_fisica(nombre):
@@ -879,6 +928,16 @@ def clasificar_moviles(p):
     )
 
     if es_tablet:
+        if re.search(r"\blenovo\s+idea\s*tab\b.*\b11\b|\bidea\s*tab\s*11\b", f"{nombre} {texto}"):
+            return "tablet_idea_tab11", "Lenovo Idea Tab 11 <$520k"
+        es_tab_alta = bool(
+            (re.search(r"\bipad\b", nombre) and not re.search(r"\b(ipad\s*[2-8]\b|a1822|a1893|a2197|32\s*gb|16\s*gb|mini\s*[1-5])\b", f"{nombre} {texto}"))
+            or re.search(r"\bgalaxy\s*tab\s*s(?:8|9|10|11)\b", nombre)
+            or re.search(r"\b(xiaomi\s+pad\s*[67]|redmi\s+pad\s+pro|poco\s+pad|tab\s+p1[12]\s*pro|tab\s+p12|yoga\s+tab)\b", nombre)
+            or (re.search(r"\b(?:8|12|16)\s*gb\b", texto_sin_expandible) and re.search(r"\b(2\.5k|3k|3\.2k|oled|amoled|144\s*hz)\b", texto))
+        )
+        if es_tab_alta:
+            return "tablet_alta_nueva", "Tablet Gama Media-Alta/Alta <$650k"
         if tiene_120hz and (tiene_8_256 or tiene_buen_chip or re.search(r"\b(6|8|12)\s*gb\b", texto_sin_expandible)):
             return "tablet_120hz", "Tablet 120Hz + RAM/Chip"
         if tiene_90hz:
@@ -886,6 +945,16 @@ def clasificar_moviles(p):
                 return None, "tablet_90hz_64gb_descartada"
             return "tablet_90hz", "Tablet 90Hz <=$300k"
         return None, "tablet_sin_hz_o_ram"
+
+    # Tier 0: Flagships nuevos del S25 para arriba (< $1.2M)
+    es_flagship_s25 = bool(
+        (re.search(r"\bgalaxy\s*s2[5-9](?:\s*(?:plus|\+|ultra|edge))?\b", nombre) and not re.search(r"\bfe\b", nombre))
+        or re.search(r"\bgalaxy\s*z\s*fold\s*[6-9]\b", nombre)
+        or (re.search(r"\biphone\s*(?:16|17)\b", nombre) and not re.search(r"\b(?:16e|se)\b", nombre))
+        or (re.search(r"\bxiaomi\s*1[5-9](?:\s*(?:pro|ultra))?\b", nombre) and not re.search(r"\b(?:redmi|lite|15t)\b", nombre))
+    )
+    if es_flagship_s25:
+        return "celu_flagship_s25", "Celular Flagship Nuevo (S25+) <$1.2M"
 
     # Tier 1: Gama Alta / Flagship ($550k - $1.15M)
     es_gama_alta = bool(
@@ -963,7 +1032,11 @@ def clasificar_aires(p):
         return "aire_inv_chico", f"{fg} fg | Split Inverter <3000 fg (<$600k)"
     if fg < 4000:
         return "aire_inv_3000", f"{fg} fg | Split Inverter 3000-3999 fg (<$700k)"
-    return "aire_inv_4000", f"{fg} fg | Split Inverter >=4000 fg (<$900k)"
+    if fg < 4500:
+        return "aire_inv_4000", f"{fg} fg | Split Inverter 4000-4499 fg (<$900k)"
+    if fg < 5000:
+        return "aire_inv_4500", f"{fg} fg | Split Inverter 4500-4999 fg (<$1.1M)"
+    return "aire_inv_5000", f"{fg} fg | Split Inverter >=5000 fg (<$1.35M)"
 
 
 def clasificar_clima_chico(p):
@@ -1133,6 +1206,13 @@ def clasificar_monitores(p):
         return None, "monitor_portatil_chico"
 
     texto = texto_completo_producto(p)
+    if core._es_monitor_4k_real(nombre):
+        return "mon_4k", "Monitor 4K <$400k"
+
+    if core._es_monitor_qhd_real(nombre):
+        return "mon_qhd", "Monitor QHD/2K <$260k"
+
+    texto = texto_completo_producto(p)
     m_hz = re.search(r"\b(\d{3})\s*hz\b", nombre) or re.search(r"\b(\d{3})\s*hz\b", texto)
     if m_hz:
         hz = int(m_hz.group(1))
@@ -1142,12 +1222,6 @@ def clasificar_monitores(p):
             return "mon_240hz", f"Monitor {hz}Hz <$205k"
         if 180 <= hz <= 239:
             return "mon_180hz", f"Monitor {hz}Hz <$175k"
-
-    if core._es_monitor_4k_real(nombre):
-        return "mon_4k", "Monitor 4K <$400k"
-
-    if core._es_monitor_qhd_real(nombre):
-        return "mon_qhd", "Monitor QHD/2K <$260k"
 
     if pulg is not None and 18.0 <= pulg <= 20.5:
         return "mon_19_barato", f'Monitor {pulg:g}" <$55k'
@@ -1166,19 +1240,69 @@ def clasificar_bicis(p):
     if re.search(
         r"\b(fija|spinning|eliptica|sin\s+pedales|pata\s+pata|camicleta|infantil|ni[ñn]o|ni[ñn]a|"
         r"portabicicleta|porta\s*bicicleta|soporte|casco|inflador|cubierta|camara|cadena|asiento|"
-        r"manubrio|horquilla|pedales|guantes|luces|candado|linga|carama[ñn]ola|funda)\b",
+        r"manubrio|horquilla|pedales|guantes|luces|candado|linga|carama[ñn]ola|funda|bmx|freestyle|plegable|paseo|urbana|rodado\s*(?:12|14|16|20|24|26|27[\.,]?5|28)|r\s*(?:12|14|16|20|24|26|27[\.,]?5|28))\b",
         nombre,
     ):
         return None, "accesorio_o_fija"
 
     texto = texto_completo_producto(p)
+    if not re.search(r"\b(rodado\s*29|r\s*29|r29|29\s*(?:\"|pulgadas))", texto):
+        return None, "no_es_rodado_29"
+    if re.search(r"\b(bmx|freestyle|plegable)\b", texto):
+        return None, "bmx_o_plegable"
     if re.search(r"\b(fibra\s+de\s+carbono|cuadro\s+de\s+carbono|cuadro\s+carbono|carbon\s+frame)\b", texto):
-        return "bici_carbono", "Bicicleta Cuadro Carbono <$1.3M"
-
-    if re.search(r"\b(rodado\s*29|r\s*29|r29)\b", texto):
-        return "bici_r29", "Bicicleta Rodado 29 <$200k"
+        return "bici_carbono", "Bicicleta R29 Cuadro Carbono <$1.3M"
+    return "bici_r29", "Bicicleta Rodado 29 <$200k"
 
     return None, "otro_rodado_o_material"
+
+
+def clasificar_lavavajillas_termo(p):
+    nombre = normalizar(p.get("productName", ""))
+    if re.search(r"\b(repuesto|pastilla|detergente|canasto|filtro|kit|soporte|funda|anodo|resistencia|valvula)\b", nombre):
+        return None, "accesorio"
+    if re.search(r"\blavavajillas?\b", nombre):
+        if re.search(r"\b(secarropas|lavarropas)\b", nombre):
+            return None, "no_coincide"
+        texto = texto_completo_producto(p)
+        m = re.search(r"\b(\d{1,2})\s*(?:cubiertos|servicios|puestos)\b", texto)
+        n = int(m.group(1)) if m else None
+        if n is not None and n >= 12 or re.search(r"\b(60\s*cm|completo)\b", nombre):
+            return "lavavajillas_grande", "Lavavajillas 12-15+ cubiertos <$560k"
+        if n is not None and n <= 8 or re.search(r"\b(compacto|mini|sobremesada|mesada)\b", nombre):
+            return "lavavajillas_compacto", "Lavavajillas compacto <$400k"
+        return None, "cubiertos_no_determinados"
+    if re.search(r"\btermotanque\b", nombre) and re.search(r"\b(electric[oa]s?|electrico)\b", nombre):
+        if re.search(r"\b(gas|solar|colector)\b", nombre):
+            return None, "no_electrico"
+        return "termotanque_elec", "Termotanque eléctrico <$330k"
+    return None, "no_coincide"
+
+
+def clasificar_hogar_seg_mov(p):
+    nombre = normalizar(p.get("productName", ""))
+    if re.search(r"\b(repuesto|funda|soporte|tapa|cargador|manguera|accesorio|kit|boquilla|lanza|vaso|botella|bombilla|cuello|cobertor|ruedas?|casco|rodilleras?|cubierta|camara\s+de\s+aire|apoyabrazos|almohadon|respaldo)\b", nombre):
+        return None, "accesorio"
+    if re.search(r"\bhidrolavadora\b", nombre) and re.search(r"\b(inalambric[ao]|bateria|litio|bater[ií]a|cordless)\b", nombre):
+        return "hidro_inalambrica", "Hidrolavadora inalámbrica <$45k"
+    if re.search(r"\bmonopat[ií]n\b", nombre) and re.search(r"\b(electric[oa]|electrico)\b", nombre):
+        m = re.search(r"\b(\d{3,4})\s*w\b", texto_completo_producto(p))
+        if m and int(m.group(1)) >= 500:
+            return "monopatin_500w", "Monopatín eléctrico >=500W <$450k"
+        return None, "potencia_baja"
+    if re.search(r"\b(camara|c[aá]mara)\b", nombre) and re.search(r"\b(wifi|wi\s*fi|ip)\b", nombre) and re.search(r"\b(tapo|tp[\s-]?link|ezviz|imou|dahua|hikvision|xiaomi|reolink|eufy|ring)\b", nombre):
+        if re.search(r"\b(2k|3mp|4mp|5mp|4k|ptz|360|bateria|solar|exterior|c2[0-9]{2}|c3[0-9]{2}|tc[0-9]{2}|h8c|h9c|cs-c6)\b", nombre):
+            return "camara_media_top", "Cámara WiFi gama media top <$45k"
+        return "camara_entrada_top", "Cámara WiFi entrada top <$35k"
+    if re.search(r"\b(termo|botella\s+termica)\b", nombre):
+        if re.search(r"\bstanley\b", nombre):
+            return "termo_stanley", "Termo Stanley <$85k"
+        if re.search(r"\b(waterdog|coleman|contigo|hydro\s*flask|yeti|thermos|lumilagro\s+pro|owala)\b", nombre):
+            return "termo_pro", "Termo marca top <$40k"
+        return None, "marca_no_objetivo"
+    if re.search(r"\bsilla\b", nombre) and re.search(r"\b(ergonomic[ao]|oficina)\b", nombre) and not re.search(r"\b(gamer|gaming|infantil|comedor|plegable|banqueta|auxiliar|visita)\b", nombre):
+        return "silla_oficina_erg", "Silla PC oficina ergonómica <$50k"
+    return None, "no_coincide"
 
 
 def mejor_oferta(p):
@@ -1592,6 +1716,16 @@ def main():
         activas, vistos, "COLCHONES SOLOS", "🛏️",
         (("colchon", 200), ("colchon 1 plaza", 100), ("colchon 2 plazas", 100), ("colchon queen", 100), ("colchon king", 100)),
         clasificar_colchon, PRECIOS_COLCHON, "colchon_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "LAVAVAJILLAS / TERMOTANQUE", "🍽️",
+        (("lavavajillas", 150), ("termotanque electrico", 100)),
+        clasificar_lavavajillas_termo, PRECIOS_LAVAVAJILLAS_TERMO, "lvv_directo", dry_run=args.dry_run, flexible_oferton=False,
+    )
+    alertas += escanear_categoria_directa(
+        activas, vistos, "HOGAR / SEGURIDAD / MOVILIDAD", "🏠",
+        (("hidrolavadora inalambrica", 100), ("monopatin electrico", 100), ("camara wifi", 100), ("termo stanley", 100), ("termo acero", 100), ("silla oficina ergonomica", 100)),
+        clasificar_hogar_seg_mov, PRECIOS_HOGAR_SEG_MOV, "hsm_directo", dry_run=args.dry_run, flexible_oferton=False,
     )
     alertas += escanear_categoria_directa(
         activas, vistos, "PENDRIVES USB (64/128/256GB)", "💾",

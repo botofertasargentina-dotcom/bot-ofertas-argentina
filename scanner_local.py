@@ -642,25 +642,36 @@ def _fravega_extraer_id_url(url_producto):
     return m.group(1) if m else None
 
 
-def _fravega_verificar_sku_vivo(sesion, sku_o_url):
+def _fravega_verificar_sku_vivo(sesion, sku_o_url, sku=None):
+    """Chequea que el producto siga vivo. Prueba skuId real (de la oferta) y, si no,
+    productId sacado de la URL (antes se usaba el id de la URL como skuId => falsos PAG_ROTA)."""
+    consultas = []
+    if sku:
+        consultas.append(f"skuId:{sku}")
     id_val = _fravega_extraer_id_url(sku_o_url) if "http" in str(sku_o_url) else str(sku_o_url)
-    if not id_val:
+    if id_val:
+        consultas.append(f"productId:{id_val}")
+        consultas.append(f"skuId:{id_val}")
+    if not consultas:
         return False
     url = "https://www.fravega.com/api/catalog_system/pub/products/search"
-    time.sleep(random.uniform(0.4, 0.8))
-    try:
-        r = sesion.get(url, params={"fq": f"skuId:{id_val}"}, headers=HEADERS_JSON, timeout=15)
-    except Exception:
-        return False
-    if r.status_code in (403, 429):
-        raise BloqueoFravega(f"HTTP {r.status_code} verificando skuId:{id_val}")
-    if r.status_code not in (200, 206):
-        return False
-    try:
-        data = r.json()
-    except ValueError:
-        return False
-    return isinstance(data, list) and len(data) > 0
+    for fq in consultas:
+        time.sleep(random.uniform(0.4, 0.8))
+        try:
+            r = sesion.get(url, params={"fq": fq}, headers=HEADERS_JSON, timeout=15)
+        except Exception:
+            continue
+        if r.status_code in (403, 429):
+            raise BloqueoFravega(f"HTTP {r.status_code} verificando {fq}")
+        if r.status_code not in (200, 206):
+            continue
+        try:
+            data = r.json()
+        except ValueError:
+            continue
+        if isinstance(data, list) and len(data) > 0:
+            return True
+    return False
 
 
 def _fravega_verificar_zonas_envio(sesion, sku, seller_id):
@@ -759,6 +770,8 @@ def _categorias_fravega():
         ("BICICLETAS (R29 / CARBONO)", "🚲", (("bicicleta rodado 29", 150), ("bicicleta carbono", 100), ("mountain bike", 100)), te.clasificar_bicis, te.PRECIOS_BICIS, "bici", False),
         ("SOMMIER + COLCHÓN (AMBOS)", "🛏️", (("sommier y colchon", 150), ("sommier colchon", 150), ("conjunto sommier", 150)), te.clasificar_sommier, te.PRECIOS_SOMMIER, "sommier", False),
         ("COLCHONES SOLOS", "🛏️", (("colchon", 200), ("colchon 2 plazas", 100), ("colchon queen", 100), ("colchon king", 100)), te.clasificar_colchon, te.PRECIOS_COLCHON, "colchon", False),
+        ("LAVAVAJILLAS / TERMOTANQUE", "🍽️", (("lavavajillas", 150), ("termotanque electrico", 100)), te.clasificar_lavavajillas_termo, te.PRECIOS_LAVAVAJILLAS_TERMO, "lvv", False),
+        ("HOGAR / SEGURIDAD / MOVILIDAD", "🏠", (("hidrolavadora inalambrica", 100), ("monopatin electrico", 100), ("camara wifi", 100), ("termo stanley", 100), ("termo acero", 100), ("silla oficina ergonomica", 100)), te.clasificar_hogar_seg_mov, te.PRECIOS_HOGAR_SEG_MOV, "hsm", False),
         ("PENDRIVES USB (64/128/256GB)", "💾", (("pendrive 64gb", 100), ("pendrive 128gb", 100), ("pendrive 256gb", 100)), te.clasificar_pendrive, te.PRECIOS_PENDRIVES, "pendrive", False),
     ]
 
@@ -826,7 +839,7 @@ def _escanear_fravega(sesion, tienda, vistos, historial, dry_run=False, usar_his
                 if link and o.get("sku") and "skuId=" not in link:
                     link = f"{link}?skuId={o['sku']}"
 
-                if not _fravega_verificar_sku_vivo(sesion, link):
+                if not _fravega_verificar_sku_vivo(sesion, link, o.get("sku")):
                     motivos["pag_rota"] += 1
                     print(f"   🗑️ [PAG_ROTA] {nombre_p[:55]} | {pesos(o['precio'])}", flush=True)
                     continue

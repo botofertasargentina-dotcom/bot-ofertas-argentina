@@ -130,7 +130,15 @@ QUERIES_DIRECTAS_JUGUETERIA = (
     ("black series", "OrderByBestDiscountDESC"),
     ("transformers", "OrderByBestDiscountDESC"),
     ("playmobil", "OrderByBestDiscountDESC"),
-    ("barbie signature", "OrderByPriceASC"),
+    ("lego", "OrderByPriceASC"),
+)
+QUERIES_DIRECTAS_VARIOS = (
+    ("termo stanley", "OrderByPriceASC"),
+    ("termo waterdog", "OrderByPriceASC"),
+    ("termo coleman", "OrderByPriceASC"),
+    ("silla ergonomica", "OrderByPriceASC"),
+    ("camara tapo", "OrderByPriceASC"),
+    ("camara ezviz", "OrderByPriceASC"),
 )
 
 # Límites y alcance
@@ -1597,7 +1605,7 @@ MARCAS_COLECCIONABLES_PREMIUM_RE = re.compile(
     r"hot\s+toys|mezco|mafex|revoltech|marvel\s+legends|black\s+series|"
     r"storm\s+collectibles|sideshow|funko|banpresto|ichibansho|ichiban\s*kuji|mcfarlane|blokees|"
     r"minico|iron\s+studios|hasbro|takara\s*tomy|transformers|playmobil|"
-    r"barbie\s+(?:signature|collector)|inart|myth\s+cloth|threezero|"
+    r"inart|myth\s+cloth|threezero|"
     r"zd\s+toys|joytoy|jada\s+toys|super7|hiya(?:\s*toys)?)\b",
     re.IGNORECASE,
 )
@@ -1619,8 +1627,10 @@ EXCLUIR_COLECCIONABLE_RE = re.compile(
 
 BANPRESTO_MINI_RE = re.compile(
     r"\b(?:wcf|wci|ewc|awc|world\s+collecta?ble(?:\s+figure)?|mega\s+wcf|"
+    r"whole\s+cake\s+island|treasure\s+rally|wanokuni\s+vol|land\s+of\s+wano\s+vol|"
     r"piratas?\s+de\s+kaido|beasts?\s+pirates?|sofvime|sofvimate|"
-    r"tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|10)\s*cm)\b",
+    r"serie\s+flash|dragon\s+ball\s+flash|adverge|gashapon|capsule|chibi\s+masters|deformed|"
+    r"tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|1[0-2])\s*cm)\b",
     re.IGNORECASE,
 )
 
@@ -1681,6 +1691,8 @@ def coleccionable_supera_tope_linea(titulo, precio):
             return True
         if not BANPRESTO_GRANDE_RE.search(t) and precio > 49_999:
             return True
+    if "bandai" in t and "figuarts" not in t and BANPRESTO_MINI_RE.search(t) and precio >= 14_000:
+        return True
     if "mcfarlane" in t:
         if MCFARLANE_BENDY_RE.search(t) and precio >= 15_000:
             return True
@@ -1728,7 +1740,7 @@ def detectar_coleccionable_target(titulo, precio):
             return "Ichibansho < $60k"
         return None
 
-    # Banpresto: mini/WCF/EWC/AWC/WCI/TinyTan < $14k | Q Posket normal <= $30k | regular < $40k
+    # Banpresto / Bandai mini: WCF/EWC/AWC/WCI/Whole Cake Island/Treasure Rally/Serie Flash/10cm < $14k | Q Posket <= $30k | regular < $40k
     if "banpresto" in t:
         if BANPRESTO_MINI_RE.search(t):
             return "Banpresto mini/WCF < $14k" if 4_000 <= precio <= 13_999 else None
@@ -1737,6 +1749,8 @@ def detectar_coleccionable_target(titulo, precio):
         if 10_000 <= precio <= 39_999:
             return "Banpresto < $40k"
         return None
+    if "bandai" in t and "figuarts" not in t and BANPRESTO_MINI_RE.search(t):
+        return "Bandai/Banpresto mini < $14k" if 4_000 <= precio <= 13_999 else None
 
     # McFarlane: Bendy/estirable/Poppy Playtime < $15k | pequeños < $12k | grandes < $30k
     if "mcfarlane" in t:
@@ -1812,23 +1826,11 @@ def detectar_coleccionable_target(titulo, precio):
             return "Star Wars Black Series < $50k"
         return None
 
-    # Transformers coleccionables Hasbro / Takara (Studio Series / Legacy / Generations / WFC / Masterpiece)
-    if re.search(r"\btransformers\b", t) and re.search(
-        r"\b(studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture)\b",
-        t,
-    ):
-        if not re.search(r"\b(core\s+class|authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|(?:[89]|1[0-2])\s*cm|mascara)\b", t):
-            if 22_000 <= precio <= 54_999:
-                return "Transformers Studio/Legacy < $55k"
-
-    # Barbie Signature / Collector (Mattel líneas coleccionista, nunca Barbie común/playa/fashionistas)
-    if re.search(r"\bbarbie\b", t) and re.search(
-        r"\b(signature|collector|inspiring\s+women|dia\s+de\s+muertos|holiday|tribute|looks|gold\s+label|black\s+label|pink\s+label|platinum\s+label|silkstone)\b",
-        t,
-    ):
-        if not re.search(r"\b(fashionistas?|beach|playa|color\s+reveal|cutie\s+reveal|chelsea|extra\s+mini)\b", t):
-            if 25_000 <= precio <= 54_999:
-                return "Barbie Signature/Collector < $55k"
+    # Transformers Hasbro / Takara (cualquier linea no infantil) al menor precio posible
+    if re.search(r"\btransformers\b", t) and re.search(r"\b(hasbro|takara|studio\s+series|legacy|generations|war\s+for\s+cybertron|siege|earthrise|kingdom|age\s+of\s+the\s+primes|masterpiece|dramatic\s+capture|core|voyager|leader|deluxe)\b", t):
+        if not re.search(r"\b(authentics|cyberverse|earthspark|botbots|rescue\s+bots|one\s+step|1[\s\-]*step|smash|changer|blokees|funko|mochila|lunchera|(?:[89]|1[0-2])\s*cm|mascara|disfraz|llavero|peluche)\b", t):
+            if 15_000 <= precio <= 44_999:
+                return "Transformers Hasbro < $45k"
 
     # Playmobil Original (sets grandes >=70 piezas o licencias de colección; excluye blisters de 1-2 muñecos)
     if re.search(r"\bplaymobil\b", t) and not re.search(
@@ -1845,6 +1847,30 @@ def detectar_coleccionable_target(titulo, precio):
         ))
         if (es_set_grande or es_licencia_col) and 22_000 <= precio <= 47_999:
             return "Playmobil Set/Licencia < $48k"
+
+    # LEGO Original: Polybags (< 100 piezas) < $14.5k | Sets >= 100 piezas de líneas buenas < $40k
+    if re.search(r"\blego\b", t) and not re.search(
+        r"\b(compatible|simil|tipo\s+lego|bloques?\s+tipo|alternativo|generico|duplo|dots|"
+        r"classic\s+(?:ladrillos|caja|creative\s+brick|bricks)|reloj|despertador|alarma|luz\s+led|"
+        r"linterna|storage|caja\s+organizadora|organizador|llavero|botella|vaso|taza|mochila|cartuchera)\b",
+        t,
+    ):
+        m_lego_pz = re.search(r"\b(\d{2,4})\s*(?:piezas?|pzs?|pcs?)\b", t)
+        cant_pz = int(m_lego_pz.group(1)) if m_lego_pz else 0
+        es_polybag = bool(
+            (25 <= cant_pz < 100)
+            or re.search(r"\b(?:polybag|30[67]\d{2})\b", t)
+        )
+        es_linea_buena = bool(re.search(
+            r"\b(star\s*wars|technic|speed\s+champions|marvel|avengers|spider[\-\s]?man|dc\b|batman|"
+            r"harry\s+potter|jurassic|minecraft|ninjago|creator|icons|botanicals?|architecture|ideas|"
+            r"super\s+mario|sonic|disney|indiana\s+jones|lord\s+of\s+the\s+rings|fortnite|city\s+(?:auto|race|space|police|fire|f1)|f1\b|formula\s*1)\b",
+            t,
+        ))
+        if cant_pz >= 100 and es_linea_buena and 14_500 <= precio <= 39_999:
+            return f"LEGO {cant_pz} pzs < $40k"
+        if es_polybag and 4_000 <= precio <= 14_499:
+            return "LEGO Polybag < $14.5k"
 
     return None
 
@@ -1930,6 +1956,19 @@ def detectar_celular_target(nombre, texto_extra, precio):
         if re.search(r"\b256\s*gb\b|\b256\s*[+/]", n) and 110_000 <= precio <= 230_000:
             return "celu_4_256", "4GB física / 256GB <= $230k"
         return None, "4gb_fisica_bloqueada"
+
+    # Tier 0: Flagships nuevos del S25 para arriba (< $1.200.000, 100% nuevos)
+    es_flagship_s25_plus = bool(
+        (re.search(r"\bgalaxy\s*s2[5-9](?:\s*(?:plus|\+|ultra|edge))?\b", n) and not re.search(r"\bfe\b", n))
+        or re.search(r"\bgalaxy\s*z\s*fold\s*[6-9]\b", n)
+        or (re.search(r"\biphone\s*(?:16|17)\b", n) and not re.search(r"\b(?:16e|se)\b", n))
+        or (re.search(r"\bxiaomi\s*1[5-9](?:\s*(?:pro|ultra))?\b", n) and not re.search(r"\b(?:redmi|lite|15t)\b", n))
+    )
+    if es_flagship_s25_plus:
+        if 550_000 <= precio <= 1_199_999:
+            return "celu_flagship_s25", "Celular Flagship Nuevo (S25+) < $1.2M"
+        if precio >= 1_200_000:
+            return None, "flagship_s25_caro"
 
     # Tier 1: Gama Alta / Flagship ($550k - $1.15M)
     es_gama_alta = bool(
@@ -2220,25 +2259,30 @@ def detectar_precio_target(titulo, precio, categoria=""):
     ):
         return "Cocina <= $340k"
 
-    # 5. Smart TV 4K / QLED por pulgadas
-    if any(w in t for w in ("tv", "televisor", "smart tv")) and not any(w in tc for w in ("soporte", "control", "rack", "mesa")):
+    # 5. Smart TV 4K / QLED por pulgadas (ignora códigos /77 de Philips AR)
+    if any(w in t for w in ("tv", "televisor", "smart tv")) and not any(w in tc for w in ("soporte", "control", "rack", "mesa", "tira led", "tiras led")):
         es_4k = any(w in tc for w in ("4k", "uhd", "qled", "oled", "miniled", "mini led"))
         es_qled = any(w in tc for w in ("qled", "oled", "miniled", "mini led"))
-        m_pulg = re.search(r"\b(50|55|58|60|65|70|75|85)pulg\b", t) or re.search(r"\b(50|55|58|60|65|70|75|85)\b", t)
+        t_tv_clean = re.sub(r"/\s*77\b", " ", t)
+        m_pulg = re.search(r"\b(50|55|58|60|65|70|75|85)pulg\b", t_tv_clean) or re.search(r"\b(50|55|58|60|65|70|75|85)\b(?!\s*hz)", t_tv_clean)
         if m_pulg and es_4k:
             pulg = int(m_pulg.group(1))
-            if pulg >= 65 and es_qled and precio <= 1_200_000:
-                return f"TV {pulg}\" QLED <= $1.2M"
-            if pulg >= 65 and precio <= 950_000:
-                return f"TV {pulg}\" 4K <= $950k"
+            if pulg >= 75 and es_qled and 500_000 <= precio <= 1_999_999:
+                return f'TV {pulg}" QLED < $2M'
+            if pulg >= 75 and 450_000 <= precio <= 1_799_999:
+                return f'TV {pulg}" 4K < $1.8M'
+            if 65 <= pulg < 75 and es_qled and precio <= 1_200_000:
+                return f'TV {pulg}" QLED <= $1.2M'
+            if 65 <= pulg < 75 and precio <= 950_000:
+                return f'TV {pulg}" 4K <= $950k'
             if 55 <= pulg < 65 and es_qled and precio <= 650_000:
-                return f"TV {pulg}\" QLED <= $650k"
+                return f'TV {pulg}" QLED <= $650k'
             if 55 <= pulg < 65 and precio <= 580_000:
-                return f"TV {pulg}\" 4K <= $580k"
+                return f'TV {pulg}" 4K <= $580k'
             if 50 <= pulg < 55 and es_qled and precio <= 550_000:
-                return f"TV {pulg}\" QLED <= $550k"
-            if pulg >= 50 and precio <= 500_000:
-                return f"TV {pulg}\" 4K <= $500k"
+                return f'TV {pulg}" QLED <= $550k'
+            if 50 <= pulg < 55 and precio <= 500_000:
+                return f'TV {pulg}" 4K <= $500k'
 
     # 6. Combos Sommier + Colchón (OBLIGATORIO ambos juntos; excluye cubrecolchón/plegable/inflable/King Koil falso)
     tc_ms = "".join(c for c in unicodedata.normalize("NFKD", normalizar_texto(tc)) if not unicodedata.combining(c))
@@ -2270,18 +2314,22 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return "Colchón 1 plaza < $70k"
 
     # 7. Aire Split Inverter por FRIGORÍAS reales (sin unidad exterior/interior, controles, reparación ni portátiles)
-    if "aire acondicionado" in tc_ms and "inverter" in tc_ms and not re.search(
+    if ("aire acondicionado" in tc_ms or "split" in tc_ms) and "inverter" in tc_ms and not re.search(
         r"\b(unidad\s+exterior|unidad\s+interior|evaporadora|condensadora|compresor|plaqueta|placa|"
         r"reparacion|service|mantenimiento|portatil|ventana|control\s+remoto|soporte|mensula|"
         r"kit\s+(?:de\s+)?instalacion|cano|funda|repuesto|deflector|motor|turbina)\b",
         tc_ms,
     ):
         fg = extraer_frigorias_aire(t) or extraer_frigorias_aire(tc)
-        if fg >= 4000 and precio <= 899_999:
+        if fg >= 5000 and 450_000 <= precio <= 1_349_999:
+            return f"Aire Split Inverter {fg}fg < $1.35M"
+        if 4500 <= fg < 5000 and 400_000 <= precio <= 1_099_999:
+            return f"Aire Split Inverter {fg}fg < $1.1M"
+        if 4000 <= fg < 4500 and 350_000 <= precio <= 899_999:
             return f"Aire Split Inverter {fg}fg < $900k"
-        if 3000 <= fg < 4000 and precio <= 699_999:
+        if 3000 <= fg < 4000 and 280_000 <= precio <= 699_999:
             return f"Aire Split Inverter {fg}fg < $700k"
-        if 2000 <= fg < 3000 and precio <= 599_999:
+        if 2000 <= fg < 3000 and 250_000 <= precio <= 599_999:
             return f"Aire Split Inverter {fg}fg < $600k"
 
     # 8. Freidora de aire >=6L <= $90.000
@@ -2301,28 +2349,51 @@ def detectar_precio_target(titulo, precio, categoria=""):
     if "zapatilla" in t and not es_calzado_o_ropa_ninos(titulo, categoria) and any(m in t for m in MARCAS_CALZADO_TOP) and precio <= 50_000:
         return "Zapatillas marca top <= $50k"
 
-    # 11. Bicicletas (sin accesorios/repuestos)
+    # 11. Bicicletas: ESTRICTAMENTE Rodado 29 y NADA de BMX / otros rodados / accesorios
     if "bicicleta" in tc and not any(
         w in tc for w in (
             "casco", "inflador", "pedal", "pedales", "asiento", "cubierta", "camara", "cámara",
             "cadena", "luz", "luces", "candado", "porta", "soporte", "guante", "funda",
             "canasto", "guardabarro", "rueditas", "bolso", "mochila", "caramañola",
-            "horquilla", "stem", "manubrio", "freno solo", "repuesto",
+            "horquilla", "stem", "manubrio", "freno solo", "repuesto", "fija", "spinning",
+            "sin pedales", "camicleta", "infantil", "niño", "niña", "triciclo",
         )
+    ) and not re.search(
+        r"\b(bmx|freestyle|dirt\s*jump|trial|fixie|playera|paseo|plegable|"
+        r"(?:r|rod(?:ado)?\.?)\s*(?:12|14|16|18|20|24|26|27(?:[.,]5)?|28|700))\b",
+        tc_ms,
     ):
-        es_carbono = any(w in tc for w in ("fibra de carbono", "cuadro de carbono", "cuadro carbono", "carbono"))
-        if es_carbono and precio <= 1_300_000:
-            return "Bicicleta cuadro fibra de carbono <= $1.3M"
-        es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b", t))
+        es_r29 = bool(re.search(r"\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29\s*pulg|29er|mtb\s*29)\b", tc_ms))
         if es_r29:
+            es_carbono = any(w in tc for w in ("fibra de carbono", "cuadro de carbono", "cuadro carbono", "carbono"))
+            if es_carbono and 300_000 <= precio <= 1_300_000:
+                return "Bicicleta R29 cuadro fibra de carbono <= $1.3M"
             es_hidraulica = any(w in tc for w in ("hidraulico", "hidráulico", "hidraulicos", "hidráulicos"))
-            if es_hidraulica and precio <= 350_000:
+            if es_hidraulica and 80_000 <= precio <= 350_000:
                 return "Bicicleta R29 frenos hidráulicos <= $350k"
-            if precio <= 200_000:
+            if 70_000 <= precio <= 200_000:
                 return "Bicicleta R29 <= $200k"
 
-    # 12. Tablets
-    if "tablet" in tc or "ipad" in tc:
+    # 12. Tablets (100% nuevas — nada de usado/reacondicionado; Idea Tab 11 < $520k | Media-Alta/Alta < $650k)
+    if ("tablet" in tc or "ipad" in tc or "galaxy tab" in tc or "redmi pad" in tc or "poco pad" in tc or "xiaomi pad" in tc) and not re.search(
+        r"\b(funda|vidrio|templado|cargador|cable|lapiz\s+para|stylus\s+para|teclado\s+para|soporte|protector|"
+        r"usad[oa]|reacondicionad[oa]|refurbished|renovad[oa]|renewed|remanufacturad[oa]|exhibicion|caja\s+abierta|outlet)\b",
+        tc_ms,
+    ):
+        if re.search(r"\blenovo\s+idea\s*tab\b.*\b11\b|\bidea\s*tab\s*11\b", tc_ms) and 200_000 <= precio <= 519_999:
+            return "Lenovo Idea Tab 11 < $520k"
+        es_tablet_gama_alta = bool(
+            (re.search(r"\bipad\b", tc_ms) and not re.search(r"\b(ipad\s*[2-8]\b|a1822|a1893|a2197|32\s*gb|16\s*gb|mini\s*[1-5])\b", tc_ms))
+            or re.search(r"\bgalaxy\s*tab\s*s(?:8|9|10|11)\b", tc_ms)
+            or re.search(r"\b(xiaomi\s+pad\s*[67]|redmi\s+pad\s+(?:pro|se\s+8\.7\s+no)|poco\s+pad|tab\s+p1[12]\s*pro|tab\s+p12|yoga\s+tab)\b", tc_ms)
+            or (
+                any(m in tc for m in MARCAS_TABLET_TOP)
+                and re.search(r"\b(?:8|12|16)\s*gb\b", tc_ms)
+                and re.search(r"\b(2\.5k|3k|3\.2k|oled|amoled|144\s*hz)\b", tc_ms)
+            )
+        )
+        if es_tablet_gama_alta and 220_000 <= precio <= 649_999:
+            return "Tablet Gama Media-Alta / Alta < $650k"
         if any(m in tc for m in MARCAS_TABLET_TOP):
             tiene_8gb_plus = bool(re.search(r"\b(?:8|12|16)gb\b", t))
             tiene_6gb = bool(re.search(r"\b6gb\b", t))
@@ -2344,7 +2415,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
     ):
         return "Caloventor 2000W <= $18k"
 
-    # 14. Celulares (4 tiers: Gama Alta, Media-Alta, 8/256 real, 4/256 económico)
+    # 14. Celulares (Flagships S25+, Gama Alta, Media-Alta, 8/256 real, 4/256 económico)
     tier_celu, label_celu = detectar_celular_target(titulo, categoria, precio)
     if tier_celu:
         return label_celu
@@ -2387,21 +2458,21 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if "xbox series s" in tc and "consola" in tc and precio <= 850_000:
             return "Consola Xbox Series S <= $850k"
 
-    # 17. Monitores: >310Hz < $350k | 240Hz-309Hz < $205k | 180Hz-239Hz < $175k | 4K < $400k | QHD/2K < $260k (sin FHD ni portátiles <18") | 24" < $85k | 21"-22" < $70k | <=20" < $55k
+    # 17. Monitores: 4K < $400k | >310Hz < $350k | QHD/2K < $260k | 240-309Hz < $205k | 180-239Hz < $175k | 24" < $85k | 21"-22" < $70k | <=20" < $55k
     if re.search(r"\bmonitor\b", t) and not _es_monitor_accesorio(tc):
         pulg_m = _pulgadas_monitor(t)
         if pulg_m is None or pulg_m >= 18.0:
             m_hz = re.search(r"\b(\d{3})\s*hz\b", t)
+            if _es_monitor_4k_real(t) and precio <= 399_999:
+                return "Monitor 4K < $400k"
             if m_hz and int(m_hz.group(1)) > 310 and precio <= 349_999:
                 return "Monitor >310Hz < $350k"
+            if _es_monitor_qhd_real(t) and precio <= 259_999:
+                return "Monitor QHD/2K < $260k"
             if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 204_999:
                 return "Monitor 240Hz-309Hz < $205k"
             if m_hz and 180 <= int(m_hz.group(1)) <= 239 and precio <= 174_999:
                 return "Monitor 180Hz-239Hz < $175k"
-            if _es_monitor_4k_real(t) and precio <= 399_999:
-                return "Monitor 4K < $400k"
-            if _es_monitor_qhd_real(t) and precio <= 259_999:
-                return "Monitor QHD/2K < $260k"
             if pulg_m is not None and 18.0 <= pulg_m <= 20.5 and 20_000 <= precio <= 54_999:
                 return 'Monitor <=20" < $55k'
             if pulg_m is not None and 20.5 < pulg_m <= 22.5 and 25_000 <= precio <= 69_999:
@@ -2409,7 +2480,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
             if pulg_m is not None and 22.5 < pulg_m <= 24.5 and 25_000 <= precio <= 84_999:
                 return 'Monitor 24" < $85k'
 
-    # 18. Coleccionables / Figuras originales (Funko, Banpresto, McFarlane, Blokees, MiniCo / Iron Studios)
+    # 18. Coleccionables / Figuras originales / LEGO
     tag_col = detectar_coleccionable_target(titulo, precio)
     if tag_col:
         return tag_col
@@ -2431,13 +2502,15 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if re.search(r"\b64\s*gb\b", t) and 2_000 <= precio <= 12_999:
             return "Pendrive 64GB < $13k"
 
-    # 21. Notebooks últimas generaciones (filtro aparte de generaciones anteriores)
+    # 21. Notebooks Gamer RTX (< $1.55M) y últimas generaciones
     if re.search(r"\b(notebook|laptop)\b", t) and not re.search(
         r"\b(cargador|fuente|bateria|batería|mochila|base|cooler|funda|estuche|"
         r"repuesto|teclado|pantalla|display|chromebook|cable|adaptador|soporte|"
-        r"reacondicionado|refurbished)\b",
+        r"usad[oa]|reacondicionado|refurbished)\b",
         tc,
     ):
+        if re.search(r"\brtx\s*(?:2050|3050|3060|3070|3080|4050|4060|4070|4080|4090|5050|5060|5070|5080|5090)?\b", tc_ms) and 600_000 <= precio <= 1_549_999:
+            return "Notebook Gamer RTX < $1.55M"
         es_nueva_gen = bool(re.search(
             r"\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|"
             r"core\s*(?:ultra\s*)?[357]\s*(?:1\d{2}|2\d{2})[a-z]*|core\s+ultra\s*[57]|"
@@ -2536,15 +2609,16 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if (not m_lt or 20 < int(m_lt.group(1)) <= 50) and 45_000 <= precio <= 109_999:
             return "Microondas >20L < $110k"
 
-    # 26. Cafetera cápsulas Nespresso / Dolce Gusto < $160k (sin café, cápsulas ni accesorios)
+    # 26. Cafeteras: Cápsulas Nespresso / Dolce Gusto < $160k | Espresso 15-20 bar estándar < $110k
     if re.search(r"\bcafetera\b", tc_ms) and not re.search(
+        r"^\s*(?:espumador|aeroccino|filtro|jarra|vaso|taza|portacapsulas?|porta\s*capsulas?|organizador|descalcificador|limpiador|tamper|molinillo|aceite|lubricante|repuesto|capsulas?)\b|"
         r"\b(para\s+cafetera|para\s+nespresso|para\s+dolce|capsulas?\s+de\s+cafe|"
         r"capsulas?\s+compatibles?|pack\s+x?\s*\d+|x\s*\d+\s*capsulas?|"
-        r"cafe\s+molido|cafe\s+en\s+grano|granos?|polvo|descafeinado|"
-        r"espumador|aeroccino|portacapsulas?|porta\s*capsulas?|organizador|"
-        r"descalcificador|limpiador|filtro|jarra|vaso|taza|repuesto|junta|anillo|"
-        r"deposito|tanque|bandeja|cuchara|tamper|molinillo|moka|italiana|"
-        r"francesa|prensa|embolo|goteo|manual|portatil)\b",
+        r"cafe\s+molido|cafe\s+en\s+grano|granos?\s+de\s+cafe|polvo|descafeinado|"
+        r"aeroccino|portacapsulas?|porta\s*capsulas?|organizador|aceite\s+lubricante|"
+        r"descalcificador|limpiador|filtro\s+(?:de\s+papel|permanente|repuesto)|jarra\s+(?:de\s+)?repuesto|"
+        r"repuesto|junta|anillo|deposito\s+de|tanque\s+de|bandeja\s+de|cuchara|tamper|molinillo|"
+        r"moka|italiana|francesa|prensa|embolo|goteo|cafetera\s+de\s+filtro|manual|portatil|12\s*v|juguete|infantil)\b",
         tc_ms,
     ):
         if re.search(
@@ -2554,6 +2628,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
             tc_ms,
         ) and 45_000 <= precio <= 159_999:
             return "Cafetera Cápsulas Nespresso/Dolce Gusto < $160k"
+        if re.search(r"\b(espresso|expreso|(?:15|19|20)\s*bar(?:es)?)\b", tc_ms) and 40_000 <= precio <= 109_999:
+            return "Cafetera Espresso 15-20 Bar < $110k"
 
     # 27. Relojes de marca (excluye líneas básicas baratas tipo Casio F91/A158/A168/MQ24/W59/MTP-V00x)
     if re.search(r"\breloj\b", tc_ms) and not re.search(
@@ -2788,6 +2864,111 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return "Herramienta 18V/20V Marca Top <= $165k"
         if "einhell" in tc_ms and 35_000 <= precio <= 95_000:
             return "Herramienta 18V Einhell <= $95k"
+
+    # 36. Lavavajillas: compacto/mesada (<=8 cubiertos) < $400k | 12 a 15+ cubiertos < $560k
+    if re.search(r"\blavavajillas?\b", tc_ms) and not re.search(
+        r"^\s*(?:sal|abrillantador|detergente|pastillas?|jabon|tabletas?|limpiador|manguera|canasto|cesto|repuesto|bomba|electrovalvula|funda)\b|"
+        r"\b(para\s+lavavajillas?|apta\s+lavavajillas?|apto\s+lavavajillas?|sal\s+regeneradora|abrillantador|pastillas?\s+lavavajillas?|juguete|infantil)\b",
+        tc_ms,
+    ):
+        m_cub = re.search(r"\b(\d{1,2})\s*cubiertos?\b", tc_ms)
+        cub = int(m_cub.group(1)) if m_cub else 0
+        es_compacto = bool(
+            (0 < cub <= 8)
+            or re.search(r"\b(compacto|portatil|mesada|sobre\s*mesada|sobremesada|[3-6]\s*(?:l|litros))\b", tc_ms)
+        )
+        if es_compacto and 150_000 <= precio <= 399_999:
+            return "Lavavajillas Compacto < $400k"
+        if (cub >= 12 or (cub == 0 and not es_compacto)) and 220_000 <= precio <= 559_999:
+            return "Lavavajillas 12-15+ Cubiertos < $560k"
+
+    # 37. Termotanque eléctrico < $330k (hogar >=40L, excluye mini 10-35L, gas, solar, instalaciones y repuestos)
+    if re.search(r"\btermotanque\b", tc_ms) and re.search(r"\belectric[oa]\b", tc_ms) and not re.search(
+        r"^\s*(?:instalacion|servicio|anodo|resistencia|termostato|kit|conexion|soporte|tanque\s+auxiliar|prellenado|valvula)\b|"
+        r"\b(instalacion\s+termotanque|para\s+termotanque|prellenado|solar|multigas|gas\s+natural|gas\s+envasado|"
+        r"anodo\s+de\s+magnesio|resistencia\s+electrica|repuesto|(?:10|15|20|25|30|35)\s*(?:l|lt|lts|litros)\b)\b",
+        tc_ms,
+    ):
+        if 120_000 <= precio <= 329_999:
+            return "Termotanque Eléctrico < $330k"
+
+    # 38. Hidrolavadora inalámbrica < $45k (con batería, sin solo cuerpo ni lanzas/mangueras/accesorios)
+    if re.search(r"\bhidrolavadora\b", tc_ms) and re.search(
+        r"\b(inalambric[oa]|bateria|18\s*v|20\s*v|21\s*v|24\s*v|36\s*v|48\s*v)\b", tc_ms
+    ) and not re.search(
+        r"^\s*(?:lanza|manguera|pico|boquilla|espumero|acople|filtro|pistola\s+de\s+repuesto|bateria|cargador|repuesto)\b|"
+        r"\b(sin\s+bateria|solo\s+cuerpo|bare\s+tool|para\s+hidrolavadora|repuesto|acople\s+rapido|espumera\s+para)\b",
+        tc_ms,
+    ):
+        if 15_000 <= precio <= 44_999:
+            return "Hidrolavadora Inalámbrica < $45k"
+
+    # 39. Pava eléctrica < $20k (hogar >=1L, sin 12V auto, plegables chicas, juguete ni repuestos)
+    if re.search(r"\bpava\b", tc_ms) and re.search(r"\belectric[oa]\b", tc_ms) and not re.search(
+        r"\b(12\s*v|24\s*v|auto\b|camion|encendedor|plegable|silicona|viaje|500\s*ml|600\s*ml|0[.,][56]\s*l|"
+        r"juguete|infantil|repuesto|base\s+sola|resistencia|tapa\s+para|filtro\s+para)\b",
+        tc_ms,
+    ):
+        if 8_000 <= precio <= 19_999:
+            return "Pava Eléctrica < $20k"
+
+    # 40. Monopatín eléctrico >= 500W < $450k (sin infantiles, ruedas ni repuestos)
+    if re.search(r"\bmonopatin\b", tc_ms) and re.search(r"\belectric[oa]\b", tc_ms) and not re.search(
+        r"\b(infantil|nino|nina|kids|3\s+ruedas|triciclo|juguete|rueda|cubierta|camara|maciza|"
+        r"cargador|fuente|bateria\s+para|bateria\s+repuesto|asiento\s+para|bolso|funda|soporte|gancho|freno|pastilla|repuesto)\b",
+        tc_ms,
+    ):
+        m_w_mono = re.search(r"\b([5-9]\d{2}|[1-3]\d{3})\s*w(?:atts)?\b", tc_ms)
+        if m_w_mono and int(m_w_mono.group(1)) >= 500 and 150_000 <= precio <= 449_999:
+            return f"Monopatín Eléctrico {m_w_mono.group(1)}W < $450k"
+
+    # 41. Cámaras de Seguridad WiFi Marca Top (Entrada < $35k | Gama Media 360°/2K/Exterior < $45k)
+    if re.search(r"\b(camara|tapo\s+c\d{3}|ezviz\s+(?:c\d|h\d|ty\d)|imou\s+(?:ranger|cruiser|cue|bullet))\b", tc_ms) and re.search(
+        r"\b(tp[\-\s]?link|tapo|ezviz|imou|hikvision|dahua|reolink|eufy|ubiquiti|unifi|xiaomi\s+(?:smart\s+camera|mi\s+camera|c[2345]00|cw\d+))\b",
+        tc_ms,
+    ) and not re.search(
+        r"\b(cartel|reja|jaula|protector|soporte|caja\s+estanca|fuente|alimentacion|balun|cable|ficha|"
+        r"memoria|micro\s*sd|disco|webcam|camara\s+web|deportiva|gopro|auto|retroceso|endoscopica|juguete|infantil|falsa|simulada|dummy)\b",
+        tc_ms,
+    ):
+        es_cam_media = bool(re.search(
+            r"\b(tapo\s+c(?:2\d\d|3\d\d|4\d\d|5\d\d)|ezviz\s+(?:c6|ty1|ty2|c3|c8|h3|h6|h8)|"
+            r"imou\s+(?:ranger|cruiser|bullet|rex)|xiaomi\s+(?:c300|c400|c500|cw\d+)|"
+            r"360|ptz|domo|motorizada|robotizada|exterior|intemperie|ip6[567]|2k|3k|4k|[3458]\s*mp)\b",
+            tc_ms,
+        ))
+        if es_cam_media and 15_000 <= precio <= 44_999:
+            return "Cámara WiFi Gama Media Top < $45k"
+        if not es_cam_media and re.search(r"\b(wifi|wi[\-\s]?fi|ip|cloud|tapo\s+c1\d\d|ezviz\s+(?:h1c|c1c|c2c)|imou\s+cue)\b", tc_ms) and 12_000 <= precio <= 34_999:
+            return "Cámara WiFi Entrada Top < $35k"
+
+    # 42. Termos de Acero Marca: Stanley < $85k | Waterdog / Coleman / Pro < $40k
+    if re.search(r"\btermo\b", tc_ms) and not re.search(
+        r"^\s*(?:mate|bombilla|vaso|mug|tumbler|quencher|tapon|pico|funda|matera|bolso|conservadora|repuesto)\b|"
+        r"\b(tapon\s+cebador|tapon\s+para|pico\s+cebador|repuesto|para\s+termo|bolso\s+matero|set\s+matero\s+economico|"
+        r"imitacion|replica|simil|tipo\s+stanley|generico|plastico|ampolla\s+de\s+vidrio|de\s+vidrio|infantil|juguete|termotanque)\b",
+        tc_ms,
+    ):
+        if re.search(r"\bstanley\b", tc_ms) and 30_000 <= precio <= 84_999:
+            return "Termo Stanley < $85k"
+        es_termo_pro = bool(
+            re.search(r"\b(waterdog|coleman|thermos|contigo|hydro\s*flask|zojirushi|montagne|kambukka|aladdin)\b", tc_ms)
+            or ("lumilagro" in tc_ms and re.search(r"\b(acero|inox)\b", tc_ms))
+        )
+        if es_termo_pro and 15_000 <= precio <= 39_999:
+            return "Termo Acero Marca Top < $40k"
+
+    # 43. Silla PC / Oficina Ergonómica < $50k
+    if re.search(r"\bsilla\b", tc_ms) and re.search(
+        r"\b(ergonomic[oa]|oficina|escritorio|pc\b|ejecutiva|gerencial)\b", tc_ms
+    ) and not re.search(
+        r"^\s*(?:ruedas?|kit\s+x?\s*\d*\s*de\s+ruedas?|piston|estrella|base|apoyabrazos|almohadon|funda|repuesto)\b|"
+        r"\b(para\s+silla|comer\s+bebe|de\s+comer|booster|bebe|infantil|nino|kids|camping|playa|jardin|"
+        r"plegable|plastico|comedor|cocina|bar\b|taburete|banqueta|estetica|peluqueria|ruedas\s+de\s+goma)\b",
+        tc_ms,
+    ):
+        if 20_000 <= precio <= 49_999:
+            return "Silla PC Oficina Ergonómica < $50k"
 
     return None
 
@@ -4234,6 +4415,17 @@ def escanear_una_tienda(tienda_info, comp_executor, vistos, historial, turnos):
             time.sleep(PAUSA_ENTRE_REQUESTS)
     elif rubro == "jugueteria":
         for q_ft, q_ord in QUERIES_DIRECTAS_JUGUETERIA:
+            if time.time() > fin_tienda or enviadas_instantaneas[0] >= max_al:
+                break
+            productos = buscar_vtex(session, base_url, 0, 29, ft=q_ft, orden=q_ord)
+            if productos:
+                evaluar_lote_productos(
+                    session, comp_executor, tienda_info, productos, vistos, historial,
+                    candidatos_tienda, enviadas_instantaneas, stats, orden="CATEGORIA"
+                )
+            time.sleep(PAUSA_ENTRE_REQUESTS)
+    elif rubro in ("outdoor", "bazar", "varios", "accesorios"):
+        for q_ft, q_ord in QUERIES_DIRECTAS_VARIOS:
             if time.time() > fin_tienda or enviadas_instantaneas[0] >= max_al:
                 break
             productos = buscar_vtex(session, base_url, 0, 29, ft=q_ft, orden=q_ord)
