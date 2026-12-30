@@ -951,6 +951,12 @@ def main():
                     print(f"   👀 CASI-TOPE CG (<= +3%): {nom_cg[:52]} | {formatear_precio_ar(pr_cg)} ({label_near})")
 
             candidatos.sort(key=lambda x: (-x[0], x[1]))
+            if core is not None and hasattr(core, "mezclar_top_por_tier"):
+                candidatos = core.mezclar_top_por_tier(
+                    candidatos,
+                    limite_tienda,
+                    tier_fn=lambda x: int(x[0] // 10),
+                )
             modelos_enviados = set()
             titulos_enviados = set()
             mouses_env = 0

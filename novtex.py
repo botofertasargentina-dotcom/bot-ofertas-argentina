@@ -1002,6 +1002,12 @@ def escanear_tienda(tienda, conn, dry_run=False):
 
             # Ordenar de mejor a menor (score/%OFF + marca top, desempate más barato) y enviar hasta MAX_ALERTAS_POR_TIENDA
             candidatos.sort(key=lambda x: (x[0], x[1]), reverse=True)
+            if core is not None and hasattr(core, "mezclar_top_por_tier"):
+                candidatos = core.mezclar_top_por_tier(
+                    candidatos,
+                    MAX_ALERTAS_POR_TIENDA,
+                    tier_fn=lambda x: int(x[0] // 10),
+                )
             for _, _, prod, motivo, precio_anterior in candidatos:
                 alerta_ts = None
                 if alertas_enviadas < MAX_ALERTAS_POR_TIENDA:

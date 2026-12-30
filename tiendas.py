@@ -4,6 +4,7 @@ import hashlib
 import html
 import json
 import os
+import random
 import re
 import statistics
 import sys
@@ -4003,9 +4004,47 @@ def evaluar_lote_productos(
                 liberar_claves(claves)
 
 
+def mezclar_top_por_tier(items, limite, tier_fn=None, mult_pool=2.5, bonus_pool=4):
+    """Mantiene arriba los mejores tiers (bugs/targets/mega-off) y rota
+    aleatoriamente los candidatos equivalentes dentro del pool superior.
+    Asume que `items` ya esta ordenado de mejor a peor.
+    """
+    if len(items) <= 1 or limite <= 0:
+        return items
+    pool_size = min(len(items), max(limite, int(limite * mult_pool) + bonus_pool))
+    pool = list(items[:pool_size])
+    resto = list(items[pool_size:])
+    if tier_fn is None:
+        random.shuffle(pool)
+        return pool + resto
+    grupos = {}
+    orden_tiers = []
+    for it in pool:
+        t = tier_fn(it)
+        if t not in grupos:
+            grupos[t] = []
+            orden_tiers.append(t)
+        grupos[t].append(it)
+    salida = []
+    for t in orden_tiers:
+        g = grupos[t]
+        random.shuffle(g)
+        salida.extend(g)
+    return salida + resto
+
+
 def despachar_cola(candidatos, enviadas, vistos, historial, max_alertas=None):
     limite = max_alertas if max_alertas is not None else MAX_ALERTAS_POR_TIENDA
     candidatos.sort(key=lambda a: a["score"], reverse=True)
+    candidatos = mezclar_top_por_tier(
+        candidatos,
+        limite,
+        tier_fn=lambda a: (
+            1 if a.get("tag_target") else 0,
+            1 if a.get("es_bug") else 0,
+            int(a.get("score", 0) // 15),
+        ),
+    )
     for alerta in candidatos:
         try:
             if enviadas[0] < limite:

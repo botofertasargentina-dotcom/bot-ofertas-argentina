@@ -484,6 +484,12 @@ def escanear_gangas_deportes(tiendas_deporte, vistos):
 
         # Priorizar talles >= 36 sobre solo 34/34.5/35, luego marcas top a bajo precio + buen descuento
         candidatos_t.sort(key=lambda x: (1 if x[0] else 0, x[1], -1 if x[2] >= 65 else 0, x[3], -x[2]))
+        if hasattr(core, "mezclar_top_por_tier"):
+            candidatos_t = core.mezclar_top_por_tier(
+                candidatos_t,
+                limite_tienda_dir,
+                tier_fn=lambda x: (1 if x[0] else 0, x[1], -1 if x[2] >= 65 else 0),
+            )
         for solo_chico, prio, desc, price, list_price, img, nombre_prod, link, talles_ordenados, motivo_ok, clave_visto, prod_id, es_raq_pal in candidatos_t:
             if env_t >= limite_tienda_dir:
                 break

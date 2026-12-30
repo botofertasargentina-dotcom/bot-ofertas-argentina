@@ -1654,6 +1654,20 @@ def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, 
             }
 
     candidatos.sort(key=lambda x: (-x[0], x[1]))
+    if len(candidatos) > 1 and limite > 0:
+        _pool_sz = min(len(candidatos), max(limite, int(limite * 2.5) + 4))
+        _grupos, _orden = {}, []
+        for _c in candidatos[:_pool_sz]:
+            _t = int(_c[0] // 10)
+            if _t not in _grupos:
+                _grupos[_t] = []
+                _orden.append(_t)
+            _grupos[_t].append(_c)
+        _mezclados = []
+        for _t in _orden:
+            random.shuffle(_grupos[_t])
+            _mezclados.extend(_grupos[_t])
+        candidatos = _mezclados + candidatos[_pool_sz:]
     modelos_env = set()
     env = 0
     emoji = "👟" if rubro == "deportes" else ("🧴" if rubro == "perfumeria" else "🛍️")

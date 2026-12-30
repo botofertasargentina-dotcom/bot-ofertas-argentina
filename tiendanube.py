@@ -443,6 +443,12 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                 print(f"     ↳ mín. vistos ({tienda['nombre']}): {resumen_m}", flush=True)
 
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
+            if core is not None and hasattr(core, "mezclar_top_por_tier"):
+                candidatos = core.mezclar_top_por_tier(
+                    candidatos,
+                    max_alertas,
+                    tier_fn=lambda x: int(x[0] // 10),
+                )
 
             for _, item, previo_ult, es_baja_hist in candidatos:
                 if enviadas_tienda >= max_alertas:

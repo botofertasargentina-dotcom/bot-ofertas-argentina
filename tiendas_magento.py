@@ -1019,6 +1019,12 @@ def ejecutar_magento(dry_run=False, solo_rubro=""):
                 candidatos.append((score, item, etiqueta, previo_ult))
 
             candidatos.sort(key=lambda x: (x[0], -x[1]["precio"]), reverse=True)
+            if core is not None and hasattr(core, "mezclar_top_por_tier"):
+                candidatos = core.mezclar_top_por_tier(
+                    candidatos,
+                    MAX_ALERTAS_POR_TIENDA,
+                    tier_fn=lambda x: int(x[0] // 10),
+                )
             enviadas_tienda = 0
             titulos_enviados = set()
             modelos_enviados = set()
