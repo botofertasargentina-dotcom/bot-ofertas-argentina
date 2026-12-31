@@ -150,5 +150,25 @@
   "https://www.vallejocalzados.com.ar/zpto-mocassino-hombre-slack-genaro-zap1-13211-negro/p?skuId=5963": {
     "ts": 1798704007.5774,
     "precio": 49999
+  },
+  "https://www.moov.com.ar/zapatillas-fila-court-90-mujer/FIF02L00364-6834.html": {
+    "ts": 1798713523.2392519,
+    "precio": 34999
+  },
+  "https://www.dexter.com.ar/zapatillas-entrenamiento-under-armour-e-base-pacer-lam/UA3026556-301.html": {
+    "ts": 1798713523.2392519,
+    "precio": 49999
+  },
+  "https://www.rossettideportes.com/chaleco-outdoor-mujer-nike-classic-puffer-n-fb7679-100-718/p?skuId=80473": {
+    "ts": 1798713523.2392519,
+    "precio": 84000
+  },
+  "https://www.stockcenter.com.ar/pantalon-outdoor-adidas-xperior-pl-p-mujer/ADIN9132.html": {
+    "ts": 1798713523.2392519,
+    "precio": 49999
+  },
+  "https://www.vallejocalzados.com.ar/zapatos-mocassino-hombre-jameszap-james-zap1-13211-engrasado-brown/p?skuId=36451": {
+    "ts": 1798713523.2392519,
+    "precio": 49999
   }
 }
