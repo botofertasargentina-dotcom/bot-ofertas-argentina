@@ -217,6 +217,48 @@ def _tokens_perfume_comp(texto):
     return [w for w in t.split() if len(w) >= 3 and w not in _RUIDO_PERF_COMP and not re.match(r"^\d+ml$", w)]
 
 
+def _enriquecer_ml_tiendanube(item):
+    """Lee LS.variants en la PDP de Tiendanube para agregar el ml exacto de la variante en oferta."""
+    link = (item or {}).get("link") or ""
+    if not link.startswith("http"):
+        return
+    base_link = link.partition("#")[0].partition("?")[0]
+    precio = int(item.get("precio") or 0)
+    try:
+        r = requests.get(base_link, headers=HEADERS, timeout=10)
+        if r.status_code != 200:
+            return
+        m = re.search(r"LS\.variants\s*=\s*(\[.*?\]);", r.text, re.S)
+        if not m:
+            return
+        vars_ = json.loads(m.group(1))
+        if not isinstance(vars_, list) or not vars_:
+            return
+        disponibles = [v for v in vars_ if v.get("available") is not False and (v.get("price_number") or 0) > 0]
+        if not disponibles:
+            return
+        # Elegir la variante que coincide con el precio publicado (o la más cercana con descuento)
+        elegida = min(disponibles, key=lambda v: (abs(int(v.get("price_number") or 0) - precio), 0 if (v.get("compare_at_price_number") or 0) > (v.get("price_number") or 0) else 1))
+        if precio > 0 and abs(int(elegida.get("price_number") or 0) - precio) > max(500, precio * 0.05):
+            return
+        ml_txt = ""
+        for k in ("option0", "option1", "option2", "option3"):
+            val = str(elegida.get(k) or "").strip()
+            mm = re.search(r"\b(\d{2,4})\s*ml\b", val, re.I)
+            if mm:
+                ml_txt = f"{mm.group(1)}ml"
+                break
+        if ml_txt and not re.search(r"\b\d{2,4}\s*ml\b", item.get("titulo") or "", re.I):
+            item["titulo"] = f"{item['titulo'].strip()} {ml_txt}"
+        vid = elegida.get("id")
+        if vid:
+            item["link"] = f"{base_link}?variant={vid}"
+        else:
+            item["link"] = base_link
+    except Exception:
+        return
+
+
 def _qpoint_es_mas_barato_o_exclusivo(titulo, precio_qp):
     """True si ninguna otra perfumería VTEX tiene el mismo perfume en stock <= precio_qp."""
     toks_q = _tokens_perfume_comp(titulo)
@@ -484,6 +526,8 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     es_target = False
                     if not (es_desc_ok or es_baja_hist):
                         continue
+                    if not re.search(r"\b\d{2,4}\s*ml\b", item["titulo"], re.I):
+                        _enriquecer_ml_tiendanube(item)
                     if not _qpoint_es_mas_barato_o_exclusivo(item["titulo"], precio):
                         continue
                     score = (40 if es_marca_p else 0) + item["descuento"] + (30 if es_baja_hist else 0)
