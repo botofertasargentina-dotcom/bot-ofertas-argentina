@@ -478,7 +478,7 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                 elif rubro == "perfumeria":
                     t_low = item["titulo"].lower()
                     es_marca_p = bool(TIENE_CORE and core is not None and any(m in t_low for m in core.MARCAS_PERFUMES_TOP))
-                    desc_req = 51 if es_marca_p else 60
+                    desc_req = 50 if es_marca_p else 60
                     es_desc_ok = precio >= 15_000 and item["descuento"] >= desc_req
                     es_baja_hist = bool(previo_ult and precio <= previo_ult * 0.70)
                     es_target = False
