@@ -529,56 +529,75 @@ def _resolver_destino_telegram(topic_env_override=None):
     return chat_id, topic_id
 
 
-_VISTOS_SIEMPRE_PATH = "vistos_siempre.json"
 _VISTOS_SIEMPRE_LOCK = threading.Lock()
 _VISTOS_SIEMPRE_CACHE = None
 
 
+def _ruta_vistos_siempre_propia() -> str:
+    rubro = re.sub(r"[^a-z0-9_]+", "", (os.environ.get("OFERTAS_RUBRO") or "local").strip().lower()) or "local"
+    return f"vistos_siempre_{rubro}.jsonl"
+
+
+def _normalizar_url_clave(u: str) -> str:
+    u = html.unescape(u or "").strip()
+    base, _, qs = u.partition("#")[0].partition("?")
+    keep = []
+    if qs:
+        for part in qs.split("&"):
+            low_p = part.lower()
+            if low_p.startswith(("skuid=", "variant=")):
+                keep.append(part)
+    return (base.rstrip("/").lower() + ("?" + "&".join(keep) if keep else ""))[:260]
+
+
 def _clave_unica_oferta(mensaje_html: str) -> str:
-    m_link = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>", mensaje_html or "", re.I)
-    if m_link:
-        u = html.unescape(m_link.group(1)).strip()
-        # Conservar skuId si existe, quitar tracking utm/hash
-        base, _, qs = u.partition("#")[0].partition("?")
-        keep = []
-        if qs:
-            for part in qs.split("&"):
-                if part.lower().startswith("skuid="):
-                    keep.append(part)
-        return (base.rstrip("/").lower() + ("?" + "&".join(keep) if keep else ""))[:220]
-    txt = re.sub(r"<[^>]+>", " ", mensaje_html or "")
-    txt = re.sub(r"\s+", " ", html.unescape(txt)).strip().lower()
+    m_href = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>", mensaje_html or "", re.I)
+    if m_href:
+        return _normalizar_url_clave(m_href.group(1))
+    txt = html.unescape(re.sub(r"<[^>]+>", " ", mensaje_html or ""))
+    m_url = re.search(r"https?://[^\s<>'\"]+", txt, re.I)
+    if m_url:
+        return _normalizar_url_clave(m_url.group(0))
+    txt = re.sub(r"\s+", " ", txt).strip().lower()
     return txt[:180]
 
 
+def _cargar_vistos_siempre() -> set:
+    vistos_set = set()
+    try:
+        for fname in sorted(os.listdir(".")):
+            if fname.startswith("vistos_siempre_") and fname.endswith(".jsonl"):
+                try:
+                    with open(fname, "r", encoding="utf-8", errors="ignore") as f:
+                        for line in f:
+                            k = line.strip()
+                            if k and not k.startswith(("<<<<<<<", "=======", ">>>>>>>")):
+                                vistos_set.add(k)
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    return vistos_set
+
+
 def marcar_o_verificar_nuevo(mensaje_html: str) -> bool:
-    """Devuelve True si esta oferta nunca salió antes en ningún workflow (persistido en vistos_siempre.json)."""
+    """True si esta oferta nunca salió antes en ningún workflow.
+    Cada workflow escribe SOLO su propio vistos_siempre_<rubro>.jsonl (sin conflictos git)
+    pero lee TODOS los vistos_siempre_*.jsonl al iniciar. Nunca se borra con reset=true."""
     global _VISTOS_SIEMPRE_CACHE
     clave = _clave_unica_oferta(mensaje_html)
     if not clave:
         return False
     with _VISTOS_SIEMPRE_LOCK:
         if _VISTOS_SIEMPRE_CACHE is None:
-            if os.path.exists(_VISTOS_SIEMPRE_PATH):
-                try:
-                    with open(_VISTOS_SIEMPRE_PATH, "r", encoding="utf-8") as f:
-                        data = json.load(f)
-                        _VISTOS_SIEMPRE_CACHE = data if isinstance(data, dict) else {}
-                except Exception:
-                    _VISTOS_SIEMPRE_CACHE = {}
-            else:
-                _VISTOS_SIEMPRE_CACHE = {}
+            _VISTOS_SIEMPRE_CACHE = _cargar_vistos_siempre()
         if clave in _VISTOS_SIEMPRE_CACHE:
             return False
-        _VISTOS_SIEMPRE_CACHE[clave] = int(time.time())
-        if len(_VISTOS_SIEMPRE_CACHE) > 25000:
-            orden = sorted(_VISTOS_SIEMPRE_CACHE.items(), key=lambda kv: kv[1], reverse=True)[:20000]
-            _VISTOS_SIEMPRE_CACHE = dict(orden)
+        _VISTOS_SIEMPRE_CACHE.add(clave)
+        ruta = _ruta_vistos_siempre_propia()
         try:
-            tmp = _VISTOS_SIEMPRE_PATH + ".tmp"
-            with open(tmp, "w", encoding="utf-8") as f:
-                json.dump(_VISTOS_SIEMPRE_CACHE, f, separators=(",", ":"))
-            os.replace(tmp, _VISTOS_SIEMPRE_PATH)
+            with open(ruta, "a", encoding="utf-8") as f:
+                f.write(clave + "\n")
         except Exception:
             pass
         return True

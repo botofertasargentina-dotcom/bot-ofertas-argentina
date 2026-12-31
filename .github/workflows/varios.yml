@@ -149,7 +149,7 @@ jobs:
             for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl \
                      vistos_tn.json historial_tn.json vistos_apis_coleccionables.json historial_apis_coleccionables.json \
                      vistos_html_coleccionables.json historial_html_coleccionables.json \
-                     recientes_varios.jsonl top3_enviados.json vistos_siempre.json; do
+                     recientes_varios.jsonl top3_enviados.json vistos_siempre_varios.jsonl; do
               [ -f "$f" ] && git add "$f"
             done
           else
