@@ -172,6 +172,15 @@ def guardar_json(ruta, data):
     os.replace(tmp, ruta)
 
 
+def _upgrade_img_tn(url):
+    if not url:
+        return url
+    if url.startswith("//"):
+        url = f"https:{url}"
+    # Tiendanube suele mandar thumbnails chicos (-100-0 / -240-0 / -320-0); subir a 1024x1024
+    return re.sub(r"-\d{2,4}-(?:0|\d{2,4})(\.(?:jpg|jpeg|png|webp))", r"-1024-1024\1", url, flags=re.I)
+
+
 def _extraer_imagen_card(card, base):
     img = card.select_one("img.js-item-image, img.item-image, img")
     if not img:
@@ -179,18 +188,78 @@ def _extraer_imagen_card(card, base):
     for attr in ("data-srcset", "srcset"):
         raw = (img.get(attr) or "").strip()
         if raw:
-            primera = raw.split(",")[0].strip().split(" ")[0]
-            if primera and not primera.startswith("data:"):
-                if primera.startswith("//"):
-                    return f"https:{primera}"
-                return urllib.parse.urljoin(base + "/", primera)
+            partes = [p.strip().split(" ")[0] for p in raw.split(",") if p.strip() and not p.strip().startswith("data:")]
+            if partes:
+                elegida = partes[-1]  # mayor resolución
+                return _upgrade_img_tn(urllib.parse.urljoin(base + "/", elegida) if not elegida.startswith(("http", "//")) else elegida)
     for attr in ("data-src", "src"):
         raw = (img.get(attr) or "").strip()
         if raw and not raw.startswith("data:"):
-            if raw.startswith("//"):
-                return f"https:{raw}"
-            return urllib.parse.urljoin(base + "/", raw)
+            return _upgrade_img_tn(urllib.parse.urljoin(base + "/", raw) if not raw.startswith(("http", "//")) else raw)
     return None
+
+
+_PERFUMERIAS_COMP_VTEX = (
+    ("Shop Gallery", "https://www.shopgallery.com"),
+    ("Perfumerías Rouge", "https://www.perfumeriasrouge.com"),
+    ("Juleriaque", "https://www.juleriaque.com.ar"),
+    ("Beauty 24", "https://www.beauty24.com.ar"),
+)
+_RUIDO_PERF_COMP = {
+    "de", "del", "la", "el", "los", "las", "for", "her", "him", "woman", "women", "men", "man",
+    "hombre", "mujer", "unisex", "eau", "parfum", "toilette", "edp", "edt", "elixir", "vap",
+    "vaporizador", "spray", "set", "cofre", "estuche", "edicion", "limitada", "refill", "tester",
+}
+
+
+def _tokens_perfume_comp(texto):
+    t = re.sub(r"[^a-z0-9]+", " ", (texto or "").lower())
+    return [w for w in t.split() if len(w) >= 3 and w not in _RUIDO_PERF_COMP and not re.match(r"^\d+ml$", w)]
+
+
+def _qpoint_es_mas_barato_o_exclusivo(titulo, precio_qp):
+    """True si ninguna otra perfumería VTEX tiene el mismo perfume en stock <= precio_qp."""
+    toks_q = _tokens_perfume_comp(titulo)
+    if len(toks_q) < 2:
+        return True
+    consulta = " ".join(toks_q[:4])
+    m_ml = re.search(r"\b(\d{2,3})\s*ml\b", titulo.lower())
+    ml_q = int(m_ml.group(1)) if m_ml else None
+    q_enc = urllib.parse.quote(consulta, safe="")
+    set_q = set(toks_q[:5])
+    for nom_c, base_c in _PERFUMERIAS_COMP_VTEX:
+        try:
+            r = requests.get(
+                f"{base_c}/api/catalog_system/pub/products/search?ft={q_enc}&_from=0&_to=8",
+                headers=HEADERS, timeout=6,
+            )
+            if r.status_code not in (200, 206):
+                continue
+            data = r.json()
+            if not isinstance(data, list):
+                continue
+            for p in data:
+                pn = p.get("productName") or ""
+                if not pn:
+                    continue
+                set_p = set(_tokens_perfume_comp(pn))
+                comun = len(set_q & set_p)
+                if comun < min(3, len(set_q)):
+                    continue
+                if ml_q is not None:
+                    m_mp = re.search(r"\b(\d{2,3})\s*ml\b", pn.lower())
+                    if m_mp and int(m_mp.group(1)) != ml_q:
+                        continue
+                for it in p.get("items") or []:
+                    for s in it.get("sellers") or []:
+                        of = s.get("commertialOffer") or {}
+                        pr = of.get("Price") or 0
+                        if (of.get("AvailableQuantity") or 0) > 0 and pr > 0 and pr <= precio_qp:
+                            print(f"     ↳ Q Point omitido ({titulo[:42]} ${precio_qp}): {nom_c} lo tiene a ${int(pr)} ({pn[:40]})", flush=True)
+                            return False
+        except Exception:
+            continue
+    return True
 
 
 def _es_target_coleccionable(titulo, precio):
@@ -409,11 +478,13 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                 elif rubro == "perfumeria":
                     t_low = item["titulo"].lower()
                     es_marca_p = bool(TIENE_CORE and core is not None and any(m in t_low for m in core.MARCAS_PERFUMES_TOP))
-                    desc_req = 50 if es_marca_p else 60
+                    desc_req = 51 if es_marca_p else 60
                     es_desc_ok = precio >= 15_000 and item["descuento"] >= desc_req
                     es_baja_hist = bool(previo_ult and precio <= previo_ult * 0.70)
                     es_target = False
                     if not (es_desc_ok or es_baja_hist):
+                        continue
+                    if not _qpoint_es_mas_barato_o_exclusivo(item["titulo"], precio):
                         continue
                     score = (40 if es_marca_p else 0) + item["descuento"] + (30 if es_baja_hist else 0)
                 elif rubro == "indumentaria":

@@ -188,7 +188,7 @@ ERROR_TEMPORAL = object()
 # Tope interno en 17 min para cerrar limpio antes del timeout de 20m de GitHub Actions
 MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "28"))
 SEGUNDOS_POR_TIENDA = 240
-MAX_COMP_POR_TIENDA = 45
+MAX_COMP_POR_TIENDA = 65
 TTL_DESCARTE_CON_ERRORES = 20 * 60
 MAX_FALLOS_DOMINIO = 8
 _deadline = float("inf")
@@ -795,7 +795,7 @@ HG_BUSQUEDAS = [
     ("sodimm ddr5 16gb", 280_000, "RAM SO-DIMM DDR5 16GB <= $280k"),
     ("mother b550", 160_000, "Motherboard AM4 B550 <= $160k"),
     ("mother b650", 230_000, "Motherboard AM5 B650 <= $230k"),
-    ("mother x670", 360_000, "Motherboard AM5 X670 <= $360k"),
+    ("mother x670", 325_000, "Motherboard AM5 X670 <= $325k"),
     ("mother x870", 382_000, "Motherboard AM5 X870 <= $382k"),
     ("mother b760", 141_999, "Motherboard Intel B760 < $142k"),
     ("mother z790", 360_000, "Motherboard Intel Z790 <= $360k"),
@@ -2612,6 +2612,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
                 return "Monitor 4K < $400k"
             if m_hz and int(m_hz.group(1)) > 310 and precio <= 274_999:
                 return "Monitor >310Hz < $275k"
+            if "27dq721" in t:
+                return "Monitor KTC 27DQ721 <= $225k" if precio <= 225_000 else None
             if _es_monitor_qhd_real(t) and precio <= 259_999:
                 return "Monitor QHD/2K < $260k"
             if m_hz and 240 <= int(m_hz.group(1)) <= 309 and precio <= 204_999:
@@ -5059,7 +5061,8 @@ def ejecutar_hardgamers(vistos, historial):
                 es_baja_hist = bool(
                     ref_hist > 0 and cant_dias >= 1 and item["precio"] <= (ref_hist * HG_CAIDA_HISTORIAL)
                 )
-                es_target_ok = item["precio"] <= item["tope"]
+                _tope_item = 225_000 if "27dq721" in item["titulo"].lower() else item["tope"]
+                es_target_ok = item["precio"] <= _tope_item
 
                 if not (es_target_ok or es_baja_hist):
                     continue

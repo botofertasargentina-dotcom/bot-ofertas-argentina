@@ -326,6 +326,10 @@ function evaluarReglasBot(item) {
       if (!esFHD(t) && /\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160|2160p)\b/.test(t) && p <= 399999) {
         return "Monitor 4K < $400k";
       }
+      if (t.includes("27dq721")) {
+        if (p <= 225000) return "Monitor KTC 27DQ721 <= $225k";
+        return null;
+      }
       if (!esFHD(t) && !/\b(?:1440\s*x\s*900|1600\s*x\s*900|1366\s*x\s*768|1280\s*x\s*720)\b/.test(t) && /\b(qhd|wqhd|2k|1440p|2560\s*x\s*1440|3440\s*x\s*1440)\b/.test(t) && p <= 259999) {
         return "Monitor QHD/2K < $260k";
       }
