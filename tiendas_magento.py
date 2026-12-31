@@ -443,7 +443,7 @@ def _scrapear_graphql(session, tienda):
         query = (
             f'{{ products(filter: {{ price: {{ from: "{PRECIO_MINIMO_ARS}" }} }}, '
             f'pageSize: {page_size}, currentPage: {page}) {{ '
-            'total_count items { name sku url_key stock_status small_image { url } '
+            'total_count items { name sku url_key stock_status image { url } small_image { url } '
             'price_range { minimum_price { regular_price { value } final_price { value } '
             'discount { percent_off } } } } } }'
         )
@@ -491,7 +491,7 @@ def _scrapear_graphql(session, tienda):
                 reg_val = final_val
 
             disc = int(round(((reg_val - final_val) / reg_val) * 100)) if reg_val > final_val else 0
-            img_url = (it.get("small_image") or {}).get("url")
+            img_url = (it.get("image") or {}).get("url") or (it.get("small_image") or {}).get("url")
             if img_url and "placeholder" in img_url.lower():
                 img_url = None
 

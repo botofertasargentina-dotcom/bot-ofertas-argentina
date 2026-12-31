@@ -394,6 +394,8 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
     if lock is not None:
         lock.acquire()
     try:
+        if foto_url and hasattr(core, "mejorar_calidad_imagen"):
+            foto_url = core.mejorar_calidad_imagen(foto_url)
         if foto_url and token and chat_id:
             url_photo = f"https://api.telegram.org/bot{token}/sendPhoto"
             payload = {

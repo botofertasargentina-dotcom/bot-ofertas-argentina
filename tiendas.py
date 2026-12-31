@@ -630,6 +630,29 @@ def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
             break
 
 
+def mejorar_calidad_imagen(url):
+    """Sube thumbnails conocidos (Tiendanube, VTEX, Woo, Magento, Shopify) a mayor resolución."""
+    if not url or not isinstance(url, str):
+        return url
+    u = url.strip()
+    if u.startswith("//"):
+        u = f"https:{u}"
+    low = u.lower()
+    if "mitiendanube.com" in low or "tiendanube.com" in low:
+        return re.sub(r"-\d{2,4}-(?:0|\d{2,4})(\.(?:jpg|jpeg|png|webp))", r"-1024-1024\1", u, flags=re.I)
+    if "vteximg.com.br" in low or "vtexassets.com" in low:
+        return re.sub(r"(/arquivos/ids/\d+)-\d+-\d+/", r"\1/", u)
+    if "wp-content/uploads" in low:
+        return re.sub(r"-\d{2,4}x\d{2,4}(?=\.(?:jpg|jpeg|png|webp)(?:\?|$))", "", u, flags=re.I)
+    if "/media/catalog/product/cache/" in low:
+        return re.sub(r"/media/catalog/product/cache/[a-f0-9]+/", "/media/catalog/product/", u, flags=re.I)
+    if "cdn.shopify.com" in low or "/cdn/shop/" in low:
+        u = re.sub(r"_(?:small|medium|large|compact|pico|icon|thumb|\d{2,3}x\d{0,3})(\.(?:jpg|jpeg|png|webp))", r"\1", u, flags=re.I)
+        u = re.sub(r"([?&]width=)\d{2,3}(?=&|$)", r"\g<1>1200", u)
+        return u
+    return u
+
+
 def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
     chat_id, topic_id = _resolver_destino_telegram()
@@ -641,6 +664,8 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     if marcar_o_verificar_nuevo(mensaje_orig):
         mensaje = mensaje.rstrip() + "\n🆕 <i>PRIMERA VEZ VISTO</i>"
 
+    if foto:
+        foto = mejorar_calidad_imagen(foto)
     with _telegram_send_lock:
         for i in range(intentos):
             try:
