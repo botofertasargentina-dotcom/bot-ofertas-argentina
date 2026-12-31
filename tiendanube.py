@@ -49,6 +49,12 @@ HEADERS = {
 }
 
 TIENDAS_TIENDANUBE = [
+    {
+        "nombre": "Q Point",
+        "url": "https://qpoint.com.ar",
+        "rubro": "perfumeria",
+        "rutas": ["/sale/sale-perfumes/", "/sale/", "/perfumes/"],
+    },
     {"nombre": "Club del Cómic", "url": "https://www.clubdelcomic.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {"nombre": "Crossover", "url": "https://www.crossovercomics.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
     {
@@ -400,6 +406,16 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                         continue
                     es_baja_hist = False
                     score = 150 + item["descuento"]
+                elif rubro == "perfumeria":
+                    t_low = item["titulo"].lower()
+                    es_marca_p = bool(TIENE_CORE and core is not None and any(m in t_low for m in core.MARCAS_PERFUMES_TOP))
+                    desc_req = 50 if es_marca_p else 65
+                    es_desc_ok = precio >= 15_000 and item["descuento"] >= desc_req
+                    es_baja_hist = bool(previo_ult and precio <= previo_ult * 0.70)
+                    es_target = False
+                    if not (es_desc_ok or es_baja_hist):
+                        continue
+                    score = (40 if es_marca_p else 0) + item["descuento"] + (30 if es_baja_hist else 0)
                 elif rubro == "indumentaria":
                     es_acc = bool(ACCESORIOS_INDU_RE.search(item["titulo"]))
                     desc_req = DESC_MIN_INDU_ACC if es_acc else DESC_MIN_INDU
@@ -455,7 +471,7 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     break
 
                 clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
-                if rubro == "indumentaria" and clave_tit in titulos_enviados:
+                if rubro in ("indumentaria", "perfumeria") and clave_tit in titulos_enviados:
                     continue
 
                 uid = item["uid"]
@@ -478,7 +494,7 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     linea_target = f"🎯 Precio objetivo ({html.escape(item['target'])})\n" if item["target"] else ""
                     mensaje = (
                         f"🧸 <b>Oferta Tiendanube en {html.escape(item['tienda'])}</b>\n"
-                        f"📂 COLECCIONABLES / FIGURAS\n\n"
+                        f"📂 {('PERFUMERÍA' if rubro == 'perfumeria' else 'COLECCIONABLES / FIGURAS')}\n\n"
                         f"📦 <b>{html.escape(item['titulo'])}</b>\n"
                         f"{linea_antes}"
                         f"💰 <b>Precio: {pesos(precio)}</b>\n"

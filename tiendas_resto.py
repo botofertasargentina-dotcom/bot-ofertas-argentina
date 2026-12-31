@@ -236,7 +236,7 @@ def _pasa_filtros_resto(txt: str):
     if "perfumeria" in t_norm and "baja extra sobre descuento" not in t_norm:
         abajos = [int(d) for d in re.findall(r"(\d{1,2})%\s*abajo", t_norm)]
         pct_eff = max([desc] + abajos) if abajos else desc
-        if pct_eff > 0 and pct_eff <= 50:
+        if pct_eff > 0 and pct_eff < 50:
             return False, f"perfume_desc_bajo({pct_eff}%)"
 
     # 9) Cortadoras de pelo / trimmers no-top (Wmark, Kemei, VGR, etc.): bloquear lista inflada sin comp real >=45%

@@ -51,7 +51,7 @@ DESCUENTO_MIN_TIENDA_LUJO = 75        # La Martina / indumentaria cara / Volf: s
 DESCUENTO_MIN_SUPERMERCADO = 75       # Comestibles, limpieza, repelentes, etc.: solo casi bug (>=75% OFF)
 DESCUENTO_MIN_PANALES = 55            # Pañales (solo packs grandes >=48u): mínimo 55% OFF
 DESCUENTO_MIN_AUTOS_ESCALA = 55       # Autos a escala (Hot Wheels, Bburago, Maisto, etc.): mínimo 55% OFF
-DESCUENTO_MIN_PERFUME = 51            # Perfumes de marca top: estrictamente >50% OFF
+DESCUENTO_MIN_PERFUME = 50            # Perfumes de marca top: estrictamente >50% OFF
 DESCUENTO_MIN_SKINCARE = 55           # Skincare / dermocosmética facial de marca TOP: mínimo 55% OFF
 DESCUENTO_MIN_FARMACIA_RESTO = 65     # Maquillaje, solares sin marca top, capilar común: mínimo 65% OFF
 DESCUENTO_MIN_ESMALTES_UNAS = 75      # Esmaltes, uñas, semipermanente, manicura: mínimo 75% OFF
@@ -188,7 +188,7 @@ ERROR_TEMPORAL = object()
 # Tope interno en 17 min para cerrar limpio antes del timeout de 20m de GitHub Actions
 MINUTOS_MAXIMOS = float(os.environ.get("MINUTOS_MAXIMOS", "28"))
 SEGUNDOS_POR_TIENDA = 240
-MAX_COMP_POR_TIENDA = 25
+MAX_COMP_POR_TIENDA = 45
 TTL_DESCARTE_CON_ERRORES = 20 * 60
 MAX_FALLOS_DOMINIO = 8
 _deadline = float("inf")
