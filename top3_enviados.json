@@ -1,146 +1,50 @@
 {
-  "https://www.maxihogar.com.ar/lavarropas-bgh-inverter-carga-frontal-6-kg-1000-rpm-blanco-bwfe06w24ar-39661/p?skuId=2006653": {
-    "ts": 1798739232.3419716,
-    "precio": 514284
-  },
-  "https://www.naldo.com.ar/402l-phnt453xdi2-inox-inv-n-f-209315/p?skuId=50809": {
-    "ts": 1798739232.3419716,
-    "precio": 999999
-  },
-  "https://www.masonline.com.ar/microondas-digital-drean-25-l-hmd25arsb0-gris-plateado-espejo/p?skuId=246032": {
-    "ts": 1798739232.3419716,
-    "precio": 136500
-  },
-  "https://www.easy.com.ar/lavavajillas-drean-dish-12-2-ltb-12cub/p?skuId=1251034": {
-    "ts": 1798739232.3419716,
-    "precio": 554790
-  },
-  "https://www.provinciacompras.com.ar/celular-oppo-a5-5g--256-8gb--blanco-344898/p?skuId=593954": {
-    "ts": 1798739232.3419716,
-    "precio": 377000
-  },
-  "https://www.liontech-gaming.com/product/monitor-25-arkham-gamer-320hz-ips-fhd-1ms-hdmi-dp/": {
-    "ts": 1798739232.3419716,
-    "precio": 270000
-  },
-  "https://gezatek.com.ar/placas-de-video/placas-de-video-nvidia/placa-de-video-palit-nvidia-geforce-rtx-5060-ti-dual-8gb-gddr7-8797.html": {
-    "ts": 1798739232.3419716,
-    "precio": 999990
-  },
-  "https://www.gamingcity.com.ar/micro-intel-procesador-intel-core-ultra-5-245kf-lga1851--det--15388": {
-    "ts": 1798739232.3419716,
-    "precio": 349000
-  },
-  "https://compragamer.com/producto/Mother_Asrock_H810M_H_LGA1851_DDR5_18936": {
-    "ts": 1798739232.3419716,
-    "precio": 99999
-  },
-  "https://gezatek.com.ar/perifericos/teclados-y-combos/teclado-fantech-atom-he68-mk811-white-magnetico-65-8khz-switch-emerald-ingles-9604.html": {
-    "ts": 1798739232.3419716,
-    "precio": 39990
-  },
-  "https://www.sporting.com.ar/zapatillas-urbanas-asics-ex89-de-hombre-1201a476108-000/p": {
-    "ts": 1798739232.3419716,
-    "precio": 82999
-  },
-  "https://www.shopgallery.com/703559-versace-woman-edp-100ml/p?skuId=9822": {
-    "ts": 1798739232.3419716,
-    "precio": 75000
-  },
-  "https://ar.puma.com/pd/zapatillas-puma-x-pokemon-inverse-mimikyu-unisex/406046.html?color=01": {
-    "ts": 1798739232.3419716,
-    "precio": 69000
-  },
-  "https://www.moov.com.ar/zapatillas-urbanas-reebok-atr-chill/RE1100208270.html": {
-    "ts": 1798739232.3419716,
-    "precio": 49999
-  },
-  "https://www.rossettideportes.com/zapatillas-running-mujer-new-balance-520-v8-nb-n1t000088-472-727/p?skuId=59514": {
-    "ts": 1798739232.3419716,
-    "precio": 47600
-  },
-  "https://cyberkoopa.com/producto/funko-pop-candyman-candyman-6580": {
-    "ts": 1798739232.3419716,
-    "precio": 10759
-  },
-  "https://www.kinderland.com.ar/products/316100124": {
-    "ts": 1798739232.3419716,
-    "precio": 199990
-  },
-  "https://www.kinderland.com.ar/products/315500384": {
-    "ts": 1798739232.3419716,
-    "precio": 29990
-  },
-  "https://www.elmundodeljuguete.com.ar/spiderman-extra-pistola-de-agua-water-gun-18607---ditoys-1/p?skuId=18607": {
-    "ts": 1798739232.3419716,
-    "precio": 24900
-  },
-  "https://cyberkoopa.com/producto/funko-pop-she-hulk-in-gala-dress-with-glitter-6844": {
-    "ts": 1798739232.3419716,
-    "precio": 13169
-  },
   "https://www.rodo.com.ar/aire-acondicionado-zenith-3096frig-3600w-zen12inv-frio-calor-inverter.html": {
-    "ts": 1798745677.876841,
+    "ts": 1798746709.8126254,
     "precio": 679999
   },
-  "https://gezatek.com.ar/perifericos/teclados-y-combos/teclado-fantech-atom-he68-mk811-black-magnetico-65-8khz-switch-emerald-ingles-9609.html": {
-    "ts": 1798745677.876841,
-    "precio": 39990
-  },
-  "https://compragamer.com/producto/Monitor_Gamer_KTC_H24F7_23_8_FHD_Fast_IPS_240Hz_HDR_FreeSync_Premium_G_SYNC_21547": {
-    "ts": 1798745677.876841,
-    "precio": 201750
-  },
-  "https://compragamer.com/producto/Mother_Asrock_X870_PRO_RS_DDR5_AM5_17069": {
-    "ts": 1798745677.876841,
-    "precio": 353632
-  },
-  "https://gezatek.com.ar/perifericos/mouse/mouse-fantech-yari-pro-wg14p-black-paw3950-42000-dpi-wireless-y-dock-rgb-9588.html": {
-    "ts": 1798745677.876841,
-    "precio": 64990
-  },
-  "https://compragamer.com/producto/Disco_Solido_SSD_M_2_Team_1TBGB_MP33_1800MB_s_NVMe_PCI_E_Gen3_x4_BULK_22887": {
-    "ts": 1798745677.876841,
-    "precio": 229990
+  "https://compragamer.com/producto/Mouse_Glorious_Model_D_2_PRO_Wireless_2_4Ghz_LightWeight_White_8000hz_59gr_80Hs_18052": {
+    "ts": 1798746709.8126254,
+    "precio": 110525
   },
   "https://www.rossettideportes.com/zapatillas-urbanas-mujer-nike-dunk-high-premium-n-dx2044-101-726/p?skuId=97613": {
-    "ts": 1798745677.876841,
+    "ts": 1798746709.8126254,
     "precio": 116000
   },
-  "https://www.wokerbysporting.com.ar/zapatillas-asics-ex89-de-hombre-1201a476108-000/p": {
-    "ts": 1798745677.876841,
-    "precio": 82999
+  "https://www.shopgallery.com/703559-versace-woman-edp-100ml/p?skuId=9822": {
+    "ts": 1798746709.8126254,
+    "precio": 75000
   },
   "https://www.stockcenter.com.ar/zapatillas-skechers-koopa-volley-low-varsity-hombre/SCH183241WHT.html": {
-    "ts": 1798745677.876841,
+    "ts": 1798746709.8126254,
     "precio": 64999
   },
   "https://www.moov.com.ar/zapatillas-puma-suede-classic-xxi-adp-mujer/PU388981-99.html": {
-    "ts": 1798745677.876841,
+    "ts": 1798746709.8126254,
     "precio": 54999
   },
   "https://www.dexter.com.ar/calza-adidas-yoga-estampadas-hombre/ADHD0968.html": {
-    "ts": 1798745677.876841,
+    "ts": 1798746709.8126254,
     "precio": 24999
   },
-  "https://cyberkoopa.com/producto/funko-pop-monster-hunters-loki-6768": {
-    "ts": 1798745677.876841,
-    "precio": 14201
+  "https://cyberkoopa.com/producto/funko-pop-candyman-candyman-6580": {
+    "ts": 1798746709.8126254,
+    "precio": 10759
   },
   "https://cyberkoopa.com/producto/banpresto-demon-slayer-kimetsu-no-yaiba-vol-19-sabito-8980": {
-    "ts": 1798745677.876841,
+    "ts": 1798746709.8126254,
     "precio": 29500
   },
-  "https://www.kinderland.com.ar/products/316000035": {
-    "ts": 1798745677.876841,
-    "precio": 29990
+  "https://www.kinderland.com.ar/products/316100124": {
+    "ts": 1798746709.8126254,
+    "precio": 199990
   },
-  "https://www.kinderland.com.ar/products/317800041": {
-    "ts": 1798745677.876841,
-    "precio": 49990
+  "https://www.elmundodeljuguete.com.ar/spiderman-extra-pistola-de-agua-water-gun-18607---ditoys-1/p?skuId=18607": {
+    "ts": 1798746709.8126254,
+    "precio": 24900
   },
-  "https://cyberkoopa.com/producto/funko-pop-dragon-ball-super-kale-6647": {
-    "ts": 1798745677.876841,
-    "precio": 16778
+  "https://cyberkoopa.com/producto/funko-pop-she-hulk-in-gala-dress-with-glitter-6844": {
+    "ts": 1798746709.8126254,
+    "precio": 13169
   }
 }
