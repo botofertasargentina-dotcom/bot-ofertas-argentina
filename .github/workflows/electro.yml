@@ -129,7 +129,7 @@ jobs:
                    vistos_magento_electro.json historial_magento_electro.json \
                    vistos_html_electro.json historial_html_electro.json \
                    vistos_apis_electro.json historial_apis_electro.json \
-                   novtex_electro.db recientes_electro.jsonl; do
+                   novtex_electro.db recientes_electro.jsonl vistos_siempre.json; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 1. Electro y Tecnologia"

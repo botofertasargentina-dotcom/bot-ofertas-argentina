@@ -52,12 +52,16 @@ PRECIOS_TV = {
     "qled_50": {"label": "TV QLED/MINI LED 50\" 4K", "min": 200_000, "max": 550_000},
     "qled_55": {"label": "TV QLED/MINI LED 55\" 4K", "min": 250_000, "max": 700_000},
     "qled_60": {"label": "TV QLED/MINI LED 60\" 4K", "min": 300_000, "max": 1_000_000},
-    "qled_65": {"label": "TV QLED/MINI LED 65\" 4K", "min": 350_000, "max": 1_200_000},
-    "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $1.9M", "min": 500_000, "max": 1_899_999},
+    "qled_65_top": {"label": "TV QLED/MINI LED 65\" 4K (TOP) <= $1.2M", "min": 350_000, "max": 1_200_000},
+    "qled_65": {"label": "TV QLED/MINI LED 65\" 4K <= $1.05M", "min": 350_000, "max": 1_050_000},
+    "qled_75_top": {"label": "TV QLED/MINI LED 75\"+ 4K (TOP) < $1.9M", "min": 500_000, "max": 1_899_999},
+    "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $1.7M", "min": 500_000, "max": 1_699_999},
     "led_50": {"label": "TV LED 50\" 4K", "min": 180_000, "max": 480_000},
     "led_55": {"label": "TV LED 55\" 4K", "min": 220_000, "max": 600_000},
-    "led_60_65": {"label": "TV LED 60\"/65\" 4K", "min": 280_000, "max": 850_000},
-    "led_75": {"label": "TV LED 75\"+ 4K < $1.7M", "min": 450_000, "max": 1_699_999},
+    "led_65_top": {"label": "TV LED 65\" 4K (TOP) <= $950k", "min": 280_000, "max": 950_000},
+    "led_60_65": {"label": "TV LED 60\"/65\" 4K <= $850k", "min": 280_000, "max": 850_000},
+    "led_75_top": {"label": "TV LED 75\"+ 4K (TOP) <= $1.75M", "min": 450_000, "max": 1_750_000},
+    "led_75": {"label": "TV LED 75\"+ 4K <= $1.6M", "min": 450_000, "max": 1_600_000},
 }
 
 # Reglas de Notebooks (RTX gamer + generaciones anteriores + últimas generaciones)
@@ -383,6 +387,9 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
         raw_topic = (os.getenv("TELEGRAM_TOPIC_ID") or "").strip()
         topic_id = int(raw_topic) if raw_topic.isdigit() and int(raw_topic) > 0 else None
 
+    mensaje_orig = mensaje_html
+    if hasattr(core, "marcar_o_verificar_nuevo") and core.marcar_o_verificar_nuevo(mensaje_orig):
+        mensaje_html = mensaje_html.rstrip() + "\n🆕 <i>PRIMERA VEZ VISTO</i>"
     lock = getattr(core, "_telegram_send_lock", None)
     if lock is not None:
         lock.acquire()
@@ -408,7 +415,7 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                         except Exception:
                             msg_id = None
                         rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
-                        core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
+                        core.enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                         return
                     if r.status_code == 429:
                         if intento < 2:
@@ -433,7 +440,7 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
                                 print("Alerta enviada a Telegram (con foto multipart)!", flush=True)
                                 msg_id = (r2.json().get("result") or {}).get("message_id")
                                 rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
-                                core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
+                                core.enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                                 return
                     except Exception:
                         pass
@@ -449,7 +456,7 @@ def enviar_alerta_telegram(mensaje_html, foto_url=None):
             try:
                 res_txt = core.enviar_telegram(mensaje_html)
                 rid = res_txt if (isinstance(res_txt, int) and not isinstance(res_txt, bool)) else None
-                core.enviar_copia_x_telegram(mensaje_html, reply_to_message_id=rid)
+                core.enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                 return
             except Exception as e:
                 if intento == 0:
@@ -735,10 +742,15 @@ def clasificar_tv(p):
         return None, "no_es_4k"
 
     es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", nombre))
+    es_top_tv = bool(re.search(r"\b(samsung|lg|sony|tcl|hisense|philips)\b", f"{nombre} {normalizar(p.get('brand', ''))}"))
     if pulg >= 75:
         if es_qled_mini:
-            return "qled_75", f'{pulg}" | Panel QLED/MiniLED 4K <$1.9M'
-        return "led_75", f'{pulg}" | Panel LED 4K <$1.7M'
+            return ("qled_75_top", f'{pulg}" | QLED/MiniLED TOP <$1.9M') if es_top_tv else ("qled_75", f'{pulg}" | QLED/MiniLED <$1.7M')
+        return ("led_75_top", f'{pulg}" | LED 4K TOP <=$1.75M') if es_top_tv else ("led_75", f'{pulg}" | LED 4K <=$1.6M')
+    if pulg == 65:
+        if es_qled_mini:
+            return ("qled_65_top", f'{pulg}" | QLED/MiniLED TOP <=$1.2M') if es_top_tv else ("qled_65", f'{pulg}" | QLED/MiniLED <=$1.05M')
+        return ("led_65_top", f'{pulg}" | LED 4K TOP <=$950k') if es_top_tv else ("led_60_65", f'{pulg}" | LED 4K <=$850k')
     if es_qled_mini:
         return f"qled_{pulg}", f'{pulg}" | Panel QLED/MiniLED 4K'
     if pulg in (50, 55):

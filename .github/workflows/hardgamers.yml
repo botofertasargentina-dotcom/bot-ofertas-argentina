@@ -91,7 +91,7 @@ jobs:
           for f in vistos_hg.json historial_hg.json \
                    vistos_apis_hardware.json historial_apis_hardware.json \
                    vistos_juegos.json historial_juegos.json \
-                   recientes_hardware.jsonl; do
+                   recientes_hardware.jsonl vistos_siempre.json; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 2. Hardware y PC"

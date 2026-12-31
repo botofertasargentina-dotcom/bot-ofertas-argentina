@@ -529,6 +529,61 @@ def _resolver_destino_telegram(topic_env_override=None):
     return chat_id, topic_id
 
 
+_VISTOS_SIEMPRE_PATH = "vistos_siempre.json"
+_VISTOS_SIEMPRE_LOCK = threading.Lock()
+_VISTOS_SIEMPRE_CACHE = None
+
+
+def _clave_unica_oferta(mensaje_html: str) -> str:
+    m_link = re.search(r"<a\s+href=['\"]([^'\"]+)['\"][^>]*>", mensaje_html or "", re.I)
+    if m_link:
+        u = html.unescape(m_link.group(1)).strip()
+        # Conservar skuId si existe, quitar tracking utm/hash
+        base, _, qs = u.partition("#")[0].partition("?")
+        keep = []
+        if qs:
+            for part in qs.split("&"):
+                if part.lower().startswith("skuid="):
+                    keep.append(part)
+        return (base.rstrip("/").lower() + ("?" + "&".join(keep) if keep else ""))[:220]
+    txt = re.sub(r"<[^>]+>", " ", mensaje_html or "")
+    txt = re.sub(r"\s+", " ", html.unescape(txt)).strip().lower()
+    return txt[:180]
+
+
+def marcar_o_verificar_nuevo(mensaje_html: str) -> bool:
+    """Devuelve True si esta oferta nunca salió antes en ningún workflow (persistido en vistos_siempre.json)."""
+    global _VISTOS_SIEMPRE_CACHE
+    clave = _clave_unica_oferta(mensaje_html)
+    if not clave:
+        return False
+    with _VISTOS_SIEMPRE_LOCK:
+        if _VISTOS_SIEMPRE_CACHE is None:
+            if os.path.exists(_VISTOS_SIEMPRE_PATH):
+                try:
+                    with open(_VISTOS_SIEMPRE_PATH, "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                        _VISTOS_SIEMPRE_CACHE = data if isinstance(data, dict) else {}
+                except Exception:
+                    _VISTOS_SIEMPRE_CACHE = {}
+            else:
+                _VISTOS_SIEMPRE_CACHE = {}
+        if clave in _VISTOS_SIEMPRE_CACHE:
+            return False
+        _VISTOS_SIEMPRE_CACHE[clave] = int(time.time())
+        if len(_VISTOS_SIEMPRE_CACHE) > 25000:
+            orden = sorted(_VISTOS_SIEMPRE_CACHE.items(), key=lambda kv: kv[1], reverse=True)[:20000]
+            _VISTOS_SIEMPRE_CACHE = dict(orden)
+        try:
+            tmp = _VISTOS_SIEMPRE_PATH + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(_VISTOS_SIEMPRE_CACHE, f, separators=(",", ":"))
+            os.replace(tmp, _VISTOS_SIEMPRE_PATH)
+        except Exception:
+            pass
+        return True
+
+
 def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
     """Manda un segundo mensaje chiquito con el bloque tocable para copiar en 1 clic, encadenado como reply."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN") or os.environ.get("TELEGRAM_TOKEN") or os.environ.get("BOT_TOKEN")
@@ -551,21 +606,27 @@ def enviar_copia_x_telegram(mensaje_html: str, reply_to_message_id=None):
     if isinstance(reply_to_message_id, int) and not isinstance(reply_to_message_id, bool) and reply_to_message_id > 0:
         payload["reply_to_message_id"] = reply_to_message_id
         payload["allow_sending_without_reply"] = True
-    for intento in range(2):
+    for intento in range(4):
         try:
-            r = requests.post(url_msg, data=payload, timeout=10)
-            if r.status_code == 429 and intento == 0:
+            r = requests.post(url_msg, data=payload, timeout=12)
+            if r.status_code == 200:
+                return
+            if r.status_code == 429 and intento < 3:
                 try:
-                    wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 3)
+                    wait_s = int((r.json().get("parameters") or {}).get("retry_after") or 5) + 2
                 except Exception:
-                    wait_s = 3
-                time.sleep(min(15, max(2, wait_s)))
+                    wait_s = 7
+                wait_s = min(45, max(2, wait_s))
+                print(f"   ⚠️ copia X HTTP 429, esperando {wait_s}s ({intento+1}/4)", flush=True)
+                time.sleep(wait_s)
                 continue
+            print(f"   ⚠️ copia X HTTP {r.status_code}: {r.text[:100]}", flush=True)
             break
-        except Exception:
-            if intento == 0:
-                time.sleep(1.5)
+        except Exception as e:
+            if intento < 3:
+                time.sleep(2.0)
                 continue
+            print(f"   ⚠️ copia X error: {e}", flush=True)
             break
 
 
@@ -576,6 +637,9 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
     m_low = (mensaje or "").lower()
     if _es_alerta_provincia_compras(mensaje) and "caba" not in m_low:
         mensaje = mensaje.rstrip() + "\n📍 <i>Envío solo CABA y Bs. As.</i>"
+    mensaje_orig = mensaje
+    if marcar_o_verificar_nuevo(mensaje_orig):
+        mensaje = mensaje.rstrip() + "\n🆕 <i>PRIMERA VEZ VISTO</i>"
 
     with _telegram_send_lock:
         for i in range(intentos):
@@ -585,7 +649,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                     try:
                         res_f = enviar_telegram(mensaje, foto=foto)
                         rid = res_f if (isinstance(res_f, int) and not isinstance(res_f, bool)) else None
-                        enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                        enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                         return True
                     except TypeError:
                         pass
@@ -614,7 +678,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                             except Exception:
                                 msg_id = None
                             rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
-                            enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                            enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                             return True
                         if r.status_code == 429 and i < intentos - 1:
                             try:
@@ -628,14 +692,19 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                         # 2b) Si Telegram no pudo bajar la URL (hotlink/Cloudflare/sin extensión), probamos bajarla acá y subirla
                         if r.status_code == 400 and "failed to get http url content" in (r.text or "").lower():
                             try:
-                                r_img = requests.get(
-                                    foto,
-                                    headers={
-                                        "User-Agent": HEADERS["User-Agent"],
-                                        "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
-                                    },
-                                    timeout=10,
-                                )
+                                _parsed_f = urllib.parse.urlparse(foto)
+                                _hdr_img = {
+                                    "User-Agent": HEADERS["User-Agent"],
+                                    "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+                                    "Referer": f"{_parsed_f.scheme}://{_parsed_f.netloc}/",
+                                }
+                                r_img = requests.get(foto, headers=_hdr_img, timeout=10)
+                                if r_img.status_code != 200:
+                                    try:
+                                        from curl_cffi import requests as _cffi_req
+                                        r_img = _cffi_req.get(foto, headers=_hdr_img, impersonate="chrome", timeout=12)
+                                    except Exception:
+                                        pass
                                 ctype = (r_img.headers.get("content-type") or "").lower()
                                 if r_img.status_code == 200 and r_img.content and ctype.startswith("image/") and "svg" not in ctype:
                                     ext = "png" if "png" in ctype else ("webp" if "webp" in ctype else "jpg")
@@ -661,7 +730,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                                         except Exception:
                                             msg_id = None
                                         rid = msg_id if (isinstance(msg_id, int) and not isinstance(msg_id, bool)) else None
-                                        enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                                        enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                                         return True
                                 else:
                                     print(f"   ℹ️ Foto inaccesible (HTTP {r_img.status_code}), envío en texto.", flush=True)
@@ -673,7 +742,7 @@ def enviar_telegram_seguro(mensaje, foto=None, intentos=3):
                 # 3) Fallback sin foto
                 res_txt = enviar_telegram(mensaje)
                 rid = res_txt if (isinstance(res_txt, int) and not isinstance(res_txt, bool)) else None
-                enviar_copia_x_telegram(mensaje, reply_to_message_id=rid)
+                enviar_copia_x_telegram(mensaje_orig, reply_to_message_id=rid)
                 return True
             except Exception as e:
                 if i == intentos - 1:
@@ -786,7 +855,7 @@ HG_BUSQUEDAS = [
     ("monitor 22", 69_999, "Monitor 21\"-22\" < $70k"),
     ("monitor 19", 54_999, "Monitor <=20\" < $55k"),
     ("fuente 80 plus white", 49_999, "Fuente 80 Plus White < $50k"),
-    ("fuente 80 plus bronze", 59_999, "Fuente 80 Plus Bronze < $60k"),
+    ("fuente 80 plus bronze", 59_000, "Fuente 80 Plus Bronze <= $59k"),
     ("fuente 80 plus silver", 62_000, "Fuente 80 Plus Silver <= $62k"),
     ("fuente 80 plus gold", 90_000, "Fuente 80 Plus Gold <= $90k"),
     ("fuente full modular", 101_500, "Fuente Full Modular <= $101.5k"),
@@ -2326,14 +2395,27 @@ def detectar_precio_target(titulo, precio, categoria=""):
         m_pulg = re.search(r"\b(50|55|58|60|65|70|75|85)pulg\b", t_tv_clean) or re.search(r"\b(50|55|58|60|65|70|75|85)\b(?!\s*hz)", t_tv_clean)
         if m_pulg and es_4k:
             pulg = int(m_pulg.group(1))
-            if pulg >= 75 and es_qled and 500_000 <= precio <= 1_899_999:
-                return f'TV {pulg}" QLED < $1.9M'
-            if pulg >= 75 and 450_000 <= precio <= 1_699_999:
-                return f'TV {pulg}" 4K < $1.7M'
-            if 65 <= pulg < 75 and es_qled and precio <= 1_200_000:
-                return f'TV {pulg}" QLED <= $1.2M'
-            if 65 <= pulg < 75 and precio <= 950_000:
-                return f'TV {pulg}" 4K <= $950k'
+            es_top_tv = bool(re.search(r"\b(samsung|lg|sony|tcl|hisense|philips)\b", t))
+            if pulg >= 75 and es_qled:
+                if es_top_tv and 500_000 <= precio <= 1_899_999:
+                    return f'TV {pulg}" QLED (TOP) < $1.9M'
+                if not es_top_tv and 500_000 <= precio <= 1_699_999:
+                    return f'TV {pulg}" QLED < $1.7M'
+            elif pulg >= 75:
+                if es_top_tv and 450_000 <= precio <= 1_750_000:
+                    return f'TV {pulg}" 4K (TOP) <= $1.75M'
+                if not es_top_tv and 450_000 <= precio <= 1_600_000:
+                    return f'TV {pulg}" 4K <= $1.6M'
+            elif 65 <= pulg < 75 and es_qled:
+                if es_top_tv and precio <= 1_200_000:
+                    return f'TV {pulg}" QLED (TOP) <= $1.2M'
+                if not es_top_tv and precio <= 1_050_000:
+                    return f'TV {pulg}" QLED <= $1.05M'
+            elif 65 <= pulg < 75:
+                if es_top_tv and precio <= 950_000:
+                    return f'TV {pulg}" 4K (TOP) <= $950k'
+                if not es_top_tv and precio <= 850_000:
+                    return f'TV {pulg}" 4K <= $850k'
             if 55 <= pulg < 65 and es_qled and precio <= 650_000:
                 return f'TV {pulg}" QLED <= $650k'
             if 55 <= pulg < 65 and precio <= 580_000:

@@ -576,7 +576,7 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "gold" in t, 90_000, "Fuente 80+ Gold <= $90k"),
         (lambda: "fuente" in t and "full modular" in t and "semi" not in t and "gabinete" not in t, 100_000, "Fuente Full Modular <= $100k"),
         (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "silver" in t, 62_000, "Fuente 80+ Silver <= $62k"),
-        (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "bronze" in t, 59_999, "Fuente 80+ Bronze < $60k"),
+        (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "bronze" in t, 59_000, "Fuente 80+ Bronze <= $59k"),
         (lambda: "fuente" in t and ("80 plus" in t or "80+" in t) and "white" in t, 49_999, "Fuente 80+ White < $50k"),
         (lambda: any(w in t for w in ("watercool", "water cool", "refrigeracion liquida", "refrigeración líquida", "liquid")), 70_000, "Watercooler <= $70k"),
         (lambda: "gabinete" in t and "mesh" in t, 39_999, "Gabinete Mesh <= $40k"),

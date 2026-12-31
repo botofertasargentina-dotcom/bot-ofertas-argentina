@@ -133,7 +133,7 @@ jobs:
                    vistos_apis_deportes.json historial_apis_deportes.json \
                    vistos_html_deportes.json historial_html_deportes.json \
                    vistos_tn_indumentaria.json historial_tn_indumentaria.json \
-                   recientes_deportes.jsonl; do
+                   recientes_deportes.jsonl vistos_siempre.json; do
             [ -f "$f" ] && git add "$f"
           done
           git diff --cached --quiet || git commit -m "Actualiza estado 3. Deportes, Calzado y Moda"
