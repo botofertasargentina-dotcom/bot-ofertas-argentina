@@ -782,6 +782,8 @@ HG_BUSQUEDAS = [
     ("nvme 512gb", 125_000, "NVMe 512GB <= $125k"),
     ("nvme 1tb", 250_000, "NVMe 1TB <= $250k"),
     ("nvme 2tb", 420_000, "NVMe 2TB <= $420k"),
+    ("ssd 120gb", 32_000, "SSD SATA 120-128GB <= $32k"),
+    ("ssd 128gb", 32_000, "SSD SATA 120-128GB <= $32k"),
     ("ssd 480gb", 70_000, "SSD SATA 480-512GB <= $70k"),
     ("ssd 512gb", 102_000, "SSD SATA 512GB <= $102k"),
     ("ssd 1tb", 120_000, "SSD SATA 1TB <= $120k"),
@@ -4677,6 +4679,8 @@ def _hg_coincide_categoria(query, t_low):
             if "ssd" not in t_norm or any(w in t_norm for w in ("nvme", "m.2", "m2")):
                 return False
 
+        if any(c in query for c in ("120gb", "128gb")):
+            return bool(re.search(r"\b(?:120|128)gb\b", t_norm)) and not re.search(r"\b(?:240|250|256|480|500|512|960)gb\b|\b(?:1tb|2tb|4tb)\b", t_norm)
         if any(c in query for c in ("480gb", "512gb")):
             return bool(re.search(r"\b(?:480|500|512)gb\b", t_norm)) and not re.search(r"\b(?:960gb|1tb|2tb|4tb)\b", t_norm)
         if "1tb" in query:

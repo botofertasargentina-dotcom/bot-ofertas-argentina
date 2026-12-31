@@ -531,6 +531,7 @@ def _match_target_compragamer(nombre_low, precio):
         # Almacenamiento
         (lambda: "nvme" in t and "2tb" in t, 420_000, "NVMe 2TB <= $420k"),
         (lambda: "nvme" in t and "1tb" in t, 250_000, "NVMe 1TB <= $250k"),
+        (lambda: "ssd" in t and ("120gb" in t or "128gb" in t) and "externo" not in t, 32_000, "SSD 120-128GB <= $32k"),
         (lambda: "ssd" in t and "1tb" in t and "nvme" not in t and "externo" not in t, 190_000, "SSD 1TB <= $190k"),
         # RAM
         (lambda: ("sodimm" in t or "so-dimm" in t or "so dimm" in t) and "ddr4" in t and "8gb" in t, 85_000, "SO-DIMM DDR4 8GB <= $85k"),

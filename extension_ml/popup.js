@@ -578,6 +578,7 @@ function evaluarReglasBot(item) {
   const hwChecks = [
     [() => tg.includes("nvme") && tg.includes("2tb"), 420000, "NVMe 2TB <= $420k"],
     [() => tg.includes("nvme") && tg.includes("1tb"), 250000, "NVMe 1TB <= $250k"],
+    [() => tg.includes("ssd") && (tg.includes("120gb") || tg.includes("128gb")) && !tg.includes("externo"), 32000, "SSD 120-128GB <= $32k"],
     [() => tg.includes("ssd") && tg.includes("1tb") && !tg.includes("nvme") && !tg.includes("externo"), 190000, "SSD 1TB <= $190k"],
     [() => /so-?\s?dimm/.test(tg) && tg.includes("ddr4") && tg.includes("8gb"), 85000, "SO-DIMM DDR4 8GB <= $85k"],
     [() => tg.includes("ddr5") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 400000, "RAM DDR5 16GB <= $400k"],

@@ -633,7 +633,7 @@ def clasificar_frio(p):
     nombre = normalizar(p.get("productName", ""))
     if re.search(
         r"\b(exhibidora|repuesto|burlete|placa|termostato|motor|estante|cajon|funda|"
-        r"anaquel|huevera|fabrica de hielo|tapa|bandeja|tanque|dispenser|filtro|bisagra|"
+        r"anaquel|huevera|fabrica de hielo|tapa|bandeja|tanque|filtro|bisagra|"
         r"bolsa|bolsas|helado|helado casero|antiguo estilo|cuartos de galon)\b",
         nombre,
     ):
