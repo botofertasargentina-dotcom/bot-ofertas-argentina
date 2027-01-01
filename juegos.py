@@ -609,7 +609,7 @@ def escanear_msstore_pc(session, historial):
             es_gratis = (price_ars == 0 and msrp_ars > 0 and off >= 99)
             es_bug = (
                 0 < price_ars <= 1_500
-                and (off >= 50 or (off >= 30 and rating_count >= 500))
+                and off >= 80
             )
             es_oferton = (off >= 80 and price_ars > 0)
             es_baja_hist = (baja_hist >= 45 and price_ars > 0)
@@ -789,13 +789,13 @@ def _buscar_msstore_por_titulo(session, titulo_steam):
             "lista_txt": pesos_juego(msrp_ars) if msrp_ars > price_ars else "",
             "descuento": off,
             "es_gratis": (price_ars == 0 and msrp_ars > 0 and off >= 99),
-            "es_bug": (0 < price_ars <= 1_500 and off >= 50),
+            "es_bug": (0 < price_ars <= 1_500 and off >= 80),
             "etiqueta": (
                 f"GRATIS 100% ({plataforma})"
                 if (price_ars == 0 and msrp_ars > 0)
                 else (
                     f"BUG / REGALADO EN ARS ({plataforma})"
-                    if (0 < price_ars <= 1_500 and off >= 50)
+                    if (0 < price_ars <= 1_500 and off >= 80)
                     else (f"OFERTÓN -{off}% ({plataforma})" if off >= 5 else f"PRECIO REGIONAL AR ({plataforma})")
                 )
             ),
@@ -1051,7 +1051,7 @@ def escanear_xbox(session, historial):
             es_bug = (
                 is_known
                 and 0 < price_ars <= 1_500
-                and (off >= 50 or rating_count >= 250 or known_pub or es_aaa_saga)
+                and off >= 80
             )
             es_oferton = is_known and off >= 80 and price_ars > 0
             es_baja_hist = is_known and baja_hist >= 45 and price_ars > 0
