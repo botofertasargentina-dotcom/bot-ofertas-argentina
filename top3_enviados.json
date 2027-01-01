@@ -230,5 +230,25 @@
   "https://www.perfumeriasrouge.com/solution-no-4-edp-xal100m0011679/p?skuId=26191": {
     "ts": 1798799894.364783,
     "precio": 41965
+  },
+  "https://www.rodo.com.ar/lavasecarropas-philco-94phls128-2tn-12l-8s-kg-1400rpm-inverter-titanium.html": {
+    "ts": 1798811248.0009172,
+    "precio": 880000
+  },
+  "https://www.stockcenter.com.ar/zapatillas-entrenamiento-under-armour-e-base-pacer-lam/UA3026556-301.html": {
+    "ts": 1798811248.0009172,
+    "precio": 49999
+  },
+  "https://www.moov.com.ar/zapatillas-fila-renno/FI1RM01972-027.html": {
+    "ts": 1798811248.0009172,
+    "precio": 39999
+  },
+  "https://www.dexter.com.ar/calza-nike-epic-luxe/NICZ9596-858.html": {
+    "ts": 1798811248.0009172,
+    "precio": 44999
+  },
+  "https://www.perfumeriasrouge.com/one-essence-parfum-intense-co0-298-604-c/p?skuId=21455": {
+    "ts": 1798811248.0009172,
+    "precio": 139150
   }
 }
