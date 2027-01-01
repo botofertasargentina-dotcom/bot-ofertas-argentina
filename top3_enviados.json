@@ -162,5 +162,37 @@
   "https://www.vallejocalzados.com.ar/zapatos-mocassino-hombre-slack-genaro-zap1-13211-engrasado-brown/p?skuId=37978": {
     "ts": 1798768598.7081218,
     "precio": 49999
+  },
+  "https://www.carrefour.com.ar/notebook-gfast-n-538r-amd-ryzen5-256gb-ssd-8gb-ram-windows11-1784259/p?skuId=338247": {
+    "ts": 1798778838.2819643,
+    "precio": 869999
+  },
+  "https://www.rodo.com.ar/lavasecarropas-philco-predicta-phls128-2gsn-12l-8s-kg-1200rpm-inverter-silver-grey.html": {
+    "ts": 1798778838.2819643,
+    "precio": 880000
+  },
+  "https://www.rodo.com.ar/lavasecarropas-peabody-pe-lsh10s-10l-6s-kg-inverter-silver.html": {
+    "ts": 1798778838.2819643,
+    "precio": 899999
+  },
+  "https://www.moov.com.ar/zapatillas-urbanas-reebok-atr-chill/RE1100208270.html": {
+    "ts": 1798778838.2819643,
+    "precio": 49999
+  },
+  "https://www.rossettideportes.com/zapatillas-training-mujer-nike-metcon-9-n-dz2537-601-720/p?skuId=98935": {
+    "ts": 1798778838.2819643,
+    "precio": 128000
+  },
+  "https://www.dexter.com.ar/zapatillas-entrenamiento-under-armour-e-base-pacer-lam/UA3026556-301.html": {
+    "ts": 1798778838.2819643,
+    "precio": 49999
+  },
+  "https://www.stockcenter.com.ar/botines-futbol-umbro-adamant-pro-polar-magma-campo/UBU03FB00149-268.html": {
+    "ts": 1798778838.2819643,
+    "precio": 49999
+  },
+  "https://www.vallejocalzados.com.ar/zapatos-mocassino-hombre-jameszap-james-zap1-13211-engrasado-brown/p?skuId=36451": {
+    "ts": 1798778838.2819643,
+    "precio": 49999
   }
 }
