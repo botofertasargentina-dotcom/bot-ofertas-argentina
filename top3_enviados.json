@@ -194,5 +194,17 @@
   "https://www.vallejocalzados.com.ar/zapatos-mocassino-hombre-jameszap-james-zap1-13211-engrasado-brown/p?skuId=36451": {
     "ts": 1798778838.2819643,
     "precio": 49999
+  },
+  "https://www.moov.com.ar/zapatillas-puma-palermo-moda-elevated-mujer/PU398527-01.html": {
+    "ts": 1798790554.8322048,
+    "precio": 39999
+  },
+  "https://www.dexter.com.ar/calza-puma-animal-remix-7-8-mujer/PU524817-87.html": {
+    "ts": 1798790554.8322048,
+    "precio": 24999
+  },
+  "https://www.dexter.com.ar/short-running-under-armour-everywhere-pro-mujer/UA1382962-100.html": {
+    "ts": 1798790554.8322048,
+    "precio": 24999
   }
 }
