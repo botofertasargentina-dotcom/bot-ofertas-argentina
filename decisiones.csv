@@ -333,3 +333,167 @@ fecha,uid,tienda,rubro,titulo,precio,min_comp,grupos_comp,motivo
 2026-12-31 16:30:46,ELMUNDODELJUGUETE_3611002,El Mundo del Juguete,jugueteria,Figura Playset  De Dora La Exploradora Splash Y Splash,14900,0,0,sin_comparable
 2026-12-31 16:31:17,LS2921_455,LS2 921,varios,Casco LS2 606 Drifter Devor Send Negro / Verde / Mate,433900,433900,0,bug_sin_comparable
 2026-12-31 16:31:19,LS2921_514,LS2 921,varios,Casco LS2 805 Thunder Supra Negro / Rojo / Brillo,1364700,1501179,1,BUG_requiere_2comp
+2027-01-01 19:35:20,CEBRA_3931,Cebra,jugueteria,Lego Auto De Carreras Kick Sauber Team C44 Speed Champions-259 piezas,149890,193390,0,bug_sin_comparable
+2027-01-01 19:35:20,ELMUNDODELJUGUETE_37289,El Mundo del Juguete,jugueteria,Lego City Auto Go Kart Racer Karting de Carreras 48 Piezas,16300,22600,0,bug_sin_comparable
+2027-01-01 19:35:20,CEBRA_3500,Cebra,jugueteria,Lego Speed Champions - 248 Piezas,149890,193390,0,bug_sin_comparable
+2027-01-01 19:35:21,ELMUNDODELJUGUETE_39013,El Mundo del Juguete,jugueteria,Lego Pókemon Articulos para Entrenadores 30730 56 Piezas,18000,22600,0,bug_sin_comparable
+2027-01-01 19:35:21,CEBRA_3499,Cebra,jugueteria,Lego Speed Champions Mclaren Formula 1 - 269 Piezas-185076210984,149890,193390,0,bug_sin_comparable
+2027-01-01 19:35:21,CEBRA_3495,Cebra,jugueteria,Lego Speed Champions Oracle Red Bull Racing F1- 251 piezas,149890,103500,2,caro_vs_min
+2027-01-01 19:35:21,ELMUNDODELJUGUETE_39012,El Mundo del Juguete,jugueteria,Lego Pokemon Honor Ball Pokebola 46 Piezas,18000,22600,0,bug_sin_comparable
+2027-01-01 19:35:22,CEBRA_6001,Cebra,jugueteria,Lego Botanicals Mini Orquídea Botánica - 274 Piezas,155890,155890,1,BUG_requiere_2comp
+2027-01-01 19:35:22,ELMUNDODELJUGUETE_39011,El Mundo del Juguete,jugueteria,Lego Technic White Seaplane 30736 82 Piezas,18000,22600,0,bug_sin_comparable
+2027-01-01 19:35:22,CEBRA_6004,Cebra,jugueteria,Lego Minecraft La Casa De Champiñon - 500 Piezas,279890,279890,1,BUG_requiere_2comp
+2027-01-01 19:35:23,CEBRA_5997,Cebra,jugueteria,Lego Technic Chevrolet Corvette Stingray - 732 Piezas,335990,335990,1,BUG_requiere_2comp
+2027-01-01 19:35:23,CEBRA_6007,Cebra,jugueteria,Lego Minecraft The Porrot Houses - 535 Piezas,391890,391890,1,BUG_requiere_2comp
+2027-01-01 19:35:28,ELMUNDODELJUGUETE_3611001,El Mundo del Juguete,jugueteria,Figura Playset  De Dora La Exploradora Zoom Y Explore,14900,0,0,sin_comparable
+2027-01-01 19:35:29,ELMUNDODELJUGUETE_3611003,El Mundo del Juguete,jugueteria,Figura Playset  De Dora La Exploradora Swipe Y Surprise,14900,0,0,sin_comparable
+2027-01-01 19:35:32,CEBRA_4390,Cebra,jugueteria,Cochecito De Bebe Plegable De Paseo,34990,43990,0,bug_sin_comparable
+2027-01-01 19:35:33,CEBRA_3135,Cebra,jugueteria,Cama Elástica 163 Cm,239990,299990,0,bug_sin_comparable
+2027-01-01 19:35:33,CEBRA_528,Cebra,jugueteria,Juego De Agua 6 Pulpos Para Pileta,8990,8990,1,BUG_requiere_2comp
+2027-01-01 19:35:33,CEBRA_7506,Cebra,jugueteria,Antiparras Con Estuche De Guardado,5990,6990,0,bug_sin_comparable
+2027-01-01 19:35:34,CEBRA_7474,Cebra,jugueteria,Bebote Semiarticulado Con Mamadera 35cm,39990,49990,0,bug_sin_comparable
+2027-01-01 19:35:34,CEBRA_7352,Cebra,jugueteria,Barbie Clásica,13990,16990,0,bug_sin_comparable
+2027-01-01 19:35:34,KELEDICIONES_44483,Kel Ediciones,libreria,FANTASTIC MR.FOX : A PLAY – Puffin  **New Edition**,25728,25728,0,bug_sin_comparable
+2027-01-01 19:35:34,CEBRA_6194,Cebra,jugueteria,Helicóptero A Control Remoto Con Luces,36990,45990,0,bug_sin_comparable
+2027-01-01 19:35:34,XLEXTRALARGE_30672,XL Extra Large,accesorios,VOLTA BANDOLERA MINI LILA,42500,50000,0,bug_sin_comparable
+2027-01-01 19:35:35,ELMUNDODELJUGUETE_3218903,El Mundo del Juguete,jugueteria,Alfombra De Agua Didáctica Baby Gus Estrellas De Mar,9500,18000,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30605,XL Extra Large,accesorios,JOY BANDOLERA CAMEL,38250,45000,0,bug_sin_comparable
+2027-01-01 19:35:35,CEBRA_5594,Cebra,jugueteria,Bicicleta Paseo Rodado 16 - Rosa,429990,554690,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30573,XL Extra Large,accesorios,BEA FICHERO NEGRO,27200,32000,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30516,XL Extra Large,accesorios,LUDMILA BANDOLERA GRANDE NEGRO,56015,65900,0,bug_sin_comparable
+2027-01-01 19:35:35,KELEDICIONES_1373010,Kel Ediciones,libreria,FIRST HUNDRED WORDS IN ENGLISH - Usborne **New Edition**,22642,22642,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30401,XL Extra Large,accesorios,MISSHEL MATERO NEGRO,93500,110000,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30374,XL Extra Large,accesorios,ROBY SOBRE MARRON,29750,35000,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30369,XL Extra Large,accesorios,JUANA TOTE NEGRO,76415,89900,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30329,XL Extra Large,accesorios,ELLENITA FICHERO NEGRO,29665,34900,0,bug_sin_comparable
+2027-01-01 19:35:35,CEBRA_5156,Cebra,jugueteria,Juego De Playa Lanza Y Atrapa Con Abrojo,12990,15990,0,bug_sin_comparable
+2027-01-01 19:35:35,ELMUNDODELJUGUETE_3796702,El Mundo del Juguete,jugueteria,Set De Cocina Con Circuito De Agua Canilla Y Utensilios Rosa,9990,14990,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30328,XL Extra Large,accesorios,ELIANA BAUL NEGRO,80750,95000,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30320,XL Extra Large,accesorios,VALENA MARINERO NUDE,55165,64900,0,bug_sin_comparable
+2027-01-01 19:35:35,KELEDICIONES_1372766,Kel Ediciones,libreria,BIG BOOK OF ENGLISH WORDS,37762,37762,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30316,XL Extra Large,accesorios,VALENA MARINERO HABANO,55165,64900,0,bug_sin_comparable
+2027-01-01 19:35:35,ELMUNDODELJUGUETE_3556903,El Mundo del Juguete,jugueteria,Garage Parking Estacion De Bomberos - Incluye Auto,7900,11190,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30238,XL Extra Large,accesorios,RELOJ 17 DOR ROS,109650,129000,0,bug_sin_comparable
+2027-01-01 19:35:35,CEBRA_4738,Cebra,jugueteria,Juego Para Pileta Piedras Preciosas,6990,8990,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30200,XL Extra Large,accesorios,LUCI BANDOLERA NEGRO,63750,75000,0,bug_sin_comparable
+2027-01-01 19:35:35,ELMUNDODELJUGUETE_3556002,El Mundo del Juguete,jugueteria,"Andador Caminador Interactivo ""León Y Sus Amigos"" Con Sonidos Rosa",39900,57500,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30153,XL Extra Large,accesorios,BECK MATE ROSA,26265,30900,0,bug_sin_comparable
+2027-01-01 19:35:35,KELEDICIONES_1110904,Kel Ediciones,libreria,HAVE YOU SEEN MY CAT? - Simon & Schuster,23554,23193,1,BUG_requiere_2comp
+2027-01-01 19:35:35,XLEXTRALARGE_30150,XL Extra Large,accesorios,BECK TERMO ROSA,53465,62900,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30146,XL Extra Large,accesorios,BECK VASO TERMICO 900CC NEGRO,42415,49900,0,bug_sin_comparable
+2027-01-01 19:35:35,CEBRA_4617,Cebra,jugueteria,Pileta Inflable Redonda Mediana 2.44mx63cm,119990,151490,0,bug_sin_comparable
+2027-01-01 19:35:35,XLEXTRALARGE_30137,XL Extra Large,accesorios,BECK TERMO TAUPE,53465,62900,0,bug_sin_comparable
+2027-01-01 19:35:36,ELMUNDODELJUGUETE_3555803,El Mundo del Juguete,jugueteria,Mesa Didáctica Interactiva 3 En 1 Animalitos De La Selva Con Luz Y Sonido Azul,28400,42800,0,bug_sin_comparable
+2027-01-01 19:35:36,XLEXTRALARGE_29851,XL Extra Large,accesorios,CINTO DANI,33150,39000,0,bug_sin_comparable
+2027-01-01 19:35:36,XLEXTRALARGE_29728,XL Extra Large,accesorios,DARYL TOTE NEGRO,65365,76900,0,bug_sin_comparable
+2027-01-01 19:35:36,KELEDICIONES_971211,Kel Ediciones,libreria,"I'M NOT SCARED BOOK, THE - Little Brown",23554,20616,1,BUG_requiere_2comp
+2027-01-01 19:35:36,XLEXTRALARGE_29632,XL Extra Large,accesorios,LORETTA BANDOLERA NUDE,59500,70000,0,bug_sin_comparable
+2027-01-01 19:35:36,ELMUNDODELJUGUETE_3194601,El Mundo del Juguete,jugueteria,"Monopatín de pie Plegable con Luces reforzado Spiderman con Casco, Rodilleras y Coder",49900,92800,0,bug_sin_comparable
+2027-01-01 19:35:36,CEBRA_4558,Cebra,jugueteria,Pileta Inflable 3 Aros Animalitos,21990,27260,0,bug_sin_comparable
+2027-01-01 19:35:36,ELMUNDODELJUGUETE_37961,El Mundo del Juguete,jugueteria,Set De 10 Autos De Carrera Metálicos Racing Alloy Car Pullback,9900,12500,0,bug_sin_comparable
+2027-01-01 19:35:36,KELEDICIONES_163351,Kel Ediciones,libreria,COLLINS FIRST DICTIONARY - Age 5+ *New Edition*,32168,32168,0,bug_sin_comparable
+2027-01-01 19:35:37,KELEDICIONES_4450011,Kel Ediciones,libreria,ESCAPE ROOM - Nosy Crow,25728,25728,0,bug_sin_comparable
+2027-01-01 19:35:37,KELEDICIONES_770037,Kel Ediciones,libreria,LITTLE WOMEN - Bantam,18209,18209,0,bug_sin_comparable
+2027-01-01 19:35:37,ELMUNDODELJUGUETE_37952,El Mundo del Juguete,jugueteria,Estación De Policía Diy Incluye 3 Vehículos Y Accesorios 44 Piezas,12000,14990,0,bug_sin_comparable
+2027-01-01 19:35:38,KELEDICIONES_45196,Kel Ediciones,libreria,PETER PAN - Puffin Classics *New Edition*,28948,28948,0,bug_sin_comparable
+2027-01-01 19:35:38,ELMUNDODELJUGUETE_35573,El Mundo del Juguete,jugueteria,Cocina Completa Con Luz Y Sonido - Incluye 28 Accesorios,29900,45000,0,bug_sin_comparable
+2027-01-01 19:35:38,KELEDICIONES_45182,Kel Ediciones,libreria,"WIZARD OF OZ, THE - Puffin Clasics  *New Edition*",28948,25891,1,BUG_requiere_2comp
+2027-01-01 19:35:38,SCANDINAVIAN_6007,Scandinavian,outdoor,Bolsa De Dormir Hummer Kruger Env. 200 - Milit Green CNLO0221_DE19028648_MILITGREEN_U,61056,65300,0,bug_sin_comparable
+2027-01-01 19:35:38,ELMUNDODELJUGUETE_33701,El Mundo del Juguete,jugueteria,Rompecabezas 1000 Piezas La Noche Estrellada De Van Gogh,11500,16000,0,bug_sin_comparable
+2027-01-01 19:35:38,SCANDINAVIAN_5974,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Vultur -25 Unisex - Red 26SNUCASB01_DE19028649_RED_,203176,217300,0,bug_sin_comparable
+2027-01-01 19:35:38,SCANDINAVIAN_2819,Scandinavian,outdoor,Nexxt Performance Carpeta Aislante Carpet 10A CARPET10A_DE19021359_CYAN_UN,29452,31500,0,bug_sin_comparable
+2027-01-01 19:35:38,KELEDICIONES_44800,Kel Ediciones,libreria,BILLY AND THE MINPINS - Puffin.,25728,25728,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_2816,Scandinavian,outdoor,Nexxt Performance Colchã³N Autoinflable Pad 35 CNTW0220_DE19021357_BLUE_UN,90134,96400,0,bug_sin_comparable
+2027-01-01 19:35:39,ELMUNDODELJUGUETE_3796701,El Mundo del Juguete,jugueteria,Set De Cocina Con Circuito De Agua Canilla Y Utensilios Azul,9990,14990,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_2742,Scandinavian,outdoor,Bolsa De Dormir Kruger E 300 CNLO0321_DE19021344_ST_GREY,66666,71300,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_2741,Scandinavian,outdoor,Bolsa De Dormir Kruger E 200 CNLO0221_DE19021343_ST_GREY,61056,65300,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_2740,Scandinavian,outdoor,Bolsa De Dormir Masai En 200 CNLO0121_DE19021342_ST_PETR,55913,59800,0,bug_sin_comparable
+2027-01-01 19:35:39,KELEDICIONES_3790001,Kel Ediciones,libreria,THREE LITTLE WOLVES AND THE BIG BAD PIG  - Farshore,25728,23932,1,BUG_requiere_2comp
+2027-01-01 19:35:39,SCANDINAVIAN_2738,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Eagle - 15 - Red CNDX0221_DE19021339_RED_GREY,186439,199400,0,bug_sin_comparable
+2027-01-01 19:35:39,SBSLIBRERÍAINTERNACIONAL_120559,SBS Librería Internacional,libreria,BRIGHTER IDEAS 1 (IMPRENTA MAYUSCULA) - SB W/ONLINE PRACTICE,55665,55665,1,BUG_requiere_2comp
+2027-01-01 19:35:39,ELMUNDODELJUGUETE_3794702,El Mundo del Juguete,jugueteria,Balde Plegable De Silicona Incluye Regadera Pala Moldes Y Animalitos Azul,9900,12500,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_2737,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Eagle 5 - Blue CNDX0121_DE19021338_BLUE,148946,159300,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_1972,Scandinavian,outdoor,Bolsa De Dormir Expedition Mum 350D CNLO0621_DE19021347__GREY/GREEN_ST,107618,115100,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_1971,Scandinavian,outdoor,Bolsa De Dormir Expedition Mum 300D CNLO0721_DE19021348_GREEN/GREY_UN,101448,108500,0,bug_sin_comparable
+2027-01-01 19:35:39,ELMUNDODELJUGUETE_3578102,El Mundo del Juguete,jugueteria,Juguete Infantil Caballo Saltarín Inflable Marrón,27800,52900,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_1969,Scandinavian,outdoor,Bolsa De Dormir Compact Mum CNDX0421_DE19021341_ORANGE_ST,101448,108500,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_1788,Scandinavian,outdoor,Bolsa De Dormir 300 Tw Pack 300 TW PACK_DE19019773_BLUE_UN,107058,114500,0,bug_sin_comparable
+2027-01-01 19:35:39,KELEDICIONES_70784,Kel Ediciones,libreria,CHRONICLES OF NARNIA 1  : THE MAGICIAN`S NEPHEW,22508,22508,0,bug_sin_comparable
+2027-01-01 19:35:39,SCANDINAVIAN_302,Scandinavian,outdoor,Nexxt Performance Bolsa De Dormir Bivybag Pro - Forest BIVYBAG PRO_7790451001314_FORE,58905,63000,0,bug_sin_comparable
+2027-01-01 19:35:39,ELMUNDODELJUGUETE_3557404,El Mundo del Juguete,jugueteria,Cafetera Expreso Infantil - Realista Con Luz Y Sonido,14900,24900,0,bug_sin_comparable
+2027-01-01 19:35:40,SBSLIBRERÍAINTERNACIONAL_114352,SBS Librería Internacional,libreria,AVENTURAS HACIA LA COMPRENSION LECTORA- LIBRO DE ACTIVIDADES,62910,69900,0,bug_sin_comparable
+2027-01-01 19:35:40,SCANDINAVIAN_6011,Scandinavian,outdoor,Carpa Hummer Easy Shelter - Petrol CNHS0421_DE19028615_PETROL_UNICO,125196,133900,0,bug_sin_comparable
+2027-01-01 19:35:40,SCANDINAVIAN_6010,Scandinavian,outdoor,Carpa Hummer Automatic IIII Dome Tent - Military Green 26SHUCATN04_DE19028614_MILITGR,319864,342100,0,bug_sin_comparable
+2027-01-01 19:35:40,KELEDICIONES_44411,Kel Ediciones,libreria,ON PHOTOGRAPHY - Penguin Modern Classics,35388,35388,0,bug_sin_comparable
+2027-01-01 19:35:40,SCANDINAVIAN_6009,Scandinavian,outdoor,Carpa Hummer Automatic III Dome Tent - Military Green 26SHUCATN03_DE19028613_MILITGRE,286578,306500,0,bug_sin_comparable
+2027-01-01 19:35:40,SCANDINAVIAN_5975,Scandinavian,outdoor,Nexxt Performance Carpa  Mountain Hiking II Unisex - Grey 26SNUCATN02_DE19028616_GREY,390736,417900,0,bug_sin_comparable
+2027-01-01 19:35:40,SBSLIBRERÍAINTERNACIONAL_113266,SBS Librería Internacional,libreria,EL SABUESO DE LOS BASKERVILLE - AZULEJOS ROJO,19500,19500,0,bug_sin_comparable
+2027-01-01 19:35:40,SCANDINAVIAN_3722,Scandinavian,outdoor,Carpa Mountain Hardwear Outpost 2 Tent - Alpine Red 1830051_888663204405_Alpine Red_O,1685150,1802300,0,bug_sin_comparable
+2027-01-01 19:35:40,KELEDICIONES_101659,Kel Ediciones,libreria,"LION, THE WITCH AND THE WARDROBE, THE - Deluxe Collector’s Edition - Harper Collins U",65474,65474,0,bug_sin_comparable
+2027-01-01 19:35:40,SCANDINAVIAN_2956,Scandinavian,outdoor,Carpa Hummer Igloo 4D Unisex - Navy CNHS0621_DE19021350_NAVY_UN,222717,238200,0,bug_sin_comparable
+2027-01-01 19:35:40,SBSLIBRERÍAINTERNACIONAL_107699,SBS Librería Internacional,libreria,J'AIME 2 A2.1 - CAHIER D'ACTIVITES,56694,56694,0,bug_sin_comparable
+2027-01-01 19:35:40,KELEDICIONES_45247,Kel Ediciones,libreria,PRIDE AND PREJUDICE - Puffin Classics *New Edition*,28948,28948,0,bug_sin_comparable
+2027-01-01 19:35:41,KELEDICIONES_45245,Kel Ediciones,libreria,"PRINCE AND THE PAUPER, THE - Puffin Classics *New Edition*",25728,25728,0,bug_sin_comparable
+2027-01-01 19:35:41,SBSLIBRERÍAINTERNACIONAL_107698,SBS Librería Internacional,libreria,J'AIME 2 A2.1 - LIVRE DE L'ELEVE,78259,78259,0,bug_sin_comparable
+2027-01-01 19:35:41,SBSLIBRERÍAINTERNACIONAL_106892,SBS Librería Internacional,libreria,EDUCACION CIUDADANA 2 SERIE LLAVES - 2DA EDICION,50000,50000,0,bug_sin_comparable
+2027-01-01 19:35:41,KELEDICIONES_44456,Kel Ediciones,libreria,ALICE S ADVENTURES IN WONDERLAND -  Penguin Clothbound Classics,61148,61148,0,bug_sin_comparable
+2027-01-01 19:35:41,SBSLIBRERÍAINTERNACIONAL_106891,SBS Librería Internacional,libreria,EDUCACION CIUDADANA 1 SERIE LLAVES -  2/ED.,50000,50000,0,bug_sin_comparable
+2027-01-01 19:35:42,KELEDICIONES_3640001,Kel Ediciones,libreria,GOOD NIGHT STORIES FOR REBEL GIRLS 2 - Timbuktu,80500,80500,0,bug_sin_comparable
+2027-01-01 19:35:42,SBSLIBRERÍAINTERNACIONAL_106345,SBS Librería Internacional,libreria,RAINBOW BRIDGE PLUS 5 - STUDENT'S BOOK + WORKBOOK,39260,39260,1,BUG_requiere_2comp
+2027-01-01 19:35:42,SBSLIBRERÍAINTERNACIONAL_106344,SBS Librería Internacional,libreria,RAINBOW BRIDGE PLUS 3 - STUDENT'S BOOK + WORKBOOK,36950,36950,1,BUG_requiere_2comp
+2027-01-01 19:35:42,KELEDICIONES_2950666,Kel Ediciones,libreria,ALICE S ADVENTURES IN WONDERLAND- Walker Illustrated Classic,48268,48268,0,bug_sin_comparable
+2027-01-01 19:35:43,SBSLIBRERÍAINTERNACIONAL_105390,SBS Librería Internacional,libreria,MATEMATICA F3 - ES 2º / 3º - PABLO EFFENBERGER - MANDIOCA,56250,56250,0,bug_sin_comparable
+2027-01-01 19:35:44,ELMUNDODELJUGUETE_3556901,El Mundo del Juguete,jugueteria,Garage Parking Constructor - Incluye Auto,7900,11190,0,bug_sin_comparable
+2027-01-01 19:35:44,SBSLIBRERÍAINTERNACIONAL_103886,SBS Librería Internacional,libreria,HACER MATEMATICA JUNTOS 2 N/ED. PACK,42500,42500,0,bug_sin_comparable
+2027-01-01 19:35:44,ELMUNDODELJUGUETE_3556001,El Mundo del Juguete,jugueteria,"Andador Caminador Interactivo ""León Y Sus Amigos"" Con Sonidos Turquesa",39900,57500,0,bug_sin_comparable
+2027-01-01 19:35:44,SBSLIBRERÍAINTERNACIONAL_103398,SBS Librería Internacional,libreria,SOMOS GENIALES EN MATEMATICA 4,31800,31800,0,bug_sin_comparable
+2027-01-01 19:35:44,SBSLIBRERÍAINTERNACIONAL_100823,SBS Librería Internacional,libreria,HARMONIZE 3 - STUDENT'S BOOK WITH DIGITAL PACK,61000,61000,1,BUG_requiere_2comp
+2027-01-01 19:35:45,SBSLIBRERÍAINTERNACIONAL_90093,SBS Librería Internacional,libreria,BEEHIVE 4 - STUDENT'S BOOK + WORKBOOK PACK - 2 LIBROS,104995,104995,0,bug_sin_comparable
+2027-01-01 19:35:45,SBSLIBRERÍAINTERNACIONAL_90092,SBS Librería Internacional,libreria,BEEHIVE 3 - STUDENT'S BOOK + WORKBOOK PACK - 2 LIBROS,104995,104995,0,bug_sin_comparable
+2027-01-01 19:35:45,SBSLIBRERÍAINTERNACIONAL_90091,SBS Librería Internacional,libreria,BEEHIVE 2 - STUDENT'S BOOK + WORKBOOK PACK - 2 LIBROS,100230,100230,0,bug_sin_comparable
+2027-01-01 19:35:45,SBSLIBRERÍAINTERNACIONAL_89130,SBS Librería Internacional,libreria,SHINE ON PLUS 2 - STUDENT'S BOOK + ONLINE PRACTICE PACK,42300,42300,1,BUG_requiere_2comp
+2027-01-01 19:35:45,NATURALLIFE_24099,Natural Life,varios,Royal Canin Gato Fit x 3 Kg,64779,64779,0,bug_sin_comparable
+2027-01-01 19:35:46,SBSLIBRERÍAINTERNACIONAL_89120,SBS Librería Internacional,libreria,BEEHIVE 2 - WORKBOOK,38730,38730,1,BUG_requiere_2comp
+2027-01-01 19:35:46,NATURALLIFE_23835,Natural Life,varios,Vitalcan Balanced Soufflé De Pollo Gato Senior x 340 gr,4544,5000,1,BUG_requiere_2comp
+2027-01-01 19:35:46,SBSLIBRERÍAINTERNACIONAL_89114,SBS Librería Internacional,libreria,BEEHIVE 3 - STUDENT'S BOOK WITH ONLINE PRACTICE PACK,64500,64500,1,BUG_requiere_2comp
+2027-01-01 19:35:46,SBSLIBRERÍAINTERNACIONAL_89113,SBS Librería Internacional,libreria,BEEHIVE 2 - STUDENT'S BOOK WITH ONLINE PRACTICE PACK,61500,61500,1,BUG_requiere_2comp
+2027-01-01 19:35:49,NATURALLIFE_23831,Natural Life,varios,Vitalcan Balanced Soufflé De Pollo Gato Adulto x 340 gr,4443,5000,1,BUG_requiere_2comp
+2027-01-01 19:35:50,NATURALLIFE_23754,Natural Life,varios,Pro Plan Reduced Calorie Perro Adulto Raza Mediana y Grande X 12 Kg,142181,134200,1,BUG_requiere_2comp
+2027-01-01 19:35:51,NATURALLIFE_8381,Natural Life,varios,Sieger Wet Katze Adulto Urinary Pollo X 340 Gr,7441,7441,0,bug_sin_comparable
+2027-01-01 19:35:51,NATURALLIFE_7497,Natural Life,varios,"Royal Canin Gato Indoor Long Hair 1,5Kg",36654,39300,1,BUG_requiere_2comp
+2027-01-01 19:35:51,NORAUTOAR_5506,Norauto AR,varios,Casco Moto Integral LS2 320 Evo Mono Negro Mate,402500,402500,0,bug_sin_comparable
+2027-01-01 19:35:52,NATURALLIFE_6406,Natural Life,varios,Vitalcan Balanced Perro Adulto Mediano X 20 + 2 Kg,95015,95015,0,bug_sin_comparable
+2027-01-01 19:35:52,NORAUTOAR_5505,Norauto AR,varios,Casco Moto Integral LS2 320 Evo Mono Negro Mate,402500,402500,0,bug_sin_comparable
+2027-01-01 19:35:53,NORAUTOAR_5504,Norauto AR,varios,Casco Moto Integral MAC FF067 Weez Negro y Gris Mate,200700,200700,0,bug_sin_comparable
+2027-01-01 19:35:53,NATURALLIFE_6343,Natural Life,varios,MAINTENANCE CRIADORES PERRO ADULTO X 22 KG + 2 KG,43829,41300,1,BUG_requiere_2comp
+2027-01-01 19:35:53,NORAUTOAR_5499,Norauto AR,varios,Localizador de Llaves - Baseus T2 Pro,10000,10000,0,bug_sin_comparable
+2027-01-01 19:35:54,NATURALLIFE_6246,Natural Life,varios,Pro Plan Active Mind 7+ Perro Raza Mediana Y Grande x 15 Kg,165541,165541,0,bug_sin_comparable
+2027-01-01 19:35:54,NATURALLIFE_6188,Natural Life,varios,Royal Canin Perro Medium Adulto X 15 + 3 Kg,156561,156561,0,bug_sin_comparable
+2027-01-01 19:35:54,NORAUTOAR_5497,Norauto AR,varios,Display de 2 Ventiladores 4´12V Plástico Negro Universal,28500,28500,0,bug_sin_comparable
+2027-01-01 19:35:54,NATURALLIFE_5891,Natural Life,varios,Royal Canin Perro Mini Adulto Ageing 12 + X 3 Kg,52440,52440,0,bug_sin_comparable
+2027-01-01 19:35:55,NORAUTOAR_5432,Norauto AR,varios,Conector para Remolque Macho Metálico,25500,25500,0,bug_sin_comparable
+2027-01-01 19:35:55,NATURALLIFE_3842,Natural Life,varios,Excellent Smart Perro Adulto Skin Care x 15 Kg,87780,87780,0,bug_sin_comparable
+2027-01-01 19:35:55,NORAUTOAR_5431,Norauto AR,varios,Conector para Remolque Hembra 7 vías luces Plástico,22500,22500,0,bug_sin_comparable
+2027-01-01 19:35:55,NATURALLIFE_3757,Natural Life,varios,Pro Plan Veterinary Diets Gato Gastrointestinal x 1.5 Kg,31666,31666,0,bug_sin_comparable
+2027-01-01 19:35:56,NORAUTOAR_5424,Norauto AR,varios,Cubre Volante Hot Wheels Negro con Costuras Rojas 38 cm,30800,30800,0,bug_sin_comparable
+2027-01-01 19:35:56,NATURALLIFE_3597,Natural Life,varios,Pro Plan Veterinary Diets Gato Obesity Managment x 1.5 Kg,36655,36655,0,bug_sin_comparable
+2027-01-01 19:35:56,NORAUTOAR_5423,Norauto AR,varios,Cubre Volante Hot Wheels Negro con Apliques 38 cm,30800,30800,0,bug_sin_comparable
+2027-01-01 19:35:56,NORAUTOAR_5418,Norauto AR,varios,Estéreo Maverick MAV-1550 Simple DIN Bluetooth,99603,99603,0,bug_sin_comparable
+2027-01-01 19:35:57,NORAUTOAR_5398,Norauto AR,varios,"Tweeter Piezo 3,5"" x 3,5"" 150 W BTW-2001",4453,4453,0,bug_sin_comparable
+2027-01-01 19:35:57,NORAUTOAR_5397,Norauto AR,varios,"Tweeter Domo 1"" 50 W RMS BT-120 (Par)",10610,10610,0,bug_sin_comparable
+2027-01-01 19:35:57,NATURALLIFE_3529,Natural Life,varios,Lata Agility Perro Adulto X 340 Gr,5878,5878,0,bug_sin_comparable
+2027-01-01 19:35:57,NORAUTOAR_5364,Norauto AR,varios,Aromatizante Pinito para Auto Manzana,3500,4999,1,BUG_requiere_2comp
+2027-01-01 19:35:58,NATURALLIFE_3384,Natural Life,varios,Excellent Smart Perro Adulto Raza Pequeña x 3 Kg,23221,23221,0,bug_sin_comparable
+2027-01-01 19:35:58,NORAUTOAR_5358,Norauto AR,varios,Aromatizante Ambiental K78 en Atomizador 75 ml Patio,4000,4000,0,bug_sin_comparable
+2027-01-01 19:35:58,NATURALLIFE_2651,Natural Life,varios,Pro Plan Perro Adulto Raza Pequeña x 7.5 Kg,101276,101276,0,bug_sin_comparable
+2027-01-01 19:35:59,NORAUTOAR_5278,Norauto AR,varios,Pintura en Aerosol Removible Stretch Amarillo Perlado 440 cc,15500,15500,0,bug_sin_comparable
+2027-01-01 19:35:59,NATURALLIFE_2650,Natural Life,varios,Pro Plan Perro Adulto Raza Pequeña x 3 Kg,46638,46638,0,bug_sin_comparable
+2027-01-01 19:35:59,NORAUTOAR_5277,Norauto AR,varios,Pintura en Aerosol Removible Stretch Azul 440 cc,15500,15041,2,caro_vs_min
+2027-01-01 19:35:59,NORAUTOAR_5276,Norauto AR,varios,Pintura en Aerosol Removible Stretch Turquesa 440 cc,15500,20778,1,BUG_requiere_2comp
+2027-01-01 19:35:59,NORAUTOAR_5275,Norauto AR,varios,Pintura en Aerosol Removible Stretch Violeta 440 cc,15500,15500,0,bug_sin_comparable
+2027-01-01 19:36:00,NATURALLIFE_1715,Natural Life,varios,Pro Plan Sterilized Gato Adulto x 7.5 Kg,149166,149166,0,bug_sin_comparable
+2027-01-01 19:36:00,NATURALLIFE_1449,Natural Life,varios,Pipeta Ecthol Gatos Desde 5 Kg,4695,4695,0,bug_sin_comparable
+2027-01-01 19:36:01,NORAUTOAR_5274,Norauto AR,varios,Pintura en Aerosol Removible Stretch Bronce Oscuro 440 cc,15500,15500,0,bug_sin_comparable
+2027-01-01 19:36:01,NORAUTOAR_5273,Norauto AR,varios,Pintura en Aerosol Removible Stretch Amarillo Flúo 440 cc,15500,20778,1,BUG_requiere_2comp
+2027-01-01 19:36:25,LS2921_437,LS2 921,varios,Protector Rodillas LS2 Rookie Negro / Gris,161000,161000,0,bug_sin_comparable
+2027-01-01 19:36:25,LS2921_435,LS2 921,varios,Luces de Freno LS2 Negro,125900,125900,0,bug_sin_comparable
