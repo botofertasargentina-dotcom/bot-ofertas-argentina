@@ -1,34 +1,22 @@
 {
-  "HTML_CYBERKOOPA_6844": {
-    "exp": 1798919440.102313,
-    "precio": 13169
-  },
   "HTML_CYBERKOOPA_6768": {
-    "exp": 1798919440.102313,
-    "precio": 14201
+    "exp": 1798992610.338323,
+    "precio": 16721
   },
-  "HTML_CYBERKOOPA_8980": {
-    "exp": 1798919440.102313,
-    "precio": 29500
-  },
-  "HTML_CYBERKOOPA_6580": {
-    "exp": 1798919440.102313,
-    "precio": 10759
-  },
-  "HTML_CYBERKOOPA_6647": {
-    "exp": 1798919440.102313,
-    "precio": 16778
-  },
-  "HTML_CYBERKOOPA_10831": {
-    "exp": 1798928707.0920415,
-    "precio": 13279
+  "HTML_CYBERKOOPA_6844": {
+    "exp": 1798992610.338323,
+    "precio": 16723
   },
   "HTML_CYBERKOOPA_6530": {
-    "exp": 1798928707.0920415,
+    "exp": 1798992610.338323,
     "precio": 18600
   },
-  "HTML_CYBERKOOPA_8580": {
-    "exp": 1798928707.0920415,
-    "precio": 36659
+  "HTML_CYBERKOOPA_10831": {
+    "exp": 1798992610.338323,
+    "precio": 16639
+  },
+  "HTML_CYBERKOOPA_6580": {
+    "exp": 1798992610.338323,
+    "precio": 16636
   }
 }
