@@ -102,6 +102,7 @@ let rawItems = [];
 let filteredItems = [];
 let selectedUids = new Set();
 let vistosMap = {};
+let historicoSet = new Set();
 let tgConfig = {
   token: "",
   chatId: "",
@@ -609,9 +610,9 @@ function evaluarReglasBot(item) {
       if (/\b(i5|ryzen\s*5|ultra\s*5)\b/.test(t) && p >= 350000 && p <= 900000) return "Notebook i5/R5 <= $900k";
       if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 250000 && p <= 650000) return "Notebook i3/R3 <= $650k";
     } else {
-      if (/\b(i7|ryzen\s*7)\b/.test(t) && p >= 350000 && p <= 650000) return "Notebook i7/R7 gen anterior <= $650k";
-      if (/\b(i5|ryzen\s*5)\b/.test(t) && p >= 250000 && p <= 500000) return "Notebook i5/R5 gen anterior <= $500k";
-      if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 200000 && p <= 380000) return "Notebook i3/R3 gen anterior <= $380k";
+      if (/\b(i7|ryzen\s*7)\b/.test(t) && p >= 350000 && p <= 780000) return "Notebook i7/R7 gen anterior <= $780k";
+      if (/\b(i5|ryzen\s*5)\b/.test(t) && p >= 250000 && p <= 620000) return "Notebook i5/R5 gen anterior <= $620k";
+      if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 200000 && p <= 480000) return "Notebook i3/R3 gen anterior <= $480k";
     }
     if (p >= 150000 && p <= 300000) return "Notebook básica <= $300k";
   }
@@ -1458,6 +1459,9 @@ function buildTelegramHtml(item) {
     ``,
     `📦 <b>${escapeHtml(item.titulo)}</b>`,
   ];
+  if (item && item._primeraVez) {
+    lines.unshift(`🆕 <b>PRIMERA VEZ VISTO</b>`);
+  }
   if (item.precio_lista > item.precio) {
     lines.push(`💸 Lista: <s>${pesos(item.precio_lista)}</s> (-${item.descuento}%)`);
   }
@@ -1721,38 +1725,44 @@ function extraerDePaginaML() {
   const parsePreloadedState = (doc) => {
     const out = [];
     let nextUrl = "";
-    const scripts = Array.from(doc.querySelectorAll("script#__PRELOADED_STATE__, script"));
+    const extractBalanced = (raw, anchorIdx) => {
+      const start = raw.indexOf("{", anchorIdx);
+      if (start < 0) return "";
+      let depth = 0, inStr = false, esc = false;
+      for (let i = start; i < raw.length; i++) {
+        const ch = raw[i];
+        if (inStr) {
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === "\"") inStr = false;
+        } else {
+          if (ch === "\"") inStr = true;
+          else if (ch === "{") depth++;
+          else if (ch === "}") { depth--; if (depth === 0) return raw.slice(start, i + 1); }
+        }
+      }
+      return "";
+    };
+    const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
     for (const sc of scripts) {
       let jsonTxt = "";
-      if (sc.id === "__PRELOADED_STATE__") {
-        jsonTxt = (sc.textContent || "").trim();
-      } else {
-        const raw = sc.textContent || "";
-        const idx = raw.indexOf("__PRELOADED_STATE__");
-        if (idx >= 0) {
-          const start = raw.indexOf("{", idx);
-          if (start >= 0) {
-            let depth = 0, inStr = false, esc = false, end = -1;
-            for (let i = start; i < raw.length; i++) {
-              const ch = raw[i];
-              if (inStr) {
-                if (esc) esc = false;
-                else if (ch === "\\") esc = true;
-                else if (ch === "\"") inStr = false;
-              } else {
-                if (ch === "\"") inStr = true;
-                else if (ch === "{") depth++;
-                else if (ch === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
-              }
-            }
-            if (end > start) jsonTxt = raw.slice(start, end);
-          }
-        }
+      const raw = sc.textContent || "";
+      if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
+        jsonTxt = raw.trim();
+      } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
+        const idx = raw.indexOf("_n.ctx.r");
+        jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+      } else if (raw.includes("__PRELOADED_STATE__")) {
+        jsonTxt = extractBalanced(raw, raw.indexOf("__PRELOADED_STATE__"));
       }
       if (!jsonTxt) continue;
       let st;
       try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-      const init = (st && st.pageState && st.pageState.initialState) || (st && st.initialState) || st;
+      const init = (st && st.appProps && st.appProps.pageProps && st.appProps.pageProps.initialState)
+        || (st && st.pageProps && st.pageProps.initialState)
+        || (st && st.pageState && st.pageState.initialState)
+        || (st && st.initialState)
+        || st;
       const results = Array.isArray(init && init.results) ? init.results : [];
       if (results.length === 0) continue;
       for (const r of results) {
@@ -1950,8 +1960,11 @@ function extraerDePaginaML() {
   let diag = "";
   if (items.length === 0) {
     const cleanBody = bodyTxt.replace(/\s+/g, " ").trim();
-    const mIdx = cleanBody.search(/no\s+encontramos|error|algo\s+sali[oó]/i);
-    const snippet = (mIdx >= 0 ? cleanBody.slice(mIdx, mIdx + 45) : cleanBody.slice(0, 45)).trim();
+    const mainEl = document.querySelector("main, #root-app, .ui-search");
+    const mainTxt = mainEl ? String(mainEl.innerText || mainEl.textContent || "").replace(/\s+/g, " ").trim() : "";
+    const srcTxt = mainTxt.length >= 20 ? mainTxt : cleanBody.slice(450, 620);
+    const mIdx = srcTxt.search(/no\s+encontramos|error|algo\s+sali[oó]|verificaci[oó]n|inici[áa]\s+sesi[oó]n/i);
+    const snippet = (mIdx >= 0 ? srcTxt.slice(mIdx, mIdx + 70) : srcTxt.slice(0, 70)).trim();
     diag = `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${bodyTxt.length}|m=${snippet}`;
   }
   return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noResults, diag };
@@ -2951,7 +2964,7 @@ function evaluarCategoriaAutoMl(item, entry) {
   }
   if (cat === "pequenos_cocina") {
     if (p < 15000 || !pasaDesc(descMin)) return null;
-    const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|smartlife|bgh|samsung|lg)\b/.test(t);
+    const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|smartlife|bgh|samsung|lg|daewoo|gadnic)\b/.test(t);
     if (!esTop) return null;
     if (/\b(sandwichera|tostadora|waflera|pava)\b/.test(t) && p > 45000) return null;
     if (/\bcafetera\b/.test(t) && !/\b(espresso|expresso|capsulas?|nespresso|dolce\s*gusto|bar\b)\b/.test(t) && p > 55000) return null;
@@ -3393,12 +3406,12 @@ async function runAutoMlListScan() {
   let rechazadosRam = 0;
   let rechazadosPrecioPdp = 0;
   let bloqueadosAfiliado = 0;
+  let scanWinId = null;
   let scanTabId = null;
 
   const canUseBgTab = (
     typeof chrome !== "undefined" &&
-    chrome.tabs &&
-    typeof chrome.tabs.create === "function" &&
+    ((chrome.windows && typeof chrome.windows.create === "function") || (chrome.tabs && typeof chrome.tabs.create === "function")) &&
     chrome.scripting &&
     typeof chrome.scripting.executeScript === "function"
   );
@@ -3412,19 +3425,47 @@ async function runAutoMlListScan() {
     }
   };
 
-  const escanearViaTabOculta = async (targetUrl, isFirstPage = true, statusPrefix = "") => {
+  const abrirVentanaEscaneo = async (targetUrl) => {
+    if (typeof chrome !== "undefined" && chrome.windows && typeof chrome.windows.create === "function") {
+      try {
+        const win = await chrome.windows.create({
+          url: targetUrl,
+          type: "popup",
+          width: 980,
+          height: 720,
+          focused: false,
+        });
+        if (win && win.id && Array.isArray(win.tabs) && win.tabs[0] && win.tabs[0].id) {
+          scanWinId = win.id;
+          scanTabId = win.tabs[0].id;
+          return true;
+        }
+      } catch (_) {}
+    }
+    if (typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.create === "function") {
+      const created = await chrome.tabs.create({ url: targetUrl, active: false });
+      if (created && created.id) {
+        scanWinId = null;
+        scanTabId = created.id;
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const escanearViaTabOculta = async (targetUrl, isFirstPage = true) => {
     if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "no_tabs_api" };
     try {
       let navOk = false;
       if (!scanTabId) {
-        const created = await chrome.tabs.create({ url: targetUrl, active: false });
-        scanTabId = created && created.id ? created.id : null;
-        if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
+        if (await abrirVentanaEscaneo(targetUrl)) {
+          navOk = await waitTabComplete(scanTabId, 12000, false);
+        }
       } else if (typeof chrome.tabs.update === "function") {
-        await new Promise((r) => setTimeout(r, 4500 + Math.floor(Math.random() * 1200)));
-        navOk = await navigateTabAndWait(scanTabId, targetUrl, 14000);
+        await new Promise((r) => setTimeout(r, 1200 + Math.floor(Math.random() * 600)));
+        navOk = await navigateTabAndWait(scanTabId, targetUrl, 12000);
         if (!navOk) {
-          // Si la tab fue cerrada o no respondió, recrearla una vez
+          // Si la ventana/tab fue cerrada o no respondió, recrearla una vez
           let alive = false;
           try {
             alive = await new Promise((resolve) => {
@@ -3432,15 +3473,16 @@ async function runAutoMlListScan() {
             });
           } catch (_) { alive = false; }
           if (!alive) {
+            scanWinId = null;
             scanTabId = null;
-            const created = await chrome.tabs.create({ url: targetUrl, active: false });
-            scanTabId = created && created.id ? created.id : null;
-            if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
+            if (await abrirVentanaEscaneo(targetUrl)) {
+              navOk = await waitTabComplete(scanTabId, 12000, false);
+            }
           }
         }
       }
       if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "tab_create_fail" };
-      const pollDelays = [900, 1500, 2000];
+      const pollDelays = [700, 1100];
       let payload = null;
       let items = [];
       let stoppedReason = "";
@@ -3455,31 +3497,18 @@ async function runAutoMlListScan() {
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
         if (items.length > 0 || stoppedReason || (payload && payload.noResults)) break;
       }
-      const pareceSoftBan = (pObj) => {
-        if (!pObj) return true;
-        if (pObj.noResults) return true;
-        const mB = String(pObj.diag || "").match(/\|b=(\d+)/);
-        const bodyLen = mB ? parseInt(mB[1], 10) : 0;
-        return Number(pObj.cardsCount || 0) === 0 && bodyLen < 2000;
-      };
-      if (isFirstPage && items.length === 0 && !stoppedReason && pareceSoftBan(payload)) {
-        const cooldowns = [15000, 30000];
-        for (const waitMs of cooldowns) {
-          const sec = Math.round(waitMs / 1000);
-          const lbl = statusPrefix || "Auto-ML";
-          setAutoMlStatus(`⏳ ${lbl}: ML sin resultados (posible pausa temporal), esperando ${sec}s y reintentando...`, "info", true);
-          await new Promise((r) => setTimeout(r, waitMs));
-          await navigateTabAndWait(scanTabId, targetUrl, 14000);
-          await new Promise((r) => setTimeout(r, 1200));
-          const retryRes = await chrome.scripting.executeScript({
-            target: { tabId: scanTabId },
-            func: extraerDePaginaML,
-          });
-          payload = retryRes && retryRes[0] ? retryRes[0].result : null;
-          items = (payload && Array.isArray(payload.items)) ? payload.items : [];
-          stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
-          if (items.length > 0 || stoppedReason) break;
-        }
+      if (isFirstPage && payload && payload.noResults && !stoppedReason) {
+        // Reintento único y rápido si ML devolvió "no encontramos resultados"
+        await new Promise((r) => setTimeout(r, 2500));
+        await navigateTabAndWait(scanTabId, targetUrl, 12000);
+        await new Promise((r) => setTimeout(r, 900));
+        const retryRes = await chrome.scripting.executeScript({
+          target: { tabId: scanTabId },
+          func: extraerDePaginaML,
+        });
+        payload = retryRes && retryRes[0] ? retryRes[0].result : null;
+        items = (payload && Array.isArray(payload.items)) ? payload.items : [];
+        stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
       }
       if (!payload || typeof payload !== "object") {
         return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
@@ -3496,7 +3525,8 @@ async function runAutoMlListScan() {
       };
     } catch (err) {
       const msg = String(err && err.message ? err.message : err).slice(0, 60);
-      console.warn("[Auto-ML] Fallback tab oculta falló:", msg);
+      console.warn("[Auto-ML] Fallback ventana popup falló:", msg);
+      scanWinId = null;
       scanTabId = null;
       return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: `tab_err:${msg}` };
     }
@@ -3528,6 +3558,7 @@ async function runAutoMlListScan() {
     }
     const pagesCap = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 3));
     const useSoloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
+    const useResetManual = els.autoMlResetCheck ? Boolean(els.autoMlResetCheck.checked) : true;
     activeScanKey = "__AUTO_ML_LIST__";
 
     for (let uIdx = 0; uIdx < entries.length; uIdx++) {
@@ -3687,7 +3718,7 @@ async function runAutoMlListScan() {
         let elegidosGrupo = 0;
         for (const cand of arr) {
           if (elegidosGrupo >= cap) break;
-          if (isSentRecently(cand.uid)) {
+          if (!useResetManual && isSentRecently(cand.uid)) {
             entryYaEnviados++;
             continue;
           }
@@ -3765,17 +3796,22 @@ async function runAutoMlListScan() {
           }
         }
         for (const it of aEnviar) {
+          it._primeraVez = !historicoSet.has(it.uid);
           setAutoMlStatus(`📤 [${uIdx + 1}/${entries.length}] ${entry.nombre}: enviando ${entrySent + 1}/${aEnviar.length} a Telegram...`, "info", true);
           try {
             if (await sendOneToTelegram(it)) {
               vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
+              historicoSet.add(it.uid);
               sentCount++;
               entrySent++;
               await new Promise((r) => setTimeout(r, 650));
             }
           } catch (_) {}
         }
-        await chrome.storage.local.set({ vistos_ml_ext: vistosMap });
+        await chrome.storage.local.set({
+          vistos_ml_ext: vistosMap,
+          historico_ml_ext: Array.from(historicoSet).slice(-15000),
+        });
       }
 
       const rejParts = [];
@@ -3835,7 +3871,13 @@ async function runAutoMlListScan() {
   } catch (err) {
     setAutoMlStatus(`❌ Error en Auto-ML: ${err && err.message ? err.message : err}`, "err", false);
   } finally {
-    if (scanTabId && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.remove === "function") {
+    if (scanWinId && typeof chrome !== "undefined" && chrome.windows && typeof chrome.windows.remove === "function") {
+      try {
+        await chrome.windows.remove(scanWinId);
+      } catch (_) {}
+      scanWinId = null;
+      scanTabId = null;
+    } else if (scanTabId && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.remove === "function") {
       try {
         await chrome.tabs.remove(scanTabId);
       } catch (_) {}
@@ -3859,9 +3901,9 @@ async function loadStorage() {
   const data = await chrome.storage.local.get([
     "tgToken", "tgChatId", "tgAutoTopic",
     "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios", "tgTopicMl",
-    "vistos_ml_ext",
+    "vistos_ml_ext", "historico_ml_ext",
     "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec", "mlAffSample",
-    "autoMlUrls", "autoMlPages", "autoMlInterval", "autoMlSoloBot", "autoMlSoloOficial",
+    "autoMlUrls", "autoMlPages", "autoMlInterval", "autoMlSoloBot", "autoMlSoloOficial", "autoMlReset",
   ]);
   tgConfig.token = (data.tgToken || "").trim();
   tgConfig.chatId = (data.tgChatId || "").trim();
@@ -3895,11 +3937,13 @@ async function loadStorage() {
   autoMlConfig.interval = parseInt(data.autoMlInterval, 10) || 0;
   autoMlConfig.soloBot = data.autoMlSoloBot === undefined ? true : Boolean(data.autoMlSoloBot);
   autoMlConfig.soloOficial = Boolean(data.autoMlSoloOficial);
+  autoMlConfig.reset = data.autoMlReset === undefined ? true : Boolean(data.autoMlReset);
   if (els.autoMlUrlsInput) els.autoMlUrlsInput.value = autoMlConfig.urls;
   if (els.autoMlPagesInput) els.autoMlPagesInput.value = String(autoMlConfig.pages);
   if (els.autoMlIntervalSelect) els.autoMlIntervalSelect.value = String(autoMlConfig.interval);
   if (els.autoMlSoloBotCheck) els.autoMlSoloBotCheck.checked = autoMlConfig.soloBot;
   if (els.autoMlSoloOficialCheck) els.autoMlSoloOficialCheck.checked = autoMlConfig.soloOficial;
+  if (els.autoMlResetCheck) els.autoMlResetCheck.checked = autoMlConfig.reset;
 
   const now = Date.now();
   const rawV = data.vistos_ml_ext || {};
@@ -3907,13 +3951,14 @@ async function loadStorage() {
   for (const [k, v] of Object.entries(rawV)) {
     if (v && v.exp > now) vistosMap[k] = v;
   }
+  historicoSet = new Set(Array.isArray(data.historico_ml_ext) ? data.historico_ml_ext : []);
 }
 
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", async () => {
     [
       "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
-      "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
+      "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck", "autoMlResetCheck",
       "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn", "autoMlStatus", "autoMlLog",
       "autoMlGeminiWrap", "autoMlGeminiList", "copyAutoMlGeminiBtn",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
@@ -3980,12 +4025,14 @@ if (typeof document !== "undefined") {
         autoMlConfig.interval = parseInt(els.autoMlIntervalSelect ? els.autoMlIntervalSelect.value : "0", 10) || 0;
         autoMlConfig.soloBot = els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true;
         autoMlConfig.soloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
+        autoMlConfig.reset = els.autoMlResetCheck ? Boolean(els.autoMlResetCheck.checked) : true;
         await chrome.storage.local.set({
           autoMlUrls: autoMlConfig.urls,
           autoMlPages: autoMlConfig.pages,
           autoMlInterval: autoMlConfig.interval,
           autoMlSoloBot: autoMlConfig.soloBot,
           autoMlSoloOficial: autoMlConfig.soloOficial,
+          autoMlReset: autoMlConfig.reset,
         });
         try {
           await chrome.runtime.sendMessage({ action: "CONFIG_AUTO_ML_ALARM", intervalMinutes: autoMlConfig.interval });
