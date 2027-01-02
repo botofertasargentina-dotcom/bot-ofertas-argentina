@@ -93,6 +93,7 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|portatil|portable|de\s+viaje|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
 const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativ[oa]|impres[oa]\s*(?:en\s*)?3d|impresi[oó]n\s*(?:en\s*)?3d|en\s*3d|3d|resina|resin|filamento|pla|stl|artesanal|hech[oa]\s+a\s+mano|pintad[oa]\s+a\s+mano|custom(?:izad[oa])?|personalizad[oa]|fan\s*art|imitaci[oó]n|s[ií]mil|copia|clon|truch[oa]|fals[oa]|no\s+original|sin\s+marca|unbranded|knockoff|loose|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|inspirad[oa]\s+en|modelo\s+funko|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const VENDEDORES_BOOTLEG_RE = /\b(la\s+tiendita\s+de\s+lolo|tiendita\s+de\s+lolo)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -228,13 +229,14 @@ function evaluarReglasBot(item) {
       if (p >= 6000 && p <= 18600) return "Funko Pop <= $18.6k";
     }
     if (t.includes("banpresto")) {
-      const esMiniBan = /\b(wcf|wci|ewc|awc|world\s+collecta?ble(\s+figure)?|mega\s+wcf|piratas?\s+de\s+kaido|beasts?\s+pirates?|sofvime|sofvimate|tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|10)\s*cm)\b/.test(t);
-      if (esMiniBan) {
-        if (p >= 4000 && p <= 13999) return "Banpresto mini/WCF < $14k";
-      } else if (/\bq\s*posket\b/.test(t)) {
-        if (p >= 8000 && p <= 30000) return "Banpresto Q Posket <= $30k";
-      } else if (p >= 10000 && p <= 39999) {
-        return "Banpresto < $40k";
+      const esBanNoLicenciado = /\b(mario(?:\s+bros)?|super\s+mario|koopa|troopa|luigi|bowser|yoshi|toad|peach|wario|waluigi|donkey\s+kong|sonic|minecraft|roblox|fortnite|stumble\s+guys|skibidi|sprunki|labubu|fnaf|five\s+nights|poppy\s+playtime|huggy|ben\s+10|paw\s+patrol|peppa|bluey|pj\s+masks|articulad[oa])\b/.test(t);
+      const esMiniBan = /\b(wcf|wci|ewc|awc|world\s+collect[ai]ble(\s+figure)?|collectible\s+figure|mega\s+wcf|piratas?\s+de\s+kaido|beasts?\s+pirates?|sofvime|sofvimate|tinytan|petit|chibi|paldolce|fluffy\s+puffy|mini\s+figure|(?:[5-9]|10)\s*cm)\b/.test(t);
+      if (!esBanNoLicenciado && !esMiniBan) {
+        if (/\bq\s*posket\b/.test(t)) {
+          if (p >= 8000 && p <= 30000) return "Banpresto Q Posket <= $30k";
+        } else if (p >= 10000 && p <= 39999) {
+          return "Banpresto < $40k";
+        }
       }
     }
     if (t.includes("mcfarlane")) {
@@ -418,7 +420,7 @@ function evaluarReglasBot(item) {
 
   // 4b. Combo Sommier + Colchón (OBLIGATORIO ambos juntos)
   if (/\bsommier\b/.test(t) && /\bcolchon(?:es)?\b/.test(t) &&
-      !/\b(respaldo|cabecera|almohada|sabana|acolchado|cubre|cubre\s*colchon|cubre\s*sommier|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?able|hinchable|plegable|broksol|bestway|intex|coleman)\b/.test(tCol)) {
+      !/\b(sin\s+colchon(?:es)?|base\s+sommier|respaldo|cabecera|almohada|sabana|acolchado|cubre|cubre\s*colchon|cubre\s*sommier|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?able|hinchable|plegable|broksol|bestway|intex|coleman)\b/.test(tCol)) {
     const med = detectarMedidaColchon(tCol);
     if (med === "king" && p >= 220000 && p <= 599999) return "Sommier + Colchón King < $600k";
     if (med === "queen" && p >= 180000 && p <= 499999) return "Sommier + Colchón Queen < $500k";
@@ -837,7 +839,9 @@ function evaluarReglasBot(item) {
     const esTopper = tieneMarca(t, ["topper"]);
 
     if (/\bbotin(?:es)?\b/.test(t) && desc >= 66) return `Botines -${desc}%`;
-    if (/\b(ojotas?|sandalias?|chinelas?|zuecos?|mochilas?|bolsos?|rinoneras?|gorras?|medias?|soquetes?)\b/.test(t) && desc >= 75) {
+    if (/\b(ojotas?|sandalias?|chinelas?|zuecos?|mochilas?|bolsos?|rinoneras?|gorras?|medias|soquetes?)\b/.test(t) &&
+        !/\b(sommier|colchon(?:es)?|plaza\s+y\s+media|cama|heladera|cocina|lavarropas|televisor|smart\s+tv|notebook|celular)\b/.test(t) &&
+        desc >= 75) {
       return `Accesorio/Ojota -${desc}%`;
     }
     if (/\bzapatillas?\b/.test(t) && !/\b(ojota|sandalia|chinela|zueco|botin|bota|borcego|bolso|mochila|media|soquete|plantilla|cordon|limpiador)\b/.test(t)) {
@@ -1926,7 +1930,10 @@ function extraerDePaginaML() {
     }
   }
 
-  return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason };
+  const diag = items.length === 0
+    ? `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${(document.body && document.body.innerText ? document.body.innerText.length : 0)}`
+    : "";
+  return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, diag };
 }
 
 // Fast-path: intenta leer la siguiente página vía fetch() + DOM / __PRELOADED_STATE__
@@ -2975,8 +2982,29 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   const bajasVentasAviso = /\b(no\s+tiene\s+suficientes\s+ventas|vendedor\s+nuevo|sin\s+reputacion)\b/.test(low);
   const tieneBloqueVendedor = /seller_reputation|power_seller_status|mercadolider|ventas?\b/i.test(rawLow) || /ventas?\b/.test(low);
 
+  let vendedorPdp = "";
+  if (typeof DOMParser !== "undefined") {
+    try {
+      const sDoc = new DOMParser().parseFromString(raw, "text/html");
+      const sNode = sDoc.querySelector(".ui-pdp-seller__link-trigger, .ui-pdp-seller__header__title");
+      if (sNode) vendedorPdp = String(sNode.textContent || "").replace(/\s+/g, " ").trim();
+    } catch (_) {}
+  }
+  if (!vendedorPdp) {
+    const mVend = raw.match(/Vendido\s+por\s+(?:<[^>]+>)*\s*([^<\n|]{2,55})/i);
+    if (mVend) vendedorPdp = String(mVend[1] || "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  }
+  vendedorPdp = vendedorPdp.replace(/^\s*vendido\s+por\s+/i, "").replace(/\btienda\s+oficial\b/ig, "").replace(/\s+/g, " ").trim();
+
+  const esBootlegVendedor = Boolean(opts.esColeccionable) && (
+    VENDEDORES_BOOTLEG_RE.test(vendedorPdp) ||
+    VENDEDORES_BOOTLEG_RE.test((item && item.vendedor) || "") ||
+    VENDEDORES_BOOTLEG_RE.test(low)
+  );
+  const esBootlegPdp = Boolean(opts.esColeccionable) && /\b(version\s+china|calidad\s+ko|bootleg|replica\s+exacta|generica?\s+sin\s+caja|sin\s+caja\s+original)\b/.test(low);
+
   let vendedorOk = false;
-  if (malaRep || bajasVentasAviso) {
+  if (malaRep || bajasVentasAviso || esBootlegVendedor || esBootlegPdp) {
     vendedorOk = false;
   } else if (esOficial || esMercadoLider || ventas >= 100) {
     vendedorOk = true;
@@ -3081,9 +3109,10 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
 
   let motivo = "ok";
   if (pausada) motivo = "pausada";
+  else if (esBootlegVendedor || esBootlegPdp) motivo = "vendedor_bootleg";
   else if (!vendedorOk) motivo = malaRep ? "mala_reputacion" : `ventas_insuficientes(${ventas})`;
   else if (!ramOk) motivo = `ram_no_real(obj=${ramObj},spec=${ramFisica})`;
-  return { ok: !pausada && vendedorOk && ramOk, pausada, precioPdp, precioListaPdp, vendedorOk, ramOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
+  return { ok: !pausada && vendedorOk && ramOk, pausada, precioPdp, precioListaPdp, vendedorOk, vendedorPdp, ramOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
 }
 
 function prepararGruposAutoMl(items, entry) {
@@ -3298,6 +3327,8 @@ async function runAutoMlListScan() {
     els.autoMlLog.textContent = "";
     els.autoMlLog.classList.add("hidden");
   }
+  if (els.autoMlGeminiWrap) els.autoMlGeminiWrap.classList.add("hidden");
+  if (els.autoMlGeminiList) els.autoMlGeminiList.value = "";
 
   const allSeenMap = new Map();
   const ganadoresFinales = [];
@@ -3332,6 +3363,7 @@ async function runAutoMlListScan() {
         scanTabId = created && created.id ? created.id : null;
         if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
       } else if (typeof chrome.tabs.update === "function") {
+        await new Promise((r) => setTimeout(r, 1100));
         navOk = await navigateTabAndWait(scanTabId, targetUrl, 14000);
         if (!navOk) {
           // Si la tab fue cerrada o no respondió, recrearla una vez
@@ -3350,33 +3382,31 @@ async function runAutoMlListScan() {
         }
       }
       if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: "tab_create_fail" };
-      await new Promise((r) => setTimeout(r, 900));
-      let execRes = await chrome.scripting.executeScript({
-        target: { tabId: scanTabId },
-        func: extraerDePaginaML,
-      });
-      let payload = execRes && execRes[0] ? execRes[0].result : null;
-      let items = (payload && Array.isArray(payload.items)) ? payload.items : [];
-      let stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
-      if (items.length === 0 && !stoppedReason) {
-        await new Promise((r) => setTimeout(r, 1400));
-        execRes = await chrome.scripting.executeScript({
+      const pollDelays = [900, 1500, 2000];
+      let payload = null;
+      let items = [];
+      let stoppedReason = "";
+      for (let attempt = 0; attempt < pollDelays.length; attempt++) {
+        await new Promise((r) => setTimeout(r, pollDelays[attempt]));
+        const execRes = await chrome.scripting.executeScript({
           target: { tabId: scanTabId },
           func: extraerDePaginaML,
         });
         payload = execRes && execRes[0] ? execRes[0].result : null;
         items = (payload && Array.isArray(payload.items)) ? payload.items : [];
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
+        if (items.length > 0 || stoppedReason) break;
       }
       if (!payload || typeof payload !== "object") {
         return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
       }
+      const diagStr = payload.diag ? String(payload.diag) : "";
       return {
         items,
         nextUrl: String(payload.nextUrl || ""),
         cardsCount: Number(payload.cardsCount) || items.length,
         stoppedReason,
-        tabErr: items.length === 0 ? (navOk ? "tab_0p" : "tab_timeout") : "",
+        tabErr: items.length === 0 ? (diagStr ? `tab_0p[${diagStr}]` : (navOk ? "tab_0p" : "tab_timeout")) : "",
       };
     } catch (err) {
       const msg = String(err && err.message ? err.message : err).slice(0, 60);
@@ -3534,7 +3564,10 @@ async function runAutoMlListScan() {
       else busquedasOk++;
 
       const { grupos, modo, maxPorGrupo, maxTotal } = prepararGruposAutoMl(itemsEntry, entry);
-      const optsPdp = { bestSellers: String(entry.url || "").includes("BestSellers_YES") };
+      const optsPdp = {
+        bestSellers: String(entry.url || "").includes("BestSellers_YES"),
+        esColeccionable: /funko|mcfarlane|banpresto/i.test(String(entry.nombre || "")),
+      };
       if (entry.verificar_pdp_ram) optsPdp.ramObjetivo = entry.ram_objetivo;
       const verificadosEntry = [];
       let entryCand = 0;
@@ -3576,6 +3609,9 @@ async function runAutoMlListScan() {
               entryRejRam++;
             }
             continue;
+          }
+          if (verif.vendedorPdp) {
+            cand.vendedor = verif.vendedorPdp;
           }
           if (verif.precioPdp > 0) {
             const precioListado = cand.precio;
@@ -3654,6 +3690,28 @@ async function runAutoMlListScan() {
     filteredItems = ganadoresFinales;
     selectedUids.clear();
     renderList();
+
+    if (ganadoresFinales.length > 0 && els.autoMlGeminiList) {
+      const fmtArs = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-AR");
+      const geminiLines = [
+        "Compará estos productos de Mercado Libre Argentina con sus precios reales e históricos más bajos en Argentina e indicame cuáles son ofertones reales y cuáles están caros o dudosos:",
+        ...ganadoresFinales.map((it, idx) => {
+          const pl = Number(it.precio_lista) || 0;
+          const desc = Number(it.descuento) || 0;
+          const meta = [];
+          if (pl > Number(it.precio)) meta.push(`Lista: ${fmtArs(pl)}`);
+          if (desc > 0) meta.push(`-${desc}%`);
+          if (it.vendedor) meta.push(`Vendedor: ${it.vendedor}`);
+          const metaTxt = meta.length ? ` (${meta.join(" | ")})` : "";
+          const reglaTxt = it._regla ? `[${it._regla}] ` : "";
+          return `${idx + 1}. ${reglaTxt}${it.titulo} — ${fmtArs(it.precio)}${metaTxt} — ${getFinalLink(it)}`;
+        }),
+      ];
+      els.autoMlGeminiList.value = geminiLines.join("\n");
+      if (els.autoMlGeminiWrap) els.autoMlGeminiWrap.classList.remove("hidden");
+    } else if (els.autoMlGeminiWrap) {
+      els.autoMlGeminiWrap.classList.add("hidden");
+    }
 
     if (ganadoresFinales.length > 0 && !(tgConfig.token && tgConfig.chatId)) {
       ganadoresFinales.forEach((i) => selectedUids.add(i.uid));
@@ -3756,6 +3814,7 @@ if (typeof document !== "undefined") {
       "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
       "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
       "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn", "autoMlStatus", "autoMlLog",
+      "autoMlGeminiWrap", "autoMlGeminiList", "copyAutoMlGeminiBtn",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "topicMlInput", "detectTopicMlBtn",
@@ -3840,6 +3899,30 @@ if (typeof document !== "undefined") {
     }
     if (els.runAutoMlBtn) {
       els.runAutoMlBtn.addEventListener("click", runAutoMlListScan);
+    }
+    if (els.copyAutoMlGeminiBtn) {
+      els.copyAutoMlGeminiBtn.addEventListener("click", async () => {
+        const txt = (els.autoMlGeminiList && els.autoMlGeminiList.value) ? els.autoMlGeminiList.value : "";
+        if (!txt) {
+          setAutoMlStatus("ℹ️ Todavía no hay listado para copiar.", "info");
+          return;
+        }
+        try {
+          if (navigator && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(txt);
+          } else if (els.autoMlGeminiList) {
+            els.autoMlGeminiList.select();
+            document.execCommand("copy");
+          }
+          setAutoMlStatus("✅ Listado copiado para pegar en Gemini.", "ok");
+        } catch (_) {
+          if (els.autoMlGeminiList) {
+            els.autoMlGeminiList.focus();
+            els.autoMlGeminiList.select();
+          }
+          setAutoMlStatus("⚠️ No se pudo copiar automático: seleccioné el texto para Ctrl+C.", "err");
+        }
+      });
     }
 
     els.toggleConfigBtn.addEventListener("click", () => {
