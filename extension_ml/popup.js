@@ -2867,7 +2867,9 @@ async function syncAutoMlFromGithub(silent = false) {
   return entries ? entries.map((x) => x.url.trim()) : null;
 }
 
-function setAutoMlStatus(msg, kind = "info") {
+const isAutoMlTab = typeof location !== "undefined" && String(location.search || "").includes("automl_tab=1");
+
+function setAutoMlStatus(msg, kind = "info", persistRunning = null) {
   setStatus(msg, kind);
   if (els.autoMlStatus) {
     els.autoMlStatus.textContent = msg;
@@ -2883,14 +2885,27 @@ function setAutoMlStatus(msg, kind = "info") {
       els.autoMlStatus.style.color = "#e0f2fe";
     }
   }
+  if (persistRunning !== null && typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+    try {
+      chrome.storage.local.set({ autoMlRunState: { running: Boolean(persistRunning), msg, kind, ts: Date.now() } });
+    } catch (_) {}
+  }
 }
 
 async function runAutoMlListScan() {
+  // Chrome cierra el popup al cambiar de pestaña y mata el escaneo;
+  // desde el popup abrimos una pestaña propia para que corra sin cortarse.
+  if (!isAutoMlTab && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.create === "function" && chrome.runtime && typeof chrome.runtime.getURL === "function") {
+    const tabUrl = chrome.runtime.getURL("popup.html?automl_tab=1&autostart=1");
+    setAutoMlStatus("🚀 Abriendo Auto-ML en pestaña dedicada para que no se corte...", "ok", true);
+    chrome.tabs.create({ url: tabUrl, active: true });
+    return;
+  }
   if (els.runAutoMlBtn) {
     els.runAutoMlBtn.disabled = true;
     els.runAutoMlBtn.textContent = "⏳ Escaneando...";
   }
-  setAutoMlStatus("🔄 Sincronizando lista desde GitHub...", "info");
+  setAutoMlStatus("🔄 Sincronizando lista desde GitHub...", "info", true);
   const allSeenMap = new Map();
   const ganadoresFinales = [];
   let stoppedMsg = "";
@@ -2938,7 +2953,7 @@ async function runAutoMlListScan() {
         if (els.counterLabel) {
           els.counterLabel.textContent = `${uIdx + 1}/${entries.length} · ${entry.etiqueta || entry.nombre} · p${p}/${maxPags}`;
         }
-        setAutoMlStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags}) · Enviadas: ${sentCount}`, "info");
+        setAutoMlStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags}) · Enviadas: ${sentCount}`, "info", true);
         try {
           const resp = await fetch(curUrl, {
             credentials: "include",
@@ -3049,18 +3064,19 @@ async function runAutoMlListScan() {
     if (ganadoresFinales.length > 0 && !(tgConfig.token && tgConfig.chatId)) {
       ganadoresFinales.forEach((i) => selectedUids.add(i.uid));
       renderList();
-      setAutoMlStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${ganadoresFinales.length} oferta(s) nueva(s) de Auto-ML.`, "err");
+      setAutoMlStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${ganadoresFinales.length} oferta(s) nueva(s) de Auto-ML.`, "err", false);
     } else {
       const affInfo = totalSecCount > 0
         ? ` | /sec/: ${totalSecCount}`
         : (lastAffReason ? ` | afiliado: ${lastAffReason}` : "");
       setAutoMlStatus(
         `🤖 Auto-ML listo: ${ganadoresFinales.length} verificada(s) de ${rawItems.length} pubs | Enviadas: ${sentCount}${affInfo}${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
-        stoppedMsg ? "err" : "ok"
+        stoppedMsg ? "err" : "ok",
+        false
       );
     }
   } catch (err) {
-    setAutoMlStatus(`❌ Error en Auto-ML: ${err && err.message ? err.message : err}`, "err");
+    setAutoMlStatus(`❌ Error en Auto-ML: ${err && err.message ? err.message : err}`, "err", false);
   } finally {
     if (els.runAutoMlBtn) {
       els.runAutoMlBtn.disabled = false;
@@ -3142,6 +3158,24 @@ if (typeof document !== "undefined") {
     ].forEach((id) => { els[id] = $(id); });
 
     await loadStorage();
+
+    if (isAutoMlTab) {
+      document.body.style.width = "680px";
+      document.body.style.margin = "16px auto";
+      if (els.autoMlPanel) els.autoMlPanel.classList.remove("hidden");
+      if (String(location.search || "").includes("autostart=1")) {
+        setTimeout(() => { runAutoMlListScan(); }, 150);
+      }
+    } else if (chrome && chrome.storage && chrome.storage.local) {
+      try {
+        const stData = await chrome.storage.local.get(["autoMlRunState"]);
+        const st = stData && stData.autoMlRunState;
+        if (st && st.msg && (Date.now() - Number(st.ts || 0)) < 10 * 60 * 1000) {
+          const prefix = st.running ? "🟢 Corriendo en pestaña: " : "";
+          setAutoMlStatus(`${prefix}${st.msg}`, st.kind || "info");
+        }
+      } catch (_) {}
+    }
 
     // Actualización en vivo mientras background.js recorre págs 1..4
     if (chrome && chrome.runtime && chrome.runtime.onMessage) {

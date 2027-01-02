@@ -323,5 +323,15 @@
     "modo": "top_por_grupo",
     "solo_bot": true,
     "max_por_grupo": 2
+  },
+  {
+    "nombre": "Cascos Moto ECE 22.06 ($40k-$130k)",
+    "activo": true,
+    "etiqueta": "CASCOS ECE 22.06",
+    "url": "https://listado.mercadolibre.com.ar/accesorios-vehiculos/acc-motos-cuatriciclos/cascos/edad-adultos/nuevo/casco-ece-22-06_OrderId_PRICE_PriceRange_40000ARS-130000ARS_NoIndex_True?sb=all_mercadolibre#applied_filter_id%3Dprice%26applied_filter_name%3DPrecio%26applied_filter_order%3D15%26applied_value_id%3D40000-130000%26applied_value_name%3DARS40000-ARS130000%26applied_value_order%3D4%26applied_value_results%3DUNKNOWN_RESULTS%26is_custom%3Dtrue",
+    "max_paginas": 2,
+    "modo": "top_por_grupo",
+    "solo_bot": true,
+    "max_por_grupo": 2
   }
 ]
