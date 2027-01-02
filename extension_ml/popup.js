@@ -31,6 +31,13 @@ const QUICK_URLS = {
   neumaticos: "https://listado.mercadolibre.com.ar/accesorios-vehiculos/neumaticos/nuevo/neumatico_OrderId_PRICE_PriceRange_28000-160000_NoIndex_True",
   cascos: "https://listado.mercadolibre.com.ar/accesorios-vehiculos/motos/cascos/nuevo/casco-moto-ece-22-06_OrderId_PRICE_PriceRange_25000-195000_NoIndex_True",
   herramientas: "https://listado.mercadolibre.com.ar/herramientas/herramientas-electricas/nuevo/taladro-18v_OrderId_PRICE_PriceRange_35000-165000_NoIndex_True",
+  stanley: "https://listado.mercadolibre.com.ar/deportes-fitness/camping-caza-pesca/termos-botellas/termos/nuevo/termo-stanley_OrderId_PRICE_PriceRange_30000-84999_NoIndex_True",
+  lavavajillas: "https://listado.mercadolibre.com.ar/electrodomesticos/lavado/lavavajillas/nuevo/lavavajillas_OrderId_PRICE_PriceRange_120000-559999_NoIndex_True",
+  termotanque: "https://listado.mercadolibre.com.ar/electrodomesticos/climatizacion/termotanques/electricos/nuevo/termotanque-electrico_OrderId_PRICE_PriceRange_80000-289999_NoIndex_True",
+  hidro: "https://listado.mercadolibre.com.ar/herramientas/herramientas-electricas/hidrolavadoras/nuevo/hidrolavadora-inalambrica_OrderId_PRICE_PriceRange_15000-44999_NoIndex_True",
+  monopatin: "https://listado.mercadolibre.com.ar/deportes-fitness/monopatines-scooters/monopatines-electricos/nuevo/monopatin-electrico-500w_OrderId_PRICE_PriceRange_180000-449999_NoIndex_True",
+  neca: "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/neca-sh-figuarts_OrderId_PRICE_PriceRange_18000-84999_NoIndex_True",
+  lego: "https://listado.mercadolibre.com.ar/juegos-juguetes/juegos-construccion/bloques-figuras-armar/nuevo/lego_OrderId_PRICE_PriceRange_10000-39999_NoIndex_True",
 };
 
 const PRESETS = {
@@ -41,20 +48,24 @@ const PRESETS = {
   mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: false, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
   blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
+  neca: { label: "NECA / SH FIGUARTS", precioMax: 84999, soloOficial: false, soloBot: true, incluir: ["neca", "figuarts", "tamashii"], excluirExtra: ["llavero", "keychain", "taza", "poster", "remera", "gorra", "peluche"] },
+  lego: { label: "LEGO < $40k", precioMax: 39999, soloOficial: false, soloBot: false, incluir: ["lego"], excluirExtra: ["tipo lego", "compatible", "alternativo", "generico", "genérico", "imitacion", "imitación", "llavero", "minifigura suelta", "base sola", "caja vacia", "luz led"] },
   lafavjuguetes: { label: "LA FAVJUGUETES", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
-  tv4k: { label: "TV 4K / QLED", precioMax: 1200000, soloOficial: false, soloBot: true, incluir: ["tv", "televisor", "smart"], excluirExtra: ["soporte", "control", "rack", "mesa"] },
-  aire: { label: "AIRE SPLIT INVERTER", precioMax: 899999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["unidad exterior", "unidad interior", "evaporadora", "condensadora", "compresor", "plaqueta", "reparacion", "reparación", "service", "portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
+  tv4k: { label: "TV 4K / QLED", precioMax: 1899999, soloOficial: false, soloBot: true, incluir: ["tv", "televisor", "smart"], excluirExtra: ["soporte", "control", "rack", "mesa"] },
+  aire: { label: "AIRE SPLIT INVERTER", precioMax: 1349999, soloOficial: false, soloBot: true, incluir: ["inverter"], excluirExtra: ["on-off", "on off", "unidad exterior", "unidad interior", "evaporadora", "condensadora", "compresor", "plaqueta", "reparacion", "reparación", "service", "portatil", "portátil", "ventana", "solo frio", "control remoto", "placa", "motor", "turbina", "repuesto", "soporte", "mensula", "ménsula"] },
   lavarropas: { label: "LAVADO", precioMax: 900000, soloOficial: false, soloBot: true, incluir: ["lavarropas", "lavasecarropas", "lavaseca"], excluirExtra: ["turbina", "reparacion", "reparación", "service", "motor", "plaqueta", "tambor", "fuelle", "correa", "ruleman", "semiautomatico", "semiautomático", "repuesto", "funda", "juguete", "mini", "portatil", "portátil"] },
-  heladera: { label: "HELADERAS / FRIGOBAR", precioMax: 1000000, soloOficial: false, soloBot: true, incluir: ["heladera", "frigobar"], excluirExtra: ["anaquel", "estante", "repuesto", "burlete", "funda"] },
+  lavavajillas: { label: "LAVAVAJILLAS", precioMax: 559999, soloOficial: false, soloBot: true, incluir: ["lavavajilla"], excluirExtra: ["pastilla", "sal ", "abrillantador", "detergente", "canasto", "repuesto", "manguera", "lavarropas", "juguete", "infantil"] },
+  termotanque: { label: "TERMOTANQUE ELÉCTRICO", precioMax: 289999, soloOficial: false, soloBot: true, incluir: ["termotanque"], excluirExtra: ["gas ", "multigas", "solar", "repuesto", "resistencia", "anodo", "ánodo", "instalacion", "instalación", "valvula", "válvula"] },
+  heladera: { label: "HELADERAS / FRIGOBAR", precioMax: 1299999, soloOficial: false, soloBot: true, incluir: ["heladera", "frigobar"], excluirExtra: ["anaquel", "estante", "repuesto", "burlete", "funda"] },
   colchones: { label: "COLCHONES / SOMMIER", precioMax: 600000, soloOficial: false, soloBot: true, incluir: ["colchon", "colchón", "sommier"], excluirExtra: ["cubrecolchon", "cubrecolchón", "cubresommier", "inflable", "infable", "broksol", "bestway", "intex", "plegable", "camping", "perro", "gato", "mascota", "cuna", "practicuna", "almohada", "protector", "sabana", "sábana"] },
   monitor: { label: "MONITOR", precioMax: 399999, soloOficial: false, soloBot: true, incluir: ["monitor"], excluirExtra: ["portatil", "portátil", "portable"] },
-  notebook: { label: "NOTEBOOKS", precioMax: 1350000, soloOficial: false, soloBot: true, incluir: ["notebook", "laptop"], excluirExtra: ["cargador para", "bateria para", "funda para", "repuesto"] },
-  celus: { label: "CELULARES", precioMax: 1150000, soloOficial: false, soloBot: true, incluir: [], excluirExtra: ["funda", "vidrio", "templado", "cargador", "cable"] },
+  notebook: { label: "NOTEBOOKS", precioMax: 1549999, soloOficial: false, soloBot: true, incluir: ["notebook", "laptop"], excluirExtra: ["cargador para", "bateria para", "funda para", "repuesto"] },
+  celus: { label: "CELULARES", precioMax: 1200000, soloOficial: false, soloBot: true, incluir: [], excluirExtra: ["funda", "vidrio", "templado", "cargador", "cable"] },
   consolas: { label: "CONSOLAS PS5 / XBOX", precioMax: 1500000, soloOficial: false, soloBot: true, incluir: ["ps5", "playstation", "xbox"], excluirExtra: ["joystick", "control", "dualsense", "juego", "funda", "soporte", "reparacion", "reparación"] },
   teclados: { label: "TECLADOS MEC / MAG", precioMax: 95000, soloOficial: false, soloBot: true, incluir: ["teclado"], excluirExtra: ["keycap", "switch", "funda", "cable", "combo"] },
   mouse: { label: "MOUSE GAMER", precioMax: 89999, soloOficial: false, soloBot: true, incluir: ["mouse"], excluirExtra: ["pad", "mousepad", "skate", "grip", "cable", "combo"] },
   auris: { label: "AURICULARES GAMER / TWS", precioMax: 180000, soloOficial: false, soloBot: true, incluir: ["auricular", "headset", "airpods", "buds", "earbud"], excluirExtra: ["soporte", "stand", "almohadilla", "earpad", "cable", "adaptador", "funda", "repuesto"] },
-  sillas: { label: "SILLAS GAMER TOP", precioMax: 299999, soloOficial: false, soloBot: true, incluir: ["silla"], excluirExtra: ["rueda", "piston", "base", "funda", "alfombra", "repuesto", "escritorio", "mesa", "infantil", "kids"] },
+  sillas: { label: "SILLAS GAMER / OFICINA", precioMax: 299999, soloOficial: false, soloBot: true, incluir: ["silla"], excluirExtra: ["rueda", "piston", "base", "funda", "alfombra", "repuesto", "escritorio", "mesa", "infantil", "kids"] },
   relojes: { label: "RELOJES / SMARTWATCH", precioMax: 240000, soloOficial: false, soloBot: true, incluir: ["reloj", "smartwatch", "watch"], excluirExtra: ["malla", "correa", "funda", "protector", "cargador", "cable", "pared", "despertador"] },
   bicis: { label: "BICICLETAS / CARBONO", precioMax: 2500000, soloOficial: false, soloBot: true, incluir: ["bicicleta", "bici", "mtb", "ruta"], excluirExtra: ["casco", "inflador", "pedal", "asiento", "cubierta", "camara", "cadena", "luz", "candado", "repuesto", "guante", "funda"] },
   pendrives: { label: "PENDRIVES", precioMax: 39999, soloOficial: false, soloBot: true, incluir: ["pendrive", "pen drive", "memoria usb"], excluirExtra: ["adaptador", "cable", "hub", "funda"] },
@@ -65,6 +76,9 @@ const PRESETS = {
   neumaticos: { label: "NEUMÁTICOS R13-R17", precioMax: 159999, soloOficial: false, soloBot: true, incluir: ["neumatico", "neumático", "cubierta"], excluirExtra: ["usado", "recapado", "camara", "moto", "alineacion", "balanceo", "servicio"] },
   cascos: { label: "CASCOS MOTO ECE 22.06", precioMax: 194999, soloOficial: false, soloBot: true, incluir: ["casco"], excluirExtra: ["visor", "mica", "bicicleta", "ciclismo", "kids", "infantil", "repuesto", "intercomunicador"] },
   herramientas: { label: "HERRAMIENTAS 18V/20V TOP", precioMax: 165000, soloOficial: false, soloBot: true, incluir: ["taladro", "atornillador", "amoladora", "rotomartillo", "sierra"], excluirExtra: ["sin bateria", "solo cuerpo", "mecha", "disco", "repuesto", "aspiradora"] },
+  hidro: { label: "HIDROLAVADORA INALÁMBRICA", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["hidrolavadora"], excluirExtra: ["sin bateria", "sin batería", "solo cuerpo", "repuesto", "manguera", "lanza", "pico", "acople", "espumera"] },
+  stanley: { label: "TERMO STANLEY / PRO", precioMax: 84999, soloOficial: false, soloBot: true, incluir: ["termo"], excluirExtra: ["imitacion", "imitación", "simil", "símil", "replica", "réplica", "tipo stanley", "tapa", "pico", "cebador", "funda", "termotanque"] },
+  monopatin: { label: "MONOPATÍN ELÉCTRICO >=500W", precioMax: 449999, soloOficial: false, soloBot: true, incluir: ["monopatin", "monopatín"], excluirExtra: ["infantil", "kids", "niño", "nino", "rueda", "cubierta", "camara", "cargador", "bateria", "repuesto", "funda", "casco"] },
   padel: { label: "PÁDEL / TENIS PRO", precioMax: 170000, soloOficial: false, soloBot: true, incluir: ["paleta", "pala", "raqueta"], excluirExtra: ["funda", "grip", "overgrip", "pelota", "bolso", "paletero", "junior"] },
 };
 
@@ -345,11 +359,14 @@ function evaluarReglasBot(item) {
     }
   }
 
-  // 3. Aires Split Inverter por frigorías reales (sin unidad exterior/interior ni reparación)
+  // 3. Aires Split Inverter por frigorías reales (sin unidad exterior/interior, reparación ni on-off)
   if ((t.includes("aire acondicionado") || t.includes("split")) && t.includes("inverter") &&
+      !/\bon[\s\-]?off\b/.test(t) &&
       !/\b(unidad\s+exterior|unidad\s+interior|evaporadora|condensadora|compresor|plaqueta|reparacion|service|mantenimiento|portatil|ventana|control\s+remoto|soporte|mensula|kit\s+(?:de\s+)?instalacion|cano|funda|repuesto|deflector|motor|placa|turbina)\b/.test(t)) {
     const fg = extraerFrigorias(t);
-    if (fg >= 4000 && p <= 899999) return `Aire Inv ${fg}fg < $900k`;
+    if (fg >= 5000 && p <= 1349999) return `Aire Inv ${fg}fg < $1.35M`;
+    if (fg >= 4500 && fg < 5000 && p <= 1099999) return `Aire Inv ${fg}fg < $1.1M`;
+    if (fg >= 4000 && fg < 4500 && p <= 899999) return `Aire Inv ${fg}fg < $900k`;
     if (fg >= 3000 && fg < 4000 && p <= 699999) return `Aire Inv ${fg}fg < $700k`;
     if (fg >= 2000 && fg < 3000 && p <= 599999) return `Aire Inv ${fg}fg < $600k`;
   }
@@ -441,23 +458,39 @@ function evaluarReglasBot(item) {
     if (litros >= 200 && p >= 180000 && p <= 500000) return "Heladera >=200L <= $500k";
   }
 
-  // 6. Smart TV 4K / QLED
+  // 6. Smart TV 4K / QLED (75" y 65" diferenciando marca TOP vs NO TOP)
   if (/\b(tv|televisor|smart\s*tv)\b/.test(t) && !/\b(soporte|control|rack|mesa|deco|box)\b/.test(t)) {
     const es4k = /\b(4k|uhd|qled|oled|miniled|mini\s*led)\b/.test(t);
     const esQled = /\b(qled|oled|miniled|mini\s*led)\b/.test(t);
+    const topTv = /\b(samsung|lg|sony|tcl|hisense|philips)\b/.test(t);
     const mP = t.match(/\b(50|55|58|60|65|70|75|85)\s*(?:pulg|"|''|\b)/);
     if (es4k && mP) {
       const pulg = parseInt(mP[1], 10);
-      if (pulg >= 65 && esQled && p >= 350000 && p <= 1200000) return `TV ${pulg}" QLED <= $1.2M`;
-      if (pulg >= 65 && p >= 280000 && p <= 950000) return `TV ${pulg}" 4K <= $950k`;
-      if (pulg >= 55 && pulg < 65 && esQled && p >= 250000 && p <= 650000) return `TV ${pulg}" QLED <= $650k`;
-      if (pulg >= 55 && pulg < 65 && p >= 220000 && p <= 580000) return `TV ${pulg}" 4K <= $580k`;
-      if (pulg >= 50 && pulg < 55 && esQled && p >= 200000 && p <= 550000) return `TV ${pulg}" QLED <= $550k`;
-      if (pulg >= 50 && p >= 180000 && p <= 480000) return `TV ${pulg}" 4K <= $480k`;
+      if (pulg >= 75 && esQled) {
+        if (topTv && p >= 500000 && p <= 1899999) return `TV ${pulg}" QLED (TOP) < $1.9M`;
+        if (!topTv && p >= 500000 && p <= 1699999) return `TV ${pulg}" QLED < $1.7M`;
+      } else if (pulg >= 75) {
+        if (topTv && p >= 450000 && p <= 1750000) return `TV ${pulg}" 4K (TOP) <= $1.75M`;
+        if (!topTv && p >= 450000 && p <= 1600000) return `TV ${pulg}" 4K <= $1.6M`;
+      } else if (pulg >= 65 && esQled) {
+        if (topTv && p >= 350000 && p <= 1200000) return `TV ${pulg}" QLED (TOP) <= $1.2M`;
+        if (!topTv && p >= 350000 && p <= 1050000) return `TV ${pulg}" QLED <= $1.05M`;
+      } else if (pulg >= 65) {
+        if (topTv && p >= 280000 && p <= 950000) return `TV ${pulg}" 4K (TOP) <= $950k`;
+        if (!topTv && p >= 280000 && p <= 850000) return `TV ${pulg}" 4K <= $850k`;
+      } else if (pulg >= 55 && pulg < 65 && esQled && p >= 250000 && p <= 650000) {
+        return `TV ${pulg}" QLED <= $650k`;
+      } else if (pulg >= 55 && pulg < 65 && p >= 220000 && p <= 580000) {
+        return `TV ${pulg}" 4K <= $580k`;
+      } else if (pulg >= 50 && pulg < 55 && esQled && p >= 200000 && p <= 550000) {
+        return `TV ${pulg}" QLED <= $550k`;
+      } else if (pulg >= 50 && p >= 180000 && p <= 480000) {
+        return `TV ${pulg}" 4K <= $480k`;
+      }
     }
   }
 
-  // 7. Pequeños electro & cocinas
+  // 7. Pequeños electro, cocinas, hogar, camping y movilidad
   if (/\b(freidora\s+de\s+aire|air\s*fryer)\b/.test(t) && /\b(6|6\.5|7|7\.5|8|9|10)\s*(?:l|lt|lts|litros)\b|\bdoble\b/.test(t) && p >= 30000 && p <= 80000) {
     return "Air Fryer >=6L <= $80k";
   }
@@ -478,11 +511,79 @@ function evaluarReglasBot(item) {
       !/\b(anafe|horno|campana|extractor|repuesto|juguete|infantil|mesada|mueble|bajo\s+mesada|griferia|bacha|sarten|olla|cuchillo|cortina|toalla)\b/.test(t)) {
     return "Cocina <= $340k";
   }
+  // 7b. Lavavajillas (compacto < $310k, 12-16 cubiertos < $560k)
+  if (/\blavavajillas?\b/.test(t) &&
+      !/\b(lavarropas|pastillas?|sal\s+regeneradora|abrillantador|detergente|canasto|repuesto|manguera|juguete|infantil|para\s+lavavajillas?|apt[oa]\s+lavavajillas?)\b/.test(t)) {
+    const mCub = t.match(/\b(\d{1,2})\s*cubiertos?\b/);
+    const cub = mCub ? parseInt(mCub[1], 10) : 0;
+    if ((cub >= 12 || /\b(1[2-6])\s*cub\b/.test(t)) && p >= 220000 && p <= 559999) {
+      return `Lavavajillas ${cub || "12+"} cub < $560k`;
+    }
+    if ((/\b(compacto|mesada|portatil|mini)\b/.test(t) || (cub >= 4 && cub <= 8)) && p >= 120000 && p <= 309999) {
+      return "Lavavajillas Compacto < $310k";
+    }
+  }
+  // 7c. Termotanque eléctrico (>=70L < $290k, 40-69L < $250k)
+  if (/\btermotanque\b/.test(t) && /\belectric[oa]\b/.test(t) &&
+      !/\b(gas\s+natural|gas\s+envasado|multigas|solar|resistencia|anodo|valvula|instalacion|para\s+termotanque|repuesto)\b/.test(t)) {
+    const mLt = t.match(/\b(\d{2,3})\s*(?:l|lt|lts|litros)\b/);
+    const lt = mLt ? parseInt(mLt[1], 10) : 0;
+    if (lt >= 70 && p >= 100000 && p <= 289999) return `Termotanque Eléct. ${lt}L < $290k`;
+    if (lt >= 40 && lt < 70 && p >= 80000 && p <= 249999) return `Termotanque Eléct. ${lt}L < $250k`;
+  }
+  // 7d. Hidrolavadora inalámbrica < $45k
+  if (/\bhidrolavadora\b/.test(t) && /\b(inalambric[oa]|bateria|recargable|cordless|portatil)\b/.test(t) &&
+      !/\b(sin\s+bateria|solo\s+cuerpo|bare\s+tool|para\s+hidrolavadora|repuesto|acople|espumera|manguera|lanza)\b/.test(t) &&
+      p >= 15000 && p <= 44999) {
+    return "Hidrolavadora Inalámbrica < $45k";
+  }
+  // 7e. Pava eléctrica < $16k
+  if (/\bpava\b/.test(t) && /\belectric[oa]\b/.test(t) &&
+      !/\b(repuesto|base\s+sola|tapa|filtro|juguete|infantil)\b/.test(t) &&
+      p >= 6000 && p <= 15999) {
+    return "Pava Eléctrica < $16k";
+  }
+  // 7f. Monopatín eléctrico >= 500W < $450k
+  if (/\bmonopatin\b/.test(t) && /\belectric[oa]\b/.test(t) &&
+      !/\b(infantil|nino|nina|kids|3\s+ruedas|triciclo|juguete|rueda|cubierta|camara|maciza|cargador|bateria|repuesto|funda|casco)\b/.test(t)) {
+    const mW = t.match(/\b(\d{3,4})\s*w\b/);
+    if (mW && parseInt(mW[1], 10) >= 500 && p >= 180000 && p <= 449999) {
+      return `Monopatín Eléct. ${mW[1]}W < $450k`;
+    }
+  }
+  // 7g. Cámaras de seguridad WiFi marca top (entrada < $35k, gama media < $45k)
+  if (/\b(camara|tapo\s+c\d{3}|ezviz\s+(?:c\d|h\d|ty\d)|imou\s+(?:ranger|cruiser|cue|bullet))\b/.test(t) &&
+      /\b(wifi|wi[\-\s]?fi|seguridad|ip|tapo|ezviz|imou|xiaomi)\b/.test(t) &&
+      /\b(tp[\-\s]?link|tapo|ezviz|imou|xiaomi|mi\s+camera|reolink|hikvision|dahua)\b/.test(t) &&
+      !/\b(memoria|micro\s*sd|disco|webcam|camara\s+web|deportiva|gopro|auto|retroceso|endoscopica|juguete|infantil|falsa|simulada|dummy|soporte|fuente|cable)\b/.test(t)) {
+    const esMediaCam = /\b(2k|3mp|4mp|5mp|exterior|ptz|360|dual|color\s+night|solar|c3\d{2}|c5\d{2}|c21\d|c22\d|h[3689]c?|c6n\s+pro|c8[cw])\b/.test(t);
+    if (esMediaCam && p >= 15000 && p <= 44999) return "Cámara WiFi Top Gama Media < $45k";
+    if (p >= 12000 && p <= 34999) return "Cámara WiFi Top Entrada < $35k";
+  }
+  // 7h. Termos Stanley < $85k y Waterdog/Coleman/Contigo/Thermos/Lumilagro acero < $40k
+  if (/\btermo\b/.test(t) &&
+      !/\b(imitacion|replica|simil|tipo\s+stanley|generico|ampolla\s+de\s+vidrio|de\s+vidrio|infantil|juguete|termotanque|tapa|pico|cebador|funda|repuesto)\b/.test(t)) {
+    if (/\bstanley\b/.test(t) && p >= 30000 && p <= 84999) return "Termo Stanley < $85k";
+    if (/\b(waterdog|coleman|contigo|thermos|lumilagro|montagne|doite)\b/.test(t) &&
+        !(/\b(plastico|bidon)\b/.test(t) && !/\b(acero|inox|stainless)\b/.test(t)) &&
+        p >= 15000 && p <= 39999) {
+      return "Termo Marca Pro < $40k";
+    }
+  }
+  // 7i. Silla oficina ergonómica < $50k
+  if (/\bsilla\b/.test(t) && /\b(ergonomica|oficina|escritorio|ejecutiva)\b/.test(t) && !/\b(gamer|gaming)\b/.test(t) &&
+      !/\b(ruedas?|piston|base|estrella|apoyabrazos|almohadon|cojin|funda|repuesto|infantil|kids|nino|playa|camping|plegable|comedor)\b/.test(t) &&
+      p >= 20000 && p <= 49999) {
+    return "Silla Oficina Ergonómica < $50k";
+  }
 
   // 8. Notebooks / Celulares / Tablets / Consolas / Pendrives
   if (/\b(notebook|laptop)\b/.test(t) &&
       !/^\s*(cargador|fuente|bateria|mochila|base|cooler|funda|estuche|repuesto|teclado|pantalla|cable|adaptador|soporte)\b/.test(t) &&
       !/\b(para\s+notebook|para\s+laptop|chromebook|reacondicionado|refurbished)\b/.test(t)) {
+    if (/\brtx\s*(?:20|30|40|50)\d{2}\b/.test(t) && p >= 600000 && p <= 1549999) {
+      return "Notebook Gamer RTX < $1.55M";
+    }
     const esNuevaGen = /\b(?:i[357][\s\-]?1[34]\d{2,3}[a-z]*|1[34](?:va|th)\s*gen|core\s*(?:ultra\s*)?[357]\s*(?:1\d{2}|2\d{2})[a-z]*|core\s+ultra\s*[57]|ryzen\s*(?:ai\s*)?[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3}|3\d{2})[a-z]*|r[357][\s\-]?(?:7\d{3}|8\d{3}|9\d{3})[a-z]*)\b/.test(t);
     if (esNuevaGen) {
       if (/\b(i7|r7|ryzen\s*(?:ai\s*)?7|ultra\s*7|core\s*7)\b/.test(t) && p >= 550000 && p <= 1350000) return "Notebook i7/R7 nueva gen <= $1.35M";
@@ -520,8 +621,8 @@ function evaluarReglasBot(item) {
         (/\bxiaomi\s*(?:14|15)\b/.test(t) && !/\b(?:redmi|lite)\b/.test(t)) ||
         (/\bpixel\s*(?:8|9|10)\b/.test(t) && !/\bpixel\s*(?:8|9|10)a\b/.test(t))
       );
-      if (esGamaAlta && p >= 550000 && p <= 1150000) {
-        return "Celular Gama Alta <= $1.15M";
+      if (esGamaAlta && p >= 550000 && p <= 1200000) {
+        return "Celular Gama Alta <= $1.2M";
       }
       const tiene12_256 = (
         /\b(?:12|16)\s*(?:gb)?\s*[/+]\s*(?:256|512)\b|\b(?:256|512)\s*(?:gb)?\s*[+/]\s*(?:12|16)\s*gb\b/.test(tSinVirt) ||
@@ -549,9 +650,8 @@ function evaluarReglasBot(item) {
       if (t.includes("camon 30s pro")) {
         if (p >= 150000 && p <= 349999) return "Tecno Camon 30S Pro < $350k";
       }
-      if (/\btcl\s*605\b/.test(n)) {
+      if (/\btcl\s*605\b/.test(t)) {
         if (p >= 150000 && p <= 319999) return "TCL 605 8/256 < $320k";
-        return null;
         return null;
       }
       const tiene8_256 = (
@@ -567,7 +667,18 @@ function evaluarReglasBot(item) {
       }
     }
   }
-  if (/\btablet\b/.test(t) && !/\b(funda|vidrio|templado|cable|teclado|lapiz|soporte)\b/.test(t)) {
+  if (/\b(tablet|ipad)\b/.test(t) &&
+      !/\b(funda|vidrio|templado|cable|teclado|lapiz|soporte|usad[oa]|reacondicionad[oa]|refurbished|exhibicion|seminuev[oa])\b/.test(t)) {
+    const es4gbTab = /\b4\s*gb\b|\b4\s*\/\s*(?:64|128|256)\b/.test(t);
+    if (/\blenovo\b/.test(t) && /\bidea\s*tab\b/.test(t) && /\b11(?:pulg|\b)/.test(t)) {
+      if (!es4gbTab && p >= 200000 && p <= 519999) return "Lenovo Idea Tab 11 < $520k";
+      return null;
+    }
+    const esTabAlta = (
+      /\b(?:galaxy\s+tab\s+s(?:9|10)|ipad\s+(?:air|pro|10|11)|xiaomi\s+pad\s*[67]|lenovo\s+tab\s+p1[12])\b/.test(t) ||
+      (/\b(?:galaxy\s+tab\s+a9\+|lenovo\s+tab\s+m11)\b/.test(t) && /\b(?:8|12)\s*gb\b/.test(t))
+    );
+    if (esTabAlta && !es4gbTab && p >= 220000 && p <= 649999) return "Tablet Gama Media-Alta/Alta < $650k";
     if (t.includes("120hz") && p >= 150000 && p <= 450000) return "Tablet 120Hz <= $450k";
     if (t.includes("90hz") && p >= 100000 && p <= 300000) return "Tablet 90Hz <= $300k";
   }
@@ -590,10 +701,12 @@ function evaluarReglasBot(item) {
     [() => tg.includes("mother") && tg.includes("b550"), 120000, "Mother B550 <= $120k"],
     [() => tg.includes("mother") && tg.includes("b650"), 129999, "Mother B650 <= $130k"],
     [() => tg.includes("mother") && tg.includes("b760"), 141999, "Mother B760 < $142k"],
+    [() => tg.includes("mother") && tg.includes("x670"), 325000, "Mother X670 <= $325k"],
     [() => tg.includes("mother") && tg.includes("x870"), 382000, "Mother X870 <= $382k"],
     [() => tg.includes("mother") && tg.includes("b860"), 159999, "Mother B860 <= $160k"],
     [() => tg.includes("rx 7600") && !/\bxt\b/.test(tg), 600000, "RX 7600 <= $600k"],
-    [() => tg.includes("rx 9060") && /\bxt\b/.test(tg), 850000, "RX 9060 XT <= $850k"],
+    [() => tg.includes("rx 9060") && /\bxt\b/.test(tg), 899999, "RX 9060 XT < $900k"],
+    [() => tg.includes("rx 9070") && /\bgre\b/.test(tg), 1199999, "RX 9070 GRE < $1.2M"],
     [() => tg.includes("rx 9070") && /\bxt\b/.test(tg), 1500000, "RX 9070 XT <= $1.5M"],
     [() => tg.includes("rtx 4060") && !/\bti\b/.test(tg), 900000, "RTX 4060 <= $900k"],
     [() => tg.includes("rtx 5060") && !/\bti\b/.test(tg), 910000, "RTX 5060 <= $910k"],
@@ -1228,6 +1341,13 @@ function detectPresetFromUrl(url) {
   if (low.includes("mcfarlane")) return "mcfarlane";
   if (low.includes("blokees")) return "blokees";
   if (low.includes("minico") || low.includes("iron-studios") || low.includes("iron studios")) return "minico";
+  if (low.includes("neca") || low.includes("figuarts") || low.includes("tamashii")) return "neca";
+  if (low.includes("lego")) return "lego";
+  if (low.includes("termo-stanley") || low.includes("stanley")) return "stanley";
+  if (low.includes("lavavajilla")) return "lavavajillas";
+  if (low.includes("termotanque")) return "termotanque";
+  if (low.includes("hidrolavadora")) return "hidro";
+  if (low.includes("monopatin")) return "monopatin";
   if (low.includes("televisor") || low.includes("smart-tv") || low.includes("/4k")) return "tv4k";
   if (low.includes("inverter")) return "aire";
   if (low.includes("lavaseca") || low.includes("lavarropa")) return "lavarropas";
@@ -1263,16 +1383,16 @@ function parseTopicNum(val) {
 
 function detectTopicRubroForItem(item) {
   const txt = norm(`${(item && item._regla) || ""} ${(item && item.titulo) || ""}`);
-  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x870|rtx|rx\s*\d{4}|teclado|mouse|auricular|headset|airpods|buds|silla\s+gamer|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam|impresora|multifuncion|gabinete)\b/.test(txt)) {
+  if (/\b(monitor|notebook|laptop|nvme|ssd|ram|ddr[45]|mother|b550|b650|b760|b860|x670|x870|rtx|rx\s*\d{4}|teclado|mouse|auricular|headset|airpods|buds|silla\s+gamer|watercool|fuente\s+80|router\s+ax|pendrive|pen\s*drive|memoria\s+usb|consola|ps5|xbox|juego|steam|impresora|multifuncion|gabinete)\b/.test(txt)) {
     return "hardware";
   }
   if (/\b(zapa|zapatilla|botin|paleta\s+padel|raqueta\s+tenis|bici|bicicleta|indumentaria|remera|buzo|hoodie|campera|pantalon|jogger|short|ojota|sandalia|chinela|zueco|mochila|gorra|kids)\b/.test(txt)) {
     return "deportes";
   }
-  if (/\b(funko|bitty|banpresto|mcfarlane|blokees|minico|iron\s+studios|ichibansho|bandai|marvel\s+legends|hot\s+toys|hasbro|figura|perfume|edp|edt|reloj|smartwatch|watch)\b/.test(txt)) {
+  if (/\b(funko|bitty|banpresto|mcfarlane|blokees|minico|iron\s+studios|ichibansho|bandai|marvel\s+legends|hot\s+toys|hasbro|neca|figuarts|lego|termo\s+stanley|termo\s+marca|silla\s+oficina|figura|perfume|edp|edt|reloj|smartwatch|watch)\b/.test(txt)) {
     return "varios";
   }
-  if (/\b(aire|inverter|frigorias|heladera|frigobar|freezer|lavarropas|lavaseca|tv\b|qled|oled|4k|air\s*fryer|microondas|cafetera|nespresso|dolce\s*gusto|caloventor|cocina|celular|smartphone|galaxy|iphone|moto\s+edge|tablet|colchon|sommier)\b/.test(txt)) {
+  if (/\b(aire|inverter|frigorias|heladera|frigobar|freezer|lavarropas|lavaseca|lavavajillas|termotanque|hidrolavadora|pava\s+electrica|monopatin|camara\s+wifi|tv\b|qled|oled|4k|air\s*fryer|microondas|cafetera|nespresso|dolce\s*gusto|caloventor|cocina|celular|smartphone|galaxy|iphone|moto\s+edge|tablet|ipad|colchon|sommier)\b/.test(txt)) {
     return "electro";
   }
   return "varios";

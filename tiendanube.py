@@ -92,6 +92,14 @@ TIENDAS_TIENDANUBE = [
     {"nombre": "Bensimon", "url": "https://www.bensimon.com.ar", "rubro": "indumentaria", "rutas": ["/productos/", "/coleccion/remeras-y-chombas/", "/coleccion/buzos-y-joggings/", "/calzado/zapatillas/"]},
     {"nombre": "Key Biscayne", "url": "https://www.keybiscayne.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Prototype", "url": "https://www.prototype.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/hombre/", "/productos/"]},
+    # Nuevas tiendas verificadas (200 OK, sin WAF)
+    {"nombre": "Educando", "url": "https://www.educando.com.ar", "rubro": "coleccionables", "rutas": ["/ofertas/", "/productos/"]},
+    {"nombre": "Osito Azul", "url": "https://www.ositoazul.com.ar", "rubro": "coleccionables", "rutas": ["/lego/", "/ofertas/", "/productos/"]},
+    {"nombre": "CityKids", "url": "https://www.citykids.com.ar", "rubro": "coleccionables", "rutas": ["/lego/", "/ofertas/", "/productos/"]},
+    {"nombre": "Waterdog", "url": "https://www.waterdog.com.ar", "rubro": "outdoor", "rutas": ["/termos/", "/sale/", "/productos/"]},
+    {"nombre": "Morph", "url": "https://www.morph.com.ar", "rubro": "outdoor", "rutas": ["/sale/", "/productos/"]},
+    {"nombre": "Saucony AR", "url": "https://www.saucony.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
+    {"nombre": "Billabong AR", "url": "https://www.billabong.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
 ]
 
 PALABRAS_EXCLUIR = (
@@ -455,7 +463,13 @@ def scrapear_tienda_tiendanube(session, tienda):
                 pid = card.get("data-product-id") or hashlib.md5(link.encode("utf-8")).hexdigest()[:12]
                 uid = f"TN_{re.sub(r'[^A-Z0-9]', '', tienda['nombre'].upper())}_{pid}"
                 imagen = _extraer_imagen_card(card, base)
-                target = _es_target_coleccionable(titulo, precio) if rubro == "coleccionables" else ((core.detectar_precio_target(titulo, precio, "casco moto") or "") if (rubro in ("cascos", "neumaticos") and TIENE_CORE and core is not None) else "")
+                if rubro == "coleccionables":
+                    target = _es_target_coleccionable(titulo, precio)
+                elif rubro in ("cascos", "neumaticos", "outdoor") and TIENE_CORE and core is not None:
+                    ctx_tn = "casco moto" if rubro == "cascos" else ("neumatico auto" if rubro == "neumaticos" else "")
+                    target = core.detectar_precio_target(titulo, precio, ctx_tn) or ""
+                else:
+                    target = ""
 
                 encontrados.append({
                     "uid": uid,
@@ -586,6 +600,17 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     if not (es_desc_ok or es_baja_hist):
                         continue
                     score = item["descuento"] + (30 if es_baja_hist else 0)
+                elif rubro == "outdoor":
+                    es_target = bool(item["target"])
+                    es_acc = bool(ACCESORIOS_INDU_RE.search(item["titulo"]))
+                    desc_req = 75 if es_acc else 55
+                    es_desc_ok = precio >= 15_000 and item["descuento"] >= desc_req
+                    es_baja_hist = bool(previo_ult and precio <= previo_ult * 0.70 and precio >= 15_000)
+                    if not (es_target or es_desc_ok or es_baja_hist):
+                        if TIENE_CORE and core is not None and hasattr(core, "registrar_casi_tope"):
+                            core.registrar_casi_tope(item["tienda"], item["titulo"], precio, "")
+                        continue
+                    score = (150 + item["descuento"]) if es_target else (item["descuento"] + (30 if es_baja_hist else 0))
                 else:
                     supera_tope_col = bool(
                         TIENE_CORE and core is not None and hasattr(core, "coleccionable_supera_tope_linea")
@@ -631,7 +656,7 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     break
 
                 clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
-                if rubro in ("indumentaria", "perfumeria") and clave_tit in titulos_enviados:
+                if rubro in ("indumentaria", "perfumeria", "outdoor") and clave_tit in titulos_enviados:
                     continue
 
                 uid = item["uid"]
@@ -652,9 +677,16 @@ def ejecutar_tiendanube(vistos=None, historial=None, dry_run=False, solo_rubro="
                     )
                 else:
                     linea_target = f"🎯 Precio objetivo ({html.escape(item['target'])})\n" if item["target"] else ""
+                    etq_rubro_tn = {
+                        "perfumeria": "PERFUMERÍA",
+                        "outdoor": "OUTDOOR / HOGAR",
+                        "cascos": "CASCOS MOTO",
+                        "neumaticos": "NEUMÁTICOS",
+                    }.get(rubro, "COLECCIONABLES / FIGURAS")
+                    icono_tn = "🏕️" if rubro == "outdoor" else ("🪖" if rubro == "cascos" else ("🚗" if rubro == "neumaticos" else ("🧴" if rubro == "perfumeria" else "🧸")))
                     mensaje = (
-                        f"🧸 <b>Oferta Tiendanube en {html.escape(item['tienda'])}</b>\n"
-                        f"📂 {('PERFUMERÍA' if rubro == 'perfumeria' else 'COLECCIONABLES / FIGURAS')}\n\n"
+                        f"{icono_tn} <b>Oferta Tiendanube en {html.escape(item['tienda'])}</b>\n"
+                        f"📂 {etq_rubro_tn}\n\n"
                         f"📦 <b>{html.escape(item['titulo'])}</b>\n"
                         f"{linea_antes}"
                         f"💰 <b>Precio: {pesos(precio)}</b>\n"

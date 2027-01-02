@@ -64,7 +64,7 @@ jobs:
       - name: Ejecutar Tiendanube Coleccionables
         if: github.event.inputs.solo_resumen != 'true'
         continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 10
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -89,18 +89,18 @@ jobs:
             python -u tiendas_api.py --solo-rubro coleccionables,varios
           fi
 
-      - name: Ejecutar Tiendanube Cascos ECE 22.06 y Neumáticos R13-R17
+      - name: Ejecutar Tiendanube Cascos ECE 22.06, Neumáticos R13-R17 y Outdoor/Hogar
         if: github.event.inputs.solo_resumen != 'true'
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 8
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "${{ github.event.inputs.reset }}" = "true" ]; then
-            python -u tiendanube.py --solo-rubro cascos,neumaticos --reset
+            python -u tiendanube.py --solo-rubro cascos,neumaticos,outdoor --reset
           else
-            python -u tiendanube.py --solo-rubro cascos,neumaticos
+            python -u tiendanube.py --solo-rubro cascos,neumaticos,outdoor
           fi
 
       - name: Ejecutar HTML Coleccionables (CyberKoopa)
@@ -147,7 +147,8 @@ jobs:
           git checkout -- decisiones.csv 2>/dev/null || true
           if [ "${{ github.event.inputs.solo_resumen }}" != "true" ]; then
             for f in vistos_varios.json historial_varios.json turnos_varios.json base_varios.jsonl \
-                     vistos_tn.json historial_tn.json vistos_apis_coleccionables.json historial_apis_coleccionables.json \
+                     vistos_tn.json historial_tn.json vistos_tn_cascos.json historial_tn_cascos.json \
+                     vistos_apis_coleccionables.json historial_apis_coleccionables.json \
                      vistos_html_coleccionables.json historial_html_coleccionables.json \
                      recientes_varios.jsonl top3_enviados.json vistos_siempre_varios.jsonl; do
               [ -f "$f" ] && git add "$f"

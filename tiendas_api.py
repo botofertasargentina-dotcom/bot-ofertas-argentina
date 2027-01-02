@@ -44,6 +44,7 @@ TIENDAS_API = [
     {"nombre": "Ansilta", "url": "https://www.ansilta.com", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Columbia AR", "url": "https://www.columbiasportswear.com.ar", "tipo": "shopify", "rubro": "outdoor"},
     {"nombre": "Logitech AR", "url": "https://www.logitechargentina.com.ar", "tipo": "shopify", "rubro": "electro", "max_alertas": 2, "estricto_inflado": True},
+    {"nombre": "Stanley AR", "url": "https://www.stanley1913.ar", "tipo": "shopify", "rubro": "varios", "max_alertas": 6},
     {
         "nombre": "Kinderland",
         "url": "https://www.kinderland.com.ar",
