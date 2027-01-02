@@ -2592,10 +2592,12 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if 2000 <= fg < 3000 and 250_000 <= precio <= 599_999:
             return f"Aire Split Inverter {fg}fg < $600k"
 
-    # 8. Freidora de aire >=6L <= $90.000
-    if any(w in tc for w in ("freidora de aire", "airfryer", "air fryer")) and precio <= 90_000:
-        if any(w in t for w in ("6lt", "6.5lt", "7lt", "7.5lt", "8lt", "9lt", "doble")):
-            return "Airfryer >=6L <= $90k"
+    # 8. Freidora de aire (>=6L <= $95.000, 5L <= $85.000)
+    if any(w in tc for w in ("freidora de aire", "airfryer", "air fryer")):
+        if (re.search(r"\b(?:[6-9](?:[.,]\d)?|1[0-2](?:[.,]\d)?)\s*(?:l|lt|lts|litros)\b", t) or "doble" in t) and precio <= 95_000:
+            return "Airfryer >=6L <= $95k"
+        if re.search(r"\b5(?:[.,]\d)?\s*(?:l|lt|lts|litros)\b", t) and precio <= 85_000:
+            return "Airfryer 5L <= $85k"
 
     # 9. Pañales pack grande (>=48u y <= $220 c/u)
     if any(w in tc for w in ("pañal", "panal", "pañales")):
@@ -3051,9 +3053,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return f"Neumático R{rod} < ${round((caps_std[rod] + 1) / 1000)}k"
 
     # 33. Cascos de moto con certificación ECE 22.06 (nuevos y fabricación reciente)
-    if re.search(r"\bcasco\b", tc_ms) and re.search(r"\bece\s*(?:r?\s*)?22[\.\-\s]*06\b", tc_ms) and not re.search(
-        r"\b(visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|"
-        r"interior|repuesto|tornillo|mecanismo|antiparra|guante|campera|baul|bicicleta|"
+    if re.search(r"\bcasco\b", tc_ms) and re.search(r"\bece\s*(?:r?\s*)?22[\.\-\s]*06\b|ece[\s\-]*r?2206\b", tc_ms) and not re.search(
+        r"^\s*(?:visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|"
+        r"interior|tornillo|mecanismo|antiparra)\b|"
+        r"\b(?:visor|mica|pinlock|funda|bolso|soporte|mentonera|almohadilla|interior|tornillo|mecanismo)\s+(?:para|de)\s+casco\b|"
+        r"\b(solo\s+visor|visor\s+solo|intercomunicador|repuesto|guante|campera|baul|bicicleta|"
         r"ciclismo|mtb|skate|ski|obra|industrial|nino|kids|infantil|usad[oa]|exhibicion|"
         r"detalle|falla|outlet)\b|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b",
         tc_ms,
@@ -3073,11 +3077,11 @@ def detectar_precio_target(titulo, precio, categoria=""):
                 return "Casco Cross ECE 22.06 Top < $175k"
             if not es_casco_top and 40_000 <= precio <= 124_999:
                 return "Casco Cross ECE 22.06 < $125k"
-        elif re.search(r"\b(abierto|jet\b|open\s+face)\b", tc_ms):
-            if es_casco_top and 35_000 <= precio <= 94_999:
-                return "Casco Jet ECE 22.06 Top < $95k"
-            if not es_casco_top and 25_000 <= precio <= 74_999:
-                return "Casco Jet ECE 22.06 < $75k"
+        elif re.search(r"\b(abierto|jet\b|open\s+face|retro|vintage|custom|cafe\s+racer|bobber|bowie)\b", tc_ms):
+            if es_casco_top and 35_000 <= precio <= 109_999:
+                return "Casco Jet/Retro ECE 22.06 Top < $110k"
+            if not es_casco_top and 25_000 <= precio <= 89_999:
+                return "Casco Jet/Retro ECE 22.06 < $90k"
         else:
             if es_casco_top and 50_000 <= precio <= 154_999:
                 return "Casco Integral ECE 22.06 Top < $155k"

@@ -190,14 +190,14 @@ const NEU_BAD_RE = /\b(banco|rectificador|martillo|pistola|llave|clavadora|amola
 function neumaticoOk(tg) { return NEU_MED_RE.test(tg) && !NEU_BAD_RE.test(tg); }
 function neumaticoRod(tg) { const m = NEU_MED_RE.exec(tg); return m ? parseInt(m[3], 10) : 0; }
 function neumaticoTop(tg) { return /\b(michelin|bridgestone|pirelli|goodyear|continental|dunlop|yokohama|hankook|firestone|bfgoodrich|kumho|toyo|falken|nexen|fate|cooper|general\s+tire)\b/.test(tg); }
-const CASCO_BAD_RE = /\b(visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|interior|repuesto|tornillo|mecanismo|antiparra|guante|campera|baul|bicicleta|ciclismo|mtb|skate|ski|obra|industrial|nino|kids|infantil|usad[oa]|exhibicion|detalle|falla|outlet)\b|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b/;
-function cascoOk(tg) { return /\bcasco\b/.test(tg) && /(?:\bece\s*(?:r?\s*)?)?22[\.\-\s]*06\b/.test(tg) && !CASCO_BAD_RE.test(tg); }
-const CASCO_MARCA_CONOCIDA_RE = /\b(ls2|mt\s+helmets|mt|hjc|agv|shoei|arai|shark|nolan|bell|scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars|hawk|mac\b|vertigo|nzi|peels|smk|axxis|studds|shiro|halcon|pro\s*tork)\b/;
+const CASCO_BAD_RE = /^\s*(?:visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|interior|tornillo|mecanismo|antiparra)\b|\b(?:visor|mica|pinlock|funda|bolso|soporte|mentonera|almohadilla|interior|tornillo|mecanismo)\s+(?:para|de)\s+casco\b|\b(solo\s+visor|visor\s+solo|intercomunicador|repuesto|guante|campera|baul|bicicleta|ciclismo|mtb|skate|ski|obra|industrial|nino|kids|infantil|usad[oa]|exhibicion|detalle|falla|outlet)\b|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b/;
+function cascoOk(tg) { return /\bcasco\b/.test(tg) && /(?:\bece\s*(?:r?\s*)?)?22[\.\-\s]*06\b|\bece[\s\-]*r?2206\b/.test(tg) && !CASCO_BAD_RE.test(tg); }
+const CASCO_MARCA_CONOCIDA_RE = /\b(ls2|mt\s+helmets|mt|hjc|agv|shoei|arai|shark|nolan|bell|scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars|hawk|mac\b|vertigo|nzi|peels|smk|axxis|studds|shiro|halcon|pro\s*tork|gp\s*23|gp23|zeus|kyo|vcan|v[\-\s]?can|origo|edge|yohe|bilmola|masei|suomy|x[\-\s]?lite|held|just1|leatt|fox|fly\s+racing|o'?neal|oneal|thor|troy\s+lee|biltwell|roeg|torc|mdr|okinoi|kraft|bieffe|norisk|asx|r7|kov|ich|shaft|bamp)\b/;
 function cascoTop(tg) { return /\b(ls2|mt\s+helmets|mt|hjc|agv|shoei|arai|shark|nolan|bell|scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars)\b/.test(tg); }
 function cascoTipo(tg) {
   if (/\b(rebatible|modular|flip[\-\s]?up)\b/.test(tg)) return "rebatible";
   if (/\b(cross|enduro|motocross|off[\-\s]?road|dual)\b/.test(tg)) return "cross";
-  if (/\b(abierto|jet\b|open\s+face)\b/.test(tg)) return "jet";
+  if (/\b(abierto|jet\b|open\s+face|retro|vintage|custom|cafe\s+racer|bobber|bowie)\b/.test(tg)) return "jet";
   return "integral";
 }
 const PARL_RE = /\b(parlante|altavoz|speaker|jbl\s+(?:go|clip|flip|charge|xtreme|boombox|partybox)|marshall\s+(?:willen|emberton|middleton|acton|stanmore)|sony\s+(?:srs|ult\s+field)|bose\s+soundlink)\b/;
@@ -414,11 +414,11 @@ function evaluarReglasBot(item) {
   // Helper interno: medida real sin confundir marca "King Koil" con tamaño King
   const detectarMedidaColchon = (txt) => {
     const s = txt.replace(/\b(king\s+koil|maxi\s*king|maxiking|king\s+rest)\b/g, " ");
-    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|100\s*x?\s*200|200\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105)\b/.test(s)) return "1pm";
-    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|0?80\s*x?\s*190|190\s*x?\s*0?80|0?90\s*x?\s*190|190\s*x?\s*0?90|0?80\s*x?\s*200|200\s*x?\s*0?80|0?90\s*x?\s*200|200\s*x?\s*0?90)\b/.test(s)) return "1p";
-    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150)\b/.test(s)) return "2p";
-    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160)\b/.test(s)) return "queen";
-    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200)\b/.test(s)) return "king";
+    if (/\b(1\s*plaza\s*y\s*media|1\s*1\/2|plaza\s*y\s*media|100\s*x?\s*190|190\s*x?\s*100|100\s*x?\s*200|200\s*x?\s*100|105\s*x?\s*190|190\s*x?\s*105|1[.,]00?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*1[.,]00?|1[.,]00?\s*x\s*2[.,]00?|2[.,]00?\s*x\s*1[.,]00?|1[.,]05\s*x\s*1[.,]90?|1[.,]90?\s*x\s*1[.,]05)\b/.test(s)) return "1pm";
+    if (/\b(1\s*plaza|una\s*plaza|1\s*pl\b|0?80\s*x?\s*190|190\s*x?\s*0?80|0?90\s*x?\s*190|190\s*x?\s*0?90|0?80\s*x?\s*200|200\s*x?\s*0?80|0?90\s*x?\s*200|200\s*x?\s*0?90|0?[.,]80?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*0?[.,]80?|0?[.,]90?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*0?[.,]90?|0?[.,]80?\s*x\s*2[.,]00?|0?[.,]90?\s*x\s*2[.,]00?)\b/.test(s)) return "1p";
+    if (/\b(2\s*plazas?\s*y\s*media|2\s*1\/2|dos\s*plazas|2\s*plazas?|130\s*x?\s*190|190\s*x?\s*130|140\s*x?\s*190|190\s*x?\s*140|150\s*x?\s*190|190\s*x?\s*150|1[.,]30?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*1[.,]30?|1[.,]40?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*1[.,]40?|1[.,]50?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*1[.,]50?|1[.,]40?\s*x\s*2[.,]00?)\b/.test(s)) return "2p";
+    if (/\b(queen(?:\s*size)?|160\s*x?\s*190|190\s*x?\s*160|160\s*x?\s*200|200\s*x?\s*160|1[.,]60?\s*x\s*1[.,]90?|1[.,]90?\s*x\s*1[.,]60?|1[.,]60?\s*x\s*2[.,]00?|2[.,]00?\s*x\s*1[.,]60?)\b/.test(s)) return "queen";
+    if (/\b(king(?:\s*size)?|180\s*x?\s*200|200\s*x?\s*180|200\s*x?\s*200|1[.,]80?\s*x\s*2[.,]00?|2[.,]00?\s*x\s*1[.,]80?|2[.,]00?\s*x\s*2[.,]00?)\b/.test(s)) return "king";
     return null;
   };
   const tCol = `${t} ${norm(item.link || "").replace(/-/g, " ")}`;
@@ -503,10 +503,13 @@ function evaluarReglasBot(item) {
   }
 
   // 7. Pequeños electro, cocinas, hogar, camping y movilidad
-  if (/\b(freidora\s+(?:de\s+aire|sin\s+aceite|a\s+aire)|air\s*fryer)\b/.test(t) &&
-      (/\b(5[.,][5-9]|[6-9](?:[.,]\d)?|1[0-2](?:[.,]\d)?)\s*(?:l|lt|lts|litros)\b|\bdoble\b/.test(t)) &&
-      p >= 30000 && p <= 85000) {
-    return "Air Fryer >=5.5L <= $85k";
+  if (/\b(freidora\s+(?:de\s+aire|sin\s+aceite|a\s+aire)|air\s*fryer)\b/.test(t)) {
+    if ((/\b([6-9](?:[.,]\d)?|1[0-2](?:[.,]\d)?)\s*(?:l|lt|lts|litros)\b|\bdoble\b/.test(t)) && p >= 30000 && p <= 95000) {
+      return "Air Fryer >=6L <= $95k";
+    }
+    if (/\b5(?:[.,]\d)?\s*(?:l|lt|lts|litros)\b/.test(t) && p >= 25000 && p <= 85000) {
+      return "Air Fryer 5L <= $85k";
+    }
   }
   if (t.includes("microondas") && !/\b(plato|soporte|mueble|repuesto|porta)\b/.test(t) && p >= 45000 && p <= 109999) {
     const mL = t.match(/\b(\d{2})\s*(?:l|lt|lts|litros)\b/);
@@ -799,8 +802,8 @@ function evaluarReglasBot(item) {
     [() => cascoOk(tg) && cascoTipo(tg) === "rebatible" && !cascoTop(tg) && p >= 45000, 134999, "Casco Rebatible ECE 22.06 < $135k"],
     [() => cascoOk(tg) && cascoTipo(tg) === "cross" && cascoTop(tg) && p >= 55000, 174999, "Casco Cross ECE 22.06 Top < $175k"],
     [() => cascoOk(tg) && cascoTipo(tg) === "cross" && !cascoTop(tg) && p >= 40000, 124999, "Casco Cross ECE 22.06 < $125k"],
-    [() => cascoOk(tg) && cascoTipo(tg) === "jet" && cascoTop(tg) && p >= 35000, 94999, "Casco Jet ECE 22.06 Top < $95k"],
-    [() => cascoOk(tg) && cascoTipo(tg) === "jet" && !cascoTop(tg) && p >= 25000, 74999, "Casco Jet ECE 22.06 < $75k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "jet" && cascoTop(tg) && p >= 35000, 109999, "Casco Jet/Retro ECE 22.06 Top < $110k"],
+    [() => cascoOk(tg) && cascoTipo(tg) === "jet" && !cascoTop(tg) && p >= 25000, 89999, "Casco Jet/Retro ECE 22.06 < $90k"],
     [() => cascoOk(tg) && cascoTipo(tg) === "integral" && cascoTop(tg) && p >= 50000, 154999, "Casco Integral ECE 22.06 Top < $155k"],
     [() => cascoOk(tg) && cascoTipo(tg) === "integral" && !cascoTop(tg) && p >= 35000, 109999, "Casco Integral ECE 22.06 < $110k"],
     // Parlantes Bluetooth de marca
@@ -1496,6 +1499,9 @@ function buildTelegramHtml(item) {
     lines.push(`💸 Lista: <s>${pesos(item.precio_lista)}</s> (-${item.descuento}%)`);
   }
   lines.push(`💰 <b>Precio: ${pesos(item.precio)}</b>`);
+  if (Array.isArray(item.talles) && item.talles.length > 0) {
+    lines.push(`📏 Talles: ${escapeHtml(item.talles.join(", "))}`);
+  }
   const vendedor = cleanSellerDisplay(item.vendedor);
   if (vendedor) {
     const badge = item.es_tienda_oficial ? "✔ Tienda Oficial" : "Vendedor";
@@ -3226,22 +3232,28 @@ function evaluarCategoriaAutoMl(item, entry) {
   if (cat === "maquillaje") {
     if (p < 6000 || !pasaDesc(descMin)) return null;
     if (/\b(pincel|brocha|brush|esponja|rizador|sacapuntas|neceser)\b/.test(t)) return null;
-    const esTop = /\b(maybelline|loreal|l'oreal|revlon|mac\b|lancome|estee|clinique|nyx|rimmel|vogue|nars|dior|ysl|benefit|rare\s+beauty|fenty|kiko|bissu|natura|avon|ruby\s+rose)\b/.test(t);
+    const esTop = /\b(maybelline|loreal|l'oreal|revlon|mac\b|lancome|estee|clinique|nyx|rimmel|vogue|nars|dior|ysl|benefit|rare\s+beauty|fenty|kiko|bissu|natura|avon|ruby\s+rose)\b/.test(tFull);
     if (!esTop) return null;
     return { etiqueta: `Maquillaje Top ${descLbl}`.trim(), grupo: "maquillaje_top", esTop: true, bonus: 0 };
   }
   if (cat === "cuidado_piel") {
     if (p < 6000 || !pasaDesc(descMin)) return null;
-    const esTop = /\b(la\s+roche|cerave|vichy|eucerin|neutrogena|isdin|avene|bioderma|cetaphil|nivea|loreal|l'oreal|garnier|dermags|lidherma|idraet|the\s+ordinary)\b/.test(t);
+    const esTop = /\b(la\s+roche|roche\s+posay|cerave|vichy|eucerin|neutrogena|isdin|avene|bioderma|cetaphil|nivea|loreal|l'oreal|garnier|dermags|dermaglos|lidherma|idraet|the\s+ordinary|bagovit|bago\b|cicatricure|ponds|pond's|dove|acf\b|eximia|caviahue|cepage|tortulan|hinds|st\s+ives|uriage|ducray|a[\-\s]?derma|martiderm|sesderma|heliocare|cantabria|cosrx|anua|biore|banila)\b/.test(tFull);
     if (!esTop) return null;
     return { etiqueta: `Cuidado Piel Top ${descLbl}`.trim(), grupo: "cuidado_piel_top", esTop: true, bonus: 0 };
   }
   if (cat === "todo_hogar") {
-    if (p < 12000 || !pasaDesc(descMin)) return null;
+    if (p < 10000 || !pasaDesc(descMin)) return null;
     if (/\boutlet\b/.test(t)) return null;
-    const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho)\b/.test(t);
-    if (!esTop) return null;
-    return { etiqueta: `Hogar Top ${descLbl}`.trim(), grupo: "todo_hogar_top", esTop: true, bonus: 0 };
+    const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho|kavanag|alcoyana|jean\s+cartier|piero|la\s+cardeuse|suavestar|simmons|springwall|essen|volf|carol|pyrex|luminarc|marinex|coleman|waterdog|doite|montagne|spinit|natway|klimber|mor\b|gadnic|daewoo|ultracomb|atma|peabody|liliana|yelmo|vonne|suono|winco|bynox|alpes|bremen|lusqtoff|gardena|bodum|fika)\b/.test(tFull);
+    if (esTop) {
+      return { etiqueta: `Hogar Top ${descLbl}`.trim(), grupo: "todo_hogar_top", esTop: true, bonus: 0 };
+    }
+    const esHogarUtil = /\b(sarten(?:es)?|olla|cacerola|wok|plancha|bifera|pava|tetera|termo|mate|vaso\s+termico|selladora|envasadora|mesa\s+plegable|silla\s+plegable|reposera|carpa|gazebo|sombrilla|conservadora|heladerita|bolsa\s+de\s+dormir|almohada|acolchado|plumon|frazada|sabanas?|toallon|toalla|alfombra|cortina|organizador|estanteria|zapatero|perchero|escurridor|cesto|tacho|mopa|trapeador|aspiradora|ventilador|calefactor|estufa|lampara|velador|espejo|sillon|puff|escritorio|banqueta|set\s+de\s+(?:ollas|cacerolas|sartenes|cubiertos|vasos|copas|platos|cuchillos|toallas|hermeticos|tuppers?))\b/.test(t);
+    if (esHogarUtil && pasaDesc(70)) {
+      return { etiqueta: `Hogar ${descLbl}`.trim(), grupo: "todo_hogar_std", esTop: false, bonus: 0 };
+    }
+    return null;
   }
   return null;
 }
@@ -3384,11 +3396,141 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
     }
   }
 
-  // 2b) Homologación ECE 22.06 en PDP (si el título no la traía explícita)
+  // 2b) Homologación ECE 22.06 en PDP (si el título no la traía explícita, incluye JSON embebido)
   let eceOk = true;
   if (opts.requiereEce2206) {
-    eceOk = /(?:ece\s*(?:r?\s*)?)?22[\.\-\s]*06\b/i.test(low);
+    const ECE_RE = /(?:ece\s*(?:r?\s*)?)?22[\.\-\s]*06\b|ece[\s\-]*r?2206\b/i;
+    eceOk = ECE_RE.test(low) || ECE_RE.test(raw);
   }
+
+  // 2c) Talles disponibles en PDP (cascos, calzado, indumentaria, guantes)
+  const extraerTallesPdpMl = () => {
+    const esProductoConTalle = /\b(casco|zapatilla|botin|bota|borcego|ojota|sandalia|remera|campera|buzo|pantalon|jean|short|calza|guante|traje|chaleco|camisa|sweater|chomba|musculosa|vestido|pollera|malla|bikini|traje\s+de\s+bano|medias)\b/.test(titleNorm)
+      || /"(?:HELMET_SIZE|FOOTWEAR_SIZE|CLOTHING_SIZE)"/i.test(raw);
+    if (!esProductoConTalle) return [];
+
+    const SIZE_ORDER = ["XXXS", "XXS", "XS", "S", "S/M", "M", "M/L", "L", "L/XL", "XL", "XL/XXL", "XXL", "2XL", "3XL", "4XL"];
+    const normTalleToken = (val) => {
+      let s = String(val || "").replace(/\s+/g, " ").trim().toUpperCase();
+      if (!s || s.length > 24) return "";
+      s = s.replace(/^TALLE\s*[:\-]?\s*/i, "").replace(/\s*\(\s*\d{2}\s*[-–]\s*\d{2}\s*CM\s*\)\s*/gi, "").trim();
+      if (/^(XXXS|XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL)(?:\/(S|M|L|XL|XXL))?$/.test(s)) return s;
+      const mLet = s.match(/^(XXXS|XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL)\b/);
+      if (mLet && !/[A-Z]{4,}/.test(s.replace(/\bCM\b/g, ""))) return mLet[1];
+      const mNum = s.match(/^(\d{2}(?:[.,]5)?)(?:\s*(?:AR|EU|CM))?$/);
+      if (mNum) {
+        const num = parseFloat(mNum[1].replace(",", "."));
+        if ((num >= 34 && num <= 48) || (Number.isInteger(num) && num >= 53 && num <= 64)) {
+          return String(num).replace(".0", "");
+        }
+      }
+      return "";
+    };
+
+    const tallesSet = new Set();
+    const addTalle = (rawVal) => {
+      const tok = normTalleToken(rawVal);
+      if (tok) tallesSet.add(tok);
+    };
+
+    // 1) JSON pickers (SIZE / HELMET_SIZE / FOOTWEAR_SIZE / CLOTHING_SIZE / TALLE)
+    const pickerBlocks = raw.match(/"id"\s*:\s*"(?:HELMET_|FOOTWEAR_|CLOTHING_)?(?:SIZE|TALLE)"[\s\S]{0,6000}?(?="id"\s*:\s*"(?:COLOR|DESIGN|MAIN_COLOR|MODEL|PATTERN|FABRIC)"|\}\s*,\s*\{"id"|\]\s*,\s*"[a-z_]+":|$)/gi) || [];
+    for (const blk of pickerBlocks) {
+      if (!/"(?:products|values)"\s*:\s*\[/i.test(blk)) continue;
+      const arrMatch = blk.match(/"(?:products|values)"\s*:\s*(\[[\s\S]{1,5000}?\]\s*)/i);
+      const scanTxt = arrMatch ? arrMatch[1] : blk;
+      for (const objMatch of scanTxt.matchAll(/\{[^{}]{1,600}\}/g)) {
+        const obj = objMatch[0];
+        if (/"disabled"\s*:\s*true|"status"\s*:\s*"disabled"|"out_of_stock"\s*:\s*true|"available"\s*:\s*false|"label_style"\s*:\s*"disabled"|"is_disabled"\s*:\s*true/i.test(obj)) {
+          continue;
+        }
+        const mLabel = obj.match(/"(?:label|text|value_name|name)"\s*:\s*"([^"]{1,24})"/i);
+        if (mLabel) addTalle(mLabel[1]);
+      }
+    }
+
+    // 2) JSON variations con stock > 0 (escaneo balanceado por objeto para no cruzar stock entre variaciones)
+    if (tallesSet.size === 0) {
+      const varsIdx = raw.search(/"variations"\s*:\s*\[/i);
+      if (varsIdx >= 0) {
+        const arrStart = raw.indexOf("[", varsIdx);
+        let depth = 0, objStart = -1, inStr = false, esc = false;
+        const limit = Math.min(raw.length, arrStart + 60000);
+        for (let i = arrStart + 1; i < limit; i++) {
+          const ch = raw[i];
+          if (inStr) {
+            if (esc) esc = false;
+            else if (ch === "\\") esc = true;
+            else if (ch === '"') inStr = false;
+            continue;
+          }
+          if (ch === '"') { inStr = true; continue; }
+          if (ch === "{") {
+            if (depth === 0) objStart = i;
+            depth++;
+          } else if (ch === "}") {
+            depth--;
+            if (depth === 0 && objStart >= 0) {
+              const objStr = raw.slice(objStart, i + 1);
+              objStart = -1;
+              const mQty = objStr.match(/"available_quantity"\s*:\s*(\d+)/i);
+              if (mQty && parseInt(mQty[1], 10) <= 0) continue;
+              const mComb = objStr.match(/"attribute_combinations"\s*:\s*\[([\s\S]{0,1200}?)\]/i);
+              if (mComb) {
+                const comb = mComb[1];
+                const ms = comb.match(/"id"\s*:\s*"(?:HELMET_|FOOTWEAR_|CLOTHING_)?(?:SIZE|TALLE)"[\s\S]{0,200}?"value_name"\s*:\s*"([^"]{1,24})"/i)
+                  || comb.match(/"value_name"\s*:\s*"([^"]{1,24})"[\s\S]{0,200}?"id"\s*:\s*"(?:HELMET_|FOOTWEAR_|CLOTHING_)?(?:SIZE|TALLE)"/i);
+                if (ms) addTalle(ms[1]);
+              }
+            }
+          } else if (ch === "]" && depth === 0) {
+            break;
+          }
+        }
+      }
+    }
+
+    // 3) Fallback DOMParser (.ui-pdp-variations)
+    if (tallesSet.size === 0 && typeof DOMParser !== "undefined") {
+      try {
+        const tDoc = new DOMParser().parseFromString(raw, "text/html");
+        for (const picker of tDoc.querySelectorAll(".ui-pdp-variations__picker, .ui-pdp-outside_variations__picker, .ui-pdp-variations > div")) {
+          const headTxt = norm((picker.querySelector(".ui-pdp-variations__label, label, p, span") || {}).textContent || "");
+          if (!/\b(talle|tamano)\b/.test(headTxt)) continue;
+          for (const el of picker.querySelectorAll("a, button, span.ui-pdp-thumbnail__label, .ui-pdp-variations__item")) {
+            const cls = `${el.className || ""} ${(el.parentElement && el.parentElement.className) || ""}`.toLowerCase();
+            if (cls.includes("--disabled") || cls.includes("out-of-stock") || el.getAttribute("aria-disabled") === "true" || el.hasAttribute("disabled")) {
+              continue;
+            }
+            addTalle(el.textContent);
+          }
+        }
+      } catch (_) {}
+    }
+
+    // 4) Fallback talle único en atributos JSON o título
+    if (tallesSet.size === 0) {
+      const mAttr = raw.match(/"id"\s*:\s*"(?:HELMET_|FOOTWEAR_|CLOTHING_)?SIZE"[\s\S]{0,160}?"value_name"\s*:\s*"([^"]{1,24})"/i)
+        || raw.match(/"name"\s*:\s*"Talle(?:\s+del\s+casco)?"[\s\S]{0,160}?"value_name"\s*:\s*"([^"]{1,24})"/i);
+      if (mAttr) addTalle(mAttr[1]);
+    }
+    if (tallesSet.size === 0) {
+      const mTitleTalle = titleNorm.match(/\btalle\s*[:\-]?\s*(xxxs|xxs|xs|s|m|l|xl|xxl|2xl|3xl|\d{2}(?:[.,]5)?)\b/i);
+      if (mTitleTalle) addTalle(mTitleTalle[1]);
+    }
+
+    const list = Array.from(tallesSet);
+    list.sort((a, b) => {
+      const ia = SIZE_ORDER.indexOf(a);
+      const ib = SIZE_ORDER.indexOf(b);
+      if (ia >= 0 && ib >= 0) return ia - ib;
+      if (ia >= 0) return -1;
+      if (ib >= 0) return 1;
+      return parseFloat(a) - parseFloat(b);
+    });
+    return list.slice(0, 14);
+  };
+  const talles = extraerTallesPdpMl();
 
   // 3) Baterías (hidrolavadora) y Litros (pileta)
   const bateriaCount = detectarBateriasHidro(`${titleNorm} ${low.slice(0, 20000)}`);
@@ -3456,7 +3598,7 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   else if (!vendedorOk) motivo = malaRep ? "mala_reputacion" : `ventas_insuficientes(${ventas})`;
   else if (!ramOk) motivo = `ram_no_real(obj=${ramObj},spec=${ramFisica})`;
   else if (!eceOk) motivo = "sin_ece_2206";
-  return { ok: !pausada && vendedorOk && ramOk && eceOk, pausada, precioPdp, precioListaPdp, vendedorOk, vendedorPdp, ramOk, eceOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
+  return { ok: !pausada && vendedorOk && ramOk && eceOk, pausada, precioPdp, precioListaPdp, vendedorOk, vendedorPdp, ramOk, eceOk, talles, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
 }
 
 function prepararGruposAutoMl(items, entry) {
@@ -3559,8 +3701,8 @@ function prepararGruposAutoMl(items, entry) {
         else if (tipo === "rebatible" && !esTopCasco && p >= 45000 && p <= 134999) regla = "Casco Rebatible ECE 22.06 < $135k";
         else if (tipo === "cross" && esTopCasco && p >= 55000 && p <= 174999) regla = "Casco Cross ECE 22.06 Top < $175k";
         else if (tipo === "cross" && !esTopCasco && p >= 40000 && p <= 124999) regla = "Casco Cross ECE 22.06 < $125k";
-        else if (tipo === "jet" && esTopCasco && p >= 35000 && p <= 94999) regla = "Casco Jet ECE 22.06 Top < $95k";
-        else if (tipo === "jet" && !esTopCasco && p >= 25000 && p <= 74999) regla = "Casco Jet ECE 22.06 < $75k";
+        else if (tipo === "jet" && esTopCasco && p >= 35000 && p <= 109999) regla = "Casco Jet/Retro ECE 22.06 Top < $110k";
+        else if (tipo === "jet" && !esTopCasco && p >= 25000 && p <= 89999) regla = "Casco Jet/Retro ECE 22.06 < $90k";
         else if (tipo === "integral" && esTopCasco && p >= 50000 && p <= 154999) regla = "Casco Integral ECE 22.06 Top < $155k";
         else if (tipo === "integral" && !esTopCasco && p >= 35000 && p <= 109999) regla = "Casco Integral ECE 22.06 < $110k";
         if (regla) it._requierePdpEce2206 = true;
@@ -3616,7 +3758,7 @@ async function verificarPdpMl(item, opts = {}) {
     if (ctrl) fetchOpts.signal = ctrl.signal;
     const resp = await fetch(item.link, fetchOpts);
     if (!resp.ok) {
-      return { ok: false, pausada: false, precioPdp: 0, precioListaPdp: 0, vendedorOk: false, vendedorPdp: "", ramOk: true, ventas: 0, ramFisica: 0, motivo: `http_${resp.status}` };
+      return { ok: false, pausada: false, precioPdp: 0, precioListaPdp: 0, vendedorOk: false, vendedorPdp: "", ramOk: true, eceOk: true, talles: [], ventas: 0, ramFisica: 0, motivo: `http_${resp.status}` };
     }
     const htmlText = await resp.text();
     const res = analizarPdpHtmlMl(htmlText, item, opts);
@@ -4130,6 +4272,9 @@ async function runAutoMlListScan() {
           }
           if (verif.vendedorPdp) {
             cand.vendedor = verif.vendedorPdp;
+          }
+          if (Array.isArray(verif.talles) && verif.talles.length > 0) {
+            cand.talles = verif.talles;
           }
           if (verif.precioPdp > 0) {
             const precioListado = cand.precio;

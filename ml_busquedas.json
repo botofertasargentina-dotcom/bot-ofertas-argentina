@@ -270,7 +270,7 @@
     "solo_bot": false,
     "categoria_filtro": "cuidado_piel",
     "descuento_min": 60,
-    "max_por_grupo": 3
+    "max_por_grupo": 4
   },
   {
     "nombre": "Todo Hogar (-70%+, envío gratis)",
@@ -282,7 +282,7 @@
     "solo_bot": false,
     "categoria_filtro": "todo_hogar",
     "descuento_min": 70,
-    "max_por_grupo": 3
+    "max_por_grupo": 4
   },
   {
     "nombre": "Freidoras de Aire >= 5L <= $100k",
@@ -292,7 +292,7 @@
     "max_paginas": 2,
     "modo": "top_por_grupo",
     "solo_bot": true,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Hidrolavadoras Inalámbricas <= $60k (envío gratis)",
@@ -315,14 +315,14 @@
     "max_total": 2
   },
   {
-    "nombre": "Juegos Sommier + Colchón (-70%+, envío gratis)",
+    "nombre": "Juegos Sommier + Colchón <= $950k (-60%+)",
     "activo": true,
-    "etiqueta": "SOMMIER + COLCHÓN -70%+",
-    "url": "https://listado.mercadolibre.com.ar/hogar-muebles-jardin/camas-colchones-accesorios/juegos-sommier-colchon/_CostoEnvio_Gratis_OrderId_PRICE_Discount_70-100_NoIndex_True?original_category_landing=true",
+    "etiqueta": "SOMMIER + COLCHÓN -60%+",
+    "url": "https://listado.mercadolibre.com.ar/hogar-muebles-jardin/camas-colchones-accesorios/juegos-sommier-colchon/_OrderId_PRICE_PriceRange_0-950000_Discount_60-100_NoIndex_True?original_category_landing=true",
     "max_paginas": 2,
     "modo": "top_por_grupo",
     "solo_bot": true,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Cascos Moto ECE 22.06 ($40k-$130k)",
@@ -332,6 +332,6 @@
     "max_paginas": 2,
     "modo": "top_por_grupo",
     "solo_bot": true,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   }
 ]
