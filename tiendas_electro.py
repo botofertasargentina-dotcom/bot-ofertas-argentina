@@ -56,6 +56,9 @@ PRECIOS_TV = {
     "qled_65": {"label": "TV QLED/MINI LED 65\" 4K <= $1.05M", "min": 350_000, "max": 1_050_000},
     "qled_75_top": {"label": "TV QLED/MINI LED 75\"+ 4K (TOP) < $1.9M", "min": 500_000, "max": 1_899_999},
     "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $1.7M", "min": 500_000, "max": 1_699_999},
+    "oled_55": {"label": "TV OLED 55\" 4K <= $1.4M", "min": 500_000, "max": 1_400_000},
+    "oled_65": {"label": "TV OLED 65\" 4K <= $2.1M", "min": 700_000, "max": 2_100_000},
+    "tv_85": {"label": "TV 85\" 4K <= $2.4M", "min": 900_000, "max": 2_400_000},
     "led_50": {"label": "TV LED 50\" 4K", "min": 180_000, "max": 480_000},
     "led_55": {"label": "TV LED 55\" 4K", "min": 220_000, "max": 600_000},
     "led_65_top": {"label": "TV LED 65\" 4K (TOP) <= $950k", "min": 280_000, "max": 950_000},
@@ -64,8 +67,11 @@ PRECIOS_TV = {
     "led_75": {"label": "TV LED 75\"+ 4K <= $1.6M", "min": 450_000, "max": 1_600_000},
 }
 
-# Reglas de Notebooks (RTX gamer + generaciones anteriores + últimas generaciones)
+# Reglas de Notebooks (RTX gamer + MacBook + generaciones anteriores + últimas generaciones)
 PRECIOS_NOTEBOOKS = {
+    "macbook_pro": {"label": "MACBOOK PRO M2/M3/M4 <= $2.4M", "min": 1_000_000, "max": 2_400_000},
+    "macbook_air": {"label": "MACBOOK AIR M2/M3/M4 <= $1.65M", "min": 700_000, "max": 1_650_000},
+    "gamer_rtx_alta": {"label": "NOTEBOOK GAMER RTX 4060+ <= $1.95M", "min": 800_000, "max": 1_950_000},
     "gamer_rtx": {"label": "NOTEBOOK GAMER RTX < $1.55M", "min": 600_000, "max": 1_549_999},
     "basica": {"label": "NOTEBOOK BASICA", "min": 150_000, "max": 300_000},
     "entrada": {"label": "NOTEBOOK i3 / RYZEN 3", "min": 250_000, "max": 650_000},
@@ -128,8 +134,9 @@ PRECIOS_PEQUENOS = {
     "pava_electrica": {"label": "PAVA ELÉCTRICA < $16k", "min": 8_000, "max": 15_999},
 }
 
-# Celulares (Flagship S25+ + 4 tiers sin engaño de RAM virtual) y Tablets (100% nuevas)
+# Celulares (Ultra/Fold + Flagship S25+ + 4 tiers sin engaño de RAM virtual) y Tablets (100% nuevas)
 PRECIOS_MOVILES = {
+    "celu_ultra_fold": {"label": "CELULAR ULTRA / PRO MAX / Z FOLD < $1.55M", "min": 750_000, "max": 1_549_999},
     "celu_flagship_s25": {"label": "CELULAR FLAGSHIP NUEVO (S25+) < $1.2M", "min": 550_000, "max": 1_199_999},
     "celu_gama_alta": {"label": "CELULAR GAMA ALTA", "min": 550_000, "max": 1_150_000},
     "celu_edge50_fusion": {"label": "MOTO EDGE 50 FUSION < $550k", "min": 350_000, "max": 549_999},
@@ -185,9 +192,14 @@ PRECIOS_CONSOLAS = {
     "ps5": {"label": "CONSOLA PS5", "min": 500_000, "max": 1_499_999},
     "xbox_series_x": {"label": "CONSOLA XBOX SERIES X", "min": 450_000, "max": 1_500_000},
     "xbox_series_s": {"label": "CONSOLA XBOX SERIES S", "min": 250_000, "max": 850_000},
+    "switch_oled": {"label": "NINTENDO SWITCH OLED <= $480k", "min": 200_000, "max": 480_000},
+    "switch_2": {"label": "NINTENDO SWITCH 2 <= $780k", "min": 350_000, "max": 780_000},
+    "handheld_pc": {"label": "HANDHELD PC GAMER <= $950k", "min": 400_000, "max": 950_000},
 }
 
 PRECIOS_MONITORES = {
+    "mon_oled": {"label": "MONITOR OLED / QD-OLED 27-32\" <= $950k", "min": 350_000, "max": 950_000},
+    "mon_ultrawide_34": {"label": "MONITOR ULTRAWIDE 34\" <= $480k", "min": 200_000, "max": 480_000},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 274_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 259_999},
@@ -201,6 +213,7 @@ PRECIOS_MONITORES = {
 PRECIOS_BICIS = {
     "bici_r29": {"label": "BICICLETA RODADO 29", "min": 70_000, "max": 199_999},
     "bici_carbono": {"label": "BICICLETA R29 CUADRO CARBONO", "min": 300_000, "max": 1_500_000},
+    "bici_ruta_carbono": {"label": "BICICLETA RUTA/GRAVEL CARBONO", "min": 350_000, "max": 1_500_000},
 }
 
 UMBRAL_TICKET_BAJO = 20_000
@@ -743,7 +756,16 @@ def clasificar_tv(p):
     if not re.search(r"\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160)\b", texto):
         return None, "no_es_4k"
 
-    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", nombre))
+    es_oled = bool(re.search(r"\boled\b", nombre))
+    if es_oled:
+        if pulg == 65:
+            return "oled_65", '65" | OLED 4K <=$2.1M'
+        if pulg == 55:
+            return "oled_55", '55" | OLED 4K <=$1.4M'
+    if pulg >= 85:
+        return "tv_85", f'{pulg}" | Smart TV 4K <=$2.4M'
+
+    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled)\b", nombre))
     es_top_tv = bool(re.search(r"\b(samsung|lg|sony|tcl|hisense|philips)\b", f"{nombre} {normalizar(p.get('brand', ''))}"))
     if pulg >= 75:
         if es_qled_mini:
@@ -762,7 +784,7 @@ def clasificar_tv(p):
 
 def clasificar_notebook(p):
     nombre = normalizar(p.get("productName", ""))
-    if not re.search(r"\b(notebook|laptop|netbook)\b", nombre):
+    if not re.search(r"\b(notebook|laptop|netbook|macbook)\b", nombre):
         return None, "no_coincide"
     if EXCLUIR_NOTEBOOK_RE.search(nombre):
         return None, "accesorio_o_excluida"
@@ -774,6 +796,12 @@ def clasificar_notebook(p):
     es_outlet = bool(re.search(r"\b(outlet|pixel quemado)\b", texto))
     tag_outlet = " · ⚠️ OUTLET" if es_outlet else ""
 
+    if not es_outlet and "macbook pro" in nombre and re.search(r"\bm[234]\b", f"{nombre} {texto}"):
+        return "macbook_pro", "MacBook Pro M2/M3/M4 <=$2.4M"
+    if not es_outlet and "macbook air" in nombre and re.search(r"\bm[234]\b", f"{nombre} {texto}"):
+        return "macbook_air", "MacBook Air M2/M3/M4 <=$1.65M"
+    if not es_outlet and re.search(r"\brtx\s*(?:4060|4070|5060|5070)\b", f"{nombre} {texto}"):
+        return "gamer_rtx_alta", "Notebook Gamer RTX 4060+ <=$1.95M"
     if not es_outlet and re.search(r"\brtx\s*(?:2050|3050|3060|3070|3080|4050|4060|4070|4080|4090|5050|5060|5070|5080|5090)?\b", f"{nombre} {texto}"):
         return "gamer_rtx", "Notebook Gamer RTX <$1.55M"
 
@@ -987,6 +1015,15 @@ def clasificar_moviles(p):
             return "tablet_90hz", "Tablet 90Hz <=$300k"
         return None, "tablet_sin_hz_o_ram"
 
+    # Tier -1: Ultra / Pro Max / Z Fold (< $1.55M)
+    es_ultra_fold = bool(
+        re.search(r"\bgalaxy\s*s2[56]\s*ultra\b", nombre)
+        or re.search(r"\biphone\s*1[67]\s*pro(?:\s*max)?\b", nombre)
+        or re.search(r"\bgalaxy\s*z\s*fold\b", nombre)
+    )
+    if es_ultra_fold:
+        return "celu_ultra_fold", "Celular Ultra/Pro Max/Fold <$1.55M"
+
     # Tier 0: Flagships nuevos del S25 para arriba (< $1.2M)
     es_flagship_s25 = bool(
         (re.search(r"\bgalaxy\s*s2[5-9](?:\s*(?:plus|\+|ultra|edge))?\b", nombre) and not re.search(r"\bfe\b", nombre))
@@ -1148,6 +1185,13 @@ def clasificar_consolas(p):
             return None, "no_es_consola_xbox_s"
         return "xbox_series_s", "Consola Xbox Series S <$850k"
 
+    if re.search(r"\bnintendo\s+switch\s*2\b", nombre):
+        return "switch_2", "Nintendo Switch 2 <=$780k"
+    if re.search(r"\bswitch\s+oled\b", nombre):
+        return "switch_oled", "Nintendo Switch OLED <=$480k"
+    if re.search(r"\b(steam\s+deck|rog\s+ally|legion\s+go)\b", nombre):
+        return "handheld_pc", "Handheld PC Gamer <=$950k"
+
     return None, "no_coincide"
 
 
@@ -1252,6 +1296,11 @@ def clasificar_monitores(p):
         return None, "monitor_portatil_chico"
 
     texto = texto_completo_producto(p)
+    if re.search(r"\b(qd[\-\s]?oled|oled)\b", nombre) and pulg is not None and 26.5 <= pulg <= 32.5:
+        return "mon_oled", f'Monitor OLED {pulg:g}" <=$950k'
+    if re.search(r"\bultrawide\b", nombre) and pulg is not None and 33.5 <= pulg <= 35.0 and re.search(r"\b(qhd|wqhd|1440p|3440|144\s*hz|165\s*hz|180\s*hz|240\s*hz)\b", f"{nombre} {texto}"):
+        return "mon_ultrawide_34", 'Monitor Ultrawide 34" <=$480k'
+
     if core._es_monitor_4k_real(nombre):
         return "mon_4k", "Monitor 4K <$400k"
 
@@ -1281,8 +1330,14 @@ def clasificar_monitores(p):
 
 def clasificar_bicis(p):
     nombre = normalizar(p.get("productName", ""))
-    if not re.search(r"\b(bicicleta|mountain\s*bike|mtb)\b", nombre):
+    if not re.search(r"\b(bicicleta|mountain\s*bike|mtb|gravel)\b", nombre):
         return None, "no_coincide"
+    texto = texto_completo_producto(p)
+    if re.search(r"\b(bmx|freestyle|plegable|php|mbc066)\b", f"{nombre} {texto}"):
+        return None, "bmx_o_plegable"
+    if re.search(r"\b(ruta|gravel)\b", f"{nombre} {texto}") and re.search(r"\b(700c|700\b|r\s*28|r28|rodado\s*28)\b", texto) and re.search(r"\b(fibra\s+de\s+carbono|cuadro\s+(?:de\s+)?carbono|carbono|carbon\s+frame)\b", texto):
+        if not re.search(r"\b(casco|inflador|cubierta|camara|horquilla|rueda|cuadro\s+solo|repuesto|asiento|funda|portabicicleta)\b", nombre):
+            return "bici_ruta_carbono", "Bicicleta Ruta/Gravel Carbono <=$1.5M"
     if re.search(
         r"\b(fija|spinning|eliptica|sin\s+pedales|pata\s+pata|camicleta|infantil|ni[ñn]o|ni[ñn]a|"
         r"portabicicleta|porta\s*bicicleta|soporte|casco|inflador|cubierta|camara|cadena|asiento|"
@@ -1291,11 +1346,8 @@ def clasificar_bicis(p):
     ):
         return None, "accesorio_o_fija"
 
-    texto = texto_completo_producto(p)
     if not re.search(r"\b(rodado\s*29|r\s*29|r29|29\s*(?:\"|pulgadas))", texto):
         return None, "no_es_rodado_29"
-    if re.search(r"\b(bmx|freestyle|plegable|php|mbc066)\b", texto):
-        return None, "bmx_o_plegable"
     if re.search(r"\b(fibra\s+de\s+carbono|cuadro\s+de\s+carbono|cuadro\s+carbono|carbon\s+frame)\b", texto):
         return "bici_carbono", "Bicicleta R29 Cuadro Carbono <=$1.5M"
     return "bici_r29", "Bicicleta Rodado 29 <$200k"

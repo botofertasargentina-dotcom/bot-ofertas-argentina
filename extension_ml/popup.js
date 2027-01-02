@@ -461,11 +461,15 @@ function evaluarReglasBot(item) {
   // 6. Smart TV 4K / QLED (75" y 65" diferenciando marca TOP vs NO TOP)
   if (/\b(tv|televisor|smart\s*tv)\b/.test(t) && !/\b(soporte|control|rack|mesa|deco|box)\b/.test(t)) {
     const es4k = /\b(4k|uhd|qled|oled|miniled|mini\s*led)\b/.test(t);
-    const esQled = /\b(qled|oled|miniled|mini\s*led)\b/.test(t);
+    const esOled = /\boled\b/.test(t);
+    const esQled = /\b(qled|miniled|mini\s*led)\b/.test(t);
     const topTv = /\b(samsung|lg|sony|tcl|hisense|philips)\b/.test(t);
     const mP = t.match(/\b(50|55|58|60|65|70|75|85)\s*(?:pulg|"|''|\b)/);
     if (es4k && mP) {
       const pulg = parseInt(mP[1], 10);
+      if (esOled && pulg === 65 && p >= 700000 && p <= 2100000) return `TV 65" OLED <= $2.1M`;
+      if (esOled && pulg === 55 && p >= 500000 && p <= 1400000) return `TV 55" OLED <= $1.4M`;
+      if (pulg >= 85 && p >= 900000 && p <= 2400000) return `TV ${pulg}" 4K <= $2.4M`;
       if (pulg >= 75 && esQled) {
         if (topTv && p >= 500000 && p <= 1899999) return `TV ${pulg}" QLED (TOP) < $1.9M`;
         if (!topTv && p >= 500000 && p <= 1699999) return `TV ${pulg}" QLED < $1.7M`;
@@ -578,9 +582,12 @@ function evaluarReglasBot(item) {
   }
 
   // 8. Notebooks / Celulares / Tablets / Consolas / Pendrives
-  if (/\b(notebook|laptop)\b/.test(t) &&
+  if (/\b(notebook|laptop|macbook)\b/.test(t) &&
       !/^\s*(cargador|fuente|bateria|mochila|base|cooler|funda|estuche|repuesto|teclado|pantalla|cable|adaptador|soporte)\b/.test(t) &&
       !/\b(para\s+notebook|para\s+laptop|chromebook|reacondicionado|refurbished)\b/.test(t)) {
+    if (/\bmacbook\s+pro\b/.test(t) && /\bm[234]\b/.test(t) && p >= 1000000 && p <= 2400000) return "MacBook Pro M2/M3/M4 <= $2.4M";
+    if (/\bmacbook\s+air\b/.test(t) && /\bm[234]\b/.test(t) && p >= 700000 && p <= 1650000) return "MacBook Air M2/M3/M4 <= $1.65M";
+    if (/\brtx\s*(?:4060|4070|5060|5070)\b/.test(t) && p >= 800000 && p <= 1950000) return "Notebook Gamer RTX 4060+ <= $1.95M";
     if (/\brtx\s*(?:20|30|40|50)\d{2}\b/.test(t) && p >= 600000 && p <= 1549999) {
       return "Notebook Gamer RTX < $1.55M";
     }
@@ -603,6 +610,9 @@ function evaluarReglasBot(item) {
   }
   if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|moto\s+edge|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
       !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad|moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b/.test(t)) {
+    if ((/\bgalaxy\s*s2[56]\s*ultra\b/.test(t) || /\biphone\s*1[67]\s*pro(?:\s*max)?\b/.test(t) || /\bgalaxy\s*z\s*fold\b/.test(t)) && p >= 750000 && p <= 1549999) {
+      return "Celular Ultra/Fold < $1.55M";
+    }
     const tSinVirt = t
       .replace(/(?:expandible|virtual|fusion|extendida|dinamica|ram\s*plus|ram\s*boost)\s*(?:de|a|hasta)?\s*\d{1,2}\s*gb/g, " ")
       .replace(/\bhasta\s+\d{1,2}\s*gb(?:\s+de\s+ram)?\b/g, " ");
@@ -682,22 +692,55 @@ function evaluarReglasBot(item) {
     if (t.includes("120hz") && p >= 150000 && p <= 450000) return "Tablet 120Hz <= $450k";
     if (t.includes("90hz") && p >= 100000 && p <= 300000) return "Tablet 90Hz <= $300k";
   }
-  if (/\bconsola\b/.test(t) && !/\b(joystick|control|dualsense|juego|funda|soporte|dock|cargador)\b/.test(t)) {
-    if (/\b(ps5|playstation\s*5)\b/.test(t) && p >= 500000 && p <= 1499999) return "Consola PS5 < $1.5M";
-    if (t.includes("xbox series x") && p >= 450000 && p <= 1500000) return "Xbox Series X <= $1.5M";
-    if (t.includes("xbox series s") && p >= 250000 && p <= 850000) return "Xbox Series S <= $850k";
+  if (!/\b(joystick|control|dualsense|juego|juegos|funda|estuche|soporte|dock|cargador|joy[\-\s]?con|skin|grip)\b/.test(t)) {
+    if (/\bnintendo\s+switch\s*2\b/.test(t) && p >= 350000 && p <= 780000) return "Nintendo Switch 2 <= $780k";
+    if (/\bswitch\s+oled\b/.test(t) && p >= 200000 && p <= 480000) return "Nintendo Switch OLED <= $480k";
+    if (/\b(steam\s+deck|rog\s+ally|legion\s+go)\b/.test(t) && p >= 400000 && p <= 950000) return "Handheld PC Gamer <= $950k";
+    if (/\bconsola\b/.test(t)) {
+      if (/\b(ps5|playstation\s*5)\b/.test(t) && p >= 500000 && p <= 1499999) return "Consola PS5 < $1.5M";
+      if (t.includes("xbox series x") && p >= 450000 && p <= 1500000) return "Xbox Series X <= $1.5M";
+      if (t.includes("xbox series s") && p >= 250000 && p <= 850000) return "Xbox Series S <= $850k";
+    }
+  }
+  // 8b. Cocina / Hogar Pro, Audio ANC Tope, Cámaras Acción/Drones y Bici Ruta/Gravel Carbono
+  if (/\bcafetera\b/.test(t) && /\b(superautomatica|magnifica|lattego|saeco)\b/.test(t) && !/\b(filtro|repuesto|descalcificador|taza|jarra)\b/.test(t) && p >= 220000 && p <= 649999) {
+    return "Cafetera Superautomática < $650k";
+  }
+  if (/\bhorno\b/.test(t) && /\belectric[oa]\b/.test(t) && !/\b(repuesto|bandeja|resistencia|termometro|juguete|gas|microondas)\b/.test(t)) {
+    if (/\b(empotrable|empotrar)\b/.test(t) && p >= 100000 && p <= 279999) return "Horno Eléctrico Empotrable < $280k";
+    const mHl = t.match(/\b(\d{2,3})\s*(?:l|lt|lts|litros)\b/);
+    if (mHl && parseInt(mHl[1], 10) >= 45 && p >= 45000 && p <= 119999) return "Horno Eléctrico >=45L < $120k";
+  }
+  if (/\banafe\b/.test(t) && /\b(induccion|vitroceramico)\b/.test(t) && /\b4\s*(?:hornallas|zonas|fuegos|quemadores)\b/.test(t) && p >= 120000 && p <= 379999) {
+    return "Anafe Inducción/Vitro 4H < $380k";
+  }
+  if (/\baspiradora\s+robot\b/.test(t) && /\b(roborock|xiaomi|roomba|dreame|ecovacs)\b/.test(t) && /\b(lidar|mapeo|laser)\b/.test(t) && !/\b(filtro|cepillo|mopa|repuesto|bolsa|bateria)\b/.test(t) && p >= 120000 && p <= 349999) {
+    return "Aspiradora Robot LiDAR < $350k";
+  }
+  if (!/\b(funda|estuche|almohadilla|cable|repuesto|bateria|helice|cargador|soporte|carcasa)\b/.test(t)) {
+    if (/\b(wh[\-\s]?1000xm[56]|bose\s+(?:qc|quietcomfort)\s+ultra|airpods\s+pro\s*[23])\b/.test(t) && p >= 120000 && p <= 360000) return "Auriculares ANC Tope <= $360k";
+    if (/\b(gopro\s+hero\s*1[23]|dji\s+osmo\s+(?:action|pocket\s*3))\b/.test(t) && p >= 180000 && p <= 550000) return "Cámara Acción/Vlog Top <= $550k";
+    if (/\bdji\s+mini\s*[34]\b/.test(t) && p >= 300000 && p <= 850000) return "Drone DJI Mini 3/4 <= $850k";
   }
 
   // 9. Hardware PC (HardGamers / Compra Gamer)
   const tg = t.replace(/\b(\d{4})(ti|xt|xtx|super|gre)\b/g, "$1 $2");
   const hwChecks = [
+    [() => tg.includes("nvme") && tg.includes("4tb"), 680000, "NVMe 4TB <= $680k"],
     [() => tg.includes("nvme") && tg.includes("2tb"), 420000, "NVMe 2TB <= $420k"],
     [() => tg.includes("nvme") && tg.includes("1tb"), 250000, "NVMe 1TB <= $250k"],
     [() => tg.includes("ssd") && (tg.includes("120gb") || tg.includes("128gb")) && !tg.includes("externo"), 32000, "SSD 120-128GB <= $32k"],
     [() => tg.includes("ssd") && tg.includes("1tb") && !tg.includes("nvme") && !tg.includes("externo"), 190000, "SSD 1TB <= $190k"],
     [() => /so-?\s?dimm/.test(tg) && tg.includes("ddr4") && tg.includes("8gb"), 85000, "SO-DIMM DDR4 8GB <= $85k"],
+    [() => tg.includes("ddr5") && tg.includes("32gb") && !/so-?\s?dimm/.test(tg), 650000, "RAM DDR5 32GB <= $650k"],
+    [() => tg.includes("ddr4") && tg.includes("32gb") && !/so-?\s?dimm/.test(tg), 320000, "RAM DDR4 32GB <= $320k"],
     [() => tg.includes("ddr5") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 400000, "RAM DDR5 16GB <= $400k"],
     [() => tg.includes("ddr4") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 200000, "RAM DDR4 16GB <= $200k"],
+    [() => tg.includes("ryzen 9") && tg.includes("9950x") && !tg.includes("x3d"), 850000, "CPU Ryzen 9 9950X <= $850k"],
+    [() => tg.includes("ryzen 9") && tg.includes("9900x"), 620000, "CPU Ryzen 9 9900X <= $620k"],
+    [() => tg.includes("ryzen 9") && tg.includes("7950x3d"), 850000, "CPU Ryzen 9 7950X3D <= $850k"],
+    [() => tg.includes("ultra 7") && tg.includes("265k"), 680000, "CPU Intel Core Ultra 7 265K <= $680k"],
+    [() => /\bi9[\s\-]?14900k\b/.test(tg), 680000, "CPU Intel i9-14900K <= $680k"],
     [() => tg.includes("mother") && tg.includes("b550"), 120000, "Mother B550 <= $120k"],
     [() => tg.includes("mother") && tg.includes("b650"), 129999, "Mother B650 <= $130k"],
     [() => tg.includes("mother") && tg.includes("b760"), 141999, "Mother B760 < $142k"],
@@ -713,6 +756,9 @@ function evaluarReglasBot(item) {
     [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && tg.includes("16gb"), 1400000, "RTX 5060 Ti 16GB <= $1.4M"],
     [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && !tg.includes("16gb"), 1000000, "RTX 5060 Ti 8GB <= $1M"],
     [() => tg.includes("rtx 5070") && /\bti\b/.test(tg), 2200000, "RTX 5070 Ti <= $2.2M"],
+    [() => tg.includes("rtx 5090"), 4200000, "RTX 5090 <= $4.2M"],
+    [() => /\bmonitor\b/.test(tg) && !MON_ACC_RE.test(tg) && /\b(qd[\-\s]?oled|oled)\b/.test(tg) && /\b(27|32)\b/.test(tg) && p >= 350000, 950000, 'Monitor OLED 27-32" <= $950k'],
+    [() => /\bmonitor\b/.test(tg) && !MON_ACC_RE.test(tg) && tg.includes("ultrawide") && tg.includes("34") && /\b(qhd|wqhd|1440p|3440|144\s*hz|165\s*hz|180\s*hz|240\s*hz)\b/.test(tg) && p >= 200000, 480000, 'Monitor Ultrawide 34" <= $480k'],
     [() => tg.includes("teclado") && /\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|wooting|keychron)\b/.test(tg) && (/\b(magnetico|hall\s*effect|magnetic|analog)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 95000, "Teclado Magnético Marca Top <= $95k"],
     [() => tg.includes("teclado") && (/\b(magnetico|hall\s*effect|magnetic)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 45000, "Teclado HE <= $45k"],
     [() => tg.includes("teclado") && /\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|keychron)\b/.test(tg) && /\b(mecanico|mechanical)\b/.test(tg) && !/\b(magnetico|hall)\b/.test(tg), 55000, "Teclado Mecánico Marca Top <= $55k"],
@@ -747,6 +793,7 @@ function evaluarReglasBot(item) {
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga|philips|tat\d+|tah\d+|tune\s*5[012]0|wh[\-\s]?ch5[12]0|redmi\s+buds\s*(?:play|essential|active|4\s+lite|6\s+play))\b/.test(tg) && /\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|edifier)\b/.test(tg) && p >= 15000, 45000, "Auriculares Inalámbricos Marca <= $45k"],
     // Bicicletas (cuadro carbono en ML hasta $2.5M, R29 hidráulica <= $350k, R29 <= $200k)
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && !/\b(bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && /\b(ruta|gravel)\b/.test(tg) && /\b(700c|700\b|r\s*28|r28|rodado\s*28)\b/.test(tg) && !/\b(casco|inflador|horquilla|rueda|cuadro\s+solo|repuesto|asiento|cubierta|bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 1500000, "Bici Ruta/Gravel Carbono <= $1.5M"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && /\bhidraulic[oa]s?\b/.test(tg) && p >= 80000, 350000, "Bici R29 Hidráulica <= $350k"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && p >= 60000, 200000, "Bici R29 <= $200k"],
     // Impresoras WiFi color
@@ -2399,12 +2446,204 @@ async function handleCopySelected() {
   }
 }
 
+const DEFAULT_AUTO_ML_URLS = [
+  "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/banpresto_OrderId_PRICE_PriceRange_0-39999_NoIndex_True_SHIPPING*ORIGIN_10215068#applied_filter_id%3DITEM_CONDITION%26applied_filter_name%3DCondici%C3%B3n%26applied_filter_order%3D7%26applied_value_id%3D2230284%26applied_value_name%3DNuevo%26applied_value_order%3D1%26applied_value_results%3D294%26is_custom%3Dfalse",
+  "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/funko-pop_OrderId_PRICE_PriceRange_6000-18600_NoIndex_True",
+  "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/nuevo/mcfarlane_OrderId_PRICE_PriceRange_10000-29999_NoIndex_True",
+  "https://listado.mercadolibre.com.ar/electronica-audio-video/televisores/nuevo/smart-tv-4k_OrderId_PRICE_PriceRange_180000-2100000_NoIndex_True",
+  "https://listado.mercadolibre.com.ar/electrodomesticos/climatizacion/aires-acondicionados/split/nuevo/aire-acondicionado-split-inverter_OrderId_PRICE_PriceRange_250000-1349999_NoIndex_True",
+].join("\n");
+
+let autoMlConfig = {
+  urls: DEFAULT_AUTO_ML_URLS,
+  pages: 4,
+  interval: 0,
+  soloBot: true,
+  soloOficial: false,
+  autoSend: false,
+};
+
+function parseMlHtmlInPopup(htmlText, pageUrl) {
+  const items = [];
+  const seen = new Set();
+  const doc = new DOMParser().parseFromString(htmlText, "text/html");
+
+  const parseIntPrice = (txt) => {
+    const d = String(txt || "").replace(/[^\d]/g, "");
+    return d ? parseInt(d, 10) : 0;
+  };
+  const cleanLink = (href) => {
+    if (!href) return "";
+    let out = href;
+    try { out = new URL(href, pageUrl).href; } catch (_) {}
+    return out.split("#")[0].split("?")[0].trim();
+  };
+  const extractMla = (url) => {
+    const m = String(url || "").match(/(MLA-?\d+)/i);
+    return m ? m[1].toUpperCase().replace("-", "") : "";
+  };
+
+  const cards = doc.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper");
+  for (const card of cards) {
+    const titleEl = card.querySelector("a.poly-component__title, .poly-component__title a, h2.ui-search-item__title, h3.poly-component__title-wrapper a, a.ui-search-link");
+    const linkEl = card.querySelector("a.poly-component__title[href], a.ui-search-link[href], a[href*='mercadolibre.com.ar']");
+    if (!titleEl || !linkEl) continue;
+    const titulo = (titleEl.textContent || "").replace(/\s+/g, " ").trim();
+    const link = cleanLink(linkEl.getAttribute("href") || "");
+    if (!titulo || !link || !link.includes("mercadolibre.com.ar")) continue;
+    const mla = extractMla(link) || link.slice(-24);
+    if (seen.has(mla)) continue;
+
+    const curPriceEl = card.querySelector(".poly-price__current .andes-money-amount__fraction, .ui-search-price__second-line .andes-money-amount__fraction, .andes-money-amount__fraction");
+    const prevPriceEl = card.querySelector(".andes-money-amount--previous .andes-money-amount__fraction, s .andes-money-amount__fraction");
+    const precio = curPriceEl ? parseIntPrice(curPriceEl.textContent) : 0;
+    if (precio <= 0) continue;
+    const precioLista = prevPriceEl ? parseIntPrice(prevPriceEl.textContent) : precio;
+    const descuento = precioLista > precio ? Math.round(((precioLista - precio) / precioLista) * 100) : 0;
+
+    const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
+    const imagen = imgEl ? (imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "") : "";
+    const sellerEl = card.querySelector(".poly-component__seller, .ui-search-official-store-label");
+    const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
+    const cardHtml = (card.innerHTML || "").toLowerCase();
+    const vendedor = sellerEl ? (sellerEl.textContent || "").replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim() : "";
+    const esOficial = ["poly-component__verified", "official-store", "tienda oficial", "ui-search-official-store-label", "icon-verified"].some((k) => sellerHtml.includes(k) || cardHtml.includes(k));
+
+    seen.add(mla);
+    items.push({
+      uid: `ML_${mla}`,
+      titulo,
+      precio,
+      precio_lista: precioLista >= precio ? precioLista : precio,
+      descuento,
+      link,
+      imagen: imagen && imagen.startsWith("http") ? imagen : "",
+      vendedor,
+      es_tienda_oficial: esOficial,
+    });
+  }
+
+  let nextUrl = "";
+  const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a[title='Siguiente'][href]");
+  if (nextEl) {
+    nextUrl = nextEl.getAttribute("href") || "";
+    try { nextUrl = new URL(nextUrl, pageUrl).href; } catch (_) {}
+  }
+  return { items, nextUrl, cardsCount: cards.length };
+}
+
+async function runAutoMlListScan() {
+  const urls = String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"));
+  if (urls.length === 0) {
+    setStatus("Pegá al menos 1 link válido de mercadolibre.com.ar.", "err");
+    return;
+  }
+  const pagesPerLink = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 4));
+  const useSoloBot = els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true;
+  const useSoloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
+  const doAutoSend = els.autoMlAutoSendCheck ? Boolean(els.autoMlAutoSendCheck.checked) : false;
+
+  if (els.runAutoMlBtn) els.runAutoMlBtn.disabled = true;
+  if (els.autoMlPanel) els.autoMlPanel.classList.add("hidden");
+  activeScanKey = "__AUTO_ML_LIST__";
+  const allMap = new Map();
+  let stoppedMsg = "";
+
+  try {
+    for (let uIdx = 0; uIdx < urls.length; uIdx++) {
+      let curUrl = urls[uIdx].split("#")[0];
+      const startOff = (typeof currentOffsetFromUrl === "function") ? currentOffsetFromUrl(curUrl) : 1;
+      for (let p = 1; p <= pagesPerLink; p++) {
+        els.counterLabel.textContent = `Auto-ML ${uIdx + 1}/${urls.length} · pág ${p}/${pagesPerLink}`;
+        setStatus(`🤖 Escaneando link ${uIdx + 1}/${urls.length} (pág ${p}/${pagesPerLink})... (${allMap.size} únicos)`, "info");
+        try {
+          const resp = await fetch(curUrl, {
+            credentials: "include",
+            headers: { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
+          });
+          const fLow = (resp.url || "").toLowerCase();
+          if (resp.status === 403 || resp.status === 429 || fLow.includes("account-verification") || fLow.includes("/login") || fLow.includes("captcha")) {
+            stoppedMsg = `ML pidió verificación o devolvió HTTP ${resp.status} en link ${uIdx + 1}`;
+            break;
+          }
+          if (!resp.ok) break;
+          const htmlText = await resp.text();
+          if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) && !htmlText.includes("poly-card")) {
+            stoppedMsg = `ML mostró verificación en link ${uIdx + 1}`;
+            break;
+          }
+          const parsed = parseMlHtmlInPopup(htmlText, curUrl);
+          for (const it of parsed.items) {
+            if (!allMap.has(it.uid)) allMap.set(it.uid, it);
+          }
+          if (parsed.cardsCount === 0) break;
+          if (p < pagesPerLink) {
+            if (parsed.nextUrl) {
+              curUrl = parsed.nextUrl.split("#")[0];
+            } else if (typeof buildNextDesdeUrl === "function") {
+              curUrl = buildNextDesdeUrl(curUrl, startOff + p * 48);
+            } else {
+              break;
+            }
+            await new Promise((r) => setTimeout(r, 650 + Math.floor(Math.random() * 450)));
+          }
+        } catch (err) {
+          stoppedMsg = `Error red en link ${uIdx + 1}: ${err && err.message ? err.message : err}`;
+          break;
+        }
+      }
+      if (stoppedMsg) break;
+    }
+
+    rawItems = Array.from(allMap.values());
+    els.presetSelect.value = "libre";
+    els.precioMaxInput.value = "";
+    els.soloBotCheck.checked = useSoloBot;
+    els.soloOficialCheck.checked = useSoloOficial;
+    els.excluirBasuraCheck.checked = true;
+    selectedUids.clear();
+    applyFiltersAndRender();
+
+    const nuevos = filteredItems.filter((i) => !isSentRecently(i.uid));
+    if (doAutoSend && nuevos.length > 0 && tgConfig.token && tgConfig.chatId) {
+      let sentCount = 0;
+      for (const it of nuevos.slice(0, 15)) {
+        try {
+          if (await sendOneToTelegram(it)) {
+            vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
+            sentCount++;
+            await new Promise((r) => setTimeout(r, 650));
+          }
+        } catch (_) {}
+      }
+      await chrome.storage.local.set({ vistos_ml_ext: vistosMap });
+      renderList();
+      setStatus(`🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} | Enviadas: ${sentCount}${stoppedMsg ? " (" + stoppedMsg + ")" : ""}`, "ok");
+    } else {
+      if (nuevos.length > 0 && nuevos.length <= 10) {
+        nuevos.forEach((i) => selectedUids.add(i.uid));
+        renderList();
+      }
+      setStatus(
+        `🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} pubs (${urls.length} link(s))${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
+        stoppedMsg ? "err" : "ok"
+      );
+    }
+  } finally {
+    if (els.runAutoMlBtn) els.runAutoMlBtn.disabled = false;
+  }
+}
+
 async function loadStorage() {
   const data = await chrome.storage.local.get([
     "tgToken", "tgChatId", "tgAutoTopic",
     "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios",
     "vistos_ml_ext",
     "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec", "mlAffSample",
+    "autoMlUrls", "autoMlPages", "autoMlInterval", "autoMlSoloBot", "autoMlSoloOficial", "autoMlAutoSend",
   ]);
   tgConfig.token = (data.tgToken || "").trim();
   tgConfig.chatId = (data.tgChatId || "").trim();
@@ -2431,6 +2670,19 @@ async function loadStorage() {
   if (els.requireAffCheck) els.requireAffCheck.checked = affConfig.requireAff;
   if (els.autoSecCheck) els.autoSecCheck.checked = affConfig.autoSec;
 
+  autoMlConfig.urls = (typeof data.autoMlUrls === "string" && data.autoMlUrls.trim()) ? data.autoMlUrls.trim() : DEFAULT_AUTO_ML_URLS;
+  autoMlConfig.pages = Math.min(6, Math.max(1, parseInt(data.autoMlPages, 10) || 4));
+  autoMlConfig.interval = parseInt(data.autoMlInterval, 10) || 0;
+  autoMlConfig.soloBot = data.autoMlSoloBot === undefined ? true : Boolean(data.autoMlSoloBot);
+  autoMlConfig.soloOficial = Boolean(data.autoMlSoloOficial);
+  autoMlConfig.autoSend = Boolean(data.autoMlAutoSend);
+  if (els.autoMlUrlsInput) els.autoMlUrlsInput.value = autoMlConfig.urls;
+  if (els.autoMlPagesInput) els.autoMlPagesInput.value = String(autoMlConfig.pages);
+  if (els.autoMlIntervalSelect) els.autoMlIntervalSelect.value = String(autoMlConfig.interval);
+  if (els.autoMlSoloBotCheck) els.autoMlSoloBotCheck.checked = autoMlConfig.soloBot;
+  if (els.autoMlSoloOficialCheck) els.autoMlSoloOficialCheck.checked = autoMlConfig.soloOficial;
+  if (els.autoMlAutoSendCheck) els.autoMlAutoSendCheck.checked = autoMlConfig.autoSend;
+
   const now = Date.now();
   const rawV = data.vistos_ml_ext || {};
   vistosMap = {};
@@ -2442,6 +2694,9 @@ async function loadStorage() {
 if (typeof document !== "undefined") {
   document.addEventListener("DOMContentLoaded", async () => {
     [
+      "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
+      "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
+      "autoMlAutoSendCheck", "saveAutoMlBtn", "runAutoMlBtn",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "affSampleInput", "mattWordInput", "mattToolInput", "autoSecCheck",
@@ -2471,7 +2726,45 @@ if (typeof document !== "undefined") {
       });
     }
 
+    if (els.toggleAutoMlBtn && els.autoMlPanel) {
+      els.toggleAutoMlBtn.addEventListener("click", () => {
+        els.configPanel.classList.add("hidden");
+        els.autoMlPanel.classList.toggle("hidden");
+      });
+    }
+    if (els.saveAutoMlBtn) {
+      els.saveAutoMlBtn.addEventListener("click", async () => {
+        autoMlConfig.urls = els.autoMlUrlsInput ? els.autoMlUrlsInput.value.trim() : DEFAULT_AUTO_ML_URLS;
+        autoMlConfig.pages = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : "4", 10) || 4));
+        autoMlConfig.interval = parseInt(els.autoMlIntervalSelect ? els.autoMlIntervalSelect.value : "0", 10) || 0;
+        autoMlConfig.soloBot = els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true;
+        autoMlConfig.soloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
+        autoMlConfig.autoSend = els.autoMlAutoSendCheck ? Boolean(els.autoMlAutoSendCheck.checked) : false;
+        await chrome.storage.local.set({
+          autoMlUrls: autoMlConfig.urls,
+          autoMlPages: autoMlConfig.pages,
+          autoMlInterval: autoMlConfig.interval,
+          autoMlSoloBot: autoMlConfig.soloBot,
+          autoMlSoloOficial: autoMlConfig.soloOficial,
+          autoMlAutoSend: autoMlConfig.autoSend,
+        });
+        try {
+          await chrome.runtime.sendMessage({ action: "CONFIG_AUTO_ML_ALARM", intervalMinutes: autoMlConfig.interval });
+        } catch (_) {}
+        setStatus(
+          autoMlConfig.interval > 0
+            ? `✅ Lista Auto-ML guardada (revisión de badge cada ${autoMlConfig.interval} min).`
+            : "✅ Lista Auto-ML guardada.",
+          "ok"
+        );
+      });
+    }
+    if (els.runAutoMlBtn) {
+      els.runAutoMlBtn.addEventListener("click", runAutoMlListScan);
+    }
+
     els.toggleConfigBtn.addEventListener("click", () => {
+      if (els.autoMlPanel) els.autoMlPanel.classList.add("hidden");
       els.configPanel.classList.toggle("hidden");
     });
 

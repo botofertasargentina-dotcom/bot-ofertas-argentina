@@ -41,6 +41,11 @@ h1 {
   color: #fff;
 }
 
+.header-actions {
+  display: flex;
+  gap: 5px;
+}
+
 .btn-icon {
   background: #232d36;
   color: #e7e9ea;
@@ -76,13 +81,22 @@ h1 {
   color: #9aa7b2;
 }
 
-.panel-config input {
+.panel-config input,
+.panel-config select,
+.panel-config textarea {
   background: #0f1419;
   border: 1px solid #35424e;
   color: #e7e9ea;
   border-radius: 5px;
   padding: 5px 8px;
   font-size: 12px;
+  font-family: inherit;
+}
+
+.panel-config textarea {
+  resize: vertical;
+  line-height: 1.35;
+  font-size: 11px;
 }
 
 .config-divider {

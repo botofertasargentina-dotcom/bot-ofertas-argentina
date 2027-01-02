@@ -60,6 +60,7 @@ TIENDAS_API = [
     {"nombre": "Acuario Insumos", "url": "https://www.acuarioinsumos.com.ar", "tipo": "woocommerce", "rubro": "hardware"},
     {"nombre": "Funko AR", "url": "https://funko.com.ar", "tipo": "woocommerce", "rubro": "coleccionables", "per_page": 50, "max_paginas": 5, "max_alertas": 6},
     {"nombre": "Neumen", "url": "https://neumen.ar", "tipo": "woocommerce", "rubro": "varios", "per_page": 50, "max_paginas": 5, "max_alertas": 5},
+    {"nombre": "Bazar Chef", "url": "https://www.bazarchef.com.ar", "tipo": "woocommerce", "rubro": "varios", "per_page": 50, "max_paginas": 5, "max_alertas": 6},
     # API JSON directa de catálogo (Hardware)
     {
         "nombre": "Compra Gamer",
@@ -530,12 +531,15 @@ def _match_target_compragamer(nombre_low, precio):
     es_mon = bool(re.search(r"\bmonitor\b", t)) and not _es_monitor_accesorio_api(t)
     checks = [
         # Almacenamiento
+        (lambda: "nvme" in t and "4tb" in t, 680_000, "NVMe 4TB <= $680k"),
         (lambda: "nvme" in t and "2tb" in t, 420_000, "NVMe 2TB <= $420k"),
         (lambda: "nvme" in t and "1tb" in t, 250_000, "NVMe 1TB <= $250k"),
         (lambda: "ssd" in t and ("120gb" in t or "128gb" in t) and "externo" not in t, 32_000, "SSD 120-128GB <= $32k"),
         (lambda: "ssd" in t and "1tb" in t and "nvme" not in t and "externo" not in t, 190_000, "SSD 1TB <= $190k"),
         # RAM
         (lambda: ("sodimm" in t or "so-dimm" in t or "so dimm" in t) and "ddr4" in t and "8gb" in t, 85_000, "SO-DIMM DDR4 8GB <= $85k"),
+        (lambda: "ddr5" in t and "32gb" in t and "sodimm" not in t and "so-dimm" not in t, 650_000, "RAM DDR5 32GB <= $650k"),
+        (lambda: "ddr4" in t and "32gb" in t and "sodimm" not in t and "so-dimm" not in t, 320_000, "RAM DDR4 32GB <= $320k"),
         (lambda: "ddr5" in t and "16gb" in t and "sodimm" not in t and "so-dimm" not in t and "2x8" not in t, 400_000, "RAM DDR5 16GB <= $400k"),
         (lambda: "ddr4" in t and "16gb" in t and "sodimm" not in t and "so-dimm" not in t, 200_000, "RAM DDR4 16GB <= $200k"),
         # Mothers
@@ -550,9 +554,14 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "ryzen 5" in t and bool(re.search(r"\b7600x?\b", t)), 310_000, "Ryzen 5 7600 <= $310k"),
         (lambda: "ryzen 7" in t and "7800x3d" in t, 590_000, "Ryzen 7 7800X3D <= $590k"),
         (lambda: "ryzen 7" in t and "9800x3d" in t, 680_000, "Ryzen 7 9800X3D <= $680k"),
+        (lambda: "ryzen 9" in t and "9950x" in t and "x3d" not in t, 850_000, "Ryzen 9 9950X <= $850k"),
+        (lambda: "ryzen 9" in t and "9900x" in t, 620_000, "Ryzen 9 9900X <= $620k"),
+        (lambda: "ryzen 9" in t and "7950x3d" in t, 850_000, "Ryzen 9 7950X3D <= $850k"),
         (lambda: "14400f" in t, 230_000, "i5-14400F <= $230k"),
         (lambda: "14600k" in t or "14600kf" in t, 390_000, "i5-14600K/KF <= $390k"),
+        (lambda: "14900k" in t, 680_000, "i9-14900K <= $680k"),
         (lambda: "245k" in t or "245kf" in t, 349_999, "Ultra 5 245K/KF <= $350k"),
+        (lambda: "265k" in t, 680_000, "Ultra 7 265K <= $680k"),
         # GPUs
         (lambda: "rx 7600" in t and "xt" not in t, 600_000, "RX 7600 <= $600k"),
         (lambda: "rx 9060" in t and bool(re.search(r"\bxt\b", t)) and "8gb" in t, 899_999, "RX 9060 XT 8GB < $900k"),
@@ -565,7 +574,10 @@ def _match_target_compragamer(nombre_low, precio):
         (lambda: "rtx 5060" in t and bool(re.search(r"\bti\b", t)) and "16gb" not in t, 1_000_000, "RTX 5060 Ti 8GB <= $1M"),
         (lambda: "rtx 5070" in t and bool(re.search(r"\bti\b", t)), 2_200_000, "RTX 5070 Ti <= $2.2M"),
         (lambda: "rtx 5080" in t, 2_900_000, "RTX 5080 <= $2.9M"),
+        (lambda: "rtx 5090" in t, 4_200_000, "RTX 5090 <= $4.2M"),
         # Monitores (sin accesorios / switches KVM / parlantes de estudio; rechazar FHD en QHD/4K)
+        (lambda: es_mon and ("oled" in t) and bool(re.search(r"\b(27|32)\b", t)), 950_000, 'Monitor OLED 27-32" <= $950k'),
+        (lambda: es_mon and "ultrawide" in t and "34" in t and bool(re.search(r"\b(qhd|wqhd|1440p|3440|144\s*hz|165\s*hz|180\s*hz|240\s*hz)\b", t)), 480_000, 'Monitor Ultrawide 34" <= $480k'),
         (lambda: es_mon and (lambda m: bool(m and int(m.group(1)) > 310))(re.search(r"\b(\d{3})\s*hz\b", t)), 274_999, "Monitor >310Hz < $275k"),
         (lambda: es_mon and (lambda m: bool(m and 240 <= int(m.group(1)) <= 309))(re.search(r"\b(\d{3})\s*hz\b", t)), 204_999, "Monitor 240Hz-309Hz < $205k"),
         (lambda: es_mon and core._es_monitor_4k_real(t), 399_999, "Monitor 4K < $400k"),

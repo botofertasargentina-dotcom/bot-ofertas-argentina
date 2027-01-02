@@ -100,6 +100,8 @@ TIENDAS_TIENDANUBE = [
     {"nombre": "Morph", "url": "https://www.morph.com.ar", "rubro": "outdoor", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Saucony AR", "url": "https://www.saucony.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
     {"nombre": "Billabong AR", "url": "https://www.billabong.com.ar", "rubro": "indumentaria", "rutas": ["/sale/", "/productos/"]},
+    {"nombre": "Jugueterías Cachavacha", "url": "https://www.cachavacha.com", "rubro": "coleccionables", "rutas": ["/ofertas/", "/lego/", "/productos/"]},
+    {"nombre": "Yenny El Ateneo", "url": "https://www.yenny-elateneo.com", "rubro": "coleccionables", "rutas": ["/productos/"]},
 ]
 
 PALABRAS_EXCLUIR = (

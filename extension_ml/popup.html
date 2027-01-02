@@ -10,10 +10,52 @@
   <header>
     <div class="brand">
       <span class="logo">🛒</span>
-      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.5.0</small></h1>
+      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.6.0</small></h1>
     </div>
-    <button id="toggleConfigBtn" class="btn-icon" title="Configurar Telegram y afiliado ML">⚙️ Config</button>
+    <div class="header-actions">
+      <button id="toggleAutoMlBtn" class="btn-icon" title="Escanear tu lista de links ML en X páginas">🤖 Auto-ML</button>
+      <button id="toggleConfigBtn" class="btn-icon" title="Configurar Telegram y afiliado ML">⚙️ Config</button>
+    </div>
   </header>
+
+  <section id="autoMlPanel" class="panel-config hidden">
+    <div class="config-divider" style="margin-top:0;padding-top:0;border-top:none;">Lista de links ML (1 por línea)</div>
+    <label>
+      URLs de búsqueda (ej: con _OrderId_PRICE_PriceRange_...)
+      <textarea id="autoMlUrlsInput" rows="5" placeholder="https://listado.mercadolibre.com.ar/..."></textarea>
+    </label>
+    <div class="config-row">
+      <label>
+        Págs / link
+        <input type="number" id="autoMlPagesInput" min="1" max="6" value="4" />
+      </label>
+      <label>
+        Auto-revisar (badge)
+        <select id="autoMlIntervalSelect">
+          <option value="0">Manual</option>
+          <option value="30">Cada 30 min</option>
+          <option value="60">Cada 60 min</option>
+          <option value="120">Cada 2 hs</option>
+        </select>
+      </label>
+    </div>
+    <label class="check-label config-check">
+      <input type="checkbox" id="autoMlSoloBotCheck" checked />
+      Aplicar reglas del bot (Solo bot 🎯)
+    </label>
+    <label class="check-label config-check">
+      <input type="checkbox" id="autoMlSoloOficialCheck" />
+      Solo tiendas oficiales ✔
+    </label>
+    <label class="check-label config-check">
+      <input type="checkbox" id="autoMlAutoSendCheck" />
+      Auto-enviar a Telegram los nuevos (48h)
+    </label>
+    <div class="config-actions">
+      <button id="saveAutoMlBtn" type="button" class="btn-secondary btn-compact">💾 Guardar lista</button>
+      <button id="runAutoMlBtn" type="button" class="btn-primary btn-compact">▶️ Escanear lista ahora</button>
+    </div>
+  </section>
 
   <section id="configPanel" class="panel-config hidden">
     <label>

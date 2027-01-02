@@ -1088,8 +1088,86 @@ async function runScan4Pages({ tabId, baseUrl, limitPages = 4, forceRefresh = fa
   }
 }
 
+const AUTO_ML_ALARM_NAME = "AUTO_ML_SCAN";
+
+async function runAutoMlBadgeCheck() {
+  try {
+    const store = await chrome.storage.local.get(["autoMlUrls", "autoMlPages"]);
+    const rawLines = String(store.autoMlUrls || "")
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"));
+    if (rawLines.length === 0) return;
+
+    const maxPages = Math.min(3, Math.max(1, parseInt(store.autoMlPages, 10) || 2));
+    const seenIds = new Set();
+    let blocked = false;
+    for (const urlBase of rawLines.slice(0, 8)) {
+      if (blocked) break;
+      const cleanBase = urlBase.split("#")[0];
+      for (let p = 0; p < maxPages; p++) {
+        const pageUrl = p === 0 ? cleanBase : buildNextDesdeUrl(cleanBase, currentOffsetFromUrl(cleanBase) + p * 48);
+        try {
+          const resp = await fetch(pageUrl, {
+            credentials: "include",
+            headers: { Accept: "text/html,application/xhtml+xml" },
+          });
+          const fLow = (resp.url || "").toLowerCase();
+          if (resp.status === 403 || resp.status === 429 || fLow.includes("account-verification") || fLow.includes("/login")) {
+            blocked = true;
+            break;
+          }
+          if (!resp.ok) break;
+          const htmlText = await resp.text();
+          if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) && !htmlText.includes("poly-card")) {
+            blocked = true;
+            break;
+          }
+          const matches = htmlText.match(/MLA-?\d{8,12}/gi) || [];
+          for (const m of matches) seenIds.add(m.toUpperCase().replace("-", ""));
+        } catch (_) {
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    }
+    if (blocked) {
+      chrome.action.setBadgeText({ text: "!" });
+      chrome.action.setBadgeBackgroundColor({ color: "#dc2626" });
+    } else if (seenIds.size > 0) {
+      chrome.action.setBadgeText({ text: seenIds.size > 99 ? "99+" : String(seenIds.size) });
+      chrome.action.setBadgeBackgroundColor({ color: "#0ea5e9" });
+    } else {
+      chrome.action.setBadgeText({ text: "" });
+    }
+  } catch (_) {}
+}
+
+if (typeof chrome !== "undefined" && chrome.alarms && chrome.alarms.onAlarm) {
+  chrome.alarms.onAlarm.addListener((alarm) => {
+    if (alarm && alarm.name === AUTO_ML_ALARM_NAME) {
+      runAutoMlBadgeCheck();
+    }
+  });
+}
+
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-  if (!msg || msg.action !== "SCAN_4_PAGES") return false;
+  if (!msg) return false;
+  if (msg.action === "CONFIG_AUTO_ML_ALARM") {
+    const mins = parseInt(msg.intervalMinutes, 10) || 0;
+    if (typeof chrome !== "undefined" && chrome.alarms) {
+      chrome.alarms.clear(AUTO_ML_ALARM_NAME, () => {
+        if (mins >= 15) {
+          chrome.alarms.create(AUTO_ML_ALARM_NAME, { periodInMinutes: mins });
+        }
+        sendResponse({ ok: true, intervalMinutes: mins });
+      });
+      return true;
+    }
+    sendResponse({ ok: false });
+    return false;
+  }
+  if (msg.action !== "SCAN_4_PAGES") return false;
   const scanKey = normalizeScanKey(msg.baseUrl);
   const tabId = msg.tabId;
   if (activeTabScans.has(tabId)) {
