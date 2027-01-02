@@ -37,7 +37,7 @@ const PRESETS = {
   auto: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: true, incluir: [], excluirExtra: [] },
   libre: { label: "MERCADO LIBRE", precioMax: "", soloOficial: false, soloBot: false, incluir: [], excluirExtra: [] },
   banpresto: { label: "BANPRESTO ORIGINALES", precioMax: 39999, soloOficial: true, soloBot: false, incluir: ["banpresto", "bandai"], excluirExtra: [] },
-  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: false, soloBot: true, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "pocket", "mini figura", "minifigura", "protector", "funda", "caja dañada"] },
+  funko: { label: "FUNKO POP ORIGINALES", precioMax: 19999, soloOficial: false, soloBot: true, incluir: ["funko", "pop"], excluirExtra: ["llavero", "keychain", "pocket pop", "pocket", "mini figura", "minifigura", "protector", "funda", "caja dañada", "impreso en 3d", "impresion en 3d", "impresión en 3d", "impreso 3d", "impresion 3d", "resina", "filamento", "artesanal", "hecho a mano", "pintado a mano", "custom", "personalizado", "personalizada", "fan art", "fanart", "imitacion", "imitación", "simil", "símil", "copia", "trucho", "trucha", "no original", "sin marca", "unbranded", "alternativo", "alternativa", "inspirado en", "tipo funko", "estilo funko", "knockoff"] },
   mcfarlane: { label: "MCFARLANE", precioMax: 29999, soloOficial: false, soloBot: true, incluir: ["mcfarlane"], excluirExtra: [] },
   blokees: { label: "BLOKEES", precioMax: 44999, soloOficial: false, soloBot: true, incluir: ["blokees"], excluirExtra: [] },
   minico: { label: "MINICO IRON STUDIOS", precioMax: 31999, soloOficial: true, soloBot: false, incluir: ["minico", "iron studios"], excluirExtra: [] },
@@ -78,7 +78,7 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|portatil|portable|de\s+viaje|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
-const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativo|impreso\s*3d|impresion\s*3d|impresión\s*3d|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativ[oa]|impres[oa]\s*(?:en\s*)?3d|impresi[oó]n\s*(?:en\s*)?3d|en\s*3d|3d|resina|resin|filamento|pla|stl|artesanal|hech[oa]\s+a\s+mano|pintad[oa]\s+a\s+mano|custom(?:izad[oa])?|personalizad[oa]|fan\s*art|imitaci[oó]n|s[ií]mil|copia|clon|truch[oa]|fals[oa]|no\s+original|sin\s+marca|unbranded|knockoff|loose|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|inspirad[oa]\s+en|modelo\s+funko|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -1841,6 +1841,7 @@ function applyFiltersAndRender() {
 
   const exclList = excluirBasura ? [...EXCLUIR_BASE, ...(preset.excluirExtra || [])] : [];
 
+  const esColPreset = ["funko", "banpresto", "mcfarlane", "blokees", "minico", "lafavjuguetes"].includes(presetKey);
   filteredItems = rawItems
     .map((it) => ({ ...it, _regla: evaluarReglasBot(it) }))
     .filter((it) => {
@@ -1849,6 +1850,7 @@ function applyFiltersAndRender() {
       if (soloOficial && !it.es_tienda_oficial) return false;
       if (soloNuevos && isSentRecently(it.uid)) return false;
       if (soloBot && !it._regla) return false;
+      if (excluirBasura && esColPreset && EXCLUIR_COL_RE.test(it.titulo)) return false;
       if (exclList.some((bad) => tLow.includes(bad))) return false;
       if (preset.incluir.length > 0 && !preset.incluir.some((inc) => tLow.includes(inc))) return false;
       if (kwTerms.length > 0 && !kwTerms.every((k) => tLow.includes(k))) return false;
@@ -1907,7 +1909,7 @@ function renderList() {
         <input type="checkbox" class="item-check" data-uid="${escapeHtml(it.uid)}" ${checked} />
         ${thumbHtml}
         <div class="card-body">
-          <a class="card-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener">${escapeHtml(it.titulo)}</a>
+          <a class="card-title" href="${escapeHtml(it.link)}" target="_blank" rel="noopener" title="Abrir en pestaña nueva (2º plano, sin cerrar la extensión)">${escapeHtml(it.titulo)}</a>
           <div class="card-price">
             <span class="price-now">${pesos(it.precio)}</span>
             ${oldHtml}
@@ -1926,6 +1928,17 @@ function renderList() {
       </div>
     `;
   }).join("");
+
+  els.resultsList.querySelectorAll(".card-title").forEach((a) => {
+    a.addEventListener("click", (e) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      const url = a.getAttribute("href");
+      if (!url || typeof chrome === "undefined" || !chrome.tabs || !chrome.tabs.create) return;
+      e.preventDefault();
+      chrome.tabs.create({ url, active: false });
+      setStatus("🔗 Abierto en pestaña nueva (en 2º plano).", "info");
+    });
+  });
 
   els.resultsList.querySelectorAll(".item-check").forEach((cb) => {
     cb.addEventListener("change", () => {
@@ -2066,13 +2079,18 @@ async function scanActiveTab(autoPreset = false, maxPaginas = 1, forceRefresh = 
     }
 
     // Delegar al service worker background.js (evita abrir pestañas en tu ventana y cerrar el popup)
-    const resp = await chrome.runtime.sendMessage({
-      action: "SCAN_4_PAGES",
-      tabId: tab.id,
-      baseUrl,
-      limitPages,
-      forceRefresh,
-    });
+    let resp = null;
+    try {
+      resp = await chrome.runtime.sendMessage({
+        action: "SCAN_4_PAGES",
+        tabId: tab.id,
+        baseUrl,
+        limitPages,
+        forceRefresh,
+      });
+    } catch (swErr) {
+      resp = { ok: false, error: swErr && swErr.message ? swErr.message : String(swErr) };
+    }
 
     if (resp && resp.ok && Array.isArray(resp.items)) {
       rawItems = resp.items;
@@ -2096,7 +2114,7 @@ async function scanActiveTab(autoPreset = false, maxPaginas = 1, forceRefresh = 
       return;
     }
 
-    // Fallback directo 1 página si el service worker no respondió
+    // Fallback directo 1 página si el service worker no respondió o falló
     const res = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       func: extraerDePaginaML,
@@ -2113,12 +2131,13 @@ async function scanActiveTab(autoPreset = false, maxPaginas = 1, forceRefresh = 
     rawItems = payload.items || [];
     selectedUids.clear();
     applyFiltersAndRender();
-    setStatus(`Leída pág 1 (${rawItems.length} pubs).`, "info");
+    setStatus(`Leída pág 1 (${rawItems.length} pubs) — modo directo.`, "info");
   } catch (err) {
     rawItems = [];
     filteredItems = [];
+    const detalle = err && err.message ? err.message : String(err || "");
     els.counterLabel.textContent = "No se pudo leer la pestaña";
-    els.resultsList.innerHTML = `<div class="empty-msg">Abrí una página normal de <b>mercadolibre.com.ar</b> y probá de nuevo.</div>`;
+    els.resultsList.innerHTML = `<div class="empty-msg">Abrí una página normal de <b>mercadolibre.com.ar</b> y probá de nuevo.${detalle ? `<br/><small style="color:#94a3b8;">${escapeHtml(detalle.slice(0, 140))}</small>` : ""}</div>`;
     updateButtons();
   } finally {
     if (els.scan4Btn) els.scan4Btn.disabled = false;
