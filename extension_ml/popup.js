@@ -92,8 +92,8 @@ const KIDS_RE = /\b(kids?|ni[ñn][oa]s?|infantil(?:es)?|beb[eé]s?|junior|jr|tod
 
 const MON_ACC_RE = /\b(soporte|brazo|base|elevador|cable|adaptador|funda|protector|filtro|barra\s+de\s+luz|fuente|bebes?|cardiaco|presion|parlante|estudio|monitor\s+de\s+estudio|monitores\s+de\s+estudio|audio|altavoz|studio|switch|kvm|splitter|hub|dock(?:ing)?|selector|conmutador|extensor|conversor|capturadora|matriz|divisor|repetidor|transmisor|receptor|portatil|portable|de\s+viaje|para\s+\d*\s*monitores?|\d+\s+monitores)\b/i;
 
-const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativ[oa]|impres[oa]\s*(?:en\s*)?3d|impresi[oó]n\s*(?:en\s*)?3d|en\s*3d|3d|resina|resin|filamento|pla|stl|artesanal|hech[oa]\s+a\s+mano|pintad[oa]\s+a\s+mano|custom(?:izad[oa])?|personalizad[oa]|fan\s*art|imitaci[oó]n|s[ií]mil|copia|clon|truch[oa]|fals[oa]|no\s+original|sin\s+marca|unbranded|knockoff|loose|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|inspirad[oa]\s+en|modelo\s+funko|protector|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
-const VENDEDORES_BOOTLEG_RE = /\b(la\s+tiendita\s+de\s+lolo|tiendita\s+de\s+lolo)\b/i;
+const EXCLUIR_COL_RE = /\b(bootleg|replica|réplica|alternativ[oa]|impres[oa]\s*(?:en\s*)?3d|impresi[oó]n\s*(?:en\s*)?3d|en\s*3d|3d|resina|resin|filamento|pla|stl|artesanal|hech[oa]\s+a\s+mano|pintad[oa]\s+a\s+mano|custom(?:izad[oa])?|personalizad[oa]|fan\s*art|imitaci[oó]n|s[ií]mil|copia|clon|truch[oa]|fals[oa]|no\s+original|sin\s+marca|unbranded|knockoff|loose|generico|genérico|sin\s+caja|llavero|keychain|pocket\s+pop|ct\s+toys|demoniacal(?:\s+fit)?|legend\s+creation|body[\s\-]*kun|body[\s\-]*chan|maniqui|maniquí|tipo\s+(?:sh|figuarts|nendoroid|figma|neca|funko)|estilo\s+(?:nendoroid|figma|funko)|inspirad[oa]\s+en|modelo\s+funko|protectora?s?|acetato|caja\s+protectora|para\s+pintar|p\/pintar|sin\s+pintar|diy|en\s+blanco|male\s*\/?\s*female|k[\-\s]?pop\s+demon\s+hunters|funda|acrilico|acrílico|base\s+sola|bases?|peanas?|stands?|soportes?|expositores?|accesorios?|diorama\s+vacio|para\s+figuras?|repuestos?|sticker|poster|póster|taza|taz[oó]n(?:es)?|mates?\b|bombillas?|vasos?|botellas?|cantimploras?|c[oó]mics?|mangas?|tomos?|revistas?|libros?|enciclopedias?|retropick|cartucheras?|mochilas?|remeras?|buzos?|medias|pijamas?|gorras?|peluches?|plush|almohad[oó]n|sonajero|mordillo|chupete|mamadera|pelotero|primera\s+infancia)\b/i;
+const VENDEDORES_BOOTLEG_RE = /\b(la\s+tiendita\s+de\s+lolo|tiendita\s+de\s+lolo|tiendapimbi|tienda\s+pimbi)\b/i;
 
 const MARCAS_TOP_DEPORTE = ["adidas", "nike", "puma", "under armour", "vans", "salomon"];
 const MARCAS_RESTO_DEPORTE = ["asics", "reebok", "new balance", "fila", "converse", "mizuno", "saucony", "olympikus", "kappa", "le coq", "umbro", "diadora", "jordan", "skechers", "dc shoes", "lotto"];
@@ -223,7 +223,9 @@ function evaluarReglasBot(item) {
     }
     if (t.includes("funko") && /\bpins?\b/.test(t)) {
       if (p >= 2000 && p <= 9999) return "Funko Pop Pin < $10k";
-    } else if (t.includes("funko") && t.includes("pop") && !t.includes("bitty")) {
+    } else if (t.includes("funko") && /\bsoda\b/.test(t)) {
+      if (p >= 6000 && p <= 18600) return "Funko Soda <= $18.6k";
+    } else if (t.includes("funko") && !t.includes("bitty") && !/\bpins?\b/.test(t) && (/\bpop\b/.test(t) || /#\d{2,5}\b/.test(t) || Boolean(item && item.es_tienda_oficial))) {
       const esEdLim = /\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b/.test(t);
       if (esEdLim && p >= 6000 && p <= 20000) return "Funko Pop Ed. Limitada <= $20k";
       if (p >= 6000 && p <= 18600) return "Funko Pop <= $18.6k";
@@ -601,9 +603,16 @@ function evaluarReglasBot(item) {
       if (/\b(i5|r5|ryzen\s*(?:ai\s*)?5|ultra\s*5|core\s*5)\b/.test(t) && p >= 400000 && p <= 1000000) return "Notebook i5/R5 nueva gen <= $1M";
       if (/\b(i3|r3|ryzen\s*(?:ai\s*)?3|ultra\s*3|core\s*3)\b/.test(t) && p >= 300000 && p <= 750000) return "Notebook i3/R3 nueva gen <= $750k";
     }
-    if (/\b(i7|ryzen\s*7|ultra\s*7)\b/.test(t) && p >= 500000 && p <= 1200000) return "Notebook i7/R7 <= $1.2M";
-    if (/\b(i5|ryzen\s*5|ultra\s*5)\b/.test(t) && p >= 350000 && p <= 900000) return "Notebook i5/R5 <= $900k";
-    if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 250000 && p <= 650000) return "Notebook i3/R3 <= $650k";
+    const esCpuVieja = /\b(?:ryzen\s*[357][\s\-]?[234]\d{3}[a-z]*|r[357][\s\-]?[234]\d{3}[a-z]*|i[357][\s\-]?(?:[6789]\d{3}|10\d{3}|11\d{3})[a-z]*)\b/.test(t);
+    if (!esCpuVieja) {
+      if (/\b(i7|ryzen\s*7|ultra\s*7)\b/.test(t) && p >= 500000 && p <= 1200000) return "Notebook i7/R7 <= $1.2M";
+      if (/\b(i5|ryzen\s*5|ultra\s*5)\b/.test(t) && p >= 350000 && p <= 900000) return "Notebook i5/R5 <= $900k";
+      if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 250000 && p <= 650000) return "Notebook i3/R3 <= $650k";
+    } else {
+      if (/\b(i7|ryzen\s*7)\b/.test(t) && p >= 350000 && p <= 650000) return "Notebook i7/R7 gen anterior <= $650k";
+      if (/\b(i5|ryzen\s*5)\b/.test(t) && p >= 250000 && p <= 500000) return "Notebook i5/R5 gen anterior <= $500k";
+      if (/\b(i3|ryzen\s*3)\b/.test(t) && p >= 200000 && p <= 380000) return "Notebook i3/R3 gen anterior <= $380k";
+    }
     if (p >= 150000 && p <= 300000) return "Notebook básica <= $300k";
   }
   if (/\b(pendrive|pen\s*drive|memoria\s+usb)\b/.test(t) &&
@@ -766,10 +775,10 @@ function evaluarReglasBot(item) {
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga|philips|tat\d+|tah\d+|tune\s*5[012]0|wh[\-\s]?ch5[12]0|redmi\s+buds\s*(?:play|essential|active|4\s+lite|6\s+play))\b/.test(tg) && /\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm\d?|wf[\-\s]?1000xm\d?|bose\s+quietcomfort|galaxy\s+buds\s*(?:2\s+pro|3\s+pro|3\b)|sennheiser\s+momentum|beats\s+studio|jbl\s+tour|marshall)\b/.test(tg) && p >= 40000, 160000, "Auriculares Inalámbricos Premium <= $160k"],
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga|philips|tat\d+|tah\d+|tune\s*5[012]0|wh[\-\s]?ch5[12]0|redmi\s+buds\s*(?:play|essential|active|4\s+lite|6\s+play))\b/.test(tg) && /\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|edifier)\b/.test(tg) && p >= 15000, 45000, "Auriculares Inalámbricos Marca <= $45k"],
     // Bicicletas (cuadro carbono en ML hasta $2.5M, R29 hidráulica <= $350k, R29 <= $200k)
-    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && !/\b(bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*")/.test(tg) && !/\b(bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && /\b(ruta|gravel)\b/.test(tg) && /\b(700c|700\b|r\s*28|r28|rodado\s*28)\b/.test(tg) && !/\b(casco|inflador|horquilla|rueda|cuadro\s+solo|repuesto|asiento|cubierta|bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 1500000, "Bici Ruta/Gravel Carbono <= $1.5M"],
-    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && /\bhidraulic[oa]s?\b/.test(tg) && p >= 80000, 350000, "Bici R29 Hidráulica <= $350k"],
-    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /\b(r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg)\b/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && p >= 60000, 200000, "Bici R29 <= $200k"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*")/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && /\bhidraulic[oa]s?\b/.test(tg) && p >= 80000, 350000, "Bici R29 Hidráulica <= $350k"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*")/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && p >= 60000, 200000, "Bici R29 <= $200k"],
     // Impresoras WiFi color
     [() => /\b(impresora|multifuncion(?:al)?)\b/.test(tg) && /\b(wifi|wi[\-\s]?fi|inalambric[oa])\b/.test(tg) && !IMP_BAD_RE.test(tg) && /\b(sistema\s+continuo|ecotank|ink\s*tank|smart\s*tank|megatank|pixma\s+g[234567]\d{2,3}|epson\s+l[34568]\d{2,3}|brother\s+dcp[\-\s]?t\d{3,4}|hp\s+(?:smart\s+tank|gt\d{3,4}))\b/.test(tg) && p >= 70000, 279999, "Impresora Sistema Continuo WiFi Color < $280k"],
     [() => /\b(impresora|multifuncion(?:al)?)\b/.test(tg) && /\b(wifi|wi[\-\s]?fi|inalambric[oa])\b/.test(tg) && !IMP_BAD_RE.test(tg) && /\b(multifuncion(?:al)?|3\s*en\s*1|all[\-\s]?in[\-\s]?one|escanea|copia|deskjet\s+(?:ink\s+advantage|27\d\d|28\d\d|41\d\d|42\d\d)|pixma\s+(?:mg|ts|tr)\d+|epson\s+xp[\-\s]?\d+)\b/.test(tg) && p >= 45000, 199999, "Impresora Multifuncional WiFi Color < $200k"],
@@ -1372,7 +1381,7 @@ async function prepararLinksAfiliado(items) {
   if (affConfig.autoSec) {
     const pendientes = list.filter((it) => it && it.link && !String(it._affLink || "").trim());
     if (pendientes.length > 0) {
-      const CHUNK = 15;
+      const CHUNK = 8;
       let lastNonOkReason = "unknown";
       for (let i = 0; i < pendientes.length; i += CHUNK) {
         const lote = pendientes.slice(i, i + CHUNK);
@@ -1683,7 +1692,7 @@ function extraerDePaginaML() {
     const brandEl = el.querySelector(".poly-component__brand");
     const sellerTxt = sellerEl ? (sellerEl.innerText || sellerEl.textContent || "").replace(/\s+/g, " ").trim() : "";
     const brandTxt = brandEl ? (brandEl.innerText || brandEl.textContent || "").replace(/\s+/g, " ").trim() : "";
-    const vendedor = (sellerTxt || brandTxt).replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
+    const vendedor = sellerTxt.replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
     const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
     const fullHtml = (el.innerHTML || "").toLowerCase();
 
@@ -1706,7 +1715,7 @@ function extraerDePaginaML() {
     if (!isOfficial && el.querySelector && el.querySelector("[aria-label*='oficial' i], [aria-label*='verific' i], [class*='verified' i]")) {
       isOfficial = true;
     }
-    return { es_tienda_oficial: isOfficial, vendedor };
+    return { es_tienda_oficial: isOfficial, vendedor, marca: brandTxt };
   };
 
   const parsePreloadedState = (doc) => {
@@ -1879,9 +1888,9 @@ function extraerDePaginaML() {
       if (cand.startsWith("http")) imagen = cand;
     }
 
-    const { es_tienda_oficial, vendedor } = detectOfficial(card);
+    const { es_tienda_oficial, vendedor, marca } = detectOfficial(card);
     seen.add(uid);
-    items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+    items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca });
   }
 
   const { nextUrl: domNextUrl, pageUrls } = extractPagination(document);
@@ -1938,9 +1947,13 @@ function extraerDePaginaML() {
 
   const bodyTxt = (document.body && document.body.innerText) ? document.body.innerText : "";
   const noResults = items.length === 0 && /no\s+encontramos\s+resultados\s+para\s+tu\s+b[úu]squeda|no\s+hay\s+publicaciones\s+que\s+coincidan/i.test(bodyTxt);
-  const diag = items.length === 0
-    ? `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${bodyTxt.length}`
-    : "";
+  let diag = "";
+  if (items.length === 0) {
+    const cleanBody = bodyTxt.replace(/\s+/g, " ").trim();
+    const mIdx = cleanBody.search(/no\s+encontramos|error|algo\s+sali[oó]/i);
+    const snippet = (mIdx >= 0 ? cleanBody.slice(mIdx, mIdx + 45) : cleanBody.slice(0, 45)).trim();
+    diag = `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${bodyTxt.length}|m=${snippet}`;
+  }
   return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noResults, diag };
 }
 
@@ -2933,27 +2946,35 @@ function evaluarCategoriaAutoMl(item, entry) {
     if (/\b(maletin|valija)\b/.test(t)) bonusCalidad += 10;
     if (/\b(?:2\s*bat(?:erias?)?|con\s+bateria|bateria\s+y\s+cargador)\b/.test(t)) bonusCalidad += 12;
     if (esTop) bonusCalidad += 15;
+    if (!esTop && bonusCalidad < 20) return null;
     return { etiqueta: esTop ? `Herramienta Top ${descLbl}`.trim() : `Herramienta ${descLbl}`.trim(), grupo: `herramientas_${esTop ? "top" : "std"}`, esTop, bonus: bonusCalidad };
   }
   if (cat === "pequenos_cocina") {
     if (p < 15000 || !pasaDesc(descMin)) return null;
-    const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atama|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|gadnic|smartlife)\b/.test(t);
-    return { etiqueta: esTop ? `Peq. Electro Top ${descLbl}`.trim() : `Peq. Electro ${descLbl}`.trim(), grupo: `pequenos_cocina_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
+    const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|smartlife|bgh|samsung|lg)\b/.test(t);
+    if (!esTop) return null;
+    if (/\b(sandwichera|tostadora|waflera|pava)\b/.test(t) && p > 45000) return null;
+    if (/\bcafetera\b/.test(t) && !/\b(espresso|expresso|capsulas?|nespresso|dolce\s*gusto|bar\b)\b/.test(t) && p > 55000) return null;
+    if (/\b(licuadora|mixer|batidora|procesadora|minipimer)\b/.test(t) && p > 65000) return null;
+    return { etiqueta: `Peq. Electro Top ${descLbl}`.trim(), grupo: "pequenos_cocina_top", esTop: true, bonus: 0 };
   }
   if (cat === "maquillaje") {
     if (p < 6000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(maybelline|loreal|l'oreal|revlon|mac\b|lancome|estee|clinique|nyx|rimmel|vogue|nars|dior|ysl|benefit|rare\s+beauty|fenty|kiko|bissu|natura|avon|ruby\s+rose)\b/.test(t);
-    return { etiqueta: esTop ? `Maquillaje Top ${descLbl}`.trim() : `Maquillaje ${descLbl}`.trim(), grupo: `maquillaje_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
+    if (!esTop) return null;
+    return { etiqueta: `Maquillaje Top ${descLbl}`.trim(), grupo: "maquillaje_top", esTop: true, bonus: 0 };
   }
   if (cat === "cuidado_piel") {
     if (p < 6000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(la\s+roche|cerave|vichy|eucerin|neutrogena|isdin|avene|bioderma|cetaphil|nivea|loreal|l'oreal|garnier|dermags|lidherma|idraet|the\s+ordinary)\b/.test(t);
-    return { etiqueta: esTop ? `Cuidado Piel Top ${descLbl}`.trim() : `Cuidado Piel ${descLbl}`.trim(), grupo: `cuidado_piel_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
+    if (!esTop) return null;
+    return { etiqueta: `Cuidado Piel Top ${descLbl}`.trim(), grupo: "cuidado_piel_top", esTop: true, bonus: 0 };
   }
   if (cat === "todo_hogar") {
     if (p < 12000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho)\b/.test(t);
-    return { etiqueta: esTop ? `Hogar Top ${descLbl}`.trim() : `Hogar ${descLbl}`.trim(), grupo: `todo_hogar_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
+    if (!esTop) return null;
+    return { etiqueta: `Hogar Top ${descLbl}`.trim(), grupo: "todo_hogar_top", esTop: true, bonus: 0 };
   }
   return null;
 }
@@ -2964,10 +2985,34 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   const titleNorm = norm((item && item.titulo) || "");
   const rawLow = raw.toLowerCase();
 
+  // Extraer bloque de vendedor (evita falsos positivos con carruseles/footer)
+  let sellerBlockHtml = "";
+  let vendedorPdp = "";
+  if (typeof DOMParser !== "undefined") {
+    try {
+      const sDoc = new DOMParser().parseFromString(raw, "text/html");
+      const sBlock = sDoc.querySelector(".ui-pdp-seller, .ui-pdp-header__info-container");
+      if (sBlock) sellerBlockHtml = sBlock.innerHTML || "";
+      const sNode = sDoc.querySelector(".ui-pdp-seller__link-trigger, .ui-pdp-seller__header__title");
+      if (sNode) vendedorPdp = String(sNode.textContent || "").replace(/\s+/g, " ").trim();
+    } catch (_) {}
+  }
+  if (!sellerBlockHtml) {
+    const mBlock = raw.match(/(?:class=["'][^"']*ui-pdp-seller[^"']*["']|Vendido\s+por)[\s\S]{0,350}/i);
+    if (mBlock) {
+      sellerBlockHtml = mBlock[0].split(/<footer\b|<\/section>|ui-recommendations|recommendations/i)[0];
+    }
+  }
+  if (!vendedorPdp) {
+    const mVend = raw.match(/Vendido\s+por\s+(?:<[^>]+>)*\s*([^<\n|]{2,55})/i);
+    if (mVend) vendedorPdp = String(mVend[1] || "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  }
+  vendedorPdp = vendedorPdp.replace(/^\s*vendido\s+por\s+/i, "").replace(/\btienda\s+oficial\b/ig, "").replace(/\s+/g, " ").trim();
+
   // 1) Vendedor >= 100 ventas y reputación decente
   const esOficial = Boolean(item && item.es_tienda_oficial)
-    || /\btienda\s+oficial\b/i.test(raw)
-    || /"official_store_id"\s*:\s*[1-9]\d*/i.test(raw);
+    || /\btienda\s+oficial\b/i.test(sellerBlockHtml)
+    || /"official_store_id"\s*:\s*[1-9]\d*/i.test(sellerBlockHtml);
   const esMercadoLider = /\bmercadolider(?:\s+(?:gold|platinum))?\b/.test(low)
     || /"power_seller_status"\s*:\s*"(?:silver|gold|platinum)"/i.test(rawLow);
 
@@ -2990,26 +3035,16 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   const bajasVentasAviso = /\b(no\s+tiene\s+suficientes\s+ventas|vendedor\s+nuevo|sin\s+reputacion)\b/.test(low);
   const tieneBloqueVendedor = /seller_reputation|power_seller_status|mercadolider|ventas?\b/i.test(rawLow) || /ventas?\b/.test(low);
 
-  let vendedorPdp = "";
-  if (typeof DOMParser !== "undefined") {
-    try {
-      const sDoc = new DOMParser().parseFromString(raw, "text/html");
-      const sNode = sDoc.querySelector(".ui-pdp-seller__link-trigger, .ui-pdp-seller__header__title");
-      if (sNode) vendedorPdp = String(sNode.textContent || "").replace(/\s+/g, " ").trim();
-    } catch (_) {}
-  }
-  if (!vendedorPdp) {
-    const mVend = raw.match(/Vendido\s+por\s+(?:<[^>]+>)*\s*([^<\n|]{2,55})/i);
-    if (mVend) vendedorPdp = String(mVend[1] || "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
-  }
-  vendedorPdp = vendedorPdp.replace(/^\s*vendido\s+por\s+/i, "").replace(/\btienda\s+oficial\b/ig, "").replace(/\s+/g, " ").trim();
-
   const esBootlegVendedor = Boolean(opts.esColeccionable) && (
     VENDEDORES_BOOTLEG_RE.test(vendedorPdp) ||
     VENDEDORES_BOOTLEG_RE.test((item && item.vendedor) || "") ||
     VENDEDORES_BOOTLEG_RE.test(low)
   );
-  const esBootlegPdp = Boolean(opts.esColeccionable) && /\b(version\s+china|calidad\s+ko|bootleg|replica\s+exacta|generica?\s+sin\s+caja|sin\s+caja\s+original)\b/.test(low);
+  const esBootlegPdp = Boolean(opts.esColeccionable) && (
+    /\b(version\s+china|calidad\s+ko|bootleg|replica\s+exacta|generica?\s+sin\s+caja|sin\s+caja\s+original)\b/.test(low) ||
+    /"marca"\s*:\s*"(?:gen[eé]ric|sin\s+marca|marca\s+gen[eé]rica)/i.test(raw) ||
+    /\bmarca\s*[:\-]?\s*gen[eé]ric/i.test(low)
+  );
 
   let vendedorOk = false;
   if (malaRep || bajasVentasAviso || esBootlegVendedor || esBootlegPdp) {
@@ -3377,7 +3412,7 @@ async function runAutoMlListScan() {
     }
   };
 
-  const escanearViaTabOculta = async (targetUrl, isFirstPage = true) => {
+  const escanearViaTabOculta = async (targetUrl, isFirstPage = true, statusPrefix = "") => {
     if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "no_tabs_api" };
     try {
       let navOk = false;
@@ -3386,7 +3421,7 @@ async function runAutoMlListScan() {
         scanTabId = created && created.id ? created.id : null;
         if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
       } else if (typeof chrome.tabs.update === "function") {
-        await new Promise((r) => setTimeout(r, 2400 + Math.floor(Math.random() * 900)));
+        await new Promise((r) => setTimeout(r, 4500 + Math.floor(Math.random() * 1200)));
         navOk = await navigateTabAndWait(scanTabId, targetUrl, 14000);
         if (!navOk) {
           // Si la tab fue cerrada o no respondió, recrearla una vez
@@ -3420,18 +3455,31 @@ async function runAutoMlListScan() {
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
         if (items.length > 0 || stoppedReason || (payload && payload.noResults)) break;
       }
-      if (isFirstPage && payload && payload.noResults && !stoppedReason) {
-        // Posible soft-ban momentáneo de ML: esperar 6s y reintentar 1 vez en la misma tab
-        await new Promise((r) => setTimeout(r, 6000));
-        await navigateTabAndWait(scanTabId, targetUrl, 14000);
-        await new Promise((r) => setTimeout(r, 1200));
-        const retryRes = await chrome.scripting.executeScript({
-          target: { tabId: scanTabId },
-          func: extraerDePaginaML,
-        });
-        payload = retryRes && retryRes[0] ? retryRes[0].result : null;
-        items = (payload && Array.isArray(payload.items)) ? payload.items : [];
-        stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
+      const pareceSoftBan = (pObj) => {
+        if (!pObj) return true;
+        if (pObj.noResults) return true;
+        const mB = String(pObj.diag || "").match(/\|b=(\d+)/);
+        const bodyLen = mB ? parseInt(mB[1], 10) : 0;
+        return Number(pObj.cardsCount || 0) === 0 && bodyLen < 2000;
+      };
+      if (isFirstPage && items.length === 0 && !stoppedReason && pareceSoftBan(payload)) {
+        const cooldowns = [15000, 30000];
+        for (const waitMs of cooldowns) {
+          const sec = Math.round(waitMs / 1000);
+          const lbl = statusPrefix || "Auto-ML";
+          setAutoMlStatus(`⏳ ${lbl}: ML sin resultados (posible pausa temporal), esperando ${sec}s y reintentando...`, "info", true);
+          await new Promise((r) => setTimeout(r, waitMs));
+          await navigateTabAndWait(scanTabId, targetUrl, 14000);
+          await new Promise((r) => setTimeout(r, 1200));
+          const retryRes = await chrome.scripting.executeScript({
+            target: { tabId: scanTabId },
+            func: extraerDePaginaML,
+          });
+          payload = retryRes && retryRes[0] ? retryRes[0].result : null;
+          items = (payload && Array.isArray(payload.items)) ? payload.items : [];
+          stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
+          if (items.length > 0 || stoppedReason) break;
+        }
       }
       if (!payload || typeof payload !== "object") {
         return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
@@ -3548,7 +3596,7 @@ async function runAutoMlListScan() {
         }
 
         if (needTabFallback && canUseBgTab) {
-          const tabRes = await escanearViaTabOculta(curUrl, p === 1);
+          const tabRes = await escanearViaTabOculta(curUrl, p === 1, `[${uIdx + 1}/${entries.length}] ${entry.nombre}`);
           if (tabRes.stoppedReason) {
             captchaStopMsg = `${tabRes.stoppedReason} en "${entry.nombre}"`;
             break;
@@ -3569,8 +3617,9 @@ async function runAutoMlListScan() {
           break;
         }
 
+        const entrySoloOficial = useSoloOficial || Boolean(entry.solo_oficial);
         for (const it of parsed.items) {
-          if (useSoloOficial && !it.es_tienda_oficial) continue;
+          if (entrySoloOficial && !it.es_tienda_oficial) continue;
           if (!entrySeen.has(it.uid)) {
             entrySeen.add(it.uid);
             itemsEntry.push(it);
@@ -3620,6 +3669,7 @@ async function runAutoMlListScan() {
       let entryRejPrecio = 0;
       let entryRejVend = 0;
       let entryRejRam = 0;
+      let entryYaEnviados = 0;
       let entrySent = 0;
       let poolList = [];
       if (modo === "todas") {
@@ -3637,7 +3687,10 @@ async function runAutoMlListScan() {
         let elegidosGrupo = 0;
         for (const cand of arr) {
           if (elegidosGrupo >= cap) break;
-          if (isSentRecently(cand.uid)) continue;
+          if (isSentRecently(cand.uid)) {
+            entryYaEnviados++;
+            continue;
+          }
           candidatosPrePdp++;
           entryCand++;
           setAutoMlStatus(`🔍 [${uIdx + 1}/${entries.length}] ${entry.nombre}: verificando PDP ${entryCand}/${Math.max(entryCand, totalPoolCap)} · OK: ${verificadosEntry.length} · Enviadas: ${sentCount}`, "info", true);
@@ -3729,6 +3782,7 @@ async function runAutoMlListScan() {
       if (entryRejPrecio > 0) rejParts.push(`-${entryRejPrecio} precio`);
       if (entryRejVend > 0) rejParts.push(`-${entryRejVend} vend`);
       if (entryRejRam > 0) rejParts.push(`-${entryRejRam} ram`);
+      if (entryYaEnviados > 0) rejParts.push(`${entryYaEnviados} ya env`);
       const icon = entrySent > 0 ? "✓" : (entryCand > 0 ? "•" : "·");
       const viaTab = entryUsedTab ? " [tab]" : "";
       pushSearchLog(
@@ -3744,17 +3798,14 @@ async function runAutoMlListScan() {
     if (ganadoresFinales.length > 0 && els.autoMlGeminiList) {
       const fmtArs = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("es-AR");
       const geminiLines = [
-        "Compará estos productos de Mercado Libre Argentina con sus precios reales e históricos más bajos en Argentina e indicame cuáles son ofertones reales y cuáles están caros o dudosos:",
+        "Compará estos productos de Mercado Libre Argentina con sus precios reales e históricos en Argentina (indicá APROBADA, REVISAR o DESCARTADA):",
         ...ganadoresFinales.map((it, idx) => {
-          const pl = Number(it.precio_lista) || 0;
           const desc = Number(it.descuento) || 0;
-          const meta = [];
-          if (pl > Number(it.precio)) meta.push(`Lista: ${fmtArs(pl)}`);
-          if (desc > 0) meta.push(`-${desc}%`);
-          if (it.vendedor) meta.push(`Vendedor: ${it.vendedor}`);
-          const metaTxt = meta.length ? ` (${meta.join(" | ")})` : "";
-          const reglaTxt = it._regla ? `[${it._regla}] ` : "";
-          return `${idx + 1}. ${reglaTxt}${it.titulo} — ${fmtArs(it.precio)}${metaTxt} — ${getFinalLink(it)}`;
+          const marcaCand = String(it.marca || it.vendedor || "").trim();
+          const tituloNorm = norm(it.titulo);
+          const marcaTxt = (marcaCand && !tituloNorm.includes(norm(marcaCand))) ? ` (${marcaCand})` : "";
+          const descTxt = desc > 0 ? ` (-${desc}%)` : "";
+          return `${idx + 1}. ${it.titulo}${marcaTxt} — ${fmtArs(it.precio)}${descTxt}`;
         }),
       ];
       els.autoMlGeminiList.value = geminiLines.join("\n");

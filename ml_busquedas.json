@@ -6,7 +6,8 @@
     "url": "https://listado.mercadolibre.com.ar/juegos-juguetes/munecos-munecas/figuras-accion/funko_OrderId_PRICE_PriceRange_0-19999_NoIndex_True_SHIPPING*ORIGIN_10215068",
     "max_paginas": 3,
     "modo": "todas",
-    "solo_bot": true
+    "solo_bot": true,
+    "solo_oficial": true
   },
   {
     "nombre": "McFarlane <= $37.700",
