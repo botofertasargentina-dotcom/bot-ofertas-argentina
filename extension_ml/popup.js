@@ -238,7 +238,7 @@ function evaluarReglasBot(item) {
       if (!esBanNoLicenciado && !esMiniBan) {
         if (/\bq\s*posket\b/.test(t)) {
           if (p >= 8000 && p <= 30000) return "Banpresto Q Posket <= $30k";
-        } else if (p >= 18000 && p <= 39999) {
+        } else if (p >= 8000 && p <= 39999) {
           return "Banpresto < $40k";
         }
       }

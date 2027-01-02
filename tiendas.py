@@ -1958,7 +1958,7 @@ def detectar_coleccionable_target(titulo, precio):
             return "Banpresto mini/WCF < $14k" if 4_000 <= precio <= 13_999 else None
         if re.search(r"\bq\s*posket\b", t):
             return "Banpresto Q Posket <= $30k" if 8_000 <= precio <= 30_000 else None
-        if 10_000 <= precio <= 39_999:
+        if 8_000 <= precio <= 39_999:
             return "Banpresto < $40k"
         return None
     if "bandai" in t and "figuarts" not in t and BANPRESTO_MINI_RE.search(t):
