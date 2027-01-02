@@ -207,7 +207,7 @@ function HERR_OK(tg) {
 const CELU_VIEJO_RE = /\b(galaxy\s*(?:a0[123]|a1[0-3]|a2[0-2]|a3[0-2]|a5[0-2]|a7[01]|s(?:7|8|9|10|20|21)|note\s*(?:8|9|10|20)|j[2-8])|moto\s*(?:g[6-9]|g2[02]|g3[01]|g41|g51|g60|e[67]|one)|redmi\s*(?:7|8|9|10)\b|redmi\s*note\s*(?:7|8|9|10)\b|iphone\s*(?:6|7|8|x\b|xr|xs|11|12|se\s*2020)|lg\s*(?:k\d+|g[6-8]|v\d+)|alcatel|nokia\s*(?:[1-5]\.\d|2\.|3\.)|huawei\s*(?:p(?:10|20|30)|y[5-9]|mate\s*(?:10|20))|usad[oa]|reacondicionad[oa]|refurbished|exhibicion|seminuev[oa]|caja\s+abierta|detalle)\b/;
 const PERFUMES_TOP_RE = /\b(dior|chanel|ysl|yves\s+saint\s+laurent|carolina\s+herrera|paco\s+rabanne|rabanne|jean\s+paul\s+gaultier|versace|giorgio\s+armani|armani|givenchy|lancome|calvin\s+klein|hugo\s+boss|boss\b|kenzo|bvlgari|prada|valentino|tom\s+ford|creed|acqua\s+di\s+gio|invictus|good\s+girl|212\b|sauvage|bleu\b|dolce|gabbana|moschino|nina\s+ricci|mugler|hermes|burberry|montblanc|lacoste|ralph\s+lauren|azzaro|issey\s+miyake|gucci|chloe|marc\s+jacobs|narciso\s+rodriguez|viktor)\b/;
 const PILETA_MARCA_TOP_RE = /\b(pelopincho|intex|bestway|mor\b|sol\s+de\s+verano)\b/;
-const AUTO_ML_BASURA_COMUN_RE = /\b(repuesto|accesorio|funda|cable|adaptador|mecha|broca|disco\s+de\s+corte|lija|carbones?|punta\b|boquilla|manguera|filtro|tapa\b|jarra\s+de\s+repuesto|vaso\s+de\s+repuesto|cuchilla|sello\b|empaque|bolsa\b|bateria\s+sola|cargador\s+solo|decant|tester|muestra|vial|replica|imitacion|simil|esponja|brocha|estuche\s+vacio|perilla|tornillo|clavo|tarugo|cinta\b|pegamento|usad[oa]|reacondicionad[oa]|refurbished|exhibicion)\b/;
+const AUTO_ML_BASURA_COMUN_RE = /\b(?:repuestos?|accesorios?\s+para|para\s+(?:taladro|amoladora|licuadora|cafetera|hidrolavadora|sierra|horno|cocina|heladera|lavarropas)|jarra\s+de\s+repuesto|vaso\s+de\s+repuesto|bateria\s+sola|solo\s+bateria|cargador\s+solo|estuche\s+vacio|decant|tester|muestra|vial|replica|imitacion|simil|usad[oa]|reacondicionad[oa]|refurbished|exhibicion)\b|^\s*(?:funda|cable|adaptador|mechas?|brocas?|disco\s+de\s+corte|lijas?|carbones?|puntas?|boquillas?|mangueras?|filtros?|tapas?|cuchillas?|sellos?|empaques?|bolsas?|esponjas?|perillas?|tornillos?|clavos?|tarugos?|pegamento|juego\s+de\s+(?:mechas|brocas|puntas)|set\s+de\s+(?:mechas|brocas|puntas))\b/;
 
 function evaluarReglasBot(item) {
   const t = norm(item.titulo);
@@ -2575,7 +2575,7 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
     seen.add(key);
     const p = Math.round(it.precio);
     const pl = Math.max(p, Math.round(it.precio_lista || p));
-    const desc = pl > p ? Math.round(((pl - p) / pl) * 100) : 0;
+    const desc = pl > p ? Math.round(((pl - p) / pl) * 100) : Math.max(0, Math.round(Number(it.descuento) || 0));
     items.push({
       uid: key,
       titulo: String(it.titulo).replace(/\s+/g, " ").trim(),
@@ -2597,18 +2597,40 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
     const cards = doc.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper");
     cardsCount = cards.length;
     for (const card of cards) {
-      const titleEl = card.querySelector("a.poly-component__title, .poly-component__title a, h2.ui-search-item__title, h3.poly-component__title-wrapper a, a.ui-search-link");
-      const linkEl = card.querySelector("a.poly-component__title[href], a.ui-search-link[href], a[href*='mercadolibre.com.ar']");
-      if (!titleEl || !linkEl) continue;
+      const titleEl = card.querySelector("a.poly-component__title, .poly-component__title, h2.ui-search-item__title, h3.poly-component__title-wrapper a, h3 a, a.ui-search-link");
+      if (!titleEl) continue;
+      const linkEl = (titleEl.tagName === "A" && titleEl.getAttribute("href"))
+        ? titleEl
+        : card.querySelector("a.poly-component__title[href], a.ui-search-link[href], a[href*='mercadolibre.com.ar']");
+      if (!linkEl) continue;
       const titulo = (titleEl.textContent || "").replace(/\s+/g, " ").trim();
       const link = cleanLink(linkEl.getAttribute("href") || "");
       if (!titulo || !link || !link.includes("mercadolibre.com.ar")) continue;
 
-      const curPriceEl = card.querySelector(".poly-price__current .andes-money-amount__fraction, .ui-search-price__second-line .andes-money-amount__fraction, .andes-money-amount__fraction");
-      const prevPriceEl = card.querySelector(".andes-money-amount--previous .andes-money-amount__fraction, s .andes-money-amount__fraction");
-      const precio = curPriceEl ? parseIntPrice(curPriceEl.textContent) : 0;
+      const curPriceEl = card.querySelector(".poly-price__current .andes-money-amount__fraction, .ui-search-price__second-line .andes-money-amount__fraction");
+      let precio = curPriceEl ? parseIntPrice(curPriceEl.textContent) : 0;
+      if (precio <= 0) {
+        for (const amt of card.querySelectorAll(".andes-money-amount")) {
+          if (amt.closest("[class*='installment'], [class*='cuota'], [class*='previous'], [class*='discount'], [class*='tax'], [class*='impuesto'], s")) continue;
+          const frac = amt.querySelector(".andes-money-amount__fraction");
+          if (frac) {
+            precio = parseIntPrice(frac.textContent);
+            if (precio > 0) break;
+          }
+        }
+      }
       if (precio <= 0) continue;
+
+      const prevPriceEl = card.querySelector(".andes-money-amount--previous .andes-money-amount__fraction, s .andes-money-amount__fraction");
       const precioLista = prevPriceEl ? parseIntPrice(prevPriceEl.textContent) : precio;
+      let descuento = 0;
+      if (precioLista <= precio) {
+        const discEl = card.querySelector(".andes-money-amount__discount, .poly-price__disc_label");
+        if (discEl) {
+          const md = (discEl.textContent || "").match(/(\d+)\s*%/);
+          if (md) descuento = parseInt(md[1], 10);
+        }
+      }
 
       const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
       const imagen = imgEl ? (imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "") : "";
@@ -2618,7 +2640,7 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
       const vendedor = sellerEl ? (sellerEl.textContent || "").replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim() : "";
       const esOficial = ["poly-component__verified", "official-store", "tienda oficial", "ui-search-official-store-label", "icon-verified"].some((k) => sellerHtml.includes(k) || cardHtml.includes(k));
 
-      pushItem({ titulo, precio, precio_lista: precioLista, link, imagen, vendedor, es_tienda_oficial: esOficial });
+      pushItem({ titulo, precio, precio_lista: precioLista, descuento, link, imagen, vendedor, es_tienda_oficial: esOficial });
     }
 
     const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a[title='Siguiente'][href]");
@@ -2687,7 +2709,7 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
     return null;
   };
 
-  if (items.length === 0) {
+  if (items.length < 5) {
     // 2a) Scripts Nordic / __PRELOADED_STATE__ desde DOM o texto crudo
     const scriptTexts = doc
       ? Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script")).map((s) => ({ id: s.id || "", raw: s.textContent || "" }))
@@ -2813,6 +2835,9 @@ function evaluarCategoriaAutoMl(item, entry) {
   const desc = Number(item.descuento) || 0;
   const cat = String((entry && entry.categoria_filtro) || "").trim().toLowerCase();
   const descMin = Number((entry && entry.descuento_min) || 60);
+  const urlTieneDesc = /Discount_(?:50|60|70)-100/i.test(String((entry && entry.url) || ""));
+  const pasaDesc = (req) => urlTieneDesc ? (desc === 0 || desc >= req) : (desc >= req);
+  const descLbl = desc > 0 ? `-${desc}%` : (urlTieneDesc ? `-${descMin}%+` : "");
   if (p <= 0 || AUTO_ML_BASURA_COMUN_RE.test(t)) return null;
 
   if (cat === "perfumes") {
@@ -2820,33 +2845,41 @@ function evaluarCategoriaAutoMl(item, entry) {
     if (p < 10000) return null;
     const esTop = PERFUMES_TOP_RE.test(t);
     const req = esTop ? 50 : 60;
-    if (desc < req) return null;
-    return { etiqueta: esTop ? `Perfume Top -${desc}%` : `Perfume -${desc}%`, grupo: `perfumes_${esTop ? "top" : "std"}`, esTop };
+    if (!pasaDesc(req)) return null;
+    return { etiqueta: esTop ? `Perfume Top ${descLbl}`.trim() : `Perfume ${descLbl}`.trim(), grupo: `perfumes_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
   }
   if (cat === "herramientas") {
-    if (p < 15000 || desc < descMin) return null;
-    const esTop = /\b(dewalt|makita|bosch|milwaukee|metabo|stanley|black\s*\+?\s*decker|einhell|skil|bahco|karcher|dremel|irwin|bremen|lusqtoff)\b/.test(t);
-    return { etiqueta: esTop ? `Herramienta Top -${desc}%` : `Herramienta -${desc}%`, grupo: `herramientas_${esTop ? "top" : "std"}`, esTop };
+    if (p < 15000 || !pasaDesc(descMin)) return null;
+    const esTop = /\b(dewalt|makita|bosch|milwaukee|metabo|stanley|black\s*\+?\s*decker|einhell|skil|bahco|karcher|dremel|irwin|bremen|lusqtoff|total|ingco|gamma|daewoo|dowen\s+pagio)\b/.test(t);
+    let bonusCalidad = 0;
+    if (/\b(taladro|atornillador|amoladora|sierra|lijadora|rotomartillo|soldadora|compresor|hidrolavadora|llave\s+de\s+impacto|caja\s+de\s+herramientas|juego\s+de\s+tubos|set\s+de\s+herramientas|nivel\s+laser|multimetro|caladora|fresadora|cepilladora|ingletadora|cortadora|sopladora|bordeadora|motosierra|desmalezadora|generador|pistola\s+de\s+calor)\b/.test(t)) {
+      bonusCalidad += 20;
+    }
+    if (/\bbrushless\b/.test(t)) bonusCalidad += 18;
+    if (/\b(maletin|valija)\b/.test(t)) bonusCalidad += 10;
+    if (/\b(?:2\s*bat(?:erias?)?|con\s+bateria|bateria\s+y\s+cargador)\b/.test(t)) bonusCalidad += 12;
+    if (esTop) bonusCalidad += 15;
+    return { etiqueta: esTop ? `Herramienta Top ${descLbl}`.trim() : `Herramienta ${descLbl}`.trim(), grupo: `herramientas_${esTop ? "top" : "std"}`, esTop, bonus: bonusCalidad };
   }
   if (cat === "pequenos_cocina") {
-    if (p < 15000 || desc < descMin) return null;
+    if (p < 15000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atama|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|gadnic|smartlife)\b/.test(t);
-    return { etiqueta: esTop ? `Peq. Electro Top -${desc}%` : `Peq. Electro -${desc}%`, grupo: `pequenos_cocina_${esTop ? "top" : "std"}`, esTop };
+    return { etiqueta: esTop ? `Peq. Electro Top ${descLbl}`.trim() : `Peq. Electro ${descLbl}`.trim(), grupo: `pequenos_cocina_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
   }
   if (cat === "maquillaje") {
-    if (p < 6000 || desc < descMin) return null;
+    if (p < 6000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(maybelline|loreal|l'oreal|revlon|mac\b|lancome|estee|clinique|nyx|rimmel|vogue|nars|dior|ysl|benefit|rare\s+beauty|fenty|kiko|bissu|natura|avon|ruby\s+rose)\b/.test(t);
-    return { etiqueta: esTop ? `Maquillaje Top -${desc}%` : `Maquillaje -${desc}%`, grupo: `maquillaje_${esTop ? "top" : "std"}`, esTop };
+    return { etiqueta: esTop ? `Maquillaje Top ${descLbl}`.trim() : `Maquillaje ${descLbl}`.trim(), grupo: `maquillaje_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
   }
   if (cat === "cuidado_piel") {
-    if (p < 6000 || desc < descMin) return null;
+    if (p < 6000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(la\s+roche|cerave|vichy|eucerin|neutrogena|isdin|avene|bioderma|cetaphil|nivea|loreal|l'oreal|garnier|dermags|lidherma|idraet|the\s+ordinary)\b/.test(t);
-    return { etiqueta: esTop ? `Cuidado Piel Top -${desc}%` : `Cuidado Piel -${desc}%`, grupo: `cuidado_piel_${esTop ? "top" : "std"}`, esTop };
+    return { etiqueta: esTop ? `Cuidado Piel Top ${descLbl}`.trim() : `Cuidado Piel ${descLbl}`.trim(), grupo: `cuidado_piel_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
   }
   if (cat === "todo_hogar") {
-    if (p < 12000 || desc < descMin) return null;
+    if (p < 12000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho)\b/.test(t);
-    return { etiqueta: esTop ? `Hogar Top -${desc}%` : `Hogar -${desc}%`, grupo: `todo_hogar_${esTop ? "top" : "std"}`, esTop };
+    return { etiqueta: esTop ? `Hogar Top ${descLbl}`.trim() : `Hogar ${descLbl}`.trim(), grupo: `todo_hogar_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
   }
   return null;
 }
@@ -2931,10 +2964,67 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   const bateriaCount = detectarBateriasHidro(`${titleNorm} ${low.slice(0, 20000)}`);
   const litros = extraerLitrosPileta(`${titleNorm} ${low.slice(0, 20000)}`);
 
+  // 4) Disponibilidad y precio real del PDP (evita alertas con precio viejo del listado)
+  const pausada = /\b(publicacion\s+pausada|publicacion\s+finalizada|no\s+hay\s+stock|sin\s+stock\s+disponible|producto\s+no\s+disponible)\b/.test(low)
+    || /"status"\s*:\s*"(?:paused|closed)"/i.test(rawLow);
+
+  const parseArPrice = (val) => {
+    const s = String(val || "").trim();
+    if (!s) return 0;
+    if (/^\d+\.\d{1,2}$/.test(s)) return Math.round(parseFloat(s));
+    if (/^\d+,\d{1,2}$/.test(s)) return Math.round(parseFloat(s.replace(",", ".")));
+    const d = s.replace(/[^\d]/g, "");
+    return d ? parseInt(d, 10) : 0;
+  };
+
+  let precioPdp = 0;
+  const mMeta1 = raw.match(/<meta[^>]+itemprop=["']price["'][^>]+content=["']([\d.,]+)["']/i)
+    || raw.match(/<meta[^>]+content=["']([\d.,]+)["'][^>]+itemprop=["']price["']/i);
+  if (mMeta1) precioPdp = parseArPrice(mMeta1[1]);
+
+  if (precioPdp <= 0) {
+    const mLd = raw.match(/"offers"\s*:\s*\{[^}]{0,400}?"price"\s*:\s*"?(\d+(?:\.\d+)?)"?/i);
+    if (mLd) precioPdp = parseArPrice(mLd[1]);
+  }
+  if (precioPdp <= 0) {
+    const mCur = raw.match(/"current_price"\s*:\s*\{[^}]{0,120}?"value"\s*:\s*(\d+(?:\.\d+)?)/i)
+      || raw.match(/"price"\s*:\s*\{\s*"amount"\s*:\s*(\d+(?:\.\d+)?)/i);
+    if (mCur) precioPdp = parseArPrice(mCur[1]);
+  }
+  if (precioPdp <= 0 && typeof DOMParser !== "undefined") {
+    try {
+      const pdpDoc = new DOMParser().parseFromString(raw, "text/html");
+      const pNode = pdpDoc.querySelector(".ui-pdp-price__second-line .andes-money-amount__fraction");
+      if (pNode && !pNode.closest(".andes-money-amount--previous, [class*='installment'], [class*='cuota'], [class*='tax'], [class*='impuesto']")) {
+        precioPdp = parseArPrice(pNode.textContent);
+      }
+      if (precioPdp <= 0) {
+        for (const amt of pdpDoc.querySelectorAll(".ui-pdp-price__main-container .andes-money-amount, .ui-pdp-price__second-line .andes-money-amount")) {
+          if (amt.closest(".andes-money-amount--previous, [class*='installment'], [class*='cuota'], [class*='tax'], [class*='impuesto'], s")) continue;
+          const frac = amt.querySelector(".andes-money-amount__fraction");
+          if (frac) {
+            precioPdp = parseArPrice(frac.textContent);
+            if (precioPdp > 0) break;
+          }
+        }
+      }
+    } catch (_) {}
+  }
+  if (precioPdp <= 0) {
+    const mDomRe = raw.match(/ui-pdp-price__second-line[\s\S]{0,400}?andes-money-amount__fraction[^>]*>\s*([\d.]+)\s*</i);
+    if (mDomRe) precioPdp = parseArPrice(mDomRe[1]);
+  }
+
+  let precioListaPdp = 0;
+  const mPrev = raw.match(/"previous_price"\s*:\s*\{[^}]{0,120}?"value"\s*:\s*(\d+(?:\.\d+)?)/i)
+    || raw.match(/"original_price"\s*:\s*(\d+(?:\.\d+)?)/i);
+  if (mPrev) precioListaPdp = parseArPrice(mPrev[1]);
+
   let motivo = "ok";
-  if (!vendedorOk) motivo = malaRep ? "mala_reputacion" : `ventas_insuficientes(${ventas})`;
+  if (pausada) motivo = "pausada";
+  else if (!vendedorOk) motivo = malaRep ? "mala_reputacion" : `ventas_insuficientes(${ventas})`;
   else if (!ramOk) motivo = `ram_no_real(obj=${ramObj},spec=${ramFisica})`;
-  return { ok: vendedorOk && ramOk, vendedorOk, ramOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
+  return { ok: !pausada && vendedorOk && ramOk, pausada, precioPdp, precioListaPdp, vendedorOk, ramOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
 }
 
 function prepararGruposAutoMl(items, entry) {
@@ -3024,7 +3114,7 @@ function prepararGruposAutoMl(items, entry) {
       const resCat = evaluarCategoriaAutoMl(it, entry);
       if (!resCat) continue;
       it._regla = resCat.etiqueta;
-      pushGrupo(resCat.grupo, it, (desc * 2) + (resCat.esTop ? 10 : 0) - (p / 50000));
+      pushGrupo(resCat.grupo, it, (desc * 2) + (resCat.esTop ? 10 : 0) + (resCat.bonus || 0) - (p / 50000));
     }
   }
 
@@ -3136,6 +3226,20 @@ async function runAutoMlListScan() {
     els.runAutoMlBtn.textContent = "⏳ Escaneando...";
   }
   setAutoMlStatus("🔄 Sincronizando lista desde GitHub...", "info", true);
+  const searchLogs = [];
+  const pushSearchLog = (line) => {
+    searchLogs.push(line);
+    if (els.autoMlLog) {
+      els.autoMlLog.textContent = searchLogs.join("\n");
+      els.autoMlLog.classList.remove("hidden");
+      els.autoMlLog.scrollTop = els.autoMlLog.scrollHeight;
+    }
+  };
+  if (els.autoMlLog) {
+    els.autoMlLog.textContent = "";
+    els.autoMlLog.classList.add("hidden");
+  }
+
   const allSeenMap = new Map();
   const ganadoresFinales = [];
   let captchaStopMsg = "";
@@ -3144,10 +3248,54 @@ async function runAutoMlListScan() {
   let lastAffReason = "";
   let busquedasOk = 0;
   let busquedasConError = 0;
+  let busquedasVacias = 0;
   let candidatosPrePdp = 0;
   let rechazadosVendedor = 0;
   let rechazadosRam = 0;
+  let rechazadosPrecioPdp = 0;
   let bloqueadosAfiliado = 0;
+  let scanTabId = null;
+
+  const canUseBgTab = (
+    typeof chrome !== "undefined" &&
+    chrome.tabs &&
+    typeof chrome.tabs.create === "function" &&
+    chrome.scripting &&
+    typeof chrome.scripting.executeScript === "function"
+  );
+
+  const escanearViaTabOculta = async (targetUrl) => {
+    if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+    try {
+      if (!scanTabId) {
+        const created = await chrome.tabs.create({ url: targetUrl, active: false });
+        scanTabId = created && created.id ? created.id : null;
+      } else if (typeof chrome.tabs.update === "function") {
+        await chrome.tabs.update(scanTabId, { url: targetUrl });
+      }
+      if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+      await waitTabComplete(scanTabId, 12000);
+      await new Promise((r) => setTimeout(r, 800));
+      const execRes = await chrome.scripting.executeScript({
+        target: { tabId: scanTabId },
+        func: extraerDePaginaML,
+      });
+      const payload = execRes && execRes[0] ? execRes[0].result : null;
+      if (!payload || typeof payload !== "object") {
+        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+      }
+      return {
+        items: Array.isArray(payload.items) ? payload.items : [],
+        nextUrl: String(payload.nextUrl || ""),
+        cardsCount: Number(payload.cardsCount) || (Array.isArray(payload.items) ? payload.items.length : 0),
+        stoppedReason: String(payload.stoppedReason || ""),
+      };
+    } catch (err) {
+      console.warn("[Auto-ML] Fallback tab oculta falló:", err && err.message ? err.message : err);
+      scanTabId = null;
+      return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+    }
+  };
 
   try {
     const ghEntries = await syncAutoMlEntriesFromGithub(true);
@@ -3185,12 +3333,15 @@ async function runAutoMlListScan() {
       const itemsEntry = [];
       const entrySeen = new Set();
       let entryError = false;
+      let entryUsedTab = false;
 
       for (let p = 1; p <= maxPags; p++) {
         if (els.counterLabel) {
           els.counterLabel.textContent = `${uIdx + 1}/${entries.length} · ${entry.etiqueta || entry.nombre} · p${p}/${maxPags}`;
         }
         setAutoMlStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags}) · Enviadas: ${sentCount}`, "info", true);
+        let parsed = { items: [], nextUrl: "", cardsCount: 0 };
+        let needTabFallback = false;
         try {
           const resp = await fetch(curUrl, {
             credentials: "include",
@@ -3201,53 +3352,85 @@ async function runAutoMlListScan() {
             captchaStopMsg = `ML pidió verificación/login en "${entry.nombre}"`;
             break;
           }
-          if (resp.status === 403 || resp.status === 429 || !resp.ok) {
+          if (resp.status === 403 || resp.status === 429) {
+            needTabFallback = true;
+            console.warn(`[Auto-ML] HTTP ${resp.status} en "${entry.nombre}" (pág ${p}) — pruebo tab oculta`);
+          } else if (!resp.ok) {
             entryError = true;
             console.warn(`[Auto-ML] HTTP ${resp.status} en "${entry.nombre}" (pág ${p}) — sigo con la siguiente búsqueda`);
             break;
-          }
-          const htmlText = await resp.text();
-          if (
-            /account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) &&
-            !htmlText.includes("poly-card") &&
-            !htmlText.includes("__PRELOADED_STATE__") &&
-            !htmlText.includes("_n.ctx.r")
-          ) {
-            captchaStopMsg = `ML mostró verificación en "${entry.nombre}"`;
-            break;
-          }
-          const parsed = parseMlHtmlInPopup(htmlText, curUrl);
-          for (const it of parsed.items) {
-            if (useSoloOficial && !it.es_tienda_oficial) continue;
-            if (!entrySeen.has(it.uid)) {
-              entrySeen.add(it.uid);
-              itemsEntry.push(it);
-            }
-            if (!allSeenMap.has(it.uid)) allSeenMap.set(it.uid, it);
-          }
-          if (parsed.cardsCount === 0) break;
-          if (p < maxPags) {
-            if (parsed.nextUrl) {
-              curUrl = parsed.nextUrl.split("#")[0];
-            } else if (typeof buildNextDesdeUrl === "function") {
-              curUrl = buildNextDesdeUrl(curUrl, startOff + p * 48);
-            } else {
+          } else {
+            const htmlText = await resp.text();
+            if (
+              /account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) &&
+              !htmlText.includes("poly-card") &&
+              !htmlText.includes("__PRELOADED_STATE__") &&
+              !htmlText.includes("_n.ctx.r")
+            ) {
+              captchaStopMsg = `ML mostró verificación en "${entry.nombre}"`;
               break;
             }
-            await new Promise((r) => setTimeout(r, 650 + Math.floor(Math.random() * 450)));
+            parsed = parseMlHtmlInPopup(htmlText, curUrl);
+            if (!parsed.items || parsed.items.length === 0) {
+              needTabFallback = true;
+            }
           }
         } catch (err) {
-          entryError = true;
+          needTabFallback = true;
           console.warn(`[Auto-ML] Error red en "${entry.nombre}":`, err && err.message ? err.message : err);
+        }
+
+        if (needTabFallback && canUseBgTab) {
+          const tabRes = await escanearViaTabOculta(curUrl);
+          if (tabRes.stoppedReason) {
+            captchaStopMsg = `${tabRes.stoppedReason} en "${entry.nombre}"`;
+            break;
+          }
+          if (tabRes.items.length > 0) {
+            parsed = tabRes;
+            entryUsedTab = true;
+          } else if (parsed.items.length === 0) {
+            if (p === 1) entryError = true;
+          }
+        } else if (needTabFallback && (!parsed.items || parsed.items.length === 0)) {
+          entryError = true;
           break;
+        }
+
+        for (const it of parsed.items) {
+          if (useSoloOficial && !it.es_tienda_oficial) continue;
+          if (!entrySeen.has(it.uid)) {
+            entrySeen.add(it.uid);
+            itemsEntry.push(it);
+          }
+          if (!allSeenMap.has(it.uid)) allSeenMap.set(it.uid, it);
+        }
+        if (parsed.cardsCount === 0 && parsed.items.length === 0) break;
+        if (p < maxPags) {
+          if (parsed.nextUrl) {
+            curUrl = parsed.nextUrl.split("#")[0];
+          } else if (typeof buildNextDesdeUrl === "function") {
+            curUrl = buildNextDesdeUrl(curUrl, startOff + p * 48);
+          } else {
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 650 + Math.floor(Math.random() * 450)));
         }
       }
       if (captchaStopMsg) {
         busquedasConError++;
+        pushSearchLog(`✕ ${entry.nombre}: ${captchaStopMsg}`);
         break;
       }
-      if (entryError && itemsEntry.length === 0) {
-        busquedasConError++;
+      if (itemsEntry.length === 0) {
+        if (entryError) {
+          busquedasConError++;
+          pushSearchLog(`✕ ${entry.nombre}: error/sin acceso`);
+        } else {
+          busquedasOk++;
+          busquedasVacias++;
+          pushSearchLog(`○ ${entry.nombre}: 0p`);
+        }
         continue;
       }
       if (entryError) busquedasConError++;
@@ -3257,6 +3440,11 @@ async function runAutoMlListScan() {
       const optsPdp = { bestSellers: String(entry.url || "").includes("BestSellers_YES") };
       if (entry.verificar_pdp_ram) optsPdp.ramObjetivo = entry.ram_objetivo;
       const verificadosEntry = [];
+      let entryCand = 0;
+      let entryRejPrecio = 0;
+      let entryRejVend = 0;
+      let entryRejRam = 0;
+      let entrySent = 0;
       let poolList = [];
       if (modo === "todas") {
         poolList = [{ arr: grupos.get("todas") || [], cap: 9999 }];
@@ -3274,12 +3462,41 @@ async function runAutoMlListScan() {
           if (elegidosGrupo >= cap) break;
           if (isSentRecently(cand.uid)) continue;
           candidatosPrePdp++;
+          entryCand++;
           const verif = await verificarPdpMl(cand, optsPdp);
           await new Promise((r) => setTimeout(r, 350));
-          if (!verif.ok) {
-            if (!verif.vendedorOk) rechazadosVendedor++;
-            else if (!verif.ramOk) rechazadosRam++;
+          if (verif.pausada) {
+            rechazadosPrecioPdp++;
+            entryRejPrecio++;
             continue;
+          }
+          if (!verif.ok) {
+            if (!verif.vendedorOk) {
+              rechazadosVendedor++;
+              entryRejVend++;
+            } else if (!verif.ramOk) {
+              rechazadosRam++;
+              entryRejRam++;
+            }
+            continue;
+          }
+          if (verif.precioPdp > 0) {
+            const precioListado = cand.precio;
+            cand.precio = verif.precioPdp;
+            if (verif.precioListaPdp > cand.precio) {
+              cand.precio_lista = verif.precioListaPdp;
+              cand.descuento = Math.round(((cand.precio_lista - cand.precio) / cand.precio_lista) * 100);
+            }
+            const recheck = prepararGruposAutoMl([cand], entry);
+            if (recheck.grupos.size === 0 || verif.precioPdp > precioListado * 1.15) {
+              rechazadosPrecioPdp++;
+              entryRejPrecio++;
+              continue;
+            }
+            const firstArr = recheck.grupos.values().next().value;
+            if (firstArr && firstArr[0] && firstArr[0]._regla) {
+              cand._regla = firstArr[0]._regla;
+            }
           }
           if (modo === "hidro_baterias" && verif.bateriaCount) {
             cand._regla = `Hidro Inalámbrica (${verif.bateriaCount === 2 ? "2 bat" : "1 bat"})`;
@@ -3317,12 +3534,23 @@ async function runAutoMlListScan() {
             if (await sendOneToTelegram(it)) {
               vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
               sentCount++;
+              entrySent++;
               await new Promise((r) => setTimeout(r, 650));
             }
           } catch (_) {}
         }
         await chrome.storage.local.set({ vistos_ml_ext: vistosMap });
       }
+
+      const rejParts = [];
+      if (entryRejPrecio > 0) rejParts.push(`-${entryRejPrecio} precio`);
+      if (entryRejVend > 0) rejParts.push(`-${entryRejVend} vend`);
+      if (entryRejRam > 0) rejParts.push(`-${entryRejRam} ram`);
+      const icon = entrySent > 0 ? "✓" : (entryCand > 0 ? "•" : "·");
+      const viaTab = entryUsedTab ? " [tab]" : "";
+      pushSearchLog(
+        `${icon} ${entry.nombre}${viaTab}: ${itemsEntry.length}p | ${entryCand}c | ${entrySent}env${rejParts.length ? ` (${rejParts.join(", ")})` : ""}`
+      );
     }
 
     rawItems = Array.from(allSeenMap.values());
@@ -3341,7 +3569,7 @@ async function runAutoMlListScan() {
       const warnAff = (bloqueadosAfiliado > 0 && affConfig.requireAff && affConfig.autoSec)
         ? ` · ⚠️ ${bloqueadosAfiliado} frenada(s) sin /sec/ (${lastAffReason || "sin_link"})`
         : "";
-      const diag = `búsq OK ${busquedasOk}/${entries.length}, err ${busquedasConError}, cand ${candidatosPrePdp}, -vend ${rechazadosVendedor}, -ram ${rechazadosRam}`;
+      const diag = `búsq OK ${busquedasOk}/${entries.length}, vacías ${busquedasVacias}, err ${busquedasConError}, cand ${candidatosPrePdp}, -prec ${rechazadosPrecioPdp}, -vend ${rechazadosVendedor}, -ram ${rechazadosRam}`;
       setAutoMlStatus(
         `🤖 Auto-ML listo: ${diag}, pubs ${rawItems.length}, Enviadas: ${sentCount}${affInfo}${warnAff}${captchaStopMsg ? " · Corte: " + captchaStopMsg : ""}`,
         (captchaStopMsg || bloqueadosAfiliado > 0) ? "err" : "ok",
@@ -3351,6 +3579,12 @@ async function runAutoMlListScan() {
   } catch (err) {
     setAutoMlStatus(`❌ Error en Auto-ML: ${err && err.message ? err.message : err}`, "err", false);
   } finally {
+    if (scanTabId && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.remove === "function") {
+      try {
+        await chrome.tabs.remove(scanTabId);
+      } catch (_) {}
+      scanTabId = null;
+    }
     if (_autoMlLbTabCreatedByUs && _autoMlLbTabId && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.remove === "function") {
       try {
         await chrome.tabs.remove(_autoMlLbTabId);
@@ -3424,7 +3658,7 @@ if (typeof document !== "undefined") {
     [
       "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
       "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
-      "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn", "autoMlStatus",
+      "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn", "autoMlStatus", "autoMlLog",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "topicMlInput", "detectTopicMlBtn",
