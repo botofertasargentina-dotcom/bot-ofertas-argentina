@@ -109,6 +109,7 @@ let tgConfig = {
   topicHardware: "3",
   topicDeportes: "4",
   topicVarios: "5",
+  topicMl: "",
 };
 let affConfig = { mattWord: "", mattTool: "", requireAff: false, autoSec: true };
 let activeScanKey = "";
@@ -203,6 +204,10 @@ function HERR_OK(tg) {
     /\b(taladro|atornillador|percutor|amoladora|llave\s+de\s+impacto|rotomartillo|sierra\s+circular|sierra\s+caladora)\b/.test(tg) &&
     !/^\s*(?:bateria|cargador|maletin|disco|mecha|hoja)\b|\b(sin\s+bateria|solo\s+cuerpo|bare\s+tool|sin\s+cargador|mechas?|brocas?|discos?|puntas?|set\s+de|bateria\s+sola|cargador\s+de\s+bateria|cargador\s+18v|cargador\s+20v|maletin\s+vacio|bolso|carbon|carbones|mandril|interruptor|rotor|inducido|repuesto|accesorio|hoja\s+de|lija|cadena|espada|carretel|tanza|linterna|soplador|aspiradora|12\s*v|3\.6\s*v|4\s*v)\b/.test(tg);
 }
+const CELU_VIEJO_RE = /\b(galaxy\s*(?:a0[123]|a1[0-3]|a2[0-2]|a3[0-2]|a5[0-2]|a7[01]|s(?:7|8|9|10|20|21)|note\s*(?:8|9|10|20)|j[2-8])|moto\s*(?:g[6-9]|g2[02]|g3[01]|g41|g51|g60|e[67]|one)|redmi\s*(?:7|8|9|10)\b|redmi\s*note\s*(?:7|8|9|10)\b|iphone\s*(?:6|7|8|x\b|xr|xs|11|12|se\s*2020)|lg\s*(?:k\d+|g[6-8]|v\d+)|alcatel|nokia\s*(?:[1-5]\.\d|2\.|3\.)|huawei\s*(?:p(?:10|20|30)|y[5-9]|mate\s*(?:10|20))|usad[oa]|reacondicionad[oa]|refurbished|exhibicion|seminuev[oa]|caja\s+abierta|detalle)\b/;
+const PERFUMES_TOP_RE = /\b(dior|chanel|ysl|yves\s+saint\s+laurent|carolina\s+herrera|paco\s+rabanne|rabanne|jean\s+paul\s+gaultier|versace|giorgio\s+armani|armani|givenchy|lancome|calvin\s+klein|hugo\s+boss|boss\b|kenzo|bvlgari|prada|valentino|tom\s+ford|creed|acqua\s+di\s+gio|invictus|good\s+girl|212\b|sauvage|bleu\b|dolce|gabbana|moschino|nina\s+ricci|mugler|hermes|burberry|montblanc|lacoste|ralph\s+lauren|azzaro|issey\s+miyake|gucci|chloe|marc\s+jacobs|narciso\s+rodriguez|viktor)\b/;
+const PILETA_MARCA_TOP_RE = /\b(pelopincho|intex|bestway|mor\b|sol\s+de\s+verano)\b/;
+const AUTO_ML_BASURA_COMUN_RE = /\b(repuesto|accesorio|funda|cable|adaptador|mecha|broca|disco\s+de\s+corte|lija|carbones?|punta\b|boquilla|manguera|filtro|tapa\b|jarra\s+de\s+repuesto|vaso\s+de\s+repuesto|cuchilla|sello\b|empaque|bolsa\b|bateria\s+sola|cargador\s+solo|decant|tester|muestra|vial|replica|imitacion|simil|esponja|brocha|estuche\s+vacio|perilla|tornillo|clavo|tarugo|cinta\b|pegamento|usad[oa]|reacondicionad[oa]|refurbished|exhibicion)\b/;
 
 function evaluarReglasBot(item) {
   const t = norm(item.titulo);
@@ -507,9 +512,9 @@ function evaluarReglasBot(item) {
   if (t.includes("caloventor") && /\b2000\s*w/.test(t) && p >= 5000 && p <= 17999) {
     return "Caloventor 2000W < $18k";
   }
-  if (/\bcocina\b/.test(t) && p >= 120000 && p <= 340000 &&
-      !/\b(anafe|horno|campana|extractor|repuesto|juguete|infantil|mesada|mueble|bajo\s+mesada|griferia|bacha|sarten|olla|cuchillo|cortina|toalla)\b/.test(t)) {
-    return "Cocina <= $340k";
+  if (/\bcocina\b/.test(t) && p >= 200000 && p <= 380000 &&
+      !/\b(anafe|horno|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t)) {
+    return p <= 340000 ? "Cocina <= $340k" : "Cocina 4 Hornallas ($200k-$380k)";
   }
   // 7b. Lavavajillas (compacto < $310k, 12-16 cubiertos < $560k)
   if (/\blavavajillas?\b/.test(t) &&
@@ -605,6 +610,7 @@ function evaluarReglasBot(item) {
     if (/\b64\s*gb\b/.test(t) && p >= 2000 && p <= 12999) return "Pendrive 64GB < $13k";
   }
   if (/\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|moto\s+edge|motorola\s+edge|razr\s*\d+|redmi|poco|xiaomi|camon|tecno|infinix|nubia|zte|honor|realme|oppo|tcl|pixel\s*\d+)\b/.test(t) &&
+      !CELU_VIEJO_RE.test(t) &&
       !/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|film|protector|soporte|malla|correa|carcasa|display|tablet|ipad|moto\s*care|seguro|garantia\s+extendida|proteccion\s+contra\s+accidente|plan\s+de\s+proteccion|care\s*\+)\b/.test(t)) {
     if ((/\bgalaxy\s*s2[56]\s*ultra\b/.test(t) || /\biphone\s*1[67]\s*pro(?:\s*max)?\b/.test(t) || /\bgalaxy\s*z\s*fold\b/.test(t)) && p >= 750000 && p <= 1549999) {
       return "Celular Ultra/Fold < $1.55M";
@@ -792,6 +798,14 @@ function evaluarReglasBot(item) {
   ];
   for (const [pred, tope, label] of hwChecks) {
     if (pred() && p <= tope) return label;
+  }
+
+  // 9b. PC Escritorio Ryzen completa
+  if (/\bpc\b/.test(t) && /\bryzen\b/.test(t) &&
+      !/^\s*(?:gabinete|mother(?:board)?|combo\s+(?:de\s+)?actualizacion|procesador|cpu|micro|fuente|cooler|cable|sticker|memoria|ram)\b/.test(t) &&
+      !/\b(sin\s+gabinete|combo\s+actualizacion|solo\s+gabinete|solo\s+mother|usad[oa]|reacondicionad[oa])\b/.test(t) &&
+      p >= 120000 && p <= 400000) {
+    return "PC Escritorio Ryzen <= $400k";
   }
 
   // 10. Deportes / Calzado / Pádel & Tenis (reglas tiendas_resto.py; Kids solo si >80% OFF)
@@ -1422,16 +1436,79 @@ function detectTopicIdForItem(item, cfg = tgConfig) {
   return parseTopicNum(c.topicVarios);
 }
 
+function parseTopicMlInput(raw) {
+  const s = String(raw || "").trim();
+  if (!s) return "";
+  if (/^\d+$/.test(s)) return parseInt(s, 10) > 0 ? String(parseInt(s, 10)) : "";
+  const m = s.match(/t\.me\/c\/\d+\/(\d+)/i);
+  if (m && parseInt(m[1], 10) > 0) return String(parseInt(m[1], 10));
+  return "";
+}
+
 function resolveTopicIdForSend(item) {
   const chatId = String(tgConfig.chatId || "").trim();
   if (!chatId.startsWith("-100")) return null;
   const ov = els.topicOverrideSelect ? els.topicOverrideSelect.value : "auto";
+  const mlId = parseTopicNum(parseTopicMlInput(tgConfig.topicMl));
+  if (ov === "ml") return mlId || detectTopicIdForItem(item, tgConfig);
   if (ov === "general") return null;
   if (ov === "electro") return parseTopicNum(tgConfig.topicElectro);
   if (ov === "hardware") return parseTopicNum(tgConfig.topicHardware);
   if (ov === "deportes") return parseTopicNum(tgConfig.topicDeportes);
   if (ov === "varios") return parseTopicNum(tgConfig.topicVarios);
+  if (mlId) return mlId;
   return detectTopicIdForItem(item, tgConfig);
+}
+
+async function detectTopicMlFromTelegram() {
+  const token = (els.tgTokenInput ? els.tgTokenInput.value.trim() : tgConfig.token) || "";
+  const chatId = (els.tgChatIdInput ? els.tgChatIdInput.value.trim() : tgConfig.chatId) || "";
+  if (!token || !chatId) {
+    setStatus("⚠️ Cargá primero TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID.", "err");
+    return;
+  }
+  setStatus("🔍 Buscando topic ML en Telegram...", "info");
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${token}/getUpdates?limit=30`, { cache: "no-store" });
+    const data = await r.json();
+    if (!data || !data.ok || !Array.isArray(data.result)) {
+      throw new Error((data && data.description) || "respuesta inválida");
+    }
+    const targetChat = String(chatId).trim();
+    let foundId = 0;
+    let fallbackId = 0;
+    for (let i = data.result.length - 1; i >= 0; i--) {
+      const upd = data.result[i];
+      const msg = upd.message || upd.channel_post || upd.edited_message;
+      if (!msg || !msg.chat || String(msg.chat.id) !== targetChat) continue;
+      const tid = parseTopicNum(msg.message_thread_id);
+      if (!tid) continue;
+      const createdName = (msg.forum_topic_created && msg.forum_topic_created.name)
+        || (msg.reply_to_message && msg.reply_to_message.forum_topic_created && msg.reply_to_message.forum_topic_created.name)
+        || "";
+      if (createdName && createdName.trim().toLowerCase() === "ml") {
+        foundId = tid;
+        break;
+      }
+      if (!fallbackId) fallbackId = tid;
+    }
+    const finalId = foundId || fallbackId;
+    if (!finalId) {
+      setStatus("ℹ️ Sin updates recientes del topic ML. Copiá el link de un mensaje del topic (t.me/c/...) y pegalo en Topic ML.", "err");
+      return;
+    }
+    tgConfig.topicMl = String(finalId);
+    if (els.topicMlInput) els.topicMlInput.value = tgConfig.topicMl;
+    await chrome.storage.local.set({ tgTopicMl: tgConfig.topicMl });
+    setStatus(
+      foundId
+        ? `✅ Topic ML detectado y guardado: ID ${finalId}.`
+        : `✅ Último topic detectado y guardado: ID ${finalId} (verificá que sea ML).`,
+      "ok"
+    );
+  } catch (err) {
+    setStatus(`⚠️ No se pudo detectar (pegá el link t.me/c/... del topic ML): ${err && err.message ? err.message : err}`, "err");
+  }
 }
 
 function applyPresetInputs(presetKey) {
@@ -2499,58 +2576,344 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
 
 const GITHUB_ML_BUSQUEDAS_URL = "https://raw.githubusercontent.com/botofertasargentina-dotcom/bot-ofertas-argentina/main/ml_busquedas.json";
 
-async function syncAutoMlFromGithub(silent = false) {
+function detectarBateriasHidro(txt) {
+  const t = norm(txt);
+  if (/\b(2\s*bat(?:erias?)?|dos\s+bat(?:erias?)?|doble\s+bat(?:eria)?|x\s*2\s*bat(?:erias?)?|con\s+2\s+bat(?:erias?)?)\b/.test(t)) return 2;
+  return 1;
+}
+
+function extraerLitrosPileta(txt) {
+  const t = norm(txt);
+  let best = 0;
+  for (const m of t.matchAll(/\b(\d{1,2}[.,]\d{3}|\d{3,5})\s*(?:l|lt|lts|litros)\b/g)) {
+    const val = parseInt(String(m[1]).replace(/[^\d]/g, ""), 10);
+    if (val >= 450 && val <= 60000 && val > best) best = val;
+  }
+  return best;
+}
+
+function evaluarCategoriaAutoMl(item, entry) {
+  const t = norm(item.titulo);
+  const p = Number(item.precio) || 0;
+  const desc = Number(item.descuento) || 0;
+  const cat = String((entry && entry.categoria_filtro) || "").trim().toLowerCase();
+  const descMin = Number((entry && entry.descuento_min) || 60);
+  if (p <= 0 || AUTO_ML_BASURA_COMUN_RE.test(t)) return null;
+
+  if (cat === "perfumes") {
+    if (/\b(mini|miniatura|pocket|roll[\-\s]?on|desodorante|body\s+splash|crema\s+corporal|jabon|locion\s+corporal|estuche\s+vacio|atomizador|envase|rellenable\s+vacio)\b/.test(t)) return null;
+    if (p < 10000) return null;
+    const esTop = PERFUMES_TOP_RE.test(t);
+    const req = esTop ? 50 : 60;
+    if (desc < req) return null;
+    return { etiqueta: esTop ? `Perfume Top -${desc}%` : `Perfume -${desc}%`, grupo: `perfumes_${esTop ? "top" : "std"}`, esTop };
+  }
+  if (cat === "herramientas") {
+    if (p < 15000 || desc < descMin) return null;
+    const esTop = /\b(dewalt|makita|bosch|milwaukee|metabo|stanley|black\s*\+?\s*decker|einhell|skil|bahco|karcher|dremel|irwin|bremen|lusqtoff)\b/.test(t);
+    return { etiqueta: esTop ? `Herramienta Top -${desc}%` : `Herramienta -${desc}%`, grupo: `herramientas_${esTop ? "top" : "std"}`, esTop };
+  }
+  if (cat === "pequenos_cocina") {
+    if (p < 15000 || desc < descMin) return null;
+    const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atama|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|gadnic|smartlife)\b/.test(t);
+    return { etiqueta: esTop ? `Peq. Electro Top -${desc}%` : `Peq. Electro -${desc}%`, grupo: `pequenos_cocina_${esTop ? "top" : "std"}`, esTop };
+  }
+  if (cat === "maquillaje") {
+    if (p < 6000 || desc < descMin) return null;
+    const esTop = /\b(maybelline|loreal|l'oreal|revlon|mac\b|lancome|estee|clinique|nyx|rimmel|vogue|nars|dior|ysl|benefit|rare\s+beauty|fenty|kiko|bissu|natura|avon|ruby\s+rose)\b/.test(t);
+    return { etiqueta: esTop ? `Maquillaje Top -${desc}%` : `Maquillaje -${desc}%`, grupo: `maquillaje_${esTop ? "top" : "std"}`, esTop };
+  }
+  if (cat === "cuidado_piel") {
+    if (p < 6000 || desc < descMin) return null;
+    const esTop = /\b(la\s+roche|cerave|vichy|eucerin|neutrogena|isdin|avene|bioderma|cetaphil|nivea|loreal|l'oreal|garnier|dermags|lidherma|idraet|the\s+ordinary)\b/.test(t);
+    return { etiqueta: esTop ? `Cuidado Piel Top -${desc}%` : `Cuidado Piel -${desc}%`, grupo: `cuidado_piel_${esTop ? "top" : "std"}`, esTop };
+  }
+  if (cat === "todo_hogar") {
+    if (p < 12000 || desc < descMin) return null;
+    const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho)\b/.test(t);
+    return { etiqueta: esTop ? `Hogar Top -${desc}%` : `Hogar -${desc}%`, grupo: `todo_hogar_${esTop ? "top" : "std"}`, esTop };
+  }
+  return null;
+}
+
+function analizarPdpHtmlMl(htmlText, item, opts = {}) {
+  const raw = String(htmlText || "");
+  const low = norm(raw.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<[^>]+>/g, " "));
+  const titleNorm = norm((item && item.titulo) || "");
+  const rawLow = raw.toLowerCase();
+
+  // 1) Vendedor >= 100 ventas y reputación decente
+  const esOficial = Boolean(item && item.es_tienda_oficial)
+    || /\btienda\s+oficial\b/i.test(raw)
+    || /"official_store_id"\s*:\s*[1-9]\d*/i.test(raw);
+
+  let ventas = 0;
+  for (const m of low.matchAll(/\+\s*(\d+(?:[.,]\d+)?)\s*(mil|k|m)?\s*ventas?/g)) {
+    let n = parseFloat(String(m[1]).replace(",", "."));
+    const suf = m[2] || "";
+    if (suf === "mil" || suf === "k") n *= 1000;
+    else if (suf === "m") n *= 1000000;
+    if (n > ventas) ventas = Math.round(n);
+  }
+  const mComp = raw.match(/"completed"\s*:\s*(\d{1,8})/);
+  if (mComp) {
+    const nc = parseInt(mComp[1], 10);
+    if (nc > ventas) ventas = nc;
+  }
+
+  const malaRep = /"level_id"\s*:\s*"(?:1_red|2_orange)"/i.test(rawLow)
+    || /\b(no\s+brinda\s+buena\s+atencion|demora\s+en\s+entregar\s+sus\s+productos)\b/.test(low);
+  const vendedorOk = esOficial || (!malaRep && ventas >= 100);
+
+  // 2) RAM física real (si aplica)
+  let ramOk = true;
+  let ramFisica = 0;
+  const ramObj = Number(opts.ramObjetivo || 0);
+  if (ramObj > 0) {
+    const txtCheck = `${titleNorm} ${low.slice(0, 60000)}`;
+    if (CELU_VIEJO_RE.test(titleNorm)) {
+      ramOk = false;
+    } else {
+      const mSpec = raw.match(/Memoria\s+RAM[\s\S]{0,120}?(\d{1,2})\s*GB/i)
+        || raw.match(/"id"\s*:\s*"RAM"[\s\S]{0,180}?"value_name"\s*:\s*"(\d{1,2})\s*GB"/i);
+      if (mSpec) ramFisica = parseInt(mSpec[1], 10);
+      const trap4 = /\b4\s*(?:gb)?\s*\+\s*4\s*(?:gb)?\b/.test(txtCheck);
+      const trap12 = /\b(?:4\s*(?:gb)?\s*\+\s*8|8\s*(?:gb)?\s*\+\s*4|6\s*(?:gb)?\s*\+\s*6)\s*(?:gb)?\b/.test(txtCheck);
+      const trap2 = /\b2\s*(?:gb)?\s*\+\s*2\s*(?:gb)?\b/.test(txtCheck);
+
+      if (ramObj === 8) {
+        if (trap4 || (ramFisica > 0 && ramFisica < 8) || (ramFisica === 0 && !/\b8\s*gb\b/.test(titleNorm))) {
+          ramOk = false;
+        }
+      } else if (ramObj === 12) {
+        if (trap12 || (ramFisica > 0 && ramFisica < 12) || (ramFisica === 0 && !/\b12\s*gb\b/.test(titleNorm))) {
+          ramOk = false;
+        }
+      } else if (ramObj === 4) {
+        if (trap2 || (ramFisica > 0 && ramFisica < 4)) {
+          ramOk = false;
+        }
+      }
+    }
+  }
+
+  // 3) Baterías (hidrolavadora) y Litros (pileta)
+  const bateriaCount = detectarBateriasHidro(`${titleNorm} ${low.slice(0, 20000)}`);
+  const litros = extraerLitrosPileta(`${titleNorm} ${low.slice(0, 20000)}`);
+
+  let motivo = "ok";
+  if (!vendedorOk) motivo = malaRep ? "mala_reputacion" : `ventas_insuficientes(${ventas})`;
+  else if (!ramOk) motivo = `ram_no_real(obj=${ramObj},spec=${ramFisica})`;
+  return { ok: vendedorOk && ramOk, vendedorOk, ramOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
+}
+
+function prepararGruposAutoMl(items, entry) {
+  const modo = String((entry && entry.modo) || "top_por_grupo");
+  const maxPorGrupo = Number((entry && entry.max_por_grupo) || 2);
+  const maxTotal = Number((entry && entry.max_total) || 0);
+  const grupos = new Map();
+  const pushGrupo = (key, it, score) => {
+    it._scoreAutoMl = score;
+    if (!grupos.has(key)) grupos.set(key, []);
+    grupos.get(key).push(it);
+  };
+
+  for (const raw of (items || [])) {
+    const it = { ...raw };
+    const t = norm(it.titulo);
+    const p = Number(it.precio) || 0;
+    const desc = Number(it.descuento) || 0;
+    if (p <= 0) continue;
+
+    if (modo === "todas") {
+      const regla = evaluarReglasBot(it);
+      if (!regla) continue;
+      it._regla = regla;
+      pushGrupo("todas", it, (desc * 2) - (p / 100000));
+      continue;
+    }
+
+    if (modo === "neumaticos") {
+      const tg = t;
+      if (!neumaticoOk(tg)) continue;
+      const rod = neumaticoRod(tg);
+      if (!rod) continue;
+      const esTop = neumaticoTop(tg);
+      const minP = esTop ? NEU_MIN_TOP[rod] : NEU_MIN_STD[rod];
+      const capP = esTop ? NEU_CAP_TOP[rod] : NEU_CAP_STD[rod];
+      if (!capP || p < minP || p > capP) continue;
+      it._regla = esTop ? `Neumático R${rod} Top -${desc}%` : `Neumático R${rod} -${desc}%`;
+      pushGrupo(`R${rod}_${esTop ? "top" : "baja"}`, it, (desc * 3) - (p / 10000));
+      continue;
+    }
+
+    if (modo === "celulares_ram") {
+      if (CELU_VIEJO_RE.test(t)) continue;
+      if (/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|tablet|ipad|carcasa|protector)\b/.test(t)) continue;
+      const ramObj = Number((entry && entry.ram_objetivo) || 0);
+      if (ramObj === 8 && /\b4\s*(?:gb)?\s*\+\s*4\s*(?:gb)?\b/.test(t)) continue;
+      if (ramObj === 12 && /\b(?:4\s*\+\s*8|8\s*\+\s*4|6\s*\+\s*6)\b/.test(t)) continue;
+      if (ramObj === 4 && /\b2\s*\+\s*2\b/.test(t)) continue;
+      const esTop = /\b(samsung|motorola|moto|iphone|apple|xiaomi|poco|redmi|pixel|honor|nothing)\b/.test(t);
+      it._regla = `${ramObj}GB RAM real (${esTop ? "Top" : "Std"})`;
+      pushGrupo(`celu_${ramObj}_${esTop ? "top" : "std"}`, it, (desc * 2) + (esTop ? 15 : 0) - (p / 50000));
+      continue;
+    }
+
+    if (modo === "hidro_baterias") {
+      if (!/\bhidrolavadora\b/.test(t) || !/\b(inalambric|bateria|portatil|21v|24v|36v|48v)\b/.test(t)) continue;
+      if (/\b(repuesto|boquilla|pico|manguera|filtro|bateria\s+sola|solo\s+bateria|cargador\s+solo|adaptador|espumador|lanza\s+sola)\b/.test(t)) continue;
+      if (p < 12000 || p > 60000) continue;
+      const nBat = detectarBateriasHidro(t);
+      const bonusCal = (/\bbrushless\b/.test(t) ? 18 : 0) + (/\bvalija|maletin\b/.test(t) ? 10 : 0) + (/\b(30|35|40|45|50|60)\s*bar\b/.test(t) ? 12 : 0) + (desc * 0.8);
+      it._baterias = nBat;
+      it._regla = `Hidro Inalámbrica (${nBat === 2 ? "2 bat" : "1 bat"})`;
+      pushGrupo(nBat === 2 ? "2_bat" : "1_bat", it, bonusCal - (p / 10000));
+      continue;
+    }
+
+    if (modo === "piletas_litros") {
+      if (!/\bpileta\b/.test(t)) continue;
+      if (/\b(cobertor|cubre|bomba|filtro|escalera|barrefondo|cloro|parche|tapiz|lona|manguera|kit\s+limpieza|boya|red\s+saca|reparacion|repuesto|cano\s+de|esquinero|pelotero|inflable\s+bebe)\b/.test(t)) continue;
+      const litros = extraerLitrosPileta(t);
+      const esTop = PILETA_MARCA_TOP_RE.test(t);
+      const ratio = litros > 0 ? (litros / p) * 1000 : 0;
+      it._litros = litros;
+      it._regla = litros > 0 ? `Pileta ${litros}L -${desc}%` : `Pileta -${desc}%`;
+      pushGrupo("piletas", it, ratio + (esTop ? 15 : 0) + (desc * 0.5));
+      continue;
+    }
+
+    // modo === "top_por_grupo"
+    if (entry && entry.solo_bot) {
+      const regla = evaluarReglasBot(it);
+      if (!regla) continue;
+      it._regla = regla;
+      pushGrupo(regla, it, (desc * 2) - (p / 100000));
+    } else if (entry && entry.categoria_filtro) {
+      const resCat = evaluarCategoriaAutoMl(it, entry);
+      if (!resCat) continue;
+      it._regla = resCat.etiqueta;
+      pushGrupo(resCat.grupo, it, (desc * 2) + (resCat.esTop ? 10 : 0) - (p / 50000));
+    }
+  }
+
+  for (const [k, arr] of grupos.entries()) {
+    arr.sort((a, b) => (b._scoreAutoMl - a._scoreAutoMl) || (a.precio - b.precio));
+    grupos.set(k, arr);
+  }
+  return { grupos, modo, maxPorGrupo, maxTotal };
+}
+
+function seleccionarGanadoresAutoMl(items, entry) {
+  const { grupos, modo, maxPorGrupo, maxTotal } = prepararGruposAutoMl(items, entry);
+  const out = [];
+  if (modo === "todas") {
+    return grupos.get("todas") || [];
+  }
+  if (modo === "piletas_litros") {
+    const arr = grupos.get("piletas") || [];
+    return arr.slice(0, maxTotal > 0 ? maxTotal : 2);
+  }
+  for (const arr of grupos.values()) {
+    out.push(...arr.slice(0, maxPorGrupo > 0 ? maxPorGrupo : 2));
+  }
+  return maxTotal > 0 ? out.slice(0, maxTotal) : out;
+}
+
+const _pdpMlCache = new Map();
+async function verificarPdpMl(item, opts = {}) {
+  const cacheKey = `${item.uid}|${opts.ramObjetivo || 0}`;
+  if (_pdpMlCache.has(cacheKey)) return _pdpMlCache.get(cacheKey);
+  try {
+    const resp = await fetch(item.link, {
+      credentials: "include",
+      headers: { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
+    });
+    if (!resp.ok) {
+      return { ok: false, vendedorOk: false, ramOk: true, ventas: 0, ramFisica: 0, motivo: `http_${resp.status}` };
+    }
+    const htmlText = await resp.text();
+    const res = analizarPdpHtmlMl(htmlText, item, opts);
+    _pdpMlCache.set(cacheKey, res);
+    return res;
+  } catch (err) {
+    return { ok: false, vendedorOk: false, ramOk: true, ventas: 0, ramFisica: 0, motivo: "err_red" };
+  }
+}
+
+async function syncAutoMlEntriesFromGithub(silent = false) {
   try {
     const resp = await fetch(`${GITHUB_ML_BUSQUEDAS_URL}?t=${Date.now()}`, { cache: "no-store" });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     if (!Array.isArray(data)) throw new Error("Formato inválido");
-    const urls = data
-      .filter((x) => x && x.activo !== false && typeof x.url === "string" && x.url.includes("mercadolibre.com.ar"))
-      .map((x) => x.url.trim());
-    if (urls.length === 0) throw new Error("Sin links activos en GitHub");
-    const joined = urls.join("\n");
+    const entries = data.filter((x) => x && x.activo !== false && typeof x.url === "string" && x.url.includes("mercadolibre.com.ar"));
+    if (entries.length === 0) throw new Error("Sin links activos en GitHub");
+    const joined = entries.map((x) => x.url.trim()).join("\n");
     autoMlConfig.urls = joined;
     if (els.autoMlUrlsInput) els.autoMlUrlsInput.value = joined;
     await chrome.storage.local.set({ autoMlUrls: joined });
-    if (!silent) setStatus(`🔄 ${urls.length} link(s) sincronizados desde GitHub.`, "ok");
-    return urls;
+    if (!silent) setStatus(`🔄 ${entries.length} búsqueda(s) sincronizadas desde GitHub.`, "ok");
+    return entries;
   } catch (err) {
     if (!silent) setStatus(`⚠️ No se pudo leer GitHub: ${err && err.message ? err.message : err}`, "err");
     return null;
   }
 }
 
+async function syncAutoMlFromGithub(silent = false) {
+  const entries = await syncAutoMlEntriesFromGithub(silent);
+  return entries ? entries.map((x) => x.url.trim()) : null;
+}
+
 async function runAutoMlListScan() {
-  const synced = await syncAutoMlFromGithub(true);
-  const rawText = (synced && synced.length > 0)
-    ? synced.join("\n")
-    : String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls);
-  const urls = rawText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"));
-  if (urls.length === 0) {
+  const ghEntries = await syncAutoMlEntriesFromGithub(true);
+  let entries = [];
+  if (ghEntries && ghEntries.length > 0) {
+    entries = ghEntries;
+  } else {
+    const rawText = String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls);
+    entries = rawText
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"))
+      .map((url, idx) => ({
+        nombre: `Link ${idx + 1}`,
+        url,
+        max_paginas: 3,
+        modo: "top_por_grupo",
+        solo_bot: els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true,
+        max_por_grupo: 2,
+      }));
+  }
+  if (entries.length === 0) {
     setStatus("Pegá al menos 1 link válido de mercadolibre.com.ar.", "err");
     return;
   }
-  const pagesPerLink = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 4));
-  const useSoloBot = els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true;
+  const pagesCap = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 3));
   const useSoloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
 
   if (els.runAutoMlBtn) els.runAutoMlBtn.disabled = true;
   if (els.autoMlPanel) els.autoMlPanel.classList.add("hidden");
   activeScanKey = "__AUTO_ML_LIST__";
-  const allMap = new Map();
+  const allSeenMap = new Map();
+  const ganadoresFinales = [];
   let stoppedMsg = "";
+  let sentCount = 0;
 
   try {
-    for (let uIdx = 0; uIdx < urls.length; uIdx++) {
-      let curUrl = urls[uIdx].split("#")[0];
+    for (let uIdx = 0; uIdx < entries.length; uIdx++) {
+      const entry = entries[uIdx];
+      const maxPags = Math.min(pagesCap, Math.max(1, Number(entry.max_paginas) || pagesCap));
+      let curUrl = String(entry.url || "").split("#")[0].trim();
       const startOff = (typeof currentOffsetFromUrl === "function") ? currentOffsetFromUrl(curUrl) : 1;
-      for (let p = 1; p <= pagesPerLink; p++) {
-        els.counterLabel.textContent = `Auto-ML ${uIdx + 1}/${urls.length} · pág ${p}/${pagesPerLink}`;
-        setStatus(`🤖 Escaneando link ${uIdx + 1}/${urls.length} (pág ${p}/${pagesPerLink})... (${allMap.size} únicos)`, "info");
+      const itemsEntry = [];
+      const entrySeen = new Set();
+
+      for (let p = 1; p <= maxPags; p++) {
+        els.counterLabel.textContent = `${uIdx + 1}/${entries.length} · ${entry.etiqueta || entry.nombre} · p${p}/${maxPags}`;
+        setStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags})...`, "info");
         try {
           const resp = await fetch(curUrl, {
             credentials: "include",
@@ -2558,21 +2921,26 @@ async function runAutoMlListScan() {
           });
           const fLow = (resp.url || "").toLowerCase();
           if (resp.status === 403 || resp.status === 429 || fLow.includes("account-verification") || fLow.includes("/login") || fLow.includes("captcha")) {
-            stoppedMsg = `ML pidió verificación o devolvió HTTP ${resp.status} en link ${uIdx + 1}`;
+            stoppedMsg = `ML pidió verificación/HTTP ${resp.status} en "${entry.nombre}"`;
             break;
           }
           if (!resp.ok) break;
           const htmlText = await resp.text();
           if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) && !htmlText.includes("poly-card")) {
-            stoppedMsg = `ML mostró verificación en link ${uIdx + 1}`;
+            stoppedMsg = `ML mostró verificación en "${entry.nombre}"`;
             break;
           }
           const parsed = parseMlHtmlInPopup(htmlText, curUrl);
           for (const it of parsed.items) {
-            if (!allMap.has(it.uid)) allMap.set(it.uid, it);
+            if (useSoloOficial && !it.es_tienda_oficial) continue;
+            if (!entrySeen.has(it.uid)) {
+              entrySeen.add(it.uid);
+              itemsEntry.push(it);
+            }
+            if (!allSeenMap.has(it.uid)) allSeenMap.set(it.uid, it);
           }
           if (parsed.cardsCount === 0) break;
-          if (p < pagesPerLink) {
+          if (p < maxPags) {
             if (parsed.nextUrl) {
               curUrl = parsed.nextUrl.split("#")[0];
             } else if (typeof buildNextDesdeUrl === "function") {
@@ -2583,44 +2951,75 @@ async function runAutoMlListScan() {
             await new Promise((r) => setTimeout(r, 650 + Math.floor(Math.random() * 450)));
           }
         } catch (err) {
-          stoppedMsg = `Error red en link ${uIdx + 1}: ${err && err.message ? err.message : err}`;
+          stoppedMsg = `Error red en "${entry.nombre}": ${err && err.message ? err.message : err}`;
           break;
         }
       }
       if (stoppedMsg) break;
+
+      const { grupos, modo, maxPorGrupo, maxTotal } = prepararGruposAutoMl(itemsEntry, entry);
+      const optsPdp = entry.verificar_pdp_ram ? { ramObjetivo: entry.ram_objetivo } : {};
+      const verificadosEntry = [];
+      let poolList = [];
+      if (modo === "todas") {
+        poolList = [{ arr: grupos.get("todas") || [], cap: 9999 }];
+      } else if (modo === "piletas_litros") {
+        poolList = [{ arr: grupos.get("piletas") || [], cap: maxTotal > 0 ? maxTotal : 2 }];
+      } else {
+        for (const arr of grupos.values()) {
+          poolList.push({ arr, cap: maxPorGrupo > 0 ? maxPorGrupo : 2 });
+        }
+      }
+
+      for (const { arr, cap } of poolList) {
+        let elegidosGrupo = 0;
+        for (const cand of arr) {
+          if (elegidosGrupo >= cap) break;
+          if (isSentRecently(cand.uid)) continue;
+          const verif = await verificarPdpMl(cand, optsPdp);
+          await new Promise((r) => setTimeout(r, 350));
+          if (!verif.ok) continue;
+          if (modo === "hidro_baterias" && verif.bateriaCount) {
+            cand._regla = `Hidro Inalámbrica (${verif.bateriaCount === 2 ? "2 bat" : "1 bat"})`;
+          }
+          if (modo === "piletas_litros" && verif.litros > 0) {
+            cand._regla = `Pileta ${verif.litros}L -${cand.descuento || 0}%`;
+          }
+          if (entry.etiqueta && cand._regla) {
+            cand._regla = `${entry.etiqueta} · ${cand._regla}`;
+          }
+          verificadosEntry.push(cand);
+          ganadoresFinales.push(cand);
+          elegidosGrupo++;
+        }
+      }
+
+      if (verificadosEntry.length > 0 && tgConfig.token && tgConfig.chatId) {
+        for (const it of verificadosEntry) {
+          try {
+            if (await sendOneToTelegram(it)) {
+              vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
+              sentCount++;
+              await new Promise((r) => setTimeout(r, 650));
+            }
+          } catch (_) {}
+        }
+        await chrome.storage.local.set({ vistos_ml_ext: vistosMap });
+      }
     }
 
-    rawItems = Array.from(allMap.values());
-    els.presetSelect.value = "libre";
-    els.precioMaxInput.value = "";
-    els.soloBotCheck.checked = useSoloBot;
-    els.soloOficialCheck.checked = useSoloOficial;
-    els.excluirBasuraCheck.checked = true;
+    rawItems = Array.from(allSeenMap.values());
+    filteredItems = ganadoresFinales;
     selectedUids.clear();
-    applyFiltersAndRender();
+    renderList();
 
-    const nuevos = filteredItems.filter((i) => !isSentRecently(i.uid));
-    if (nuevos.length > 0 && !(tgConfig.token && tgConfig.chatId)) {
-      nuevos.slice(0, 15).forEach((i) => selectedUids.add(i.uid));
+    if (ganadoresFinales.length > 0 && !(tgConfig.token && tgConfig.chatId)) {
+      ganadoresFinales.forEach((i) => selectedUids.add(i.uid));
       renderList();
-      setStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${nuevos.length} oferta(s) nueva(s) de Auto-ML.`, "err");
-    } else if (nuevos.length > 0) {
-      let sentCount = 0;
-      for (const it of nuevos.slice(0, 15)) {
-        try {
-          if (await sendOneToTelegram(it)) {
-            vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
-            sentCount++;
-            await new Promise((r) => setTimeout(r, 650));
-          }
-        } catch (_) {}
-      }
-      await chrome.storage.local.set({ vistos_ml_ext: vistosMap });
-      renderList();
-      setStatus(`🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} | Enviadas a Telegram: ${sentCount}${stoppedMsg ? " (" + stoppedMsg + ")" : ""}`, "ok");
+      setStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${ganadoresFinales.length} oferta(s) nueva(s) de Auto-ML.`, "err");
     } else {
       setStatus(
-        `🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} pubs (0 nuevas en 48h)${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
+        `🤖 Auto-ML listo: ${ganadoresFinales.length} verificada(s) de ${rawItems.length} pubs (${entries.length} búsquedas) | Enviadas: ${sentCount}${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
         stoppedMsg ? "err" : "ok"
       );
     }
@@ -2632,7 +3031,7 @@ async function runAutoMlListScan() {
 async function loadStorage() {
   const data = await chrome.storage.local.get([
     "tgToken", "tgChatId", "tgAutoTopic",
-    "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios",
+    "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios", "tgTopicMl",
     "vistos_ml_ext",
     "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec", "mlAffSample",
     "autoMlUrls", "autoMlPages", "autoMlInterval", "autoMlSoloBot", "autoMlSoloOficial",
@@ -2644,6 +3043,7 @@ async function loadStorage() {
   tgConfig.topicHardware = String(data.tgTopicHardware || "3").trim();
   tgConfig.topicDeportes = String(data.tgTopicDeportes || "4").trim();
   tgConfig.topicVarios = String(data.tgTopicVarios || "5").trim();
+  tgConfig.topicMl = parseTopicMlInput(data.tgTopicMl || "");
   els.tgTokenInput.value = tgConfig.token;
   els.tgChatIdInput.value = tgConfig.chatId;
   if (els.autoTopicCheck) els.autoTopicCheck.checked = tgConfig.autoTopic;
@@ -2651,6 +3051,7 @@ async function loadStorage() {
   if (els.topicHardwareInput) els.topicHardwareInput.value = tgConfig.topicHardware;
   if (els.topicDeportesInput) els.topicDeportesInput.value = tgConfig.topicDeportes;
   if (els.topicVariosInput) els.topicVariosInput.value = tgConfig.topicVarios;
+  if (els.topicMlInput) els.topicMlInput.value = tgConfig.topicMl;
 
   affConfig.mattWord = (data.mlMattWord || "").trim();
   affConfig.mattTool = (data.mlMattTool || "").trim();
@@ -2689,6 +3090,7 @@ if (typeof document !== "undefined") {
       "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
+      "topicMlInput", "detectTopicMlBtn",
       "affSampleInput", "mattWordInput", "mattToolInput", "autoSecCheck",
       "requireAffCheck", "detectAffTagBtn", "openLinkBuilderBtn",
       "saveConfigBtn", "clearHistoryBtn", "presetSelect", "precioMaxInput",
@@ -2783,6 +3185,10 @@ if (typeof document !== "undefined") {
       });
     }
 
+    if (els.detectTopicMlBtn) {
+      els.detectTopicMlBtn.addEventListener("click", detectTopicMlFromTelegram);
+    }
+
     if (els.detectAffTagBtn) {
       els.detectAffTagBtn.addEventListener("click", async () => {
         setStatus("Buscando tu tag en Link Builder ML...", "info");
@@ -2820,6 +3226,8 @@ if (typeof document !== "undefined") {
       tgConfig.topicHardware = els.topicHardwareInput ? els.topicHardwareInput.value.trim() : "3";
       tgConfig.topicDeportes = els.topicDeportesInput ? els.topicDeportesInput.value.trim() : "4";
       tgConfig.topicVarios = els.topicVariosInput ? els.topicVariosInput.value.trim() : "5";
+      tgConfig.topicMl = els.topicMlInput ? parseTopicMlInput(els.topicMlInput.value) : "";
+      if (els.topicMlInput) els.topicMlInput.value = tgConfig.topicMl;
       affConfig.mattWord = els.mattWordInput ? els.mattWordInput.value.trim() : "";
       affConfig.mattTool = els.mattToolInput ? els.mattToolInput.value.trim() : "";
       affConfig.requireAff = els.requireAffCheck ? Boolean(els.requireAffCheck.checked) : false;
@@ -2832,6 +3240,7 @@ if (typeof document !== "undefined") {
         tgTopicHardware: tgConfig.topicHardware,
         tgTopicDeportes: tgConfig.topicDeportes,
         tgTopicVarios: tgConfig.topicVarios,
+        tgTopicMl: tgConfig.topicMl,
         mlMattWord: affConfig.mattWord,
         mlMattTool: affConfig.mattTool,
         mlRequireAff: affConfig.requireAff,

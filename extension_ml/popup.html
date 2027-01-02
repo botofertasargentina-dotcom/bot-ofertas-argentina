@@ -10,7 +10,7 @@
   <header>
     <div class="brand">
       <span class="logo">🛒</span>
-      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.6.2</small></h1>
+      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.7.0</small></h1>
     </div>
     <div class="header-actions">
       <button id="toggleAutoMlBtn" class="btn-icon" title="Escanear tu lista de links ML en X páginas">🤖 Auto-ML</button>
@@ -85,6 +85,13 @@
         Varios
         <input type="number" id="topicVariosInput" placeholder="5" min="1" />
       </label>
+    </div>
+    <div class="config-row" style="align-items:flex-end;">
+      <label style="flex:1;">
+        Topic ML (envía todo ML aquí)
+        <input type="text" id="topicMlInput" placeholder="ID numérico o link t.me/c/..." />
+      </label>
+      <button id="detectTopicMlBtn" type="button" class="btn-secondary btn-compact" title="Detectar ID del topic ML desde Telegram">🔍 Detectar</button>
     </div>
     <div class="config-divider">Afiliado Mercado Libre</div>
     <label>
@@ -226,6 +233,7 @@
       <input type="text" id="keywordInput" placeholder="Palabra clave (ej: goku, inverter, 240hz)" />
       <select id="topicOverrideSelect" title="Topic destino en el grupo de Telegram">
         <option value="auto">Topic: Auto</option>
+        <option value="ml">ML</option>
         <option value="electro">Electro</option>
         <option value="hardware">Hardware</option>
         <option value="deportes">Deportes</option>
