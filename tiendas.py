@@ -2587,8 +2587,8 @@ def detectar_precio_target(titulo, precio, categoria=""):
             return f"Aire Split Inverter {fg}fg < $1.1M"
         if 4000 <= fg < 4500 and 350_000 <= precio <= 899_999:
             return f"Aire Split Inverter {fg}fg < $900k"
-        if 3000 <= fg < 4000 and 280_000 <= precio <= 699_999:
-            return f"Aire Split Inverter {fg}fg < $700k"
+        if 3000 <= fg < 4000 and 280_000 <= precio <= 705_000:
+            return f"Aire Split Inverter {fg}fg <= $705k"
         if 2000 <= fg < 3000 and 250_000 <= precio <= 599_999:
             return f"Aire Split Inverter {fg}fg < $600k"
 

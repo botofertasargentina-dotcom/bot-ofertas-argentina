@@ -44,7 +44,7 @@
     "max_paginas": 2,
     "modo": "top_por_grupo",
     "solo_bot": true,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Heladeras Inverter",
@@ -183,14 +183,14 @@
     "max_por_grupo": 2
   },
   {
-    "nombre": "Impresoras $130k-$280k (-50%+)",
+    "nombre": "Impresoras WiFi $110k-$280k (envío gratis)",
     "activo": true,
-    "etiqueta": "IMPRESORA -50%+",
-    "url": "https://listado.mercadolibre.com.ar/computacion/impresion/impresoras/_OrderId_PRICE_PriceRange_130000ARS-280000ARS_Discount_50-100_NoIndex_True_SHIPPING*ORIGIN_10215068?original_category_landing=true#applied_filter_id%3Dprice%26applied_filter_name%3DPrecio%26applied_filter_order%3D9%26applied_value_id%3D130000-280000%26applied_value_name%3DARS130000-ARS280000%26applied_value_order%3D4%26applied_value_results%3DUNKNOWN_RESULTS%26is_custom%3Dtrue",
+    "etiqueta": "IMPRESORA WIFI",
+    "url": "https://listado.mercadolibre.com.ar/computacion/impresion/impresoras/con-wi-fi/nuevo/impresora-wifi_CostoEnvio_Gratis_OrderId_PRICE_PriceRange_110000ARS-280000ARS_NoIndex_True_SHIPPING*ORIGIN_10215068?sb=all_mercadolibre#applied_filter_id%3Dprice%26applied_filter_name%3DPrecio%26applied_filter_order%3D8%26applied_value_id%3D110000-280000%26applied_value_name%3DARS110000-ARS280000%26applied_value_order%3D4%26applied_value_results%3DUNKNOWN_RESULTS%26is_custom%3Dtrue",
     "max_paginas": 2,
     "modo": "top_por_grupo",
     "solo_bot": true,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Lavarropas Automático $240k-$510k (envío gratis)",
@@ -210,7 +210,7 @@
     "max_paginas": 2,
     "modo": "top_por_grupo",
     "solo_bot": true,
-    "max_por_grupo": 2
+    "max_por_grupo": 4
   },
   {
     "nombre": "Pequeños Electro Cocina (-60%+)",
@@ -222,7 +222,7 @@
     "solo_bot": false,
     "categoria_filtro": "pequenos_cocina",
     "descuento_min": 60,
-    "max_por_grupo": 2
+    "max_por_grupo": 5
   },
   {
     "nombre": "Herramientas (-60%+)",
@@ -234,7 +234,7 @@
     "solo_bot": false,
     "categoria_filtro": "herramientas",
     "descuento_min": 60,
-    "max_por_grupo": 2
+    "max_por_grupo": 4
   },
   {
     "nombre": "Perfumes <= $150k (-50%+, envío gratis)",
@@ -246,7 +246,7 @@
     "solo_bot": false,
     "categoria_filtro": "perfumes",
     "descuento_min": 50,
-    "max_por_grupo": 2
+    "max_por_grupo": 5
   },
   {
     "nombre": "Maquillaje (-60%+, envío gratis)",
@@ -258,7 +258,7 @@
     "solo_bot": false,
     "categoria_filtro": "maquillaje",
     "descuento_min": 60,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Cuidado de la Piel <= $60k (-60%+, envío gratis)",
@@ -270,7 +270,7 @@
     "solo_bot": false,
     "categoria_filtro": "cuidado_piel",
     "descuento_min": 60,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Todo Hogar (-70%+, envío gratis)",
@@ -282,7 +282,7 @@
     "solo_bot": false,
     "categoria_filtro": "todo_hogar",
     "descuento_min": 70,
-    "max_por_grupo": 2
+    "max_por_grupo": 3
   },
   {
     "nombre": "Freidoras de Aire >= 5L <= $100k",
