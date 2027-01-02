@@ -513,7 +513,8 @@ function evaluarReglasBot(item) {
     return "Caloventor 2000W < $18k";
   }
   if (/\bcocina\b/.test(t) && p >= 200000 && p <= 380000 &&
-      !/\b(anafe|horno|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t)) {
+      !/\b(set\s+de\s+cocina|kit\s+de\s+cocina|piezas?|camping|stanley|tramontina|essen|hudson|cacerolas?|pavas?|teteras?|cubiertos?|vajilla|platos?|vasos?|organizador|isla|carrito|estanteria|monocomando|anafe|horno\s+solo|solo\s+horno|horno\s+empotrable|horno\s+de\s+mesa|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t) &&
+      /\b(hornallas?|multigas|gas\s+natural|gas\s+envasado|electric[oa]|vitroceramica|induccion|encendido|horno|escorial|florencia|longvie|morelli|orme|usman|whirlpool|drean|patrick|philco|electrolux|indesit|ariston|siam|bgh|atma|domec|volcan|martiri|orbi|orbes|candor|palace|master)\b/.test(t)) {
     return p <= 340000 ? "Cocina <= $340k" : "Cocina 4 Hornallas ($200k-$380k)";
   }
   // 7b. Lavavajillas (compacto < $310k, 12-16 cubiertos < $560k)
@@ -912,6 +913,9 @@ function getFinalLink(item) {
 
 function hasAffiliate(item) {
   const custom = String((item && item._affLink) || "").trim();
+  const esCortoOficial = /^https?:\/\/(?:www\.)?(?:mercadolibre\.com(?:\.ar)?\/sec\/[A-Za-z0-9]+|meli\.la\/[A-Za-z0-9]+)/i.test(custom);
+  if (esCortoOficial) return true;
+  if (affConfig.requireAff && affConfig.autoSec) return false;
   if (/^https?:\/\//i.test(custom)) return true;
   return Boolean((affConfig.mattWord || "").trim() || (affConfig.mattTool || "").trim());
 }
@@ -1209,8 +1213,8 @@ async function generarLinksAfiliadoML(urls, tag) {
           list.forEach((entry, idx) => {
             if (!entry || typeof entry !== "object") return;
             const orig = String(entry.origin_url || entry.original_url || limpias[idx] || "").trim();
-            const short = String(entry.short_url || entry.shortUrl || entry.long_url || entry.url || "").trim();
-            if (orig && /^https?:\/\//i.test(short)) {
+            const short = String(entry.short_url || entry.shortUrl || entry.url || "").trim();
+            if (orig && /^https?:\/\/(?:www\.)?(?:mercadolibre\.com(?:\.ar)?\/sec\/[A-Za-z0-9]+|meli\.la\/[A-Za-z0-9]+)/i.test(short)) {
               map[orig] = short;
               okCount++;
             }
@@ -1232,8 +1236,7 @@ async function generarLinksAfiliadoML(urls, tag) {
     directReason = "network";
   }
 
-  // 2) Fallback: solo usar una pestaña oculta del Link Builder si YA está abierta
-  //    (nunca abrir pestañas nuevas que roben foco o dejen el Link Builder vacío a la vista)
+  // 2) Fallback same-origin en pestaña de Link Builder (evita 403 por Origin chrome-extension://)
   if (
     typeof chrome !== "undefined" &&
     chrome.tabs &&
@@ -1242,10 +1245,37 @@ async function generarLinksAfiliadoML(urls, tag) {
     typeof chrome.scripting.executeScript === "function"
   ) {
     try {
-      const existing = await chrome.tabs.query({
-        url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder*",
-      });
-      const tabId = existing && existing[0] && existing[0].id ? existing[0].id : null;
+      let tabId = _autoMlLbTabId;
+      if (tabId) {
+        const stillAlive = await new Promise((resolve) => {
+          try { chrome.tabs.get(tabId, (t) => resolve(Boolean(t && t.id && !chrome.runtime.lastError))); } catch (_) { resolve(false); }
+        });
+        if (!stillAlive) {
+          tabId = null;
+          _autoMlLbTabId = null;
+          _autoMlLbTabCreatedByUs = false;
+        }
+      }
+      if (!tabId) {
+        const existing = await chrome.tabs.query({
+          url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder*",
+        });
+        tabId = existing && existing[0] && existing[0].id ? existing[0].id : null;
+        if (tabId) _autoMlLbTabId = tabId;
+      }
+      if (!tabId && typeof chrome.tabs.create === "function") {
+        const created = await chrome.tabs.create({
+          url: "https://www.mercadolibre.com.ar/afiliados/linkbuilder",
+          active: false,
+        });
+        if (created && created.id) {
+          tabId = created.id;
+          _autoMlLbTabId = tabId;
+          _autoMlLbTabCreatedByUs = true;
+          await waitTabComplete(tabId, 15000);
+          await new Promise((r) => setTimeout(r, 800));
+        }
+      }
       if (tabId) {
         const execRes = await chrome.scripting.executeScript({
           target: { tabId },
@@ -1254,12 +1284,16 @@ async function generarLinksAfiliadoML(urls, tag) {
         });
         const payload = execRes && execRes[0] ? execRes[0].result : null;
         if (payload && payload.okCount > 0) return payload;
+        if (payload && payload.reason) directReason = payload.reason;
       }
     } catch (_) {}
   }
 
   return { map: {}, okCount: 0, reason: directReason };
 }
+
+let _autoMlLbTabId = null;
+let _autoMlLbTabCreatedByUs = false;
 
 async function prepararLinksAfiliado(items) {
   const list = items || [];
@@ -2411,6 +2445,7 @@ async function sendOneToTelegram(item) {
       ...topicPatch,
     }),
   });
+  return true;
 }
 
 async function handleSendTelegram() {
@@ -2508,7 +2543,10 @@ let autoMlConfig = {
 function parseMlHtmlInPopup(htmlText, pageUrl) {
   const items = [];
   const seen = new Set();
-  const doc = new DOMParser().parseFromString(htmlText, "text/html");
+  const rawHtml = String(htmlText || "");
+  const doc = (typeof DOMParser !== "undefined")
+    ? new DOMParser().parseFromString(rawHtml, "text/html")
+    : null;
 
   const parseIntPrice = (txt) => {
     const d = String(txt || "").replace(/[^\d]/g, "");
@@ -2524,54 +2562,231 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
     const m = String(url || "").match(/(MLA-?\d+)/i);
     return m ? m[1].toUpperCase().replace("-", "") : "";
   };
-
-  const cards = doc.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper");
-  for (const card of cards) {
-    const titleEl = card.querySelector("a.poly-component__title, .poly-component__title a, h2.ui-search-item__title, h3.poly-component__title-wrapper a, a.ui-search-link");
-    const linkEl = card.querySelector("a.poly-component__title[href], a.ui-search-link[href], a[href*='mercadolibre.com.ar']");
-    if (!titleEl || !linkEl) continue;
-    const titulo = (titleEl.textContent || "").replace(/\s+/g, " ").trim();
-    const link = cleanLink(linkEl.getAttribute("href") || "");
-    if (!titulo || !link || !link.includes("mercadolibre.com.ar")) continue;
-    const mla = extractMla(link) || link.slice(-24);
-    if (seen.has(mla)) continue;
-
-    const curPriceEl = card.querySelector(".poly-price__current .andes-money-amount__fraction, .ui-search-price__second-line .andes-money-amount__fraction, .andes-money-amount__fraction");
-    const prevPriceEl = card.querySelector(".andes-money-amount--previous .andes-money-amount__fraction, s .andes-money-amount__fraction");
-    const precio = curPriceEl ? parseIntPrice(curPriceEl.textContent) : 0;
-    if (precio <= 0) continue;
-    const precioLista = prevPriceEl ? parseIntPrice(prevPriceEl.textContent) : precio;
-    const descuento = precioLista > precio ? Math.round(((precioLista - precio) / precioLista) * 100) : 0;
-
-    const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
-    const imagen = imgEl ? (imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "") : "";
-    const sellerEl = card.querySelector(".poly-component__seller, .ui-search-official-store-label");
-    const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
-    const cardHtml = (card.innerHTML || "").toLowerCase();
-    const vendedor = sellerEl ? (sellerEl.textContent || "").replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim() : "";
-    const esOficial = ["poly-component__verified", "official-store", "tienda oficial", "ui-search-official-store-label", "icon-verified"].some((k) => sellerHtml.includes(k) || cardHtml.includes(k));
-
-    seen.add(mla);
+  const hashStr = (str) => {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+    return Math.abs(h).toString(36);
+  };
+  const pushItem = (it) => {
+    if (!it || !it.titulo || !it.link || !it.link.includes("mercadolibre.com.ar") || !(it.precio > 0)) return;
+    const mla = extractMla(it.link) || String(it.uid || "").replace(/^ML_/, "") || hashStr(it.titulo.toLowerCase());
+    const key = `ML_${mla}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    const p = Math.round(it.precio);
+    const pl = Math.max(p, Math.round(it.precio_lista || p));
+    const desc = pl > p ? Math.round(((pl - p) / pl) * 100) : 0;
     items.push({
-      uid: `ML_${mla}`,
-      titulo,
-      precio,
-      precio_lista: precioLista >= precio ? precioLista : precio,
-      descuento,
-      link,
-      imagen: imagen && imagen.startsWith("http") ? imagen : "",
-      vendedor,
-      es_tienda_oficial: esOficial,
+      uid: key,
+      titulo: String(it.titulo).replace(/\s+/g, " ").trim(),
+      precio: p,
+      precio_lista: pl,
+      descuento: desc,
+      link: cleanLink(it.link),
+      imagen: it.imagen && String(it.imagen).startsWith("http") ? String(it.imagen).trim() : "",
+      vendedor: String(it.vendedor || "").trim(),
+      es_tienda_oficial: Boolean(it.es_tienda_oficial),
     });
+  };
+
+  let cardsCount = 0;
+  let nextUrl = "";
+
+  // 1) DOM estándar (.poly-card / ui-search)
+  if (doc) {
+    const cards = doc.querySelectorAll(".poly-card, li.ui-search-layout__item, div.ui-search-result__wrapper");
+    cardsCount = cards.length;
+    for (const card of cards) {
+      const titleEl = card.querySelector("a.poly-component__title, .poly-component__title a, h2.ui-search-item__title, h3.poly-component__title-wrapper a, a.ui-search-link");
+      const linkEl = card.querySelector("a.poly-component__title[href], a.ui-search-link[href], a[href*='mercadolibre.com.ar']");
+      if (!titleEl || !linkEl) continue;
+      const titulo = (titleEl.textContent || "").replace(/\s+/g, " ").trim();
+      const link = cleanLink(linkEl.getAttribute("href") || "");
+      if (!titulo || !link || !link.includes("mercadolibre.com.ar")) continue;
+
+      const curPriceEl = card.querySelector(".poly-price__current .andes-money-amount__fraction, .ui-search-price__second-line .andes-money-amount__fraction, .andes-money-amount__fraction");
+      const prevPriceEl = card.querySelector(".andes-money-amount--previous .andes-money-amount__fraction, s .andes-money-amount__fraction");
+      const precio = curPriceEl ? parseIntPrice(curPriceEl.textContent) : 0;
+      if (precio <= 0) continue;
+      const precioLista = prevPriceEl ? parseIntPrice(prevPriceEl.textContent) : precio;
+
+      const imgEl = card.querySelector("img.poly-component__picture, img.ui-search-result-image__element, img");
+      const imagen = imgEl ? (imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "") : "";
+      const sellerEl = card.querySelector(".poly-component__seller, .ui-search-official-store-label");
+      const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
+      const cardHtml = (card.innerHTML || "").toLowerCase();
+      const vendedor = sellerEl ? (sellerEl.textContent || "").replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim() : "";
+      const esOficial = ["poly-component__verified", "official-store", "tienda oficial", "ui-search-official-store-label", "icon-verified"].some((k) => sellerHtml.includes(k) || cardHtml.includes(k));
+
+      pushItem({ titulo, precio, precio_lista: precioLista, link, imagen, vendedor, es_tienda_oficial: esOficial });
+    }
+
+    const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a[title='Siguiente'][href]");
+    if (nextEl) {
+      nextUrl = nextEl.getAttribute("href") || "";
+      try { nextUrl = new URL(nextUrl, pageUrl).href; } catch (_) {}
+    }
   }
 
-  let nextUrl = "";
-  const nextEl = doc.querySelector("li.andes-pagination__button--next a[href], a[title='Siguiente'][href]");
-  if (nextEl) {
-    nextUrl = nextEl.getAttribute("href") || "";
-    try { nextUrl = new URL(nextUrl, pageUrl).href; } catch (_) {}
+  // 2) Fallback Nordic (_n.ctx.r) + __PRELOADED_STATE__ + JSON-LD (para Container_mkp y páginas SSR/hidratadas)
+  const extractBalancedJson = (src, anchorIdx) => {
+    const start = src.indexOf("{", anchorIdx);
+    if (start < 0) return "";
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < src.length; i++) {
+      const ch = src[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+      } else {
+        if (ch === '"') inStr = true;
+        else if (ch === "{") depth++;
+        else if (ch === "}") {
+          depth--;
+          if (depth === 0) return src.slice(start, i + 1);
+        }
+      }
+    }
+    return "";
+  };
+
+  const findResultsContainer = (root, maxDepth = 6) => {
+    if (!root || typeof root !== "object") return null;
+    const directCandidates = [
+      root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
+      root && root.pageProps && root.pageProps.initialState,
+      root && root.pageState && root.pageState.initialState,
+      root && root.initialState,
+      root,
+    ];
+    for (const c of directCandidates) {
+      if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
+        const f = c.results[0];
+        if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return c;
+      }
+    }
+    const queue = [{ obj: root, depth: 0 }];
+    const visited = new Set();
+    while (queue.length > 0) {
+      const { obj, depth } = queue.shift();
+      if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
+      visited.add(obj);
+      if (Array.isArray(obj.results) && obj.results.length > 0) {
+        const f = obj.results[0];
+        if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return obj;
+      }
+      if (depth < maxDepth) {
+        const keys = Object.keys(obj);
+        for (let i = 0; i < keys.length && i < 40; i++) {
+          const val = obj[keys[i]];
+          if (val && typeof val === "object" && !Array.isArray(val)) queue.push({ obj: val, depth: depth + 1 });
+        }
+      }
+    }
+    return null;
+  };
+
+  if (items.length === 0) {
+    // 2a) Scripts Nordic / __PRELOADED_STATE__ desde DOM o texto crudo
+    const scriptTexts = doc
+      ? Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script")).map((s) => ({ id: s.id || "", raw: s.textContent || "" }))
+      : Array.from(rawHtml.matchAll(/<script[^>]*id=["']([^"']*)["'][^>]*>([\s\S]*?)<\/script>/gi)).map((m) => ({ id: m[1] || "", raw: m[2] || "" }))
+          .concat(Array.from(rawHtml.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)).map((m) => ({ id: "", raw: m[1] || "" })));
+
+    for (const sc of scriptTexts) {
+      const raw = sc.raw || "";
+      if (!raw || raw.length < 30) continue;
+      let jsonTxt = "";
+      if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
+        jsonTxt = raw.trim();
+      } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
+        const idx = raw.indexOf("_n.ctx.r");
+        jsonTxt = idx >= 0 ? extractBalancedJson(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+      } else if (raw.includes("__PRELOADED_STATE__")) {
+        jsonTxt = extractBalancedJson(raw, raw.indexOf("__PRELOADED_STATE__"));
+      }
+      if (!jsonTxt) continue;
+      let st;
+      try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
+      const init = findResultsContainer(st);
+      if (!init || !Array.isArray(init.results)) continue;
+      for (const r of init.results) {
+        if (!r || typeof r !== "object") continue;
+        let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
+        let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
+        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+          if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
+          else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
+        }
+        let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+        let precioLista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+        let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+        let esOficial = Boolean(r.official_store_id || r.official_store_name);
+        if (r.polycard && Array.isArray(r.polycard.components)) {
+          for (const c of r.polycard.components) {
+            if (!c || typeof c !== "object") continue;
+            if (!titulo && c.title && c.title.text) titulo = String(c.title.text).trim();
+            if (c.price) {
+              if (!precio && c.price.current_price && c.price.current_price.value) precio = Number(c.price.current_price.value) || 0;
+              if (c.price.previous_price && c.price.previous_price.value) {
+                const pl = Number(c.price.previous_price.value) || 0;
+                if (pl > precioLista) precioLista = pl;
+              }
+            }
+            if (c.seller && c.seller.text) {
+              if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
+              if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) esOficial = true;
+            }
+          }
+        }
+        let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
+        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
+          const pic0 = r.polycard.pictures.pictures[0];
+          if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+          else if (pic0.url) imagen = String(pic0.url);
+        }
+        pushItem({ uid: r.id ? String(r.id).toUpperCase() : "", titulo, precio, precio_lista: precioLista, link: rawUrl, imagen, vendedor, es_tienda_oficial: esOficial });
+      }
+      if (!nextUrl) {
+        if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
+        else if (init.pagination && typeof init.pagination.next === "string") nextUrl = init.pagination.next.split("#")[0].trim();
+        else if (init.paging && typeof init.paging.next === "string") nextUrl = init.paging.next.split("#")[0].trim();
+      }
+      if (items.length > 0) break;
+    }
+
+    // 2b) JSON-LD ItemList / Product
+    if (items.length === 0 && doc) {
+      for (const sc of doc.querySelectorAll('script[type="application/ld+json"]')) {
+        try {
+          const data = JSON.parse(sc.textContent || "{}");
+          const nodes = [];
+          const walk = (n) => {
+            if (!n) return;
+            if (Array.isArray(n)) n.forEach(walk);
+            else if (typeof n === "object") {
+              if (Array.isArray(n["@graph"])) n["@graph"].forEach(walk);
+              if (Array.isArray(n.itemListElement)) n.itemListElement.forEach(walk);
+              if (n.item && typeof n.item === "object") nodes.push(n.item);
+              if (n["@type"] === "Product" || n.offers) nodes.push(n);
+            }
+          };
+          walk(data);
+          for (const prod of nodes) {
+            const offers = Array.isArray(prod.offers) ? prod.offers[0] : (prod.offers || {});
+            const precio = Number(offers.price || prod.price || 0);
+            const rawUrl = String(offers.url || prod.url || "");
+            const img = Array.isArray(prod.image) ? prod.image[0] : (prod.image || "");
+            pushItem({ titulo: prod.name || "", precio, precio_lista: precio, link: rawUrl, imagen: img });
+          }
+        } catch (_) {}
+      }
+    }
+    if (cardsCount === 0) cardsCount = items.length;
   }
-  return { items, nextUrl, cardsCount: cards.length };
+
+  return { items, nextUrl, cardsCount };
 }
 
 const GITHUB_ML_BUSQUEDAS_URL = "https://raw.githubusercontent.com/botofertasargentina-dotcom/bot-ofertas-argentina/main/ml_busquedas.json";
@@ -2646,16 +2861,18 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   const esOficial = Boolean(item && item.es_tienda_oficial)
     || /\btienda\s+oficial\b/i.test(raw)
     || /"official_store_id"\s*:\s*[1-9]\d*/i.test(raw);
+  const esMercadoLider = /\bmercadolider(?:\s+(?:gold|platinum))?\b/.test(low)
+    || /"power_seller_status"\s*:\s*"(?:silver|gold|platinum)"/i.test(rawLow);
 
   let ventas = 0;
-  for (const m of low.matchAll(/\+\s*(\d+(?:[.,]\d+)?)\s*(mil|k|m)?\s*ventas?/g)) {
+  for (const m of low.matchAll(/(?:\+|mas\s+de\s+)?(\d+(?:[.,]\d+)?)\s*(mil|k|m)?\s*\+?\s*ventas?\b/g)) {
     let n = parseFloat(String(m[1]).replace(",", "."));
     const suf = m[2] || "";
     if (suf === "mil" || suf === "k") n *= 1000;
     else if (suf === "m") n *= 1000000;
     if (n > ventas) ventas = Math.round(n);
   }
-  const mComp = raw.match(/"completed"\s*:\s*(\d{1,8})/);
+  const mComp = raw.match(/"completed"\s*:\s*(\d{1,8})/) || raw.match(/"sales"\s*:\s*(\d{1,8})/);
   if (mComp) {
     const nc = parseInt(mComp[1], 10);
     if (nc > ventas) ventas = nc;
@@ -2663,7 +2880,20 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
 
   const malaRep = /"level_id"\s*:\s*"(?:1_red|2_orange)"/i.test(rawLow)
     || /\b(no\s+brinda\s+buena\s+atencion|demora\s+en\s+entregar\s+sus\s+productos)\b/.test(low);
-  const vendedorOk = esOficial || (!malaRep && ventas >= 100);
+  const bajasVentasAviso = /\b(no\s+tiene\s+suficientes\s+ventas|vendedor\s+nuevo|sin\s+reputacion)\b/.test(low);
+  const tieneBloqueVendedor = /seller_reputation|power_seller_status|mercadolider|ventas?\b/i.test(rawLow) || /ventas?\b/.test(low);
+
+  let vendedorOk = false;
+  if (malaRep || bajasVentasAviso) {
+    vendedorOk = false;
+  } else if (esOficial || esMercadoLider || ventas >= 100) {
+    vendedorOk = true;
+  } else if (ventas > 0 && ventas < 100) {
+    vendedorOk = false;
+  } else {
+    // Si el HTML SSR no trajo widget de vendedor (lazy-load), no descartar a ciegas
+    vendedorOk = Boolean(opts.bestSellers) || !tieneBloqueVendedor;
+  }
 
   // 2) RAM física real (si aplica)
   let ramOk = true;
@@ -2908,10 +3138,16 @@ async function runAutoMlListScan() {
   setAutoMlStatus("🔄 Sincronizando lista desde GitHub...", "info", true);
   const allSeenMap = new Map();
   const ganadoresFinales = [];
-  let stoppedMsg = "";
+  let captchaStopMsg = "";
   let sentCount = 0;
   let totalSecCount = 0;
   let lastAffReason = "";
+  let busquedasOk = 0;
+  let busquedasConError = 0;
+  let candidatosPrePdp = 0;
+  let rechazadosVendedor = 0;
+  let rechazadosRam = 0;
+  let bloqueadosAfiliado = 0;
 
   try {
     const ghEntries = await syncAutoMlEntriesFromGithub(true);
@@ -2948,6 +3184,7 @@ async function runAutoMlListScan() {
       const startOff = (typeof currentOffsetFromUrl === "function") ? currentOffsetFromUrl(curUrl) : 1;
       const itemsEntry = [];
       const entrySeen = new Set();
+      let entryError = false;
 
       for (let p = 1; p <= maxPags; p++) {
         if (els.counterLabel) {
@@ -2960,14 +3197,23 @@ async function runAutoMlListScan() {
             headers: { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
           });
           const fLow = (resp.url || "").toLowerCase();
-          if (resp.status === 403 || resp.status === 429 || fLow.includes("account-verification") || fLow.includes("/login") || fLow.includes("captcha")) {
-            stoppedMsg = `ML pidió verificación/HTTP ${resp.status} en "${entry.nombre}"`;
+          if (fLow.includes("account-verification") || fLow.includes("/login") || fLow.includes("captcha")) {
+            captchaStopMsg = `ML pidió verificación/login en "${entry.nombre}"`;
             break;
           }
-          if (!resp.ok) break;
+          if (resp.status === 403 || resp.status === 429 || !resp.ok) {
+            entryError = true;
+            console.warn(`[Auto-ML] HTTP ${resp.status} en "${entry.nombre}" (pág ${p}) — sigo con la siguiente búsqueda`);
+            break;
+          }
           const htmlText = await resp.text();
-          if (/account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) && !htmlText.includes("poly-card")) {
-            stoppedMsg = `ML mostró verificación en "${entry.nombre}"`;
+          if (
+            /account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) &&
+            !htmlText.includes("poly-card") &&
+            !htmlText.includes("__PRELOADED_STATE__") &&
+            !htmlText.includes("_n.ctx.r")
+          ) {
+            captchaStopMsg = `ML mostró verificación en "${entry.nombre}"`;
             break;
           }
           const parsed = parseMlHtmlInPopup(htmlText, curUrl);
@@ -2991,14 +3237,25 @@ async function runAutoMlListScan() {
             await new Promise((r) => setTimeout(r, 650 + Math.floor(Math.random() * 450)));
           }
         } catch (err) {
-          stoppedMsg = `Error red en "${entry.nombre}": ${err && err.message ? err.message : err}`;
+          entryError = true;
+          console.warn(`[Auto-ML] Error red en "${entry.nombre}":`, err && err.message ? err.message : err);
           break;
         }
       }
-      if (stoppedMsg) break;
+      if (captchaStopMsg) {
+        busquedasConError++;
+        break;
+      }
+      if (entryError && itemsEntry.length === 0) {
+        busquedasConError++;
+        continue;
+      }
+      if (entryError) busquedasConError++;
+      else busquedasOk++;
 
       const { grupos, modo, maxPorGrupo, maxTotal } = prepararGruposAutoMl(itemsEntry, entry);
-      const optsPdp = entry.verificar_pdp_ram ? { ramObjetivo: entry.ram_objetivo } : {};
+      const optsPdp = { bestSellers: String(entry.url || "").includes("BestSellers_YES") };
+      if (entry.verificar_pdp_ram) optsPdp.ramObjetivo = entry.ram_objetivo;
       const verificadosEntry = [];
       let poolList = [];
       if (modo === "todas") {
@@ -3016,9 +3273,14 @@ async function runAutoMlListScan() {
         for (const cand of arr) {
           if (elegidosGrupo >= cap) break;
           if (isSentRecently(cand.uid)) continue;
+          candidatosPrePdp++;
           const verif = await verificarPdpMl(cand, optsPdp);
           await new Promise((r) => setTimeout(r, 350));
-          if (!verif.ok) continue;
+          if (!verif.ok) {
+            if (!verif.vendedorOk) rechazadosVendedor++;
+            else if (!verif.ramOk) rechazadosRam++;
+            continue;
+          }
           if (modo === "hidro_baterias" && verif.bateriaCount) {
             cand._regla = `Hidro Inalámbrica (${verif.bateriaCount === 2 ? "2 bat" : "1 bat"})`;
           }
@@ -3043,6 +3305,13 @@ async function runAutoMlListScan() {
         const aEnviar = affConfig.requireAff
           ? verificadosEntry.filter((it) => hasAffiliate(it))
           : verificadosEntry;
+        if (affConfig.requireAff && aEnviar.length < verificadosEntry.length) {
+          const frenadas = verificadosEntry.length - aEnviar.length;
+          bloqueadosAfiliado += frenadas;
+          if (affConfig.autoSec) {
+            setAutoMlStatus(`⚠️ No se pudo generar /sec/... (${lastAffReason || "sin_link"}) — ${bloqueadosAfiliado} frenada(s)`, "err", true);
+          }
+        }
         for (const it of aEnviar) {
           try {
             if (await sendOneToTelegram(it)) {
@@ -3069,15 +3338,26 @@ async function runAutoMlListScan() {
       const affInfo = totalSecCount > 0
         ? ` | /sec/: ${totalSecCount}`
         : (lastAffReason ? ` | afiliado: ${lastAffReason}` : "");
+      const warnAff = (bloqueadosAfiliado > 0 && affConfig.requireAff && affConfig.autoSec)
+        ? ` · ⚠️ ${bloqueadosAfiliado} frenada(s) sin /sec/ (${lastAffReason || "sin_link"})`
+        : "";
+      const diag = `búsq OK ${busquedasOk}/${entries.length}, err ${busquedasConError}, cand ${candidatosPrePdp}, -vend ${rechazadosVendedor}, -ram ${rechazadosRam}`;
       setAutoMlStatus(
-        `🤖 Auto-ML listo: ${ganadoresFinales.length} verificada(s) de ${rawItems.length} pubs | Enviadas: ${sentCount}${affInfo}${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
-        stoppedMsg ? "err" : "ok",
+        `🤖 Auto-ML listo: ${diag}, pubs ${rawItems.length}, Enviadas: ${sentCount}${affInfo}${warnAff}${captchaStopMsg ? " · Corte: " + captchaStopMsg : ""}`,
+        (captchaStopMsg || bloqueadosAfiliado > 0) ? "err" : "ok",
         false
       );
     }
   } catch (err) {
     setAutoMlStatus(`❌ Error en Auto-ML: ${err && err.message ? err.message : err}`, "err", false);
   } finally {
+    if (_autoMlLbTabCreatedByUs && _autoMlLbTabId && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.remove === "function") {
+      try {
+        await chrome.tabs.remove(_autoMlLbTabId);
+      } catch (_) {}
+      _autoMlLbTabId = null;
+      _autoMlLbTabCreatedByUs = false;
+    }
     if (els.runAutoMlBtn) {
       els.runAutoMlBtn.disabled = false;
       els.runAutoMlBtn.textContent = "▶️ Escanear y enviar";
