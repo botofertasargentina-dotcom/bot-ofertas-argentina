@@ -227,7 +227,7 @@ function evaluarReglasBot(item) {
       if (p >= 2000 && p <= 9999) return "Funko Pop Pin < $10k";
     } else if (t.includes("funko") && /\bsoda\b/.test(t)) {
       if (p >= 6000 && p <= 18600) return "Funko Soda <= $18.6k";
-    } else if (t.includes("funko") && !t.includes("bitty") && !/\bpins?\b/.test(t) && (/\bpop\b/.test(t) || /#\d{2,5}\b/.test(t) || Boolean(item && item.es_tienda_oficial))) {
+    } else if (t.includes("funko") && !t.includes("bitty") && !/\bpins?\b/.test(t) && !/\b(mini\s+figura|minifigura|mystery\s+mini|pocket\s+pop|llavero|keychain|peluche|plush)\b/.test(t) && (/\bpop\b/.test(t) || /#\d{2,5}\b/.test(t) || Boolean(item && item.es_tienda_oficial))) {
       const esEdLim = /\b(edicion\s+limitada|limited\s+edition|chase|special\s+edition|exclusive|exclusivo|glow\s+in\s+the\s+dark|gitd|metallic|flocked|diamond|black\s+light|comic\s+cover|deluxe|super\s+sized|jumbo|10\s*pulg|moment|rides|sdcc|nycc|target\s+exclusive|hot\s+topic)\b/.test(t);
       if (esEdLim && p >= 6000 && p <= 20000) return "Funko Pop Ed. Limitada <= $20k";
       if (p >= 6000 && p <= 18600) return "Funko Pop <= $18.6k";
@@ -525,7 +525,7 @@ function evaluarReglasBot(item) {
     return "Caloventor 2000W < $18k";
   }
   if (/\bcocina\b/.test(t) && p >= 200000 && p <= 380000 &&
-      !/\b(1\s+hornalla|una\s+hornalla|2\s+hornallas|dos\s+hornallas|de\s+mesa|portatil|set\s+de\s+cocina|kit\s+de\s+cocina|piezas?|camping|stanley|tramontina|essen|hudson|cacerolas?|pavas?|teteras?|cubiertos?|vajilla|platos?|vasos?|organizador|isla|carrito|estanteria|monocomando|anafe|horno\s+solo|solo\s+horno|horno\s+empotrable|horno\s+de\s+mesa|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t) &&
+      !/\b((?:1|2|una|dos)\s*(?:hllas?|horn(?:allas?)?)|de\s+mesa|portatil|set\s+de\s+cocina|kit\s+de\s+cocina|piezas?|camping|stanley|tramontina|essen|hudson|cacerolas?|pavas?|teteras?|cubiertos?|vajilla|platos?|vasos?|organizador|isla|carrito|estanteria|monocomando|anafe|horno\s+solo|solo\s+horno|horno\s+empotrable|horno\s+de\s+mesa|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t) &&
       /\b(hornallas?|multigas|gas\s+natural|gas\s+envasado|electric[oa]|vitroceramica|induccion|encendido|horno|escorial|florencia|longvie|morelli|orme|usman|whirlpool|drean|patrick|philco|electrolux|indesit|ariston|siam|bgh|atma|domec|volcan|martiri|orbi|orbes|candor|palace|master|peabody|kanji|enova|midea|hisense|candy|vondom|coventry|columbia|aurora|marshall|gafa|tcl|noblex|smartlife|liliana|ultracomb|fama|depaolo|sol\s+real|brogas|kacemaster)\b/.test(t)) {
     return p <= 340000 ? "Cocina <= $340k" : "Cocina 4 Hornallas ($200k-$380k)";
   }
@@ -1767,6 +1767,33 @@ function extraerDePaginaML() {
     const out = [];
     const seenState = new Set();
     let nextUrl = "";
+    const normUrl = (u) => {
+      let rawUrl = String(u || "").trim();
+      if (!rawUrl) return "";
+      rawUrl = rawUrl.replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
+      if (/^\/\//.test(rawUrl)) return "https:" + rawUrl;
+      if (!/^https?:\/\//i.test(rawUrl)) {
+        if (rawUrl.startsWith("/")) return "https://www.mercadolibre.com.ar" + rawUrl;
+        if (/^(?:www|articulo|producto|click1|listado)\./i.test(rawUrl) || rawUrl.includes("mercadolibre.com")) {
+          return "https://" + rawUrl.replace(/^\/+/, "");
+        }
+      }
+      return rawUrl;
+    };
+    const parseJsonLoose = (txt) => {
+      if (!txt) return null;
+      try { return JSON.parse(txt); } catch (_) {}
+      try {
+        const fixed = txt
+          .replace(/:\s*undefined\b/g, ":null")
+          .replace(/\\x3c/gi, "<")
+          .replace(/\\x3e/gi, ">")
+          .replace(/\\x26/gi, "&")
+          .replace(/\\u002F/gi, "/")
+          .replace(/,\s*([}\]])/g, "$1");
+        return JSON.parse(fixed);
+      } catch (_) { return null; }
+    };
     const extractBalanced = (raw, anchorIdx) => {
       const start = raw.indexOf("{", anchorIdx);
       if (start < 0) return "";
@@ -1785,118 +1812,185 @@ function extraerDePaginaML() {
       }
       return "";
     };
-    const findResultsContainer = (root, maxDepth = 6) => {
-      if (!root || typeof root !== "object") return null;
-      const directCandidates = [
-        root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
-        root && root.pageProps && root.pageProps.initialState,
-        root && root.pageState && root.pageState.initialState,
-        root && root.initialState,
-        root,
-      ];
-      for (const c of directCandidates) {
-        if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
-          const f = c.results[0];
-          if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return c;
+    const extractJsonParseString = (raw, anchorIdx) => {
+      const jpIdx = raw.indexOf("JSON.parse(", anchorIdx >= 0 ? anchorIdx : 0);
+      if (jpIdx < 0 || (anchorIdx >= 0 && jpIdx - anchorIdx > 80)) return "";
+      let qIdx = jpIdx + 11;
+      while (qIdx < raw.length && /\s/.test(raw[qIdx])) qIdx++;
+      const quote = raw[qIdx];
+      if (quote !== "\"" && quote !== "'") return "";
+      let i = qIdx + 1, esc = false;
+      for (; i < raw.length; i++) {
+        const ch = raw[i];
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === quote) break;
+      }
+      if (i >= raw.length) return "";
+      const lit = raw.slice(qIdx, i + 1);
+      if (quote === "\"") {
+        try { return JSON.parse(lit); } catch (_) { return ""; }
+      }
+      return lit.slice(1, -1)
+        .replace(/\\'/g, "'")
+        .replace(/\\"/g, "\"")
+        .replace(/\\n/g, "\n")
+        .replace(/\\r/g, "\r")
+        .replace(/\\t/g, "\t")
+        .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/\\\\/g, "\\");
+    };
+    const consumeResultItem = (r) => {
+      if (!r || typeof r !== "object") return;
+      const pc = (r.polycard && typeof r.polycard === "object")
+        ? r.polycard
+        : (Array.isArray(r.components) ? r : null);
+      let titulo = String(r.title || (pc && pc.metadata && pc.metadata.title) || "").replace(/\s+/g, " ").trim();
+      let rawUrl = normUrl(r.permalink || r.url || (pc && pc.metadata && pc.metadata.url) || "");
+      let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+      let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+      let descExp = 0;
+      let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+      let marca = String(r.brand && (typeof r.brand === "object" ? (r.brand.text || r.brand.name) : r.brand) || "").trim();
+      let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
+      if (pc && Array.isArray(pc.components)) {
+        for (const c of pc.components) {
+          if (!c || typeof c !== "object") continue;
+          if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
+          if (!marca && c.brand && c.brand.text) marca = String(c.brand.text).replace(/\s+/g, " ").trim();
+          if (c.price) {
+            if (!precio && c.price.current_price && c.price.current_price.value) {
+              precio = Number(c.price.current_price.value) || 0;
+            }
+            if (c.price.previous_price && c.price.previous_price.value) {
+              const pl = Number(c.price.previous_price.value) || 0;
+              if (pl > precio_lista) precio_lista = pl;
+            }
+            if (!descExp && c.price.discount && Number(c.price.discount.value) > 0) {
+              descExp = Math.round(Number(c.price.discount.value));
+            }
+          }
+          if (c.seller && c.seller.text) {
+            if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
+            if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
+          }
         }
       }
-      const queue = [{ obj: root, depth: 0 }];
+      const link = cleanLink(rawUrl);
+      if (!titulo || !link || precio <= 0) return;
+      const mla = extractMla(link) || String(r.id || (pc && pc.metadata && pc.metadata.id) || "").toUpperCase();
+      const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+      if (seenState.has(uid)) return;
+      seenState.add(uid);
+      precio = Math.round(precio);
+      precio_lista = Math.max(precio, Math.round(precio_lista || precio));
+      const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : descExp;
+      let imagen = upgradeImg(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "");
+      if (!imagen && pc && pc.pictures && Array.isArray(pc.pictures.pictures) && pc.pictures.pictures[0]) {
+        const pic0 = pc.pictures.pictures[0];
+        if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+        else if (pic0.url) imagen = upgradeImg(pic0.url);
+      }
+      out.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca });
+    };
+    const collectFromStateObj = (root, maxDepth = 12) => {
+      if (!root || typeof root !== "object") return;
+      const stack = [{ node: root, depth: 0 }];
       const visited = new Set();
-      while (queue.length > 0) {
-        const { obj, depth } = queue.shift();
-        if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
-        visited.add(obj);
-        if (Array.isArray(obj.results) && obj.results.length > 0) {
-          const f = obj.results[0];
-          if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return obj;
+      let budget = 15000;
+      while (stack.length > 0 && budget-- > 0) {
+        const { node, depth } = stack.pop();
+        if (!node || typeof node !== "object" || visited.has(node)) continue;
+        visited.add(node);
+        if (Array.isArray(node)) {
+          if (depth < maxDepth) {
+            for (let i = node.length - 1; i >= 0; i--) {
+              const el = node[i];
+              if (el && typeof el === "object") stack.push({ node: el, depth: depth + 1 });
+            }
+          }
+          continue;
+        }
+        if (node.polycard && typeof node.polycard === "object" && Array.isArray(node.polycard.components)) {
+          consumeResultItem(node);
+        }
+        if (!nextUrl && node.pagination && node.pagination.next_page && node.pagination.next_page.url) {
+          nextUrl = normUrl(node.pagination.next_page.url).split("#")[0].trim();
+        }
+        if (!nextUrl && node.pagination && typeof node.pagination.next === "string") {
+          nextUrl = normUrl(node.pagination.next).split("#")[0].trim();
+        }
+        if (!nextUrl && node.paging && typeof node.paging.next === "string") {
+          nextUrl = normUrl(node.paging.next).split("#")[0].trim();
+        }
+        for (const listKey of ["results", "items", "polycards"]) {
+          const arr = node[listKey];
+          if (Array.isArray(arr) && arr.length > 0) {
+            const f = arr[0];
+            if (f && typeof f === "object" && (f.polycard || f.components || f.title || f.permalink || f.id)) {
+              for (const r of arr) consumeResultItem(r);
+            }
+          }
         }
         if (depth < maxDepth) {
-          const keys = Object.keys(obj);
-          for (let i = 0; i < keys.length && i < 40; i++) {
-            const val = obj[keys[i]];
-            if (val && typeof val === "object" && !Array.isArray(val)) queue.push({ obj: val, depth: depth + 1 });
+          const keys = Object.keys(node);
+          for (let i = keys.length - 1; i >= 0; i--) {
+            const val = node[keys[i]];
+            if (val && typeof val === "object") stack.push({ node: val, depth: depth + 1 });
           }
         }
       }
-      return null;
     };
-    const consumeStateObj = (st) => {
-      const init = findResultsContainer(st, 6);
-      if (!init || !Array.isArray(init.results)) return;
-      for (const r of init.results) {
-        if (!r || typeof r !== "object") continue;
-        let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
-        let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
-          if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
-          else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
+    const scanRawPolycards = (raw) => {
+      if (!raw || raw.length < 40) return;
+      let re = /"polycard"\s*:\s*\{/g;
+      let matches = Array.from(raw.matchAll(re));
+      if (matches.length === 0 && /\\"polycard\\"\s*:\s*\{/.test(raw)) {
+        const unesc = raw.replace(/\\"/g, "\"").replace(/\\\\/g, "\\");
+        matches = Array.from(unesc.matchAll(/"polycard"\s*:\s*\{/g));
+        raw = unesc;
+      }
+      for (const m of matches) {
+        const slice = extractBalanced(raw, m.index + m[0].length - 1);
+        if (!slice) continue;
+        const pc = parseJsonLoose(slice);
+        if (pc && typeof pc === "object" && Array.isArray(pc.components)) {
+          consumeResultItem({ polycard: pc });
         }
-        let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
-        let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
-        let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
-        let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
-        if (r.polycard && Array.isArray(r.polycard.components)) {
-          for (const c of r.polycard.components) {
-            if (!c || typeof c !== "object") continue;
-            if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
-            if (c.price) {
-              if (!precio && c.price.current_price && c.price.current_price.value) {
-                precio = Number(c.price.current_price.value) || 0;
-              }
-              if (c.price.previous_price && c.price.previous_price.value) {
-                const pl = Number(c.price.previous_price.value) || 0;
-                if (pl > precio_lista) precio_lista = pl;
-              }
-            }
-            if (c.seller && c.seller.text) {
-              if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
-              if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
-            }
-          }
-        }
-        const link = cleanLink(rawUrl);
-        if (!titulo || !link || precio <= 0) continue;
-        const mla = extractMla(link) || String(r.id || (r.polycard && r.polycard.metadata && r.polycard.metadata.id) || "").toUpperCase();
-        const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
-        if (seenState.has(uid)) continue;
-        seenState.add(uid);
-        precio = Math.round(precio);
-        precio_lista = Math.max(precio, Math.round(precio_lista || precio));
-        const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
-        let imagen = upgradeImg(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "");
-        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
-          const pic0 = r.polycard.pictures.pictures[0];
-          if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
-          else if (pic0.url) imagen = upgradeImg(pic0.url);
-        }
-        out.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
       }
       if (!nextUrl) {
-        if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
-        else if (init.pagination && typeof init.pagination.next === "string") nextUrl = init.pagination.next.split("#")[0].trim();
-        else if (init.paging && typeof init.paging.next === "string") nextUrl = init.paging.next.split("#")[0].trim();
+        const mn = raw.match(/"next_page"\s*:\s*\{[^}]{0,300}?"url"\s*:\s*"([^"]+)"/i);
+        if (mn) nextUrl = normUrl(mn[1]).split("#")[0].trim();
       }
     };
     if (window.__PRELOADED_STATE__ && typeof window.__PRELOADED_STATE__ === "object") {
-      try { consumeStateObj(window.__PRELOADED_STATE__); } catch (_) {}
+      try { collectFromStateObj(window.__PRELOADED_STATE__); } catch (_) {}
     }
     if (out.length === 0) {
       const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
       for (const sc of scripts) {
-        let jsonTxt = "";
         const raw = sc.textContent || "";
+        if (!raw || raw.length < 30) continue;
+        let jsonTxt = "";
         if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
           jsonTxt = raw.trim();
         } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
           const idx = raw.indexOf("_n.ctx.r");
-          jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+          jsonTxt = extractJsonParseString(raw, idx);
+          if (!jsonTxt) jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
         } else if (raw.includes("__PRELOADED_STATE__")) {
-          jsonTxt = extractBalanced(raw, raw.indexOf("__PRELOADED_STATE__"));
+          const idx = raw.indexOf("__PRELOADED_STATE__");
+          jsonTxt = extractJsonParseString(raw, idx);
+          if (!jsonTxt) jsonTxt = extractBalanced(raw, idx);
         }
-        if (!jsonTxt) continue;
-        let st;
-        try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-        consumeStateObj(st);
+        if (jsonTxt) {
+          const st = parseJsonLoose(jsonTxt);
+          if (st) collectFromStateObj(st);
+        }
+        if (out.length === 0 && raw.includes("polycard")) {
+          scanRawPolycards(jsonTxt && jsonTxt.includes("polycard") ? jsonTxt : raw);
+        }
         if (out.length > 0) break;
       }
     }
@@ -2097,9 +2191,177 @@ function extraerDePaginaML() {
     const htmlLen = document.documentElement ? (document.documentElement.innerHTML || "").length : 0;
     const mainHtmlLen = mainEl ? (mainEl.innerHTML || "").length : 0;
     const scFlags = (document.querySelector("script#__NORDIC_RENDERING_CTX__") ? "N" : "") + (document.querySelector("script#__PRELOADED_STATE__") ? "P" : "") + (document.querySelector('script[type="application/ld+json"]') ? "L" : "") || "0";
-    diag = `${(location.pathname || "").slice(0, 28)}|v=${vis}|c=${cards.length}|b=${bodyTxt.length}|h=${htmlLen}|mn=${mainHtmlLen}|sc=${scFlags}|m=${snippet}`;
+    const nScript = document.querySelector("script#__NORDIC_RENDERING_CTX__");
+    const nTxt = nScript ? String(nScript.textContent || "") : "";
+    const nLen = nTxt.length;
+    const rawHtmlAll = document.documentElement ? (document.documentElement.innerHTML || "") : "";
+    const nP = (rawHtmlAll.match(/polycard/g) || []).length;
+    const nHead = nTxt.replace(/\s+/g, " ").trim().slice(0, 28);
+    diag = `${(location.pathname || "").slice(0, 28)}|v=${vis}|c=${cards.length}|b=${bodyTxt.length}|h=${htmlLen}|mn=${mainHtmlLen}|sc=${scFlags}|nLen=${nLen}|nP=${nP}|nH=${nHead}|m=${snippet}`;
   }
   return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noResults, diag, visibility: visState };
+}
+
+// Fast-path en MAIN world: lee globals vivos de V8 (_n.ctx.r, __PRELOADED_STATE__, etc.) sin necesitar hidratación del DOM
+function extraerDesdeMainWorldML() {
+  const out = [];
+  const seen = new Set();
+  let nextUrl = "";
+  let source = "";
+
+  const cleanLink = (href) => {
+    if (!href) return "";
+    let outUrl = String(href).trim();
+    try { outUrl = new URL(outUrl, location.origin).href; } catch (_) {}
+    return outUrl.split("#")[0].split("?")[0].trim();
+  };
+  const normUrl = (u) => {
+    let rawUrl = String(u || "").trim();
+    if (!rawUrl) return "";
+    rawUrl = rawUrl.replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
+    if (/^\/\//.test(rawUrl)) return "https:" + rawUrl;
+    if (!/^https?:\/\//i.test(rawUrl)) {
+      if (rawUrl.startsWith("/")) return "https://www.mercadolibre.com.ar" + rawUrl;
+      if (/^(?:www|articulo|producto|click1|listado)\./i.test(rawUrl) || rawUrl.includes("mercadolibre.com")) {
+        return "https://" + rawUrl.replace(/^\/+/, "");
+      }
+    }
+    return rawUrl;
+  };
+  const upgradeImg = (u) => {
+    const s = String(u || "").trim();
+    if (!s || !s.startsWith("http")) return "";
+    if (!s.includes("mlstatic.com")) return s;
+    return s.replace(/-[IVSENT]\.(jpg|jpeg|webp|png)(?=$|\?)/i, "-O.$1");
+  };
+  const extractMla = (url) => {
+    const m = String(url || "").match(/\b(MLA-?\d{7,12})\b/i);
+    return m ? m[1].replace("-", "").toUpperCase() : "";
+  };
+  const hashStr = (str) => {
+    let h = 0;
+    for (let i = 0; i < str.length; i++) {
+      h = ((h << 5) - h) + str.charCodeAt(i);
+      h |= 0;
+    }
+    return Math.abs(h).toString(36);
+  };
+  const consumeItem = (r) => {
+    if (!r || typeof r !== "object") return;
+    const pc = (r.polycard && typeof r.polycard === "object")
+      ? r.polycard
+      : (Array.isArray(r.components) ? r : null);
+    let titulo = String(r.title || (pc && pc.metadata && pc.metadata.title) || "").replace(/\s+/g, " ").trim();
+    const rawUrl = normUrl(r.permalink || r.url || (pc && pc.metadata && pc.metadata.url) || "");
+    let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+    let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+    let descExp = 0;
+    let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+    let marca = String(r.brand && (typeof r.brand === "object" ? (r.brand.text || r.brand.name) : r.brand) || "").trim();
+    let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
+    if (pc && Array.isArray(pc.components)) {
+      for (const c of pc.components) {
+        if (!c || typeof c !== "object") continue;
+        if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
+        if (!marca && c.brand && c.brand.text) marca = String(c.brand.text).replace(/\s+/g, " ").trim();
+        if (c.price) {
+          if (!precio && c.price.current_price && c.price.current_price.value) precio = Number(c.price.current_price.value) || 0;
+          if (c.price.previous_price && c.price.previous_price.value) {
+            const pl = Number(c.price.previous_price.value) || 0;
+            if (pl > precio_lista) precio_lista = pl;
+          }
+          if (!descExp && c.price.discount && Number(c.price.discount.value) > 0) descExp = Math.round(Number(c.price.discount.value));
+        }
+        if (c.seller && c.seller.text) {
+          if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
+          if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
+        }
+      }
+    }
+    const link = cleanLink(rawUrl);
+    if (!titulo || !link || precio <= 0) return;
+    const mla = extractMla(link) || String(r.id || (pc && pc.metadata && pc.metadata.id) || "").toUpperCase();
+    const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+    if (seen.has(uid)) return;
+    seen.add(uid);
+    precio = Math.round(precio);
+    precio_lista = Math.max(precio, Math.round(precio_lista || precio));
+    const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : descExp;
+    let imagen = upgradeImg(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "");
+    if (!imagen && pc && pc.pictures && Array.isArray(pc.pictures.pictures) && pc.pictures.pictures[0]) {
+      const pic0 = pc.pictures.pictures[0];
+      if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+      else if (pic0.url) imagen = upgradeImg(pic0.url);
+    }
+    out.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca });
+  };
+
+  const walkRoot = (root, label, maxDepth = 12) => {
+    if (!root || typeof root !== "object") return;
+    const before = out.length;
+    const stack = [{ node: root, depth: 0 }];
+    const visited = new Set();
+    let budget = 15000;
+    while (stack.length > 0 && budget-- > 0) {
+      const { node, depth } = stack.pop();
+      if (!node || typeof node !== "object" || visited.has(node)) continue;
+      visited.add(node);
+      if (Array.isArray(node)) {
+        if (depth < maxDepth) {
+          for (let i = node.length - 1; i >= 0; i--) {
+            const el = node[i];
+            if (el && typeof el === "object") stack.push({ node: el, depth: depth + 1 });
+          }
+        }
+        continue;
+      }
+      if (node.polycard && typeof node.polycard === "object" && Array.isArray(node.polycard.components)) {
+        consumeItem(node);
+      }
+      if (!nextUrl && node.pagination && node.pagination.next_page && node.pagination.next_page.url) {
+        nextUrl = normUrl(node.pagination.next_page.url).split("#")[0].trim();
+      }
+      if (!nextUrl && node.pagination && typeof node.pagination.next === "string") {
+        nextUrl = normUrl(node.pagination.next).split("#")[0].trim();
+      }
+      if (!nextUrl && node.paging && typeof node.paging.next === "string") {
+        nextUrl = normUrl(node.paging.next).split("#")[0].trim();
+      }
+      for (const listKey of ["results", "items", "polycards"]) {
+        const arr = node[listKey];
+        if (Array.isArray(arr) && arr.length > 0) {
+          const f = arr[0];
+          if (f && typeof f === "object" && (f.polycard || f.components || f.title || f.permalink || f.id)) {
+            for (const r of arr) consumeItem(r);
+          }
+        }
+      }
+      if (depth < maxDepth) {
+        const keys = Object.keys(node);
+        for (let i = keys.length - 1; i >= 0; i--) {
+          const val = node[keys[i]];
+          if (val && typeof val === "object") stack.push({ node: val, depth: depth + 1 });
+        }
+      }
+    }
+    if (!source && out.length > before) source = label;
+  };
+
+  try {
+    const candidates = [
+      ["_n.ctx.r", window._n && window._n.ctx && window._n.ctx.r],
+      ["_n.ctx", window._n && window._n.ctx],
+      ["__PRELOADED_STATE__", window.__PRELOADED_STATE__],
+      ["__INITIAL_STATE__", window.__INITIAL_STATE__],
+      ["__NEXT_DATA__", window.__NEXT_DATA__],
+    ];
+    for (const [label, obj] of candidates) {
+      if (obj && typeof obj === "object") walkRoot(obj, label, 12);
+      if (out.length > 0) break;
+    }
+  } catch (_) {}
+
+  return { items: out, nextUrl, cardsCount: out.length, source };
 }
 
 // Fast-path: intenta leer la siguiente página vía fetch() + DOM / __PRELOADED_STATE__
@@ -2236,40 +2498,183 @@ async function extraerUrlPorFetch(absUrl) {
         }
         return "";
       };
-      const findResultsContainer = (root, maxDepth = 6) => {
-        if (!root || typeof root !== "object") return null;
-        const directCandidates = [
-          root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
-          root && root.pageProps && root.pageProps.initialState,
-          root && root.pageState && root.pageState.initialState,
-          root && root.initialState,
-          root,
-        ];
-        for (const c of directCandidates) {
-          if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
-            const f = c.results[0];
-            if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return c;
+      const normUrl = (u) => {
+        let rawUrl = String(u || "").trim();
+        if (!rawUrl) return "";
+        rawUrl = rawUrl.replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
+        if (/^\/\//.test(rawUrl)) return "https:" + rawUrl;
+        if (!/^https?:\/\//i.test(rawUrl)) {
+          if (rawUrl.startsWith("/")) return "https://www.mercadolibre.com.ar" + rawUrl;
+          if (/^(?:www|articulo|producto|click1|listado)\./i.test(rawUrl) || rawUrl.includes("mercadolibre.com")) {
+            return "https://" + rawUrl.replace(/^\/+/, "");
           }
         }
-        const queue = [{ obj: root, depth: 0 }];
-        const visited = new Set();
-        while (queue.length > 0) {
-          const { obj, depth } = queue.shift();
-          if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
-          visited.add(obj);
-          if (Array.isArray(obj.results) && obj.results.length > 0) {
-            const f = obj.results[0];
-            if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return obj;
-          }
-          if (depth < maxDepth) {
-            const keys = Object.keys(obj);
-            for (let i = 0; i < keys.length && i < 40; i++) {
-              const val = obj[keys[i]];
-              if (val && typeof val === "object" && !Array.isArray(val)) queue.push({ obj: val, depth: depth + 1 });
+        return rawUrl;
+      };
+      const parseJsonLoose = (txt) => {
+        if (!txt) return null;
+        try { return JSON.parse(txt); } catch (_) {}
+        try {
+          const fixed = txt
+            .replace(/:\s*undefined\b/g, ":null")
+            .replace(/\\x3c/gi, "<")
+            .replace(/\\x3e/gi, ">")
+            .replace(/\\x26/gi, "&")
+            .replace(/\\u002F/gi, "/")
+            .replace(/,\s*([}\]])/g, "$1");
+          return JSON.parse(fixed);
+        } catch (_) { return null; }
+      };
+      const extractJsonParseString = (raw, anchorIdx) => {
+        const jpIdx = raw.indexOf("JSON.parse(", anchorIdx >= 0 ? anchorIdx : 0);
+        if (jpIdx < 0 || (anchorIdx >= 0 && jpIdx - anchorIdx > 80)) return "";
+        let qIdx = jpIdx + 11;
+        while (qIdx < raw.length && /\s/.test(raw[qIdx])) qIdx++;
+        const quote = raw[qIdx];
+        if (quote !== "\"" && quote !== "'") return "";
+        let i = qIdx + 1, esc = false;
+        for (; i < raw.length; i++) {
+          const ch = raw[i];
+          if (esc) esc = false;
+          else if (ch === "\\") esc = true;
+          else if (ch === quote) break;
+        }
+        if (i >= raw.length) return "";
+        const lit = raw.slice(qIdx, i + 1);
+        if (quote === "\"") {
+          try { return JSON.parse(lit); } catch (_) { return ""; }
+        }
+        return lit.slice(1, -1)
+          .replace(/\\'/g, "'")
+          .replace(/\\"/g, "\"")
+          .replace(/\\n/g, "\n")
+          .replace(/\\r/g, "\r")
+          .replace(/\\t/g, "\t")
+          .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+          .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+          .replace(/\\\\/g, "\\");
+      };
+      const consumeResultItem = (r) => {
+        if (!r || typeof r !== "object") return;
+        const pc = (r.polycard && typeof r.polycard === "object")
+          ? r.polycard
+          : (Array.isArray(r.components) ? r : null);
+        let titulo = String(r.title || (pc && pc.metadata && pc.metadata.title) || "").replace(/\s+/g, " ").trim();
+        const rawUrl = normUrl(r.permalink || r.url || (pc && pc.metadata && pc.metadata.url) || "");
+        let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+        let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+        let descExp = 0;
+        let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+        let marca = String(r.brand && (typeof r.brand === "object" ? (r.brand.text || r.brand.name) : r.brand) || "").trim();
+        let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
+        if (pc && Array.isArray(pc.components)) {
+          for (const c of pc.components) {
+            if (!c || typeof c !== "object") continue;
+            if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
+            if (!marca && c.brand && c.brand.text) marca = String(c.brand.text).replace(/\s+/g, " ").trim();
+            if (c.price) {
+              if (!precio && c.price.current_price && c.price.current_price.value) {
+                precio = Number(c.price.current_price.value) || 0;
+              }
+              if (c.price.previous_price && c.price.previous_price.value) {
+                const pl = Number(c.price.previous_price.value) || 0;
+                if (pl > precio_lista) precio_lista = pl;
+              }
+              if (!descExp && c.price.discount && Number(c.price.discount.value) > 0) {
+                descExp = Math.round(Number(c.price.discount.value));
+              }
+            }
+            if (c.seller && c.seller.text) {
+              if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
+              if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
             }
           }
         }
-        return null;
+        const link = cleanLink(rawUrl);
+        if (!titulo || !link || precio <= 0) return;
+        const mla = extractMla(link) || String(r.id || (pc && pc.metadata && pc.metadata.id) || "").toUpperCase();
+        const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+        if (seen.has(uid)) return;
+        precio = Math.round(precio);
+        precio_lista = Math.max(precio, Math.round(precio_lista || precio));
+        const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : descExp;
+        let imagen = upgradeImg(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "");
+        if (!imagen && pc && pc.pictures && Array.isArray(pc.pictures.pictures) && pc.pictures.pictures[0]) {
+          const pic0 = pc.pictures.pictures[0];
+          if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+          else if (pic0.url) imagen = upgradeImg(pic0.url);
+        }
+        seen.add(uid);
+        items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca });
+      };
+      const collectFromStateObj = (root, maxDepth = 12) => {
+        if (!root || typeof root !== "object") return;
+        const stack = [{ node: root, depth: 0 }];
+        const visited = new Set();
+        let budget = 15000;
+        while (stack.length > 0 && budget-- > 0) {
+          const { node, depth } = stack.pop();
+          if (!node || typeof node !== "object" || visited.has(node)) continue;
+          visited.add(node);
+          if (Array.isArray(node)) {
+            if (depth < maxDepth) {
+              for (let i = node.length - 1; i >= 0; i--) {
+                const el = node[i];
+                if (el && typeof el === "object") stack.push({ node: el, depth: depth + 1 });
+              }
+            }
+            continue;
+          }
+          if (node.polycard && typeof node.polycard === "object" && Array.isArray(node.polycard.components)) {
+            consumeResultItem(node);
+          }
+          if (!nextUrl && node.pagination && node.pagination.next_page && node.pagination.next_page.url) {
+            nextUrl = normUrl(node.pagination.next_page.url).split("#")[0].trim();
+          }
+          if (!nextUrl && node.pagination && typeof node.pagination.next === "string") {
+            nextUrl = normUrl(node.pagination.next).split("#")[0].trim();
+          }
+          if (!nextUrl && node.paging && typeof node.paging.next === "string") {
+            nextUrl = normUrl(node.paging.next).split("#")[0].trim();
+          }
+          for (const listKey of ["results", "items", "polycards"]) {
+            const arr = node[listKey];
+            if (Array.isArray(arr) && arr.length > 0) {
+              const f = arr[0];
+              if (f && typeof f === "object" && (f.polycard || f.components || f.title || f.permalink || f.id)) {
+                for (const r of arr) consumeResultItem(r);
+              }
+            }
+          }
+          if (depth < maxDepth) {
+            const keys = Object.keys(node);
+            for (let i = keys.length - 1; i >= 0; i--) {
+              const val = node[keys[i]];
+              if (val && typeof val === "object") stack.push({ node: val, depth: depth + 1 });
+            }
+          }
+        }
+      };
+      const scanRawPolycards = (raw) => {
+        if (!raw || raw.length < 40) return;
+        let matches = Array.from(raw.matchAll(/"polycard"\s*:\s*\{/g));
+        if (matches.length === 0 && /\\"polycard\\"\s*:\s*\{/.test(raw)) {
+          const unesc = raw.replace(/\\"/g, "\"").replace(/\\\\/g, "\\");
+          matches = Array.from(unesc.matchAll(/"polycard"\s*:\s*\{/g));
+          raw = unesc;
+        }
+        for (const m of matches) {
+          const slice = extractBalanced(raw, m.index + m[0].length - 1);
+          if (!slice) continue;
+          const pc = parseJsonLoose(slice);
+          if (pc && typeof pc === "object" && Array.isArray(pc.components)) {
+            consumeResultItem({ polycard: pc });
+          }
+        }
+        if (!nextUrl) {
+          const mn = raw.match(/"next_page"\s*:\s*\{[^}]{0,300}?"url"\s*:\s*"([^"]+)"/i);
+          if (mn) nextUrl = normUrl(mn[1]).split("#")[0].trim();
+        }
       };
       const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
       for (const sc of scripts) {
@@ -2280,69 +2685,24 @@ async function extraerUrlPorFetch(absUrl) {
           jsonTxt = raw.trim();
         } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
           const idx = raw.indexOf("_n.ctx.r");
-          jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+          jsonTxt = extractJsonParseString(raw, idx);
+          if (!jsonTxt) jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
         } else if (raw.includes("__PRELOADED_STATE__")) {
-          jsonTxt = extractBalanced(raw, raw.indexOf("__PRELOADED_STATE__"));
+          const idx = raw.indexOf("__PRELOADED_STATE__");
+          jsonTxt = extractJsonParseString(raw, idx);
+          if (!jsonTxt) jsonTxt = extractBalanced(raw, idx);
         }
-        if (!jsonTxt) continue;
-        let st;
-        try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-        const init = findResultsContainer(st, 6);
-        if (!init || !Array.isArray(init.results)) continue;
-        for (const r of init.results) {
-          if (!r || typeof r !== "object") continue;
-          let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
-          let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-          if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
-            if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
-            else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
-          }
-          let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
-          let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
-          let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
-          let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
-          if (r.polycard && Array.isArray(r.polycard.components)) {
-            for (const c of r.polycard.components) {
-              if (!c || typeof c !== "object") continue;
-              if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
-              if (c.price) {
-                if (!precio && c.price.current_price && c.price.current_price.value) {
-                  precio = Number(c.price.current_price.value) || 0;
-                }
-                if (c.price.previous_price && c.price.previous_price.value) {
-                  const pl = Number(c.price.previous_price.value) || 0;
-                  if (pl > precio_lista) precio_lista = pl;
-                }
-              }
-              if (c.seller && c.seller.text) {
-                if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
-                if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) es_tienda_oficial = true;
-              }
-            }
-          }
-          const link = cleanLink(rawUrl);
-          if (!titulo || !link || precio <= 0) continue;
-          const mla = extractMla(link) || String(r.id || (r.polycard && r.polycard.metadata && r.polycard.metadata.id) || "").toUpperCase();
-          const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
-          if (seen.has(uid)) continue;
-          precio = Math.round(precio);
-          precio_lista = Math.max(precio, Math.round(precio_lista || precio));
-          const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
-          let imagen = upgradeImg(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "");
-          if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
-            const pic0 = r.polycard.pictures.pictures[0];
-            if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
-            else if (pic0.url) imagen = upgradeImg(pic0.url);
-          }
-          seen.add(uid);
-          items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca: "" });
+        if (jsonTxt) {
+          const st = parseJsonLoose(jsonTxt);
+          if (st) collectFromStateObj(st);
         }
-        if (!nextUrl) {
-          if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
-          else if (init.pagination && typeof init.pagination.next === "string") nextUrl = init.pagination.next.split("#")[0].trim();
-          else if (init.paging && typeof init.paging.next === "string") nextUrl = init.paging.next.split("#")[0].trim();
+        if (items.length === 0 && raw.includes("polycard")) {
+          scanRawPolycards(jsonTxt && jsonTxt.includes("polycard") ? jsonTxt : raw);
         }
         if (items.length > 0) break;
+      }
+      if (items.length === 0 && htmlText.includes("polycard")) {
+        scanRawPolycards(htmlText);
       }
     }
 
@@ -3016,40 +3376,170 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
     return "";
   };
 
-  const findResultsContainer = (root, maxDepth = 6) => {
-    if (!root || typeof root !== "object") return null;
-    const directCandidates = [
-      root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
-      root && root.pageProps && root.pageProps.initialState,
-      root && root.pageState && root.pageState.initialState,
-      root && root.initialState,
-      root,
-    ];
-    for (const c of directCandidates) {
-      if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
-        const f = c.results[0];
-        if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return c;
+  const normUrl = (u) => {
+    let rawUrl = String(u || "").trim();
+    if (!rawUrl) return "";
+    rawUrl = rawUrl.replace(/\\u002F/gi, "/").replace(/\\\//g, "/");
+    if (/^\/\//.test(rawUrl)) return "https:" + rawUrl;
+    if (!/^https?:\/\//i.test(rawUrl)) {
+      if (rawUrl.startsWith("/")) return "https://www.mercadolibre.com.ar" + rawUrl;
+      if (/^(?:www|articulo|producto|click1|listado)\./i.test(rawUrl) || rawUrl.includes("mercadolibre.com")) {
+        return "https://" + rawUrl.replace(/^\/+/, "");
       }
     }
-    const queue = [{ obj: root, depth: 0 }];
-    const visited = new Set();
-    while (queue.length > 0) {
-      const { obj, depth } = queue.shift();
-      if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
-      visited.add(obj);
-      if (Array.isArray(obj.results) && obj.results.length > 0) {
-        const f = obj.results[0];
-        if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return obj;
-      }
-      if (depth < maxDepth) {
-        const keys = Object.keys(obj);
-        for (let i = 0; i < keys.length && i < 40; i++) {
-          const val = obj[keys[i]];
-          if (val && typeof val === "object" && !Array.isArray(val)) queue.push({ obj: val, depth: depth + 1 });
+    return rawUrl;
+  };
+  const parseJsonLoose = (txt) => {
+    if (!txt) return null;
+    try { return JSON.parse(txt); } catch (_) {}
+    try {
+      const fixed = txt
+        .replace(/:\s*undefined\b/g, ":null")
+        .replace(/\\x3c/gi, "<")
+        .replace(/\\x3e/gi, ">")
+        .replace(/\\x26/gi, "&")
+        .replace(/\\u002F/gi, "/")
+        .replace(/,\s*([}\]])/g, "$1");
+      return JSON.parse(fixed);
+    } catch (_) { return null; }
+  };
+  const extractJsonParseString = (raw, anchorIdx) => {
+    const jpIdx = raw.indexOf("JSON.parse(", anchorIdx >= 0 ? anchorIdx : 0);
+    if (jpIdx < 0 || (anchorIdx >= 0 && jpIdx - anchorIdx > 80)) return "";
+    let qIdx = jpIdx + 11;
+    while (qIdx < raw.length && /\s/.test(raw[qIdx])) qIdx++;
+    const quote = raw[qIdx];
+    if (quote !== "\"" && quote !== "'") return "";
+    let i = qIdx + 1, esc = false;
+    for (; i < raw.length; i++) {
+      const ch = raw[i];
+      if (esc) esc = false;
+      else if (ch === "\\") esc = true;
+      else if (ch === quote) break;
+    }
+    if (i >= raw.length) return "";
+    const lit = raw.slice(qIdx, i + 1);
+    if (quote === "\"") {
+      try { return JSON.parse(lit); } catch (_) { return ""; }
+    }
+    return lit.slice(1, -1)
+      .replace(/\\'/g, "'")
+      .replace(/\\"/g, "\"")
+      .replace(/\\n/g, "\n")
+      .replace(/\\r/g, "\r")
+      .replace(/\\t/g, "\t")
+      .replace(/\\x([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+      .replace(/\\\\/g, "\\");
+  };
+  const consumeResultItem = (r) => {
+    if (!r || typeof r !== "object") return;
+    const pc = (r.polycard && typeof r.polycard === "object")
+      ? r.polycard
+      : (Array.isArray(r.components) ? r : null);
+    let titulo = String(r.title || (pc && pc.metadata && pc.metadata.title) || "").replace(/\s+/g, " ").trim();
+    const rawUrl = normUrl(r.permalink || r.url || (pc && pc.metadata && pc.metadata.url) || "");
+    let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+    let precioLista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
+    let descExp = 0;
+    let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
+    let marca = String(r.brand && (typeof r.brand === "object" ? (r.brand.text || r.brand.name) : r.brand) || "").trim();
+    let esOficial = Boolean(r.official_store_id || r.official_store_name);
+    if (pc && Array.isArray(pc.components)) {
+      for (const c of pc.components) {
+        if (!c || typeof c !== "object") continue;
+        if (!titulo && c.title && c.title.text) titulo = String(c.title.text).trim();
+        if (!marca && c.brand && c.brand.text) marca = String(c.brand.text).trim();
+        if (c.price) {
+          if (!precio && c.price.current_price && c.price.current_price.value) precio = Number(c.price.current_price.value) || 0;
+          if (c.price.previous_price && c.price.previous_price.value) {
+            const pl = Number(c.price.previous_price.value) || 0;
+            if (pl > precioLista) precioLista = pl;
+          }
+          if (!descExp && c.price.discount && Number(c.price.discount.value) > 0) descExp = Math.round(Number(c.price.discount.value));
+        }
+        if (c.seller && c.seller.text) {
+          if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
+          if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) esOficial = true;
         }
       }
     }
-    return null;
+    let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
+    if (!imagen && pc && pc.pictures && Array.isArray(pc.pictures.pictures) && pc.pictures.pictures[0]) {
+      const pic0 = pc.pictures.pictures[0];
+      if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+      else if (pic0.url) imagen = String(pic0.url);
+    }
+    pushItem({ uid: r.id ? String(r.id).toUpperCase() : ((pc && pc.metadata && pc.metadata.id) ? String(pc.metadata.id).toUpperCase() : ""), titulo, precio, precio_lista: precioLista, descuento: descExp, link: rawUrl, imagen, vendedor, marca, es_tienda_oficial: esOficial });
+  };
+  const collectFromStateObj = (root, maxDepth = 12) => {
+    if (!root || typeof root !== "object") return;
+    const stack = [{ node: root, depth: 0 }];
+    const visited = new Set();
+    let budget = 15000;
+    while (stack.length > 0 && budget-- > 0) {
+      const { node, depth } = stack.pop();
+      if (!node || typeof node !== "object" || visited.has(node)) continue;
+      visited.add(node);
+      if (Array.isArray(node)) {
+        if (depth < maxDepth) {
+          for (let i = node.length - 1; i >= 0; i--) {
+            const el = node[i];
+            if (el && typeof el === "object") stack.push({ node: el, depth: depth + 1 });
+          }
+        }
+        continue;
+      }
+      if (node.polycard && typeof node.polycard === "object" && Array.isArray(node.polycard.components)) {
+        consumeResultItem(node);
+      }
+      if (!nextUrl && node.pagination && node.pagination.next_page && node.pagination.next_page.url) {
+        nextUrl = normUrl(node.pagination.next_page.url).split("#")[0].trim();
+      }
+      if (!nextUrl && node.pagination && typeof node.pagination.next === "string") {
+        nextUrl = normUrl(node.pagination.next).split("#")[0].trim();
+      }
+      if (!nextUrl && node.paging && typeof node.paging.next === "string") {
+        nextUrl = normUrl(node.paging.next).split("#")[0].trim();
+      }
+      for (const listKey of ["results", "items", "polycards"]) {
+        const arr = node[listKey];
+        if (Array.isArray(arr) && arr.length > 0) {
+          const f = arr[0];
+          if (f && typeof f === "object" && (f.polycard || f.components || f.title || f.permalink || f.id)) {
+            for (const r of arr) consumeResultItem(r);
+          }
+        }
+      }
+      if (depth < maxDepth) {
+        const keys = Object.keys(node);
+        for (let i = keys.length - 1; i >= 0; i--) {
+          const val = node[keys[i]];
+          if (val && typeof val === "object") stack.push({ node: val, depth: depth + 1 });
+        }
+      }
+    }
+  };
+  const scanRawPolycards = (raw) => {
+    if (!raw || raw.length < 40) return;
+    let matches = Array.from(raw.matchAll(/"polycard"\s*:\s*\{/g));
+    if (matches.length === 0 && /\\"polycard\\"\s*:\s*\{/.test(raw)) {
+      const unesc = raw.replace(/\\"/g, "\"").replace(/\\\\/g, "\\");
+      matches = Array.from(unesc.matchAll(/"polycard"\s*:\s*\{/g));
+      raw = unesc;
+    }
+    for (const m of matches) {
+      const slice = extractBalancedJson(raw, m.index + m[0].length - 1);
+      if (!slice) continue;
+      const pc = parseJsonLoose(slice);
+      if (pc && typeof pc === "object" && Array.isArray(pc.components)) {
+        consumeResultItem({ polycard: pc });
+      }
+    }
+    if (!nextUrl) {
+      const mn = raw.match(/"next_page"\s*:\s*\{[^}]{0,300}?"url"\s*:\s*"([^"]+)"/i);
+      if (mn) nextUrl = normUrl(mn[1]).split("#")[0].trim();
+    }
   };
 
   if (items.length < 5) {
@@ -3067,58 +3557,24 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
         jsonTxt = raw.trim();
       } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
         const idx = raw.indexOf("_n.ctx.r");
-        jsonTxt = idx >= 0 ? extractBalancedJson(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+        jsonTxt = extractJsonParseString(raw, idx);
+        if (!jsonTxt) jsonTxt = idx >= 0 ? extractBalancedJson(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
       } else if (raw.includes("__PRELOADED_STATE__")) {
-        jsonTxt = extractBalancedJson(raw, raw.indexOf("__PRELOADED_STATE__"));
+        const idx = raw.indexOf("__PRELOADED_STATE__");
+        jsonTxt = extractJsonParseString(raw, idx);
+        if (!jsonTxt) jsonTxt = extractBalancedJson(raw, idx);
       }
-      if (!jsonTxt) continue;
-      let st;
-      try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-      const init = findResultsContainer(st);
-      if (!init || !Array.isArray(init.results)) continue;
-      for (const r of init.results) {
-        if (!r || typeof r !== "object") continue;
-        let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
-        let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
-          if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
-          else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
-        }
-        let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
-        let precioLista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
-        let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
-        let esOficial = Boolean(r.official_store_id || r.official_store_name);
-        if (r.polycard && Array.isArray(r.polycard.components)) {
-          for (const c of r.polycard.components) {
-            if (!c || typeof c !== "object") continue;
-            if (!titulo && c.title && c.title.text) titulo = String(c.title.text).trim();
-            if (c.price) {
-              if (!precio && c.price.current_price && c.price.current_price.value) precio = Number(c.price.current_price.value) || 0;
-              if (c.price.previous_price && c.price.previous_price.value) {
-                const pl = Number(c.price.previous_price.value) || 0;
-                if (pl > precioLista) precioLista = pl;
-              }
-            }
-            if (c.seller && c.seller.text) {
-              if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
-              if (/icon_cockade|verified|oficial/i.test(JSON.stringify(c.seller))) esOficial = true;
-            }
-          }
-        }
-        let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
-        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
-          const pic0 = r.polycard.pictures.pictures[0];
-          if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
-          else if (pic0.url) imagen = String(pic0.url);
-        }
-        pushItem({ uid: r.id ? String(r.id).toUpperCase() : "", titulo, precio, precio_lista: precioLista, link: rawUrl, imagen, vendedor, es_tienda_oficial: esOficial });
+      if (jsonTxt) {
+        const st = parseJsonLoose(jsonTxt);
+        if (st) collectFromStateObj(st);
       }
-      if (!nextUrl) {
-        if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
-        else if (init.pagination && typeof init.pagination.next === "string") nextUrl = init.pagination.next.split("#")[0].trim();
-        else if (init.paging && typeof init.paging.next === "string") nextUrl = init.paging.next.split("#")[0].trim();
+      if (items.length === 0 && raw.includes("polycard")) {
+        scanRawPolycards(jsonTxt && jsonTxt.includes("polycard") ? jsonTxt : raw);
       }
       if (items.length > 0) break;
+    }
+    if (items.length === 0 && rawHtml.includes("polycard")) {
+      scanRawPolycards(rawHtml);
     }
 
     // 2b) JSON-LD ItemList / Product
@@ -3224,7 +3680,8 @@ function evaluarCategoriaAutoMl(item, entry) {
       return { etiqueta: `Peq. Electro Top ${descLbl}`.trim(), grupo: "pequenos_cocina_top", esTop: true, bonus: 0 };
     }
     const esElectroCocina = /\b(cafetera|exprimidor|juguera|tostadora|sandwichera|waflera|licuadora|batidora|mixer|minipimer|procesadora|pava|termo\s+electrico|horno\s+electrico|anafe|freidora|pochoclera|yogurtera|panquequera|parrilla\s+electrica|plancha|multiolla|arrocera)\b/.test(t);
-    if (esElectroCocina && pasaDesc(65)) {
+    if (esElectroCocina && pasaDesc(65) && !/\bgeneric[oa]s?\b/.test(tFull)) {
+      if (/\b(prensa\s+francesa|embolo)\b/.test(t) && p > 18000) return null;
       return { etiqueta: `Peq. Electro ${descLbl}`.trim(), grupo: "pequenos_cocina_std", esTop: false, bonus: 0 };
     }
     return null;
@@ -3995,6 +4452,27 @@ async function runAutoMlListScan() {
         payload = execRes && execRes[0] ? execRes[0].result : null;
         items = (payload && Array.isArray(payload.items)) ? payload.items : [];
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
+        if (items.length === 0 && !stoppedReason && !(payload && payload.noResults)) {
+          try {
+            const mainExec = await chrome.scripting.executeScript({
+              target: { tabId: scanTabId },
+              world: "MAIN",
+              func: extraerDesdeMainWorldML,
+            });
+            const mainRes = mainExec && mainExec[0] ? mainExec[0].result : null;
+            if (mainRes && Array.isArray(mainRes.items) && mainRes.items.length > 0) {
+              return {
+                items: mainRes.items,
+                nextUrl: String(mainRes.nextUrl || (payload && payload.nextUrl) || ""),
+                cardsCount: Number(mainRes.cardsCount) || mainRes.items.length,
+                stoppedReason: "",
+                noResults: false,
+                tabErr: "",
+                viaMainWorld: true,
+              };
+            }
+          } catch (_) {}
+        }
         if (items.length > 0 || stoppedReason || (payload && payload.noResults)) break;
       }
       if (!triedSameOriginFetch && items.length === 0 && !stoppedReason && !(payload && payload.noResults)) {

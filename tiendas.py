@@ -2503,6 +2503,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
                 "toalla", "luces", "luz", "sonido", "piezas",
             )
         )
+        and not re.search(r"\b(?:1|2|una|dos)\s*(?:hllas?|horn(?:allas?)?)\b", tc)
     ):
         return "Cocina <= $340k"
 
