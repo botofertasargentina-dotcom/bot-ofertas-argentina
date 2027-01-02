@@ -2901,6 +2901,8 @@ async function runAutoMlListScan() {
   const ganadoresFinales = [];
   let stoppedMsg = "";
   let sentCount = 0;
+  let totalSecCount = 0;
+  let lastAffReason = "";
 
   try {
     for (let uIdx = 0; uIdx < entries.length; uIdx++) {
@@ -2995,7 +2997,15 @@ async function runAutoMlListScan() {
       }
 
       if (verificadosEntry.length > 0 && tgConfig.token && tgConfig.chatId) {
-        for (const it of verificadosEntry) {
+        const affSum = await prepararLinksAfiliado(verificadosEntry);
+        totalSecCount += affSum.secCount || 0;
+        if (affSum.reason && affSum.reason !== "ok" && affSum.reason !== "skipped") {
+          lastAffReason = affSum.reason;
+        }
+        const aEnviar = affConfig.requireAff
+          ? verificadosEntry.filter((it) => hasAffiliate(it))
+          : verificadosEntry;
+        for (const it of aEnviar) {
           try {
             if (await sendOneToTelegram(it)) {
               vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
@@ -3018,8 +3028,11 @@ async function runAutoMlListScan() {
       renderList();
       setStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${ganadoresFinales.length} oferta(s) nueva(s) de Auto-ML.`, "err");
     } else {
+      const affInfo = totalSecCount > 0
+        ? ` | /sec/: ${totalSecCount}`
+        : (lastAffReason ? ` | afiliado: ${lastAffReason}` : "");
       setStatus(
-        `🤖 Auto-ML listo: ${ganadoresFinales.length} verificada(s) de ${rawItems.length} pubs (${entries.length} búsquedas) | Enviadas: ${sentCount}${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
+        `🤖 Auto-ML listo: ${ganadoresFinales.length} verificada(s) de ${rawItems.length} pubs | Enviadas: ${sentCount}${affInfo}${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
         stoppedMsg ? "err" : "ok"
       );
     }

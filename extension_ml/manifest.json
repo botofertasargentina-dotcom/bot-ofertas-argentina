@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bot Ofertas AR - Mercado Libre",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Filtra hasta 4 páginas seguidas de Mercado Libre SIN abrir pestañas ni ventanas (Nordic + fetch + iframe oculto), escanea listas Auto-ML en X páginas, aplica reglas del bot y envía alertas por Topic a Telegram.",
   "background": {
     "service_worker": "background.js"
