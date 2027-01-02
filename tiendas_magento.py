@@ -874,8 +874,125 @@ def evaluar_producto(item, rubro, previo_ult):
     return False, "", 0
 
 
+def _orden_talle_magento(lbl):
+    s = str(lbl or "").strip().upper()
+    m = re.match(r"^(\d+(?:[.,]\d+)?)", s)
+    if m:
+        return (0, float(m.group(1).replace(",", ".")), s)
+    orden_letras = {"XXS": 1, "XS": 2, "S": 3, "M": 4, "L": 5, "XL": 6, "XXL": 7, "2XL": 7, "XXXL": 8, "3XL": 8, "4XL": 9, "UNICO": 20, "U": 20}
+    return (1, orden_letras.get(s, 99), s)
+
+
+def _extraer_talles_de_config_json(cfg):
+    if not isinstance(cfg, dict):
+        return []
+    attrs = cfg.get("attributes") or {}
+    if not isinstance(attrs, dict):
+        return []
+    talles_ok = []
+    # 1) Preferir atributos explícitos de talle / size
+    for attr in attrs.values():
+        if not isinstance(attr, dict):
+            continue
+        meta = f"{attr.get('code', '')} {attr.get('label', '')}".lower()
+        if any(k in meta for k in ("talle", "talla", "size", "numeracion", "número", "numero")):
+            for opt in (attr.get("options") or []):
+                if not isinstance(opt, dict):
+                    continue
+                lbl = str(opt.get("label") or "").strip()
+                prods = opt.get("products") or []
+                if lbl and prods and lbl not in talles_ok:
+                    talles_ok.append(lbl)
+    # 2) Fallback: atributo único cuyos labels parecen talles de calzado/ropa (Solo Deportes custom)
+    if not talles_ok:
+        pat_talle = re.compile(r"^(?:\d{2}(?:[.,]5)?|XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|XXXL|UNICO|U)(?:\s*(?:AR|ARG|US|UK|EU))?$", re.I)
+        for attr in attrs.values():
+            if not isinstance(attr, dict):
+                continue
+            opts = [o for o in (attr.get("options") or []) if isinstance(o, dict) and str(o.get("label") or "").strip()]
+            if not opts:
+                continue
+            hits = sum(1 for o in opts if pat_talle.match(str(o.get("label") or "").strip()))
+            if hits >= max(1, int(len(opts) * 0.6)):
+                for opt in opts:
+                    lbl = str(opt.get("label") or "").strip()
+                    prods = opt.get("products") or []
+                    if lbl and prods and lbl not in talles_ok:
+                        talles_ok.append(lbl)
+    return talles_ok
+
+
+def extraer_talles_magento_html(texto_html):
+    """Extrae talles disponibles con stock desde una PDP Magento 2 (jsonConfig, spConfig, swatches HTML o select)."""
+    if not texto_html:
+        return []
+    dec = json.JSONDecoder()
+    # Revisar HTML crudo y versión desescapada (por data-mage-init con &quot;)
+    fuentes = [texto_html]
+    if "&quot;jsonConfig&quot;" in texto_html or "&quot;spConfig&quot;" in texto_html:
+        fuentes.append(html.unescape(texto_html))
+
+    for src in fuentes:
+        for key in ("jsonConfig", "spConfig"):
+            for m in re.finditer(rf'"{key}"\s*:\s*\{{', src):
+                pos = m.end() - 1
+                try:
+                    cfg, _ = dec.raw_decode(src, pos)
+                except Exception:
+                    continue
+                talles = _extraer_talles_de_config_json(cfg)
+                if talles:
+                    return sorted(talles, key=_orden_talle_magento)
+
+    # Fallback HTML: swatches o select de talle/size (ignorando opciones deshabilitadas o placeholders)
+    try:
+        soup = BeautifulSoup(texto_html, "html.parser")
+        talles_html = []
+        skip_re = re.compile(r"^(elegi|elige|seleccion|choose|select|\-\-|talle$|size$)", re.I)
+        for wrap in soup.select('[data-attribute-code], .swatch-attribute'):
+            code = f"{wrap.get('data-attribute-code') or ''} {wrap.get('attribute-code') or ''} {' '.join(wrap.get('class') or [])}".lower()
+            if not any(k in code for k in ("talle", "talla", "size", "numeracion")):
+                continue
+            for sw in wrap.select('[data-option-label], .swatch-option'):
+                clases = " ".join(sw.get("class") or []).lower()
+                if any(b in clases for b in ("disabled", "out-of-stock", "agotado", "sin-stock")):
+                    continue
+                if sw.has_attr("disabled") or str(sw.get("aria-disabled") or "").lower() == "true":
+                    continue
+                lbl = (sw.get("data-option-label") or sw.get("option-label") or sw.get("aria-label") or sw.get_text(" ", strip=True) or "").strip()
+                if lbl and len(lbl) <= 18 and not skip_re.match(lbl) and lbl not in talles_html:
+                    talles_html.append(lbl)
+        if talles_html:
+            return sorted(talles_html, key=_orden_talle_magento)
+
+        for sel in soup.select('select[name^="super_attribute"], select[id*="talle" i], select[id*="size" i], select[data-selector*="super_attribute"]'):
+            meta = f"{sel.get('name') or ''} {sel.get('id') or ''} {sel.get('aria-label') or ''}".lower()
+            # Si hay varios super_attribute, validar que al menos uno parezca talle o que las opciones sean talles
+            pat_talle = re.compile(r"^(?:\d{2}(?:[.,]5)?|XXS|XS|S|M|L|XL|XXL|2XL|3XL|4XL|XXXL|UNICO|U)(?:\s*(?:AR|ARG|US|UK|EU))?$", re.I)
+            cands = []
+            for opt in sel.select("option"):
+                val = (opt.get("value") or "").strip()
+                if not val or opt.has_attr("disabled"):
+                    continue
+                lbl = opt.get_text(" ", strip=True)
+                lbl = re.sub(r"\s*\((?:sin stock|agotado)\)\s*$", "", lbl, flags=re.I).strip()
+                if not lbl or len(lbl) > 18 or skip_re.match(lbl):
+                    continue
+                if lbl not in cands:
+                    cands.append(lbl)
+            if not cands:
+                continue
+            es_talle_meta = any(k in meta for k in ("talle", "talla", "size"))
+            hits = sum(1 for c in cands if pat_talle.match(c))
+            if es_talle_meta or hits >= max(1, int(len(cands) * 0.6)):
+                return sorted(cands, key=_orden_talle_magento)
+    except Exception:
+        pass
+    return []
+
+
 def _enriquecer_detalle_magento(item):
-    """Obtiene cuotas sin interés reales (ej. Rodó 18 cuotas s/int) e imagen og:image si falta."""
+    """Obtiene cuotas sin interés reales (ej. Rodó 18 cuotas s/int), talles e imagen og:image si falta."""
     link = (item or {}).get("link") or ""
     if not link.startswith("http"):
         return
@@ -892,25 +1009,11 @@ def _enriquecer_detalle_magento(item):
             if m_og and m_og.group(1).startswith("http"):
                 item["imagen"] = m_og.group(1).strip()
 
-        # 1b) Talles disponibles desde jsonConfig de Magento (ej. Open Sports / Trip Store)
+        # 1b) Talles disponibles desde PDP Magento (Open Sports / Trip Store / Solo Deportes)
         if not item.get("talles"):
-            m_jc = re.search(r'"jsonConfig"\s*:\s*(\{.*?\})\s*,\s*"jsonSwatchConfig"', texto_html, re.S)
-            if m_jc:
-                try:
-                    jc = json.loads(m_jc.group(1))
-                    talles_ok = []
-                    for attr in (jc.get("attributes") or {}).values():
-                        meta = f"{attr.get('code', '')} {attr.get('label', '')}".lower()
-                        if any(k in meta for k in ("talle", "size")):
-                            for opt in (attr.get("options") or []):
-                                lbl = str(opt.get("label") or "").strip()
-                                prods = opt.get("products") or []
-                                if lbl and prods and lbl not in talles_ok:
-                                    talles_ok.append(lbl)
-                    if talles_ok:
-                        item["talles"] = talles_ok
-                except Exception:
-                    pass
+            talles_ok = extraer_talles_magento_html(texto_html)
+            if talles_ok:
+                item["talles"] = talles_ok
 
         # 2) Mejor plan de cuotas sin interés (excluye 1 cuota / 1 pago)
         texto_plano = re.sub(r"<[^>]+>", " ", html.unescape(texto_html))

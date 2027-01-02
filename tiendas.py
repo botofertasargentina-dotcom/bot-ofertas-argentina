@@ -888,17 +888,6 @@ HG_BUSQUEDAS = [
     ("rtx 5070", 1_500_000, "GPU GeForce RTX 5070 <= $1.5M"),
     ("rtx 5070 ti", 2_200_000, "GPU GeForce RTX 5070 Ti <= $2.2M"),
     ("rtx 5080", 2_900_000, "GPU GeForce RTX 5080 <= $2.9M"),
-    ("rtx 5090", 4_200_000, "GPU GeForce RTX 5090 <= $4.2M"),
-    ("ryzen 9 9950x", 850_000, "CPU Ryzen 9 9950X <= $850k"),
-    ("ryzen 9 9900x", 620_000, "CPU Ryzen 9 9900X <= $620k"),
-    ("ryzen 9 7950x3d", 850_000, "CPU Ryzen 9 7950X3D <= $850k"),
-    ("ultra 7 265k", 680_000, "CPU Intel Core Ultra 7 265K <= $680k"),
-    ("i9 14900k", 680_000, "CPU Intel i9-14900K <= $680k"),
-    ("ddr5 32gb", 650_000, "RAM DDR5 32GB <= $650k"),
-    ("ddr4 32gb", 320_000, "RAM DDR4 32GB <= $320k"),
-    ("nvme 4tb", 680_000, "NVMe 4TB <= $680k"),
-    ("monitor oled", 950_000, "Monitor OLED/QD-OLED <= $950k"),
-    ("monitor ultrawide 34", 480_000, "Monitor Ultrawide 34\" <= $480k"),
     ("monitor qhd", 259_999, "Monitor QHD/2K < $260k"),
     ("monitor 2k", 259_999, "Monitor QHD/2K < $260k"),
     ("monitor 4k", 399_999, "Monitor 4K < $400k"),
@@ -3186,42 +3175,7 @@ def detectar_precio_target(titulo, precio, categoria=""):
         if 20_000 <= precio <= 49_999:
             return "Silla PC Oficina Ergonómica < $50k"
 
-    # 44. Gama Alta (Hardware tope, OLED, Apple, portátiles, Ultra/Fold, cocina pro, LiDAR, ANC, drones, ruta carbono)
-    # 44a. Hardware PC tope (cross-rubro)
-    if re.search(r"\brtx\s*5090\b", tc_ms) and 1_500_000 <= precio <= 4_200_000:
-        return "GPU GeForce RTX 5090 <= $4.2M"
-    if re.search(r"\bryzen\s*9\s*9950x\b", tc_ms) and 300_000 <= precio <= 850_000:
-        return "CPU Ryzen 9 9950X <= $850k"
-    if re.search(r"\bryzen\s*9\s*9900x\b", tc_ms) and 250_000 <= precio <= 620_000:
-        return "CPU Ryzen 9 9900X <= $620k"
-    if re.search(r"\bryzen\s*9\s*7950x3d\b", tc_ms) and 300_000 <= precio <= 850_000:
-        return "CPU Ryzen 9 7950X3D <= $850k"
-    if re.search(r"\bultra\s*7\s*265k\b", tc_ms) and 250_000 <= precio <= 680_000:
-        return "CPU Intel Core Ultra 7 265K <= $680k"
-    if re.search(r"\bi9[\s\-]?14900k\b", tc_ms) and 250_000 <= precio <= 680_000:
-        return "CPU Intel i9-14900K <= $680k"
-    if "ddr5" in tc_ms and re.search(r"\b32\s*gb\b", tc_ms) and not re.search(r"\b(so[\-\s]?dimm|notebook|laptop)\b", tc_ms) and 150_000 <= precio <= 650_000:
-        return "RAM DDR5 32GB <= $650k"
-    if "ddr4" in tc_ms and re.search(r"\b32\s*gb\b", tc_ms) and not re.search(r"\b(so[\-\s]?dimm|notebook|laptop)\b", tc_ms) and 80_000 <= precio <= 320_000:
-        return "RAM DDR4 32GB <= $320k"
-    if "nvme" in tc_ms and re.search(r"\b4\s*tb\b", tc_ms) and 200_000 <= precio <= 680_000:
-        return "NVMe 4TB <= $680k"
-    if re.search(r"\bmonitor\b", tc_ms) and not re.search(r"\b(soporte|brazo|base|cable|funda|tv\b|televisor|smart\s*tv)\b", tc_ms):
-        if re.search(r"\b(qd[\-\s]?oled|oled)\b", tc_ms) and re.search(r"\b(27|32)\s*(?:\"|pulg|\b)", tc_ms) and 350_000 <= precio <= 950_000:
-            return "Monitor OLED 27-32\" <= $950k"
-        if re.search(r"\bultrawide\b", tc_ms) and re.search(r"\b34\s*(?:\"|pulg|\b)", tc_ms) and re.search(r"\b(qhd|wqhd|1440p|3440|144\s*hz|165\s*hz|180\s*hz|240\s*hz)\b", tc_ms) and 200_000 <= precio <= 480_000:
-            return "Monitor Ultrawide 34\" <= $480k"
-
-    # 44b. TV OLED y 85"
-    if re.search(r"\b(tv|smart\s*tv|televisor)\b", tc_ms) and not re.search(r"\b(soporte|control|rack|mesa|deco|box|barra\s+de\s+sonido)\b", tc_ms):
-        if re.search(r"\boled\b", t_tit_ms):
-            if re.search(r"\b65\s*(?:\"|pulg|\b)", t_tit_ms) and 700_000 <= precio <= 2_100_000:
-                return "TV OLED 65\" <= $2.1M"
-            if re.search(r"\b55\s*(?:\"|pulg|\b)", t_tit_ms) and 500_000 <= precio <= 1_400_000:
-                return "TV OLED 55\" <= $1.4M"
-        if re.search(r"\b85\s*(?:\"|pulg|\b)", t_tit_ms) and re.search(r"\b(4k|uhd|qled|miniled)\b", tc_ms) and 900_000 <= precio <= 2_400_000:
-            return "TV 85\" 4K <= $2.4M"
-
+    # 44. Gama Alta (solo Notebooks, Consolas, Celulares y Bicis Ruta/Gravel Carbono)
     # 44c. MacBook Air/Pro y Notebook Gamer RTX 4060+
     if not re.search(r"\b(funda|carcasa|cargador|cable|adaptador|soporte|mochila|protector|reacondicionad[oa]|usad[oa])\b", t_tit_ms):
         if re.search(r"\bmacbook\s+pro\b", t_tit_ms) and re.search(r"\bm[234]\b", tc_ms) and 1_000_000 <= precio <= 2_400_000:
@@ -3248,29 +3202,6 @@ def detectar_precio_target(titulo, precio, categoria=""):
             or re.search(r"\bgalaxy\s*z\s*fold\b", t_tit_ms)
         ) and 750_000 <= precio <= 1_549_999:
             return "Celular Ultra/Fold < $1.55M"
-
-    # 44f. Cocina / Hogar Pro (Superautomática, Horno eléctrico, Anafe inducción/vitro, Robot LiDAR)
-    if re.search(r"\bcafetera\b", t_tit_ms) and re.search(r"\b(superautomatica|magnifica|lattego|saeco)\b", tc_ms) and not re.search(r"\b(filtro|repuesto|descalcificador|taza|jarra)\b", t_tit_ms) and 220_000 <= precio <= 649_999:
-        return "Cafetera Superautomática < $650k"
-    if re.search(r"\bhorno\b", t_tit_ms) and re.search(r"\belectric[oa]\b", t_tit_ms) and not re.search(r"\b(repuesto|bandeja|resistencia|termometro|juguete|gas|microondas)\b", t_tit_ms):
-        if re.search(r"\b(empotrable|empotrar)\b", tc_ms) and 100_000 <= precio <= 279_999:
-            return "Horno Eléctrico Empotrable < $280k"
-        m_hl = re.search(r"\b(\d{2,3})\s*(?:l|lt|lts|litros)\b", tc_ms)
-        if m_hl and int(m_hl.group(1)) >= 45 and 45_000 <= precio <= 119_999:
-            return "Horno Eléctrico >=45L < $120k"
-    if re.search(r"\banafe\b", t_tit_ms) and re.search(r"\b(induccion|vitroceramico|vitrocerámica)\b", tc_ms) and re.search(r"\b4\s*(?:hornallas|zonas|fuegos|quemadores)\b", tc_ms) and 120_000 <= precio <= 379_999:
-        return "Anafe Inducción/Vitro 4H < $380k"
-    if re.search(r"\baspiradora\s+robot\b", t_tit_ms) and re.search(r"\b(roborock|xiaomi|roomba|dreame|ecovacs)\b", tc_ms) and re.search(r"\b(lidar|mapeo|laser)\b", tc_ms) and not re.search(r"\b(filtro|cepillo|mopa|repuesto|bolsa|bateria)\b", t_tit_ms) and 120_000 <= precio <= 349_999:
-        return "Aspiradora Robot LiDAR < $350k"
-
-    # 44g. Audio ANC Tope / Cámaras Acción / Drones
-    if not re.search(r"\b(funda|estuche|almohadilla|cable|repuesto|bateria|helice|cargador|soporte|carcasa)\b", t_tit_ms):
-        if re.search(r"\b(wh[\-\s]?1000xm[56]|bose\s+(?:qc|quietcomfort)\s+ultra|airpods\s+pro\s*[23])\b", tc_ms) and 120_000 <= precio <= 360_000:
-            return "Auriculares ANC Tope <= $360k"
-        if re.search(r"\b(gopro\s+hero\s*1[23]|dji\s+osmo\s+(?:action|pocket\s*3))\b", t_tit_ms) and 180_000 <= precio <= 550_000:
-            return "Cámara Acción/Vlog Top <= $550k"
-        if re.search(r"\bdji\s+mini\s*[34]\b", t_tit_ms) and 300_000 <= precio <= 850_000:
-            return "Drone DJI Mini 3/4 <= $850k"
 
     # 44h. Bici Ruta / Gravel Cuadro Carbono (700c / R28)
     if re.search(r"\b(bicicleta|bici)\b", t_tit_ms) and re.search(r"\b(ruta|gravel)\b", tc_ms) and re.search(r"\b(700c|700\b|r\s*28|r28|rodado\s*28)\b", tc_ms) and re.search(r"\b(carbono|carbon)\b", tc_ms) and not re.search(r"\b(bmx|freestyle|plegable|php|mbc066|casco|horquilla|rueda|cuadro\s+solo|repuesto|asiento|cubierta)\b", t_tit_ms) and 350_000 <= precio <= 1_500_000:

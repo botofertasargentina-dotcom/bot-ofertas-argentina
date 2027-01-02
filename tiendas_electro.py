@@ -56,9 +56,6 @@ PRECIOS_TV = {
     "qled_65": {"label": "TV QLED/MINI LED 65\" 4K <= $1.05M", "min": 350_000, "max": 1_050_000},
     "qled_75_top": {"label": "TV QLED/MINI LED 75\"+ 4K (TOP) < $1.9M", "min": 500_000, "max": 1_899_999},
     "qled_75": {"label": "TV QLED/MINI LED 75\"+ 4K < $1.7M", "min": 500_000, "max": 1_699_999},
-    "oled_55": {"label": "TV OLED 55\" 4K <= $1.4M", "min": 500_000, "max": 1_400_000},
-    "oled_65": {"label": "TV OLED 65\" 4K <= $2.1M", "min": 700_000, "max": 2_100_000},
-    "tv_85": {"label": "TV 85\" 4K <= $2.4M", "min": 900_000, "max": 2_400_000},
     "led_50": {"label": "TV LED 50\" 4K", "min": 180_000, "max": 480_000},
     "led_55": {"label": "TV LED 55\" 4K", "min": 220_000, "max": 600_000},
     "led_65_top": {"label": "TV LED 65\" 4K (TOP) <= $950k", "min": 280_000, "max": 950_000},
@@ -198,8 +195,6 @@ PRECIOS_CONSOLAS = {
 }
 
 PRECIOS_MONITORES = {
-    "mon_oled": {"label": "MONITOR OLED / QD-OLED 27-32\" <= $950k", "min": 350_000, "max": 950_000},
-    "mon_ultrawide_34": {"label": "MONITOR ULTRAWIDE 34\" <= $480k", "min": 200_000, "max": 480_000},
     "mon_4k": {"label": "MONITOR 4K / UHD", "min": 150_000, "max": 399_999},
     "mon_320hz": {"label": "MONITOR >310Hz", "min": 150_000, "max": 274_999},
     "mon_qhd": {"label": "MONITOR QHD / 2K", "min": 120_000, "max": 259_999},
@@ -756,16 +751,7 @@ def clasificar_tv(p):
     if not re.search(r"\b(4k|uhd|ultra\s*hd|3840\s*x\s*2160)\b", texto):
         return None, "no_es_4k"
 
-    es_oled = bool(re.search(r"\boled\b", nombre))
-    if es_oled:
-        if pulg == 65:
-            return "oled_65", '65" | OLED 4K <=$2.1M'
-        if pulg == 55:
-            return "oled_55", '55" | OLED 4K <=$1.4M'
-    if pulg >= 85:
-        return "tv_85", f'{pulg}" | Smart TV 4K <=$2.4M'
-
-    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled)\b", nombre))
+    es_qled_mini = bool(re.search(r"\b(qled|mini\s*led|miniled|qd-mini|neo qled|oled)\b", nombre))
     es_top_tv = bool(re.search(r"\b(samsung|lg|sony|tcl|hisense|philips)\b", f"{nombre} {normalizar(p.get('brand', ''))}"))
     if pulg >= 75:
         if es_qled_mini:
@@ -1296,11 +1282,6 @@ def clasificar_monitores(p):
         return None, "monitor_portatil_chico"
 
     texto = texto_completo_producto(p)
-    if re.search(r"\b(qd[\-\s]?oled|oled)\b", nombre) and pulg is not None and 26.5 <= pulg <= 32.5:
-        return "mon_oled", f'Monitor OLED {pulg:g}" <=$950k'
-    if re.search(r"\bultrawide\b", nombre) and pulg is not None and 33.5 <= pulg <= 35.0 and re.search(r"\b(qhd|wqhd|1440p|3440|144\s*hz|165\s*hz|180\s*hz|240\s*hz)\b", f"{nombre} {texto}"):
-        return "mon_ultrawide_34", 'Monitor Ultrawide 34" <=$480k'
-
     if core._es_monitor_4k_real(nombre):
         return "mon_4k", "Monitor 4K <$400k"
 

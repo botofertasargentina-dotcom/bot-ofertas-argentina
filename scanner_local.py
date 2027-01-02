@@ -457,6 +457,11 @@ def _enriquecer_detalle_cffi(sesion, item):
             if m_og and m_og.group(1).startswith("http"):
                 item["imagen"] = m_og.group(1).strip()
 
+        if not item.get("talles") and (item.get("tienda") or "").strip().lower() in ("solo deportes", "open sports", "trip store"):
+            talles_ok = tm.extraer_talles_magento_html(texto_html)
+            if talles_ok:
+                item["talles"] = talles_ok
+
         if not item.get("cuotas_csi"):
             max_csi = 0
             for m in re.finditer(
@@ -1686,7 +1691,11 @@ def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, 
         mod_key = _clave_dedup(item["titulo"])
         if mod_key in modelos_env:
             continue
-        if metodo in ("magento", "magento_perfumeria") and (not item.get("imagen") or not item.get("cuotas_csi")):
+        if metodo in ("magento", "magento_perfumeria") and (
+            not item.get("imagen")
+            or not item.get("cuotas_csi")
+            or (rubro == "deportes" and not item.get("talles"))
+        ):
             _enriquecer_detalle_cffi(sesion, item)
         msg = _construir_mensaje_std(item, etiqueta, previo_ult=previo_ult, emoji=emoji)
         if enviar_alerta_local(msg, foto=item.get("imagen"), dry_run=dry_run, rubro=_rubro_para_item_local(rubro, item.get("titulo"), etiqueta)):

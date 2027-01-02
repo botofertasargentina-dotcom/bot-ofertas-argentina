@@ -461,15 +461,11 @@ function evaluarReglasBot(item) {
   // 6. Smart TV 4K / QLED (75" y 65" diferenciando marca TOP vs NO TOP)
   if (/\b(tv|televisor|smart\s*tv)\b/.test(t) && !/\b(soporte|control|rack|mesa|deco|box)\b/.test(t)) {
     const es4k = /\b(4k|uhd|qled|oled|miniled|mini\s*led)\b/.test(t);
-    const esOled = /\boled\b/.test(t);
-    const esQled = /\b(qled|miniled|mini\s*led)\b/.test(t);
+    const esQled = /\b(qled|oled|miniled|mini\s*led)\b/.test(t);
     const topTv = /\b(samsung|lg|sony|tcl|hisense|philips)\b/.test(t);
     const mP = t.match(/\b(50|55|58|60|65|70|75|85)\s*(?:pulg|"|''|\b)/);
     if (es4k && mP) {
       const pulg = parseInt(mP[1], 10);
-      if (esOled && pulg === 65 && p >= 700000 && p <= 2100000) return `TV 65" OLED <= $2.1M`;
-      if (esOled && pulg === 55 && p >= 500000 && p <= 1400000) return `TV 55" OLED <= $1.4M`;
-      if (pulg >= 85 && p >= 900000 && p <= 2400000) return `TV ${pulg}" 4K <= $2.4M`;
       if (pulg >= 75 && esQled) {
         if (topTv && p >= 500000 && p <= 1899999) return `TV ${pulg}" QLED (TOP) < $1.9M`;
         if (!topTv && p >= 500000 && p <= 1699999) return `TV ${pulg}" QLED < $1.7M`;
@@ -702,45 +698,17 @@ function evaluarReglasBot(item) {
       if (t.includes("xbox series s") && p >= 250000 && p <= 850000) return "Xbox Series S <= $850k";
     }
   }
-  // 8b. Cocina / Hogar Pro, Audio ANC Tope, Cámaras Acción/Drones y Bici Ruta/Gravel Carbono
-  if (/\bcafetera\b/.test(t) && /\b(superautomatica|magnifica|lattego|saeco)\b/.test(t) && !/\b(filtro|repuesto|descalcificador|taza|jarra)\b/.test(t) && p >= 220000 && p <= 649999) {
-    return "Cafetera Superautomática < $650k";
-  }
-  if (/\bhorno\b/.test(t) && /\belectric[oa]\b/.test(t) && !/\b(repuesto|bandeja|resistencia|termometro|juguete|gas|microondas)\b/.test(t)) {
-    if (/\b(empotrable|empotrar)\b/.test(t) && p >= 100000 && p <= 279999) return "Horno Eléctrico Empotrable < $280k";
-    const mHl = t.match(/\b(\d{2,3})\s*(?:l|lt|lts|litros)\b/);
-    if (mHl && parseInt(mHl[1], 10) >= 45 && p >= 45000 && p <= 119999) return "Horno Eléctrico >=45L < $120k";
-  }
-  if (/\banafe\b/.test(t) && /\b(induccion|vitroceramico)\b/.test(t) && /\b4\s*(?:hornallas|zonas|fuegos|quemadores)\b/.test(t) && p >= 120000 && p <= 379999) {
-    return "Anafe Inducción/Vitro 4H < $380k";
-  }
-  if (/\baspiradora\s+robot\b/.test(t) && /\b(roborock|xiaomi|roomba|dreame|ecovacs)\b/.test(t) && /\b(lidar|mapeo|laser)\b/.test(t) && !/\b(filtro|cepillo|mopa|repuesto|bolsa|bateria)\b/.test(t) && p >= 120000 && p <= 349999) {
-    return "Aspiradora Robot LiDAR < $350k";
-  }
-  if (!/\b(funda|estuche|almohadilla|cable|repuesto|bateria|helice|cargador|soporte|carcasa)\b/.test(t)) {
-    if (/\b(wh[\-\s]?1000xm[56]|bose\s+(?:qc|quietcomfort)\s+ultra|airpods\s+pro\s*[23])\b/.test(t) && p >= 120000 && p <= 360000) return "Auriculares ANC Tope <= $360k";
-    if (/\b(gopro\s+hero\s*1[23]|dji\s+osmo\s+(?:action|pocket\s*3))\b/.test(t) && p >= 180000 && p <= 550000) return "Cámara Acción/Vlog Top <= $550k";
-    if (/\bdji\s+mini\s*[34]\b/.test(t) && p >= 300000 && p <= 850000) return "Drone DJI Mini 3/4 <= $850k";
-  }
 
   // 9. Hardware PC (HardGamers / Compra Gamer)
   const tg = t.replace(/\b(\d{4})(ti|xt|xtx|super|gre)\b/g, "$1 $2");
   const hwChecks = [
-    [() => tg.includes("nvme") && tg.includes("4tb"), 680000, "NVMe 4TB <= $680k"],
     [() => tg.includes("nvme") && tg.includes("2tb"), 420000, "NVMe 2TB <= $420k"],
     [() => tg.includes("nvme") && tg.includes("1tb"), 250000, "NVMe 1TB <= $250k"],
     [() => tg.includes("ssd") && (tg.includes("120gb") || tg.includes("128gb")) && !tg.includes("externo"), 32000, "SSD 120-128GB <= $32k"],
     [() => tg.includes("ssd") && tg.includes("1tb") && !tg.includes("nvme") && !tg.includes("externo"), 190000, "SSD 1TB <= $190k"],
     [() => /so-?\s?dimm/.test(tg) && tg.includes("ddr4") && tg.includes("8gb"), 85000, "SO-DIMM DDR4 8GB <= $85k"],
-    [() => tg.includes("ddr5") && tg.includes("32gb") && !/so-?\s?dimm/.test(tg), 650000, "RAM DDR5 32GB <= $650k"],
-    [() => tg.includes("ddr4") && tg.includes("32gb") && !/so-?\s?dimm/.test(tg), 320000, "RAM DDR4 32GB <= $320k"],
     [() => tg.includes("ddr5") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 400000, "RAM DDR5 16GB <= $400k"],
     [() => tg.includes("ddr4") && tg.includes("16gb") && !/so-?\s?dimm/.test(tg), 200000, "RAM DDR4 16GB <= $200k"],
-    [() => tg.includes("ryzen 9") && tg.includes("9950x") && !tg.includes("x3d"), 850000, "CPU Ryzen 9 9950X <= $850k"],
-    [() => tg.includes("ryzen 9") && tg.includes("9900x"), 620000, "CPU Ryzen 9 9900X <= $620k"],
-    [() => tg.includes("ryzen 9") && tg.includes("7950x3d"), 850000, "CPU Ryzen 9 7950X3D <= $850k"],
-    [() => tg.includes("ultra 7") && tg.includes("265k"), 680000, "CPU Intel Core Ultra 7 265K <= $680k"],
-    [() => /\bi9[\s\-]?14900k\b/.test(tg), 680000, "CPU Intel i9-14900K <= $680k"],
     [() => tg.includes("mother") && tg.includes("b550"), 120000, "Mother B550 <= $120k"],
     [() => tg.includes("mother") && tg.includes("b650"), 129999, "Mother B650 <= $130k"],
     [() => tg.includes("mother") && tg.includes("b760"), 141999, "Mother B760 < $142k"],
@@ -756,9 +724,6 @@ function evaluarReglasBot(item) {
     [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && tg.includes("16gb"), 1400000, "RTX 5060 Ti 16GB <= $1.4M"],
     [() => tg.includes("rtx 5060") && /\bti\b/.test(tg) && !tg.includes("16gb"), 1000000, "RTX 5060 Ti 8GB <= $1M"],
     [() => tg.includes("rtx 5070") && /\bti\b/.test(tg), 2200000, "RTX 5070 Ti <= $2.2M"],
-    [() => tg.includes("rtx 5090"), 4200000, "RTX 5090 <= $4.2M"],
-    [() => /\bmonitor\b/.test(tg) && !MON_ACC_RE.test(tg) && /\b(qd[\-\s]?oled|oled)\b/.test(tg) && /\b(27|32)\b/.test(tg) && p >= 350000, 950000, 'Monitor OLED 27-32" <= $950k'],
-    [() => /\bmonitor\b/.test(tg) && !MON_ACC_RE.test(tg) && tg.includes("ultrawide") && tg.includes("34") && /\b(qhd|wqhd|1440p|3440|144\s*hz|165\s*hz|180\s*hz|240\s*hz)\b/.test(tg) && p >= 200000, 480000, 'Monitor Ultrawide 34" <= $480k'],
     [() => tg.includes("teclado") && /\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|wooting|keychron)\b/.test(tg) && (/\b(magnetico|hall\s*effect|magnetic|analog)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 95000, "Teclado Magnético Marca Top <= $95k"],
     [() => tg.includes("teclado") && (/\b(magnetico|hall\s*effect|magnetic)\b/.test(tg) || /\bhe\d*\b/.test(tg)), 45000, "Teclado HE <= $45k"],
     [() => tg.includes("teclado") && /\b(logitech|razer|corsair|hyperx|steelseries|asus\s+rog|rog|keychron)\b/.test(tg) && /\b(mecanico|mechanical)\b/.test(tg) && !/\b(magnetico|hall)\b/.test(tg), 55000, "Teclado Mecánico Marca Top <= $55k"],

@@ -48,11 +48,11 @@
     "excluir": ["on-off", "on off", "unidad exterior", "unidad interior", "portatil", "portátil", "ventana", "repuesto", "soporte", "control remoto"]
   },
   {
-    "nombre": "Smart TV 4K / QLED / OLED",
+    "nombre": "Smart TV 4K / QLED",
     "activo": true,
-    "etiqueta": "TV 4K / QLED / OLED",
-    "url": "https://listado.mercadolibre.com.ar/electronica-audio-video/televisores/nuevo/smart-tv-4k_OrderId_PRICE_PriceRange_180000-2100000_NoIndex_True",
-    "precio_max": 2100000,
+    "etiqueta": "TV 4K / QLED",
+    "url": "https://listado.mercadolibre.com.ar/electronica-audio-video/televisores/nuevo/smart-tv-4k_OrderId_PRICE_PriceRange_180000-1899999_NoIndex_True",
+    "precio_max": 1899999,
     "solo_tienda_oficial": false,
     "max_paginas": 3,
     "max_alertas": 3,
