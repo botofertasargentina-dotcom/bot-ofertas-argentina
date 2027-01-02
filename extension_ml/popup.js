@@ -181,9 +181,9 @@ const SW_BAD_RE = /\b(malla|correa|funda|carcasa|protector|templado|vidrio|film|
 
 const IMP_BAD_RE = /^\s*(?:tinta|botella|kit\s+de\s+tinta|pack\s+tinta|cartucho|toner|cabezal|papel|resma)\b|\b(cartucho|tinta\s+para|botellas?\s+de\s+tinta|kit\s+de?\s+tintas?|pack\s+x?\s*\d*\s*tintas?|toner|resma|papel|cabezal|almohadilla|reset|chip|cable|fuente|transformador|bandeja|rodillo|fusor|drum|tambor|unidad\s+de\s+imagen|correa|engranaje|repuesto|reparacion|service|funda|soporte|mesa|termica|comanda|ticket|etiqueta|etiquetadora|portatil|bolsillo|instantanea|3d|filamento|pla\b|resina|monocromatic[oa]|blanco\s+y\s+negro|laser\s+mono|neverstop|m11\d|m21\d|gm\d{3,4}|hl[\-\s]?\d+|dcp[\-\s]?l\d+|mfc[\-\s]?l\d+|laserjet\s+(?:pro\s+)?m\d+|usad[oa]|reacondicionad[oa]|sin\s+cabezal|para\s+repuesto)\b/;
 const GAB_BAD_RE = /^\s*(?:cooler|refrigeracion|ventilador|fan|kit\s+cooler|pack\s+cooler)\b|\b(?:cooler|refrigeracion|ventilador|fan)s?\s+(?:para\s+|de\s+)?gabinete\b|\b(tira\s+led|controladora|hub|filtro\s+antipolvo|soporte\s+gpu|riser|panel\s+lateral|repuesto|kit\s+teclado|combo\s+gabinete)\b/;
-const NEU_CAP_STD = { 13: 75000, 14: 85000, 15: 98000, 16: 115000, 17: 135000, 18: 150000 };
+const NEU_CAP_STD = { 13: 75000, 14: 85000, 15: 92000, 16: 105000, 17: 135000, 18: 150000 };
 const NEU_MIN_STD = { 13: 28000, 14: 32000, 15: 36000, 16: 42000, 17: 50000, 18: 55000 };
-const NEU_CAP_TOP = { 13: 95000, 14: 105000, 15: 125000, 16: 145000, 17: 165000, 18: 185000 };
+const NEU_CAP_TOP = { 13: 95000, 14: 105000, 15: 112000, 16: 145000, 17: 165000, 18: 185000 };
 const NEU_MIN_TOP = { 13: 35000, 14: 40000, 15: 45000, 16: 52000, 17: 62000, 18: 70000 };
 const NEU_MED_RE = /\b(1[4-9][05]|2[0-9][05]|3[01][05])\s*[\/\- ]\s*([3-8][05])\s*(?:z?r|r\b|\/|\s|-)\s*(1[3-8])(?:\b|c)/;
 const NEU_BAD_RE = /\b(banco|rectificador|martillo|pistola|llave|clavadora|amoladora|taladro|compresor|inflador|criquet|gato|silla|alineacion|balanceo|rotacion|colocacion|servicio|camara\b|llanta\s+sola|taza\s+de\s+rueda|cubre\s+rueda|cadenas?\s+(?:de|para)\s+nieve|parche|tarugo|valvula|moto|cuatriciclo|bicicleta|carretilla|tractor|autoelevador|producto\s+test|usad[oa]|recapad[oa]|reconstruid[oa]|vulcanizad[oa]|detalle|falla|outlet|exhibicion)\b|\bdot\s*(?:201\d|202[0-4]|\d{2}(?:1\d|2[0-4])\b)|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b/;
@@ -427,11 +427,11 @@ function evaluarReglasBot(item) {
   if (/\bsommier\b/.test(t) && /\bcolchon(?:es)?\b/.test(t) &&
       !/\b(sin\s+colchon(?:es)?|base\s+sommier|respaldo|cabecera|almohada|sabana|acolchado|cubre|cubre\s*colchon|cubre\s*sommier|funda|protector|base\s+sola|base\s+de\s+sommier|solo\s+sommier|solo\s+colchon|colchon\s+solo|infl?able|hinchable|plegable|broksol|bestway|intex|coleman)\b/.test(tCol)) {
     const med = detectarMedidaColchon(tCol);
-    if (med === "king" && p >= 220000 && p <= 599999) return "Sommier + Colchón King < $600k";
-    if (med === "queen" && p >= 180000 && p <= 499999) return "Sommier + Colchón Queen < $500k";
-    if (med === "2p" && p >= 150000 && p <= 449999) return "Sommier + Colchón 2 / 2 1/2 plazas < $450k";
-    if (med === "1pm" && p >= 110000 && p <= 339999) return "Sommier + Colchón 1 1/2 plaza < $340k";
-    if (med === "1p" && p >= 80000 && p <= 249999) return "Sommier + Colchón 1 plaza < $250k";
+    if (med === "king" && p >= 220000 && p <= 479999) return "Sommier + Colchón King < $480k";
+    if (med === "queen" && p >= 180000 && p <= 379999) return "Sommier + Colchón Queen < $380k";
+    if (med === "2p" && p >= 150000 && p <= 319999) return "Sommier + Colchón 2 / 2 1/2 plazas < $320k";
+    if (med === "1pm" && p >= 110000 && p <= 239999) return "Sommier + Colchón 1 1/2 plaza < $240k";
+    if (med === "1p" && p >= 80000 && p <= 189999) return "Sommier + Colchón 1 plaza < $190k";
   }
 
   // 4c. Colchones solos (sin sommier, sin cubrecolchón, sin inflables/cuna/colchonetas)
@@ -3672,16 +3672,17 @@ function evaluarCategoriaAutoMl(item, entry) {
   if (cat === "pequenos_cocina") {
     if (p < 7000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|smartlife|bgh|samsung|lg|daewoo|gadnic|bodum|vonne|fika|suono|winco|kanji|oryx|telefunken|noblex|sansei|philco|midea|hisense|candy|top\s+house|cuori|cuisinart|ninja|tramontina|hudson|essen|pyrex|luminarc|stanley|waterdog)\b/.test(tFull);
-    if (/\b(sandwichera|tostadora|waflera|pava)\b/.test(t) && p > 65000) return null;
-    if (/\btermo\s+electrico\b/.test(t) && p > 75000) return null;
-    if (/\bcafetera\b/.test(t) && !/\b(espresso|expresso|capsulas?|nespresso|dolce\s*gusto|bar\b)\b/.test(t) && p > 85000) return null;
+    if (/\b(espresso|expresso|bar\b)\b/.test(t) && !/\bcapsulas?\b/.test(t) && p > 100000) return null;
+    if (/\b(prensa\s+francesa|embolo)\b/.test(t) && p > 15000) return null;
+    if (/\bcafetera\b/.test(t) && !/\b(espresso|expresso|capsulas?|nespresso|dolce\s*gusto|bar\b)\b/.test(t) && p > 45000) return null;
+    if (/\b(sandwichera|tostadora|waflera|pava)\b/.test(t) && p > 30000) return null;
+    if (/\btermo\s+electrico\b/.test(t) && p > 45000) return null;
     if (/\b(licuadora|mixer|batidora|procesadora|minipimer)\b/.test(t) && p > 95000) return null;
     if (esTop) {
       return { etiqueta: `Peq. Electro Top ${descLbl}`.trim(), grupo: "pequenos_cocina_top", esTop: true, bonus: 0 };
     }
     const esElectroCocina = /\b(cafetera|exprimidor|juguera|tostadora|sandwichera|waflera|licuadora|batidora|mixer|minipimer|procesadora|pava|termo\s+electrico|horno\s+electrico|anafe|freidora|pochoclera|yogurtera|panquequera|parrilla\s+electrica|plancha|multiolla|arrocera)\b/.test(t);
     if (esElectroCocina && pasaDesc(65) && !/\bgeneric[oa]s?\b/.test(tFull)) {
-      if (/\b(prensa\s+francesa|embolo)\b/.test(t) && p > 18000) return null;
       return { etiqueta: `Peq. Electro ${descLbl}`.trim(), grupo: "pequenos_cocina_std", esTop: false, bonus: 0 };
     }
     return null;
@@ -3697,20 +3698,16 @@ function evaluarCategoriaAutoMl(item, entry) {
     if (p < 6000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(la\s+roche|roche\s+posay|cerave|vichy|eucerin|neutrogena|isdin|avene|bioderma|cetaphil|nivea|loreal|l'oreal|garnier|dermags|dermaglos|lidherma|idraet|the\s+ordinary|bagovit|bago\b|cicatricure|ponds|pond's|dove|acf\b|eximia|caviahue|cepage|tortulan|hinds|st\s+ives|uriage|ducray|a[\-\s]?derma|martiderm|sesderma|heliocare|cantabria|cosrx|anua|biore|banila)\b/.test(tFull);
     if (!esTop) return null;
+    const esLocalMasivo = /\b(bagovit|bago\b|dermaglos|cicatricure|ponds|pond's|dove|tortulan|hinds|st\s+ives)\b/.test(tFull);
+    if (esLocalMasivo && /\b(espuma|limpiador[a]?|gel\s+de\s+limpieza|agua\s+micelar)\b/.test(t) && p > 11000) return null;
     return { etiqueta: `Cuidado Piel Top ${descLbl}`.trim(), grupo: "cuidado_piel_top", esTop: true, bonus: 0 };
   }
   if (cat === "todo_hogar") {
     if (p < 10000 || !pasaDesc(descMin)) return null;
     if (/\boutlet\b/.test(t)) return null;
     const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho|kavanag|alcoyana|jean\s+cartier|piero|la\s+cardeuse|suavestar|simmons|springwall|essen|volf|carol|pyrex|luminarc|marinex|coleman|waterdog|doite|montagne|spinit|natway|klimber|mor\b|gadnic|daewoo|ultracomb|atma|peabody|liliana|yelmo|vonne|suono|winco|bynox|alpes|bremen|lusqtoff|gardena|bodum|fika)\b/.test(tFull);
-    if (esTop) {
-      return { etiqueta: `Hogar Top ${descLbl}`.trim(), grupo: "todo_hogar_top", esTop: true, bonus: 0 };
-    }
-    const esHogarUtil = /\b(sarten(?:es)?|olla|cacerola|wok|plancha|bifera|pava|tetera|termo|mate|vaso\s+termico|selladora|envasadora|mesa\s+plegable|silla\s+plegable|reposera|carpa|gazebo|sombrilla|conservadora|heladerita|bolsa\s+de\s+dormir|almohada|acolchado|plumon|frazada|sabanas?|toallon|toalla|alfombra|cortina|organizador|estanteria|zapatero|perchero|escurridor|cesto|tacho|mopa|trapeador|aspiradora|ventilador|calefactor|estufa|lampara|velador|espejo|sillon|puff|escritorio|banqueta|set\s+de\s+(?:ollas|cacerolas|sartenes|cubiertos|vasos|copas|platos|cuchillos|toallas|hermeticos|tuppers?))\b/.test(t);
-    if (esHogarUtil && pasaDesc(70)) {
-      return { etiqueta: `Hogar ${descLbl}`.trim(), grupo: "todo_hogar_std", esTop: false, bonus: 0 };
-    }
-    return null;
+    if (!esTop) return null;
+    return { etiqueta: `Hogar Top ${descLbl}`.trim(), grupo: "todo_hogar_top", esTop: true, bonus: 0 };
   }
   return null;
 }
