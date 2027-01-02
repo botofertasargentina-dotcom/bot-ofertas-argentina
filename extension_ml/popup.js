@@ -2509,7 +2509,6 @@ async function runAutoMlListScan() {
   const pagesPerLink = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 4));
   const useSoloBot = els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true;
   const useSoloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
-  const doAutoSend = els.autoMlAutoSendCheck ? Boolean(els.autoMlAutoSendCheck.checked) : false;
 
   if (els.runAutoMlBtn) els.runAutoMlBtn.disabled = true;
   if (els.autoMlPanel) els.autoMlPanel.classList.add("hidden");
@@ -2573,7 +2572,11 @@ async function runAutoMlListScan() {
     applyFiltersAndRender();
 
     const nuevos = filteredItems.filter((i) => !isSentRecently(i.uid));
-    if (doAutoSend && nuevos.length > 0 && tgConfig.token && tgConfig.chatId) {
+    if (nuevos.length > 0 && !(tgConfig.token && tgConfig.chatId)) {
+      nuevos.slice(0, 15).forEach((i) => selectedUids.add(i.uid));
+      renderList();
+      setStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${nuevos.length} oferta(s) nueva(s) de Auto-ML.`, "err");
+    } else if (nuevos.length > 0) {
       let sentCount = 0;
       for (const it of nuevos.slice(0, 15)) {
         try {
@@ -2586,14 +2589,10 @@ async function runAutoMlListScan() {
       }
       await chrome.storage.local.set({ vistos_ml_ext: vistosMap });
       renderList();
-      setStatus(`🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} | Enviadas: ${sentCount}${stoppedMsg ? " (" + stoppedMsg + ")" : ""}`, "ok");
+      setStatus(`🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} | Enviadas a Telegram: ${sentCount}${stoppedMsg ? " (" + stoppedMsg + ")" : ""}`, "ok");
     } else {
-      if (nuevos.length > 0 && nuevos.length <= 10) {
-        nuevos.forEach((i) => selectedUids.add(i.uid));
-        renderList();
-      }
       setStatus(
-        `🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} pubs (${urls.length} link(s))${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
+        `🤖 Auto-ML listo: ${filteredItems.length} coincidencias de ${rawItems.length} pubs (0 nuevas en 48h)${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
         stoppedMsg ? "err" : "ok"
       );
     }
@@ -2608,7 +2607,7 @@ async function loadStorage() {
     "tgTopicElectro", "tgTopicHardware", "tgTopicDeportes", "tgTopicVarios",
     "vistos_ml_ext",
     "mlMattWord", "mlMattTool", "mlRequireAff", "mlAutoSec", "mlAffSample",
-    "autoMlUrls", "autoMlPages", "autoMlInterval", "autoMlSoloBot", "autoMlSoloOficial", "autoMlAutoSend",
+    "autoMlUrls", "autoMlPages", "autoMlInterval", "autoMlSoloBot", "autoMlSoloOficial",
   ]);
   tgConfig.token = (data.tgToken || "").trim();
   tgConfig.chatId = (data.tgChatId || "").trim();
@@ -2640,13 +2639,11 @@ async function loadStorage() {
   autoMlConfig.interval = parseInt(data.autoMlInterval, 10) || 0;
   autoMlConfig.soloBot = data.autoMlSoloBot === undefined ? true : Boolean(data.autoMlSoloBot);
   autoMlConfig.soloOficial = Boolean(data.autoMlSoloOficial);
-  autoMlConfig.autoSend = Boolean(data.autoMlAutoSend);
   if (els.autoMlUrlsInput) els.autoMlUrlsInput.value = autoMlConfig.urls;
   if (els.autoMlPagesInput) els.autoMlPagesInput.value = String(autoMlConfig.pages);
   if (els.autoMlIntervalSelect) els.autoMlIntervalSelect.value = String(autoMlConfig.interval);
   if (els.autoMlSoloBotCheck) els.autoMlSoloBotCheck.checked = autoMlConfig.soloBot;
   if (els.autoMlSoloOficialCheck) els.autoMlSoloOficialCheck.checked = autoMlConfig.soloOficial;
-  if (els.autoMlAutoSendCheck) els.autoMlAutoSendCheck.checked = autoMlConfig.autoSend;
 
   const now = Date.now();
   const rawV = data.vistos_ml_ext || {};
@@ -2661,7 +2658,7 @@ if (typeof document !== "undefined") {
     [
       "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
       "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
-      "autoMlAutoSendCheck", "saveAutoMlBtn", "runAutoMlBtn",
+      "saveAutoMlBtn", "runAutoMlBtn",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "affSampleInput", "mattWordInput", "mattToolInput", "autoSecCheck",
@@ -2704,14 +2701,12 @@ if (typeof document !== "undefined") {
         autoMlConfig.interval = parseInt(els.autoMlIntervalSelect ? els.autoMlIntervalSelect.value : "0", 10) || 0;
         autoMlConfig.soloBot = els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true;
         autoMlConfig.soloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
-        autoMlConfig.autoSend = els.autoMlAutoSendCheck ? Boolean(els.autoMlAutoSendCheck.checked) : false;
         await chrome.storage.local.set({
           autoMlUrls: autoMlConfig.urls,
           autoMlPages: autoMlConfig.pages,
           autoMlInterval: autoMlConfig.interval,
           autoMlSoloBot: autoMlConfig.soloBot,
           autoMlSoloOficial: autoMlConfig.soloOficial,
-          autoMlAutoSend: autoMlConfig.autoSend,
         });
         try {
           await chrome.runtime.sendMessage({ action: "CONFIG_AUTO_ML_ALARM", intervalMinutes: autoMlConfig.interval });

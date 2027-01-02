@@ -293,6 +293,7 @@ PREFIJOS_DIRECTOS = (
 
 _modelos_enviados_corrida = set()
 _conteo_modelo_corrida = Counter()
+_filtros_bsas_enviados = set()
 _mejor_precio_modelo_tienda = {}
 _vistos_directos_ref = {}
 MAX_ALERTAS_MISMO_MODELO_GLOBAL = 3
@@ -1557,6 +1558,21 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
             k_tienda_mod = (normalizar(tienda["url"]), modelo_key)
             if modelos_enviados_tienda[k_tienda_mod] >= 1:
                 continue
+            es_bsas = any(
+                s in (tienda.get("url") or "").lower() or s in (tienda.get("nombre") or "").lower()
+                for s in ("provinciacompras", "provincia compras", "rodo.com.ar")
+            )
+            cat_bsas = ""
+            if es_bsas:
+                cat_bsas = (
+                    core.categoria_filtro_electro(nombre_p, regla.get("label", ""))
+                    if hasattr(core, "categoria_filtro_electro")
+                    else re.sub(r"[^a-z0-9]+", " ", (regla.get("label") or "").lower()).strip()
+                )
+                k_bsas = (normalizar(tienda["url"]), cat_bsas)
+                if k_bsas in _filtros_bsas_enviados:
+                    motivos["tope_1_filtro_bsas"] += 1
+                    continue
             if _conteo_modelo_corrida[modelo_key] >= MAX_ALERTAS_MISMO_MODELO_GLOBAL:
                 motivos["tope_3_modelo_global"] += 1
                 continue
@@ -1569,6 +1585,8 @@ def escanear_categoria_directa(tiendas, vistos, titulo, emoji, busquedas, clasif
                 o["precio"] = real
 
             modelos_enviados_tienda[k_tienda_mod] += 1
+            if es_bsas and cat_bsas:
+                _filtros_bsas_enviados.add((normalizar(tienda["url"]), cat_bsas))
             _conteo_modelo_corrida[modelo_key] += 1
             _modelos_enviados_corrida.add((modelo_key, int(o["precio"])))
             prev_mp = _mejor_precio_modelo_tienda.get(k_tienda_mod)

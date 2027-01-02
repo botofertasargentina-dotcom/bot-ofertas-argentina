@@ -1060,6 +1060,8 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
         f"📏 Talles: {html.escape(', '.join(item['talles'][:14]))}\n"
         if item.get("talles") else ""
     )
+    es_rodo_alerta = "rodo" in (item.get("link") or "").lower() or bool(re.search(r"\brod[oó]\b", item.get("tienda", ""), re.I))
+    linea_envio = "📍 Envío limitado: solo CABA y Bs. As.\n" if es_rodo_alerta else ""
     mensaje = (
         f"🛍️ <b>Oferta en {html.escape(item['tienda'])}</b>\n"
         f"📂 {html.escape(etiqueta_vis)}\n\n"
@@ -1068,6 +1070,7 @@ def _enviar_alerta(item, etiqueta, previo_ult, dry_run=False):
         f"💰 <b>Precio: {pesos(item['precio'])}</b>\n"
         f"{linea_cuotas}"
         f"{linea_talles}"
+        f"{linea_envio}"
         f"{linea_hist}\n"
         f"🔗 <a href='{html.escape(item['link'], quote=True)}'>Ver en {html.escape(item['tienda'])}</a>"
     )
@@ -1165,11 +1168,21 @@ def ejecutar_magento(dry_run=False, solo_rubro=""):
                 "shadow", "midnight", "mindnight", "olive", "cream", "graphite", "phantom",
             }
             fibra_enviada = False
+            es_rodo = "rodo" in (tienda.get("url") or "").lower() or bool(re.search(r"\brod[oó]\b", tienda.get("nombre", ""), re.I))
+            filtros_bsas_enviados = set()
             for _, item, etiqueta, previo_ult in candidatos:
                 if enviadas_tienda >= MAX_ALERTAS_POR_TIENDA:
                     break
                 if etiqueta == "PLAN_FIBRA":
                     if fibra_enviada:
+                        continue
+                cat_filtro = ""
+                if es_rodo:
+                    if TIENE_CORE and core is not None and hasattr(core, "categoria_filtro_electro"):
+                        cat_filtro = core.categoria_filtro_electro(item["titulo"], etiqueta)
+                    else:
+                        cat_filtro = re.sub(r"[^a-z0-9]+", " ", (etiqueta or item["titulo"]).lower()).strip()
+                    if cat_filtro in filtros_bsas_enviados:
                         continue
                 clave_tit = re.sub(r"[^a-z0-9]+", " ", item["titulo"].lower()).strip()
                 toks_mod = [
@@ -1186,6 +1199,8 @@ def ejecutar_magento(dry_run=False, solo_rubro=""):
                             modelos_enviados.add(clave_mod)
                         if etiqueta == "PLAN_FIBRA":
                             fibra_enviada = True
+                        if es_rodo and cat_filtro:
+                            filtros_bsas_enviados.add(cat_filtro)
                         if not dry_run:
                             vistos[item["uid"]] = {"exp": ahora + TTL_ENVIADO, "precio": item["precio"]}
                         enviadas_tienda += 1

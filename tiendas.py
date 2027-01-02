@@ -271,6 +271,71 @@ def _es_alerta_provincia_compras(mensaje_html: str, link_final: str = "") -> boo
     return "provincia compras" in primera_linea
 
 
+def _es_alerta_solo_bsas(mensaje_html: str, link_final: str = "") -> bool:
+    """Detecta alertas de tiendas con envío limitado a CABA/Bs. As. (Provincia Compras y Rodó)."""
+    if _es_alerta_provincia_compras(mensaje_html, link_final):
+        return True
+    if "rodo.com.ar" in (link_final or "").lower():
+        return True
+    raw_msg = mensaje_html or ""
+    primera_linea = ""
+    for ln in raw_msg.splitlines():
+        limpia = html.unescape(re.sub(r"<[^>]+>", " ", ln)).strip()
+        if not limpia:
+            continue
+        if not primera_linea:
+            primera_linea = limpia.lower()
+        if not limpia.startswith(("📊", "🔎")) and "rodo.com.ar" in ln.lower():
+            return True
+    return bool(re.search(r"\brod[oó]\b", primera_linea))
+
+
+def categoria_filtro_electro(titulo: str, etiqueta: str = "") -> str:
+    """Agrupa un producto en una categoría/filtro gruesa (máx 1 por filtro en Provincia Compras y Rodó)."""
+    t = re.sub(r"\s+", " ", f"{etiqueta or ''} {titulo or ''}").lower()
+    t = (
+        t.replace("á", "a").replace("é", "e").replace("í", "i")
+        .replace("ó", "o").replace("ú", "u").replace("ñ", "n")
+    )
+    reglas = [
+        ("lavasecarropas", r"\blavasecarropas\b"),
+        ("lavarropas", r"\blavarropas\b"),
+        ("lavavajillas", r"\blavavajillas?\b"),
+        ("freezer", r"\bfreezer\b"),
+        ("heladera", r"\bheladera\b"),
+        ("termotanque", r"\btermotanque\b"),
+        ("aire", r"\b(aire\s+acondicionado|split\s+inverter|frigoria|acondicionador)\b"),
+        ("caloventor", r"\bcaloventor\b"),
+        ("tv", r"\b(smart\s*tv|televisor|tv\s+\d{2}|qled|mini\s*led)\b"),
+        ("monitor", r"\bmonitor\b"),
+        ("notebook", r"\b(notebook|laptop|macbook)\b"),
+        ("tablet", r"\b(tablet|ipad|idea\s*tab)\b"),
+        ("celular", r"\b(celular|smartphone|iphone|galaxy\s*[saz]\d+|moto\s*[ge]\d+|motorola\s+edge|redmi|poco|tecno\s+(?:spark|camon|pova)|infinix|zte)\b"),
+        ("consola", r"\b(consola|ps5|playstation\s*5|xbox\s+series|nintendo\s+switch|steam\s+deck|rog\s+ally|legion\s+go)\b"),
+        ("bici", r"\b(bicicleta|bici|mountain\s*bike|mtb)\b"),
+        ("monopatin", r"\bmonopatin\b"),
+        ("hidrolavadora", r"\bhidrolavadora\b"),
+        ("cafetera", r"\bcafetera\b"),
+        ("pava", r"\bpava\b"),
+        ("airfryer", r"\b(freidora|air\s*fryer)\b"),
+        ("microondas", r"\bmicroondas\b"),
+        ("sommier", r"\bsommier\b"),
+        ("colchon", r"\bcolchon\b"),
+        ("impresora", r"\bimpresora\b"),
+        ("pendrive", r"\bpendrive|pen\s*drive\b"),
+        ("camara", r"\bcamara\b"),
+        ("silla", r"\bsilla\b"),
+        ("termo", r"\btermo\b"),
+        ("trimmer", r"\b(trimmer|cortapelo|cortadora|afeitadora|oneblade)\b"),
+        ("plan_fibra", r"\b(plan_fibra|fibra\s+optica|movistar\s+fibra)\b"),
+    ]
+    for cat, pat in reglas:
+        if re.search(pat, t):
+            return cat
+    base = re.sub(r"[^a-z0-9]+", " ", (etiqueta or titulo or "").lower()).strip()
+    return " ".join(base.split()[:3]) or "otros"
+
+
 def formatear_para_x(mensaje_html: str) -> str:
     """Convierte la alerta de Telegram en un texto limpio listo para copiar y pegar en @OfertasRealesAR."""
     # Rescatar link si viene en <a href='...'>
@@ -414,9 +479,9 @@ def formatear_para_x(mensaje_html: str) -> str:
                 pass
             break
 
-    # Aviso de envío limitado en Provincia Compras (solo si la alerta es de Provincia Compras, no si aparece en comparación)
-    es_provincia = _es_alerta_provincia_compras(mensaje_html, link_final)
-    if es_provincia and not any("caba" in ln.lower() for ln in lineas_limpias):
+    # Aviso de envío limitado en Provincia Compras y Rodó (solo CABA y Bs. As.)
+    es_solo_bsas = _es_alerta_solo_bsas(mensaje_html, link_final)
+    if es_solo_bsas and not any("caba" in ln.lower() for ln in lineas_limpias):
         lineas_limpias.append("📍 Solo CABA y Bs. As.")
 
     # Limpiar parámetros utm_ de HardGamers (o cualquier otra tienda)
