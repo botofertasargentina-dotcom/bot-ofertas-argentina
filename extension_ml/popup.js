@@ -2854,10 +2854,10 @@ async function syncAutoMlEntriesFromGithub(silent = false) {
     autoMlConfig.urls = joined;
     if (els.autoMlUrlsInput) els.autoMlUrlsInput.value = joined;
     await chrome.storage.local.set({ autoMlUrls: joined });
-    if (!silent) setStatus(`🔄 ${entries.length} búsqueda(s) sincronizadas desde GitHub.`, "ok");
+    if (!silent) setAutoMlStatus(`🔄 ${entries.length} búsqueda(s) sincronizadas desde GitHub.`, "ok");
     return entries;
   } catch (err) {
-    if (!silent) setStatus(`⚠️ No se pudo leer GitHub: ${err && err.message ? err.message : err}`, "err");
+    if (!silent) setAutoMlStatus(`⚠️ No se pudo leer GitHub: ${err && err.message ? err.message : err}`, "err");
     return null;
   }
 }
@@ -2867,36 +2867,30 @@ async function syncAutoMlFromGithub(silent = false) {
   return entries ? entries.map((x) => x.url.trim()) : null;
 }
 
-async function runAutoMlListScan() {
-  const ghEntries = await syncAutoMlEntriesFromGithub(true);
-  let entries = [];
-  if (ghEntries && ghEntries.length > 0) {
-    entries = ghEntries;
-  } else {
-    const rawText = String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls);
-    entries = rawText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"))
-      .map((url, idx) => ({
-        nombre: `Link ${idx + 1}`,
-        url,
-        max_paginas: 3,
-        modo: "top_por_grupo",
-        solo_bot: els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true,
-        max_por_grupo: 2,
-      }));
+function setAutoMlStatus(msg, kind = "info") {
+  setStatus(msg, kind);
+  if (els.autoMlStatus) {
+    els.autoMlStatus.textContent = msg;
+    els.autoMlStatus.classList.remove("hidden");
+    if (kind === "err") {
+      els.autoMlStatus.style.borderColor = "#ef4444";
+      els.autoMlStatus.style.color = "#fecaca";
+    } else if (kind === "ok") {
+      els.autoMlStatus.style.borderColor = "#22c55e";
+      els.autoMlStatus.style.color = "#bbf7d0";
+    } else {
+      els.autoMlStatus.style.borderColor = "#38bdf8";
+      els.autoMlStatus.style.color = "#e0f2fe";
+    }
   }
-  if (entries.length === 0) {
-    setStatus("Pegá al menos 1 link válido de mercadolibre.com.ar.", "err");
-    return;
-  }
-  const pagesCap = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 3));
-  const useSoloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
+}
 
-  if (els.runAutoMlBtn) els.runAutoMlBtn.disabled = true;
-  if (els.autoMlPanel) els.autoMlPanel.classList.add("hidden");
-  activeScanKey = "__AUTO_ML_LIST__";
+async function runAutoMlListScan() {
+  if (els.runAutoMlBtn) {
+    els.runAutoMlBtn.disabled = true;
+    els.runAutoMlBtn.textContent = "⏳ Escaneando...";
+  }
+  setAutoMlStatus("🔄 Sincronizando lista desde GitHub...", "info");
   const allSeenMap = new Map();
   const ganadoresFinales = [];
   let stoppedMsg = "";
@@ -2905,6 +2899,33 @@ async function runAutoMlListScan() {
   let lastAffReason = "";
 
   try {
+    const ghEntries = await syncAutoMlEntriesFromGithub(true);
+    let entries = [];
+    if (ghEntries && ghEntries.length > 0) {
+      entries = ghEntries;
+    } else {
+      const rawText = String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls);
+      entries = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"))
+        .map((url, idx) => ({
+          nombre: `Link ${idx + 1}`,
+          url,
+          max_paginas: 3,
+          modo: "top_por_grupo",
+          solo_bot: els.autoMlSoloBotCheck ? Boolean(els.autoMlSoloBotCheck.checked) : true,
+          max_por_grupo: 2,
+        }));
+    }
+    if (entries.length === 0) {
+      setAutoMlStatus("⚠️ Pegá al menos 1 link válido de mercadolibre.com.ar.", "err");
+      return;
+    }
+    const pagesCap = Math.min(6, Math.max(1, parseInt(els.autoMlPagesInput ? els.autoMlPagesInput.value : autoMlConfig.pages, 10) || 3));
+    const useSoloOficial = els.autoMlSoloOficialCheck ? Boolean(els.autoMlSoloOficialCheck.checked) : false;
+    activeScanKey = "__AUTO_ML_LIST__";
+
     for (let uIdx = 0; uIdx < entries.length; uIdx++) {
       const entry = entries[uIdx];
       const maxPags = Math.min(pagesCap, Math.max(1, Number(entry.max_paginas) || pagesCap));
@@ -2914,8 +2935,10 @@ async function runAutoMlListScan() {
       const entrySeen = new Set();
 
       for (let p = 1; p <= maxPags; p++) {
-        els.counterLabel.textContent = `${uIdx + 1}/${entries.length} · ${entry.etiqueta || entry.nombre} · p${p}/${maxPags}`;
-        setStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags})...`, "info");
+        if (els.counterLabel) {
+          els.counterLabel.textContent = `${uIdx + 1}/${entries.length} · ${entry.etiqueta || entry.nombre} · p${p}/${maxPags}`;
+        }
+        setAutoMlStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags}) · Enviadas: ${sentCount}`, "info");
         try {
           const resp = await fetch(curUrl, {
             credentials: "include",
@@ -3026,18 +3049,23 @@ async function runAutoMlListScan() {
     if (ganadoresFinales.length > 0 && !(tgConfig.token && tgConfig.chatId)) {
       ganadoresFinales.forEach((i) => selectedUids.add(i.uid));
       renderList();
-      setStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${ganadoresFinales.length} oferta(s) nueva(s) de Auto-ML.`, "err");
+      setAutoMlStatus(`⚠️ Configurá Telegram en ⚙️ Config para enviar ${ganadoresFinales.length} oferta(s) nueva(s) de Auto-ML.`, "err");
     } else {
       const affInfo = totalSecCount > 0
         ? ` | /sec/: ${totalSecCount}`
         : (lastAffReason ? ` | afiliado: ${lastAffReason}` : "");
-      setStatus(
+      setAutoMlStatus(
         `🤖 Auto-ML listo: ${ganadoresFinales.length} verificada(s) de ${rawItems.length} pubs | Enviadas: ${sentCount}${affInfo}${stoppedMsg ? " · Corte: " + stoppedMsg : ""}`,
         stoppedMsg ? "err" : "ok"
       );
     }
+  } catch (err) {
+    setAutoMlStatus(`❌ Error en Auto-ML: ${err && err.message ? err.message : err}`, "err");
   } finally {
-    if (els.runAutoMlBtn) els.runAutoMlBtn.disabled = false;
+    if (els.runAutoMlBtn) {
+      els.runAutoMlBtn.disabled = false;
+      els.runAutoMlBtn.textContent = "▶️ Escanear y enviar";
+    }
   }
 }
 
@@ -3100,7 +3128,7 @@ if (typeof document !== "undefined") {
     [
       "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
       "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
-      "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn",
+      "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn", "autoMlStatus",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "topicMlInput", "detectTopicMlBtn",
