@@ -10,7 +10,7 @@
   <header>
     <div class="brand">
       <span class="logo">🛒</span>
-      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.6.1</small></h1>
+      <h1>Bot Ofertas ML <small style="font-size:10px;color:#7dd3fc;">v1.6.2</small></h1>
     </div>
     <div class="header-actions">
       <button id="toggleAutoMlBtn" class="btn-icon" title="Escanear tu lista de links ML en X páginas">🤖 Auto-ML</button>
@@ -21,7 +21,7 @@
   <section id="autoMlPanel" class="panel-config hidden">
     <div class="config-divider" style="margin-top:0;padding-top:0;border-top:none;">Lista de links ML (1 por línea)</div>
     <label>
-      URLs de búsqueda (ej: con _OrderId_PRICE_PriceRange_...)
+      URLs de búsqueda (sincronizable con GitHub ml_busquedas.json)
       <textarea id="autoMlUrlsInput" rows="5" placeholder="https://listado.mercadolibre.com.ar/..."></textarea>
     </label>
     <div class="config-row">
@@ -49,7 +49,8 @@
     </label>
     <div style="font-size:11px;color:#7dd3fc;margin:4px 0 6px;">📤 Envía siempre los nuevos (48h) directo a Telegram.</div>
     <div class="config-actions">
-      <button id="saveAutoMlBtn" type="button" class="btn-secondary btn-compact">💾 Guardar lista</button>
+      <button id="syncAutoMlGithubBtn" type="button" class="btn-secondary btn-compact" title="Traer links activos desde GitHub">🔄 Sync GitHub</button>
+      <button id="saveAutoMlBtn" type="button" class="btn-secondary btn-compact">💾 Guardar</button>
       <button id="runAutoMlBtn" type="button" class="btn-primary btn-compact">▶️ Escanear y enviar</button>
     </div>
   </section>

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Bot Ofertas AR - Mercado Libre",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Filtra hasta 4 páginas seguidas de Mercado Libre SIN abrir pestañas ni ventanas (Nordic + fetch + iframe oculto), escanea listas Auto-ML en X páginas, aplica reglas del bot y envía alertas por Topic a Telegram.",
   "background": {
     "service_worker": "background.js"
@@ -15,6 +15,7 @@
   ],
   "host_permissions": [
     "https://api.telegram.org/*",
+    "https://raw.githubusercontent.com/*",
     "https://*.mercadolibre.com.ar/*",
     "https://*.mercadolibre.com/*",
     "https://meli.la/*"

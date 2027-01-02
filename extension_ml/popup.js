@@ -2497,8 +2497,36 @@ function parseMlHtmlInPopup(htmlText, pageUrl) {
   return { items, nextUrl, cardsCount: cards.length };
 }
 
+const GITHUB_ML_BUSQUEDAS_URL = "https://raw.githubusercontent.com/botofertasargentina-dotcom/bot-ofertas-argentina/main/ml_busquedas.json";
+
+async function syncAutoMlFromGithub(silent = false) {
+  try {
+    const resp = await fetch(`${GITHUB_ML_BUSQUEDAS_URL}?t=${Date.now()}`, { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    if (!Array.isArray(data)) throw new Error("Formato inválido");
+    const urls = data
+      .filter((x) => x && x.activo !== false && typeof x.url === "string" && x.url.includes("mercadolibre.com.ar"))
+      .map((x) => x.url.trim());
+    if (urls.length === 0) throw new Error("Sin links activos en GitHub");
+    const joined = urls.join("\n");
+    autoMlConfig.urls = joined;
+    if (els.autoMlUrlsInput) els.autoMlUrlsInput.value = joined;
+    await chrome.storage.local.set({ autoMlUrls: joined });
+    if (!silent) setStatus(`🔄 ${urls.length} link(s) sincronizados desde GitHub.`, "ok");
+    return urls;
+  } catch (err) {
+    if (!silent) setStatus(`⚠️ No se pudo leer GitHub: ${err && err.message ? err.message : err}`, "err");
+    return null;
+  }
+}
+
 async function runAutoMlListScan() {
-  const urls = String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls)
+  const synced = await syncAutoMlFromGithub(true);
+  const rawText = (synced && synced.length > 0)
+    ? synced.join("\n")
+    : String(els.autoMlUrlsInput ? els.autoMlUrlsInput.value : autoMlConfig.urls);
+  const urls = rawText
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter((l) => l.startsWith("http") && l.toLowerCase().includes("mercadolibre.com.ar"));
@@ -2658,7 +2686,7 @@ if (typeof document !== "undefined") {
     [
       "toggleAutoMlBtn", "autoMlPanel", "autoMlUrlsInput", "autoMlPagesInput",
       "autoMlIntervalSelect", "autoMlSoloBotCheck", "autoMlSoloOficialCheck",
-      "saveAutoMlBtn", "runAutoMlBtn",
+      "syncAutoMlGithubBtn", "saveAutoMlBtn", "runAutoMlBtn",
       "toggleConfigBtn", "configPanel", "tgTokenInput", "tgChatIdInput",
       "autoTopicCheck", "topicElectroInput", "topicHardwareInput", "topicDeportesInput", "topicVariosInput",
       "affSampleInput", "mattWordInput", "mattToolInput", "autoSecCheck",
@@ -2693,6 +2721,9 @@ if (typeof document !== "undefined") {
         els.configPanel.classList.add("hidden");
         els.autoMlPanel.classList.toggle("hidden");
       });
+    }
+    if (els.syncAutoMlGithubBtn) {
+      els.syncAutoMlGithubBtn.addEventListener("click", () => syncAutoMlFromGithub(false));
     }
     if (els.saveAutoMlBtn) {
       els.saveAutoMlBtn.addEventListener("click", async () => {
