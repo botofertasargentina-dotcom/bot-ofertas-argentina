@@ -1930,10 +1930,12 @@ function extraerDePaginaML() {
     }
   }
 
+  const bodyTxt = (document.body && document.body.innerText) ? document.body.innerText : "";
+  const noResults = items.length === 0 && /no\s+encontramos\s+resultados\s+para\s+tu\s+b[úu]squeda|no\s+hay\s+publicaciones\s+que\s+coincidan/i.test(bodyTxt);
   const diag = items.length === 0
-    ? `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${(document.body && document.body.innerText ? document.body.innerText.length : 0)}`
+    ? `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${bodyTxt.length}`
     : "";
-  return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, diag };
+  return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noResults, diag };
 }
 
 // Fast-path: intenta leer la siguiente página vía fetch() + DOM / __PRELOADED_STATE__
@@ -3354,8 +3356,17 @@ async function runAutoMlListScan() {
     typeof chrome.scripting.executeScript === "function"
   );
 
-  const escanearViaTabOculta = async (targetUrl) => {
-    if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: "no_tabs_api" };
+  const esUrlKeywordMl = (u) => {
+    try {
+      const path = new URL(String(u || "")).pathname;
+      return !/\/_(?:OrderId|CostoEnvio|PriceRange|Discount|Container|Desde)/i.test(path);
+    } catch (_) {
+      return true;
+    }
+  };
+
+  const escanearViaTabOculta = async (targetUrl, isFirstPage = true) => {
+    if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "no_tabs_api" };
     try {
       let navOk = false;
       if (!scanTabId) {
@@ -3363,7 +3374,7 @@ async function runAutoMlListScan() {
         scanTabId = created && created.id ? created.id : null;
         if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
       } else if (typeof chrome.tabs.update === "function") {
-        await new Promise((r) => setTimeout(r, 1100));
+        await new Promise((r) => setTimeout(r, 2400 + Math.floor(Math.random() * 900)));
         navOk = await navigateTabAndWait(scanTabId, targetUrl, 14000);
         if (!navOk) {
           // Si la tab fue cerrada o no respondió, recrearla una vez
@@ -3381,7 +3392,7 @@ async function runAutoMlListScan() {
           }
         }
       }
-      if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: "tab_create_fail" };
+      if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "tab_create_fail" };
       const pollDelays = [900, 1500, 2000];
       let payload = null;
       let items = [];
@@ -3395,24 +3406,39 @@ async function runAutoMlListScan() {
         payload = execRes && execRes[0] ? execRes[0].result : null;
         items = (payload && Array.isArray(payload.items)) ? payload.items : [];
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
-        if (items.length > 0 || stoppedReason) break;
+        if (items.length > 0 || stoppedReason || (payload && payload.noResults)) break;
+      }
+      if (isFirstPage && payload && payload.noResults && !stoppedReason) {
+        // Posible soft-ban momentáneo de ML: esperar 6s y reintentar 1 vez en la misma tab
+        await new Promise((r) => setTimeout(r, 6000));
+        await navigateTabAndWait(scanTabId, targetUrl, 14000);
+        await new Promise((r) => setTimeout(r, 1200));
+        const retryRes = await chrome.scripting.executeScript({
+          target: { tabId: scanTabId },
+          func: extraerDePaginaML,
+        });
+        payload = retryRes && retryRes[0] ? retryRes[0].result : null;
+        items = (payload && Array.isArray(payload.items)) ? payload.items : [];
+        stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
       }
       if (!payload || typeof payload !== "object") {
-        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
+        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
       }
+      const noResults = Boolean(payload.noResults);
       const diagStr = payload.diag ? String(payload.diag) : "";
       return {
         items,
         nextUrl: String(payload.nextUrl || ""),
         cardsCount: Number(payload.cardsCount) || items.length,
         stoppedReason,
-        tabErr: items.length === 0 ? (diagStr ? `tab_0p[${diagStr}]` : (navOk ? "tab_0p" : "tab_timeout")) : "",
+        noResults,
+        tabErr: items.length === 0 ? (noResults ? "ml_sin_resultados" : (diagStr ? `tab_0p[${diagStr}]` : (navOk ? "tab_0p" : "tab_timeout"))) : "",
       };
     } catch (err) {
       const msg = String(err && err.message ? err.message : err).slice(0, 60);
       console.warn("[Auto-ML] Fallback tab oculta falló:", msg);
       scanTabId = null;
-      return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: `tab_err:${msg}` };
+      return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: `tab_err:${msg}` };
     }
   };
 
@@ -3466,6 +3492,10 @@ async function runAutoMlListScan() {
 
         if (entryUsedTab && p > 1 && canUseBgTab) {
           needTabFallback = true;
+        } else if (esUrlKeywordMl(curUrl) && canUseBgTab) {
+          // URLs con keyword sufren soft-ban si primero les pegamos con fetch() CORS
+          needTabFallback = true;
+          lastFetchDiag = "kw_tab";
         } else {
           try {
             const resp = await fetch(curUrl, {
@@ -3506,7 +3536,7 @@ async function runAutoMlListScan() {
         }
 
         if (needTabFallback && canUseBgTab) {
-          const tabRes = await escanearViaTabOculta(curUrl);
+          const tabRes = await escanearViaTabOculta(curUrl, p === 1);
           if (tabRes.stoppedReason) {
             captchaStopMsg = `${tabRes.stoppedReason} en "${entry.nombre}"`;
             break;
@@ -3515,8 +3545,12 @@ async function runAutoMlListScan() {
             parsed = tabRes;
             entryUsedTab = true;
           } else if (parsed.items.length === 0) {
-            lastTabDiag = tabRes.tabErr || "tab_0p";
-            if (p === 1) entryError = true;
+            if (tabRes.noResults && p === 1) {
+              lastTabDiag = "ml_sin_resultados";
+            } else {
+              lastTabDiag = tabRes.tabErr || "tab_0p";
+              if (p === 1) entryError = true;
+            }
           }
         } else if (needTabFallback && (!parsed.items || parsed.items.length === 0)) {
           entryError = true;
@@ -3535,7 +3569,7 @@ async function runAutoMlListScan() {
         if (p < maxPags) {
           if (parsed.nextUrl) {
             curUrl = parsed.nextUrl.split("#")[0];
-          } else if (typeof buildNextDesdeUrl === "function") {
+          } else if (parsed.items.length >= 40 && typeof buildNextDesdeUrl === "function") {
             curUrl = buildNextDesdeUrl(curUrl, startOff + p * 48);
           } else {
             break;
@@ -3556,7 +3590,7 @@ async function runAutoMlListScan() {
         } else {
           busquedasOk++;
           busquedasVacias++;
-          pushSearchLog(`○ ${entry.nombre}: 0p`);
+          pushSearchLog(`○ ${entry.nombre}: 0p${lastTabDiag ? ` (${lastTabDiag})` : ""}`);
         }
         continue;
       }
