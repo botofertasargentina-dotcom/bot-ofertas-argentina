@@ -1372,22 +1372,28 @@ async function prepararLinksAfiliado(items) {
   if (affConfig.autoSec) {
     const pendientes = list.filter((it) => it && it.link && !String(it._affLink || "").trim());
     if (pendientes.length > 0) {
-      const urls = pendientes.map((it) => it.link);
-      const res = await generarLinksAfiliadoML(urls, affConfig.mattWord);
-      summary.reason = res.reason || "unknown";
-      if (res.okCount > 0) {
-        pendientes.forEach((it) => {
-          const gen = res.map[it.link];
-          if (gen) {
-            it._affLink = gen;
-            const rItem = rawItems.find((r) => r.uid === it.uid);
-            if (rItem) rItem._affLink = gen;
-            const fItem = filteredItems.find((f) => f.uid === it.uid);
-            if (fItem) fItem._affLink = gen;
-            summary.secCount++;
-          }
-        });
+      const CHUNK = 15;
+      let lastNonOkReason = "unknown";
+      for (let i = 0; i < pendientes.length; i += CHUNK) {
+        const lote = pendientes.slice(i, i + CHUNK);
+        const urls = lote.map((it) => it.link);
+        const res = await generarLinksAfiliadoML(urls, affConfig.mattWord);
+        if (res.reason && res.reason !== "ok") lastNonOkReason = res.reason;
+        if (res.okCount > 0) {
+          lote.forEach((it) => {
+            const gen = res.map[it.link];
+            if (gen) {
+              it._affLink = gen;
+              const rItem = rawItems.find((r) => r.uid === it.uid);
+              if (rItem) rItem._affLink = gen;
+              const fItem = filteredItems.find((f) => f.uid === it.uid);
+              if (fItem) fItem._affLink = gen;
+              summary.secCount++;
+            }
+          });
+        }
       }
+      summary.reason = summary.secCount > 0 ? "ok" : lastNonOkReason;
     }
   }
 
@@ -3235,20 +3241,26 @@ const _pdpMlCache = new Map();
 async function verificarPdpMl(item, opts = {}) {
   const cacheKey = `${item.uid}|${opts.ramObjetivo || 0}`;
   if (_pdpMlCache.has(cacheKey)) return _pdpMlCache.get(cacheKey);
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, 10000) : null;
   try {
-    const resp = await fetch(item.link, {
+    const fetchOpts = {
       credentials: "include",
       headers: { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
-    });
+    };
+    if (ctrl) fetchOpts.signal = ctrl.signal;
+    const resp = await fetch(item.link, fetchOpts);
     if (!resp.ok) {
-      return { ok: false, vendedorOk: false, ramOk: true, ventas: 0, ramFisica: 0, motivo: `http_${resp.status}` };
+      return { ok: false, pausada: false, precioPdp: 0, precioListaPdp: 0, vendedorOk: false, vendedorPdp: "", ramOk: true, ventas: 0, ramFisica: 0, motivo: `http_${resp.status}` };
     }
     const htmlText = await resp.text();
     const res = analizarPdpHtmlMl(htmlText, item, opts);
     _pdpMlCache.set(cacheKey, res);
     return res;
   } catch (err) {
-    return { ok: false, vendedorOk: false, ramOk: true, ventas: 0, ramFisica: 0, motivo: "err_red" };
+    return { ok: false, pausada: false, precioPdp: 0, precioListaPdp: 0, vendedorOk: false, vendedorPdp: "", ramOk: true, ventas: 0, ramFisica: 0, motivo: "timeout_o_red" };
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -3611,7 +3623,7 @@ async function runAutoMlListScan() {
       let entrySent = 0;
       let poolList = [];
       if (modo === "todas") {
-        poolList = [{ arr: grupos.get("todas") || [], cap: 9999 }];
+        poolList = [{ arr: grupos.get("todas") || [], cap: maxTotal > 0 ? maxTotal : 25 }];
       } else if (modo === "piletas_litros") {
         poolList = [{ arr: grupos.get("piletas") || [], cap: maxTotal > 0 ? maxTotal : 2 }];
       } else {
@@ -3619,6 +3631,7 @@ async function runAutoMlListScan() {
           poolList.push({ arr, cap: maxPorGrupo > 0 ? maxPorGrupo : 2 });
         }
       }
+      const totalPoolCap = poolList.reduce((acc, g) => acc + Math.min(g.arr.length, g.cap), 0);
 
       for (const { arr, cap } of poolList) {
         let elegidosGrupo = 0;
@@ -3627,8 +3640,9 @@ async function runAutoMlListScan() {
           if (isSentRecently(cand.uid)) continue;
           candidatosPrePdp++;
           entryCand++;
+          setAutoMlStatus(`🔍 [${uIdx + 1}/${entries.length}] ${entry.nombre}: verificando PDP ${entryCand}/${Math.max(entryCand, totalPoolCap)} · OK: ${verificadosEntry.length} · Enviadas: ${sentCount}`, "info", true);
           const verif = await verificarPdpMl(cand, optsPdp);
-          await new Promise((r) => setTimeout(r, 350));
+          await new Promise((r) => setTimeout(r, 200));
           if (verif.pausada) {
             rechazadosPrecioPdp++;
             entryRejPrecio++;
@@ -3681,6 +3695,7 @@ async function runAutoMlListScan() {
       }
 
       if (verificadosEntry.length > 0 && tgConfig.token && tgConfig.chatId) {
+        setAutoMlStatus(`🔗 [${uIdx + 1}/${entries.length}] ${entry.nombre}: generando /sec/ para ${verificadosEntry.length} oferta(s)...`, "info", true);
         const affSum = await prepararLinksAfiliado(verificadosEntry);
         totalSecCount += affSum.secCount || 0;
         if (affSum.reason && affSum.reason !== "ok" && affSum.reason !== "skipped") {
@@ -3697,6 +3712,7 @@ async function runAutoMlListScan() {
           }
         }
         for (const it of aEnviar) {
+          setAutoMlStatus(`📤 [${uIdx + 1}/${entries.length}] ${entry.nombre}: enviando ${entrySent + 1}/${aEnviar.length} a Telegram...`, "info", true);
           try {
             if (await sendOneToTelegram(it)) {
               vistosMap[it.uid] = { exp: Date.now() + TTL_VISTOS_MS, precio: it.precio };
