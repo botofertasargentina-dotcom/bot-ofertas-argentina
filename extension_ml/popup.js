@@ -997,27 +997,86 @@ async function fetchMlLinkBuilderContext() {
   return { csrf, detectedTag, loggedIn: true };
 }
 
-function waitTabComplete(tabId, timeoutMs = 15000) {
+function waitTabComplete(tabId, timeoutMs = 15000, expectNav = false) {
   return new Promise((resolve) => {
     let settled = false;
+    let sawLoading = !expectNav;
     const done = (ok) => {
       if (settled) return;
       settled = true;
       try { chrome.tabs.onUpdated.removeListener(listener); } catch (_) {}
       clearTimeout(timer);
+      if (graceTimer) clearTimeout(graceTimer);
       resolve(ok);
     };
     const listener = (updatedId, changeInfo) => {
-      if (updatedId === tabId && changeInfo && changeInfo.status === "complete") {
+      if (updatedId !== tabId || !changeInfo) return;
+      if (changeInfo.status === "loading") {
+        sawLoading = true;
+      } else if (changeInfo.status === "complete" && sawLoading) {
         done(true);
       }
     };
     const timer = setTimeout(() => done(false), timeoutMs);
+    const graceTimer = expectNav
+      ? setTimeout(() => {
+          try {
+            chrome.tabs.get(tabId, (t) => {
+              if (t && t.status === "complete") done(true);
+            });
+          } catch (_) {}
+        }, 1500)
+      : null;
     try {
       chrome.tabs.onUpdated.addListener(listener);
-      chrome.tabs.get(tabId, (t) => {
-        if (t && t.status === "complete") done(true);
-      });
+      if (!expectNav) {
+        chrome.tabs.get(tabId, (t) => {
+          if (t && t.status === "complete") done(true);
+        });
+      }
+    } catch (_) {
+      done(false);
+    }
+  });
+}
+
+function navigateTabAndWait(tabId, url, timeoutMs = 14000) {
+  return new Promise((resolve) => {
+    let settled = false;
+    let sawLoading = false;
+    const targetBase = String(url || "").split("#")[0];
+    const done = (ok) => {
+      if (settled) return;
+      settled = true;
+      try { chrome.tabs.onUpdated.removeListener(listener); } catch (_) {}
+      clearTimeout(timer);
+      clearTimeout(graceTimer);
+      resolve(ok);
+    };
+    const listener = (updatedId, changeInfo) => {
+      if (updatedId !== tabId || !changeInfo) return;
+      if (changeInfo.status === "loading") {
+        sawLoading = true;
+      } else if (changeInfo.status === "complete" && sawLoading) {
+        done(true);
+      }
+    };
+    const timer = setTimeout(() => done(false), timeoutMs);
+    const graceTimer = setTimeout(() => {
+      try {
+        chrome.tabs.get(tabId, (t) => {
+          if (t && t.status === "complete" && (!targetBase || String(t.url || "").split("#")[0] === targetBase || sawLoading)) {
+            done(true);
+          }
+        });
+      } catch (_) {}
+    }, 1500);
+    try {
+      chrome.tabs.onUpdated.addListener(listener);
+      const res = chrome.tabs.update(tabId, { url });
+      if (res && typeof res.catch === "function") {
+        res.catch(() => done(false));
+      }
     } catch (_) {
       done(false);
     }
@@ -3265,35 +3324,65 @@ async function runAutoMlListScan() {
   );
 
   const escanearViaTabOculta = async (targetUrl) => {
-    if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+    if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: "no_tabs_api" };
     try {
+      let navOk = false;
       if (!scanTabId) {
         const created = await chrome.tabs.create({ url: targetUrl, active: false });
         scanTabId = created && created.id ? created.id : null;
+        if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
       } else if (typeof chrome.tabs.update === "function") {
-        await chrome.tabs.update(scanTabId, { url: targetUrl });
+        navOk = await navigateTabAndWait(scanTabId, targetUrl, 14000);
+        if (!navOk) {
+          // Si la tab fue cerrada o no respondió, recrearla una vez
+          let alive = false;
+          try {
+            alive = await new Promise((resolve) => {
+              chrome.tabs.get(scanTabId, (t) => resolve(Boolean(t && t.id && !(chrome.runtime && chrome.runtime.lastError))));
+            });
+          } catch (_) { alive = false; }
+          if (!alive) {
+            scanTabId = null;
+            const created = await chrome.tabs.create({ url: targetUrl, active: false });
+            scanTabId = created && created.id ? created.id : null;
+            if (scanTabId) navOk = await waitTabComplete(scanTabId, 14000, false);
+          }
+        }
       }
-      if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
-      await waitTabComplete(scanTabId, 12000);
-      await new Promise((r) => setTimeout(r, 800));
-      const execRes = await chrome.scripting.executeScript({
+      if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: "tab_create_fail" };
+      await new Promise((r) => setTimeout(r, 900));
+      let execRes = await chrome.scripting.executeScript({
         target: { tabId: scanTabId },
         func: extraerDePaginaML,
       });
-      const payload = execRes && execRes[0] ? execRes[0].result : null;
+      let payload = execRes && execRes[0] ? execRes[0].result : null;
+      let items = (payload && Array.isArray(payload.items)) ? payload.items : [];
+      let stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
+      if (items.length === 0 && !stoppedReason) {
+        await new Promise((r) => setTimeout(r, 1400));
+        execRes = await chrome.scripting.executeScript({
+          target: { tabId: scanTabId },
+          func: extraerDePaginaML,
+        });
+        payload = execRes && execRes[0] ? execRes[0].result : null;
+        items = (payload && Array.isArray(payload.items)) ? payload.items : [];
+        stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
+      }
       if (!payload || typeof payload !== "object") {
-        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
       }
       return {
-        items: Array.isArray(payload.items) ? payload.items : [],
+        items,
         nextUrl: String(payload.nextUrl || ""),
-        cardsCount: Number(payload.cardsCount) || (Array.isArray(payload.items) ? payload.items.length : 0),
-        stoppedReason: String(payload.stoppedReason || ""),
+        cardsCount: Number(payload.cardsCount) || items.length,
+        stoppedReason,
+        tabErr: items.length === 0 ? (navOk ? "tab_0p" : "tab_timeout") : "",
       };
     } catch (err) {
-      console.warn("[Auto-ML] Fallback tab oculta falló:", err && err.message ? err.message : err);
+      const msg = String(err && err.message ? err.message : err).slice(0, 60);
+      console.warn("[Auto-ML] Fallback tab oculta falló:", msg);
       scanTabId = null;
-      return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "" };
+      return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", tabErr: `tab_err:${msg}` };
     }
   };
 
@@ -3334,6 +3423,8 @@ async function runAutoMlListScan() {
       const entrySeen = new Set();
       let entryError = false;
       let entryUsedTab = false;
+      let lastFetchDiag = "";
+      let lastTabDiag = "";
 
       for (let p = 1; p <= maxPags; p++) {
         if (els.counterLabel) {
@@ -3342,42 +3433,46 @@ async function runAutoMlListScan() {
         setAutoMlStatus(`🤖 [${uIdx + 1}/${entries.length}] ${entry.nombre} (pág ${p}/${maxPags}) · Enviadas: ${sentCount}`, "info", true);
         let parsed = { items: [], nextUrl: "", cardsCount: 0 };
         let needTabFallback = false;
-        try {
-          const resp = await fetch(curUrl, {
-            credentials: "include",
-            headers: { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
-          });
-          const fLow = (resp.url || "").toLowerCase();
-          if (fLow.includes("account-verification") || fLow.includes("/login") || fLow.includes("captcha")) {
-            captchaStopMsg = `ML pidió verificación/login en "${entry.nombre}"`;
-            break;
-          }
-          if (resp.status === 403 || resp.status === 429) {
-            needTabFallback = true;
-            console.warn(`[Auto-ML] HTTP ${resp.status} en "${entry.nombre}" (pág ${p}) — pruebo tab oculta`);
-          } else if (!resp.ok) {
-            entryError = true;
-            console.warn(`[Auto-ML] HTTP ${resp.status} en "${entry.nombre}" (pág ${p}) — sigo con la siguiente búsqueda`);
-            break;
-          } else {
-            const htmlText = await resp.text();
-            if (
-              /account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) &&
-              !htmlText.includes("poly-card") &&
-              !htmlText.includes("__PRELOADED_STATE__") &&
-              !htmlText.includes("_n.ctx.r")
-            ) {
-              captchaStopMsg = `ML mostró verificación en "${entry.nombre}"`;
+
+        if (entryUsedTab && p > 1 && canUseBgTab) {
+          needTabFallback = true;
+        } else {
+          try {
+            const resp = await fetch(curUrl, {
+              credentials: "include",
+              headers: { Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8" },
+            });
+            const fLow = (resp.url || "").toLowerCase();
+            if (fLow.includes("account-verification") || fLow.includes("/login") || fLow.includes("captcha")) {
+              captchaStopMsg = `ML pidió verificación/login en "${entry.nombre}"`;
               break;
             }
-            parsed = parseMlHtmlInPopup(htmlText, curUrl);
-            if (!parsed.items || parsed.items.length === 0) {
+            if (!resp.ok) {
               needTabFallback = true;
+              lastFetchDiag = `http_${resp.status}`;
+              console.warn(`[Auto-ML] HTTP ${resp.status} en "${entry.nombre}" (pág ${p}) — pruebo tab oculta`);
+            } else {
+              const htmlText = await resp.text();
+              if (
+                /account-verification|suspicious_traffic|g-recaptcha|hcaptcha|cf-turnstile/i.test(htmlText) &&
+                !htmlText.includes("poly-card") &&
+                !htmlText.includes("__PRELOADED_STATE__") &&
+                !htmlText.includes("_n.ctx.r")
+              ) {
+                captchaStopMsg = `ML mostró verificación en "${entry.nombre}"`;
+                break;
+              }
+              parsed = parseMlHtmlInPopup(htmlText, curUrl);
+              if (!parsed.items || parsed.items.length === 0) {
+                needTabFallback = true;
+                lastFetchDiag = "fetch_0p";
+              }
             }
+          } catch (err) {
+            needTabFallback = true;
+            lastFetchDiag = "net_err";
+            console.warn(`[Auto-ML] Error red en "${entry.nombre}":`, err && err.message ? err.message : err);
           }
-        } catch (err) {
-          needTabFallback = true;
-          console.warn(`[Auto-ML] Error red en "${entry.nombre}":`, err && err.message ? err.message : err);
         }
 
         if (needTabFallback && canUseBgTab) {
@@ -3390,6 +3485,7 @@ async function runAutoMlListScan() {
             parsed = tabRes;
             entryUsedTab = true;
           } else if (parsed.items.length === 0) {
+            lastTabDiag = tabRes.tabErr || "tab_0p";
             if (p === 1) entryError = true;
           }
         } else if (needTabFallback && (!parsed.items || parsed.items.length === 0)) {
@@ -3425,7 +3521,8 @@ async function runAutoMlListScan() {
       if (itemsEntry.length === 0) {
         if (entryError) {
           busquedasConError++;
-          pushSearchLog(`✕ ${entry.nombre}: error/sin acceso`);
+          const diagDetail = [lastFetchDiag, lastTabDiag].filter(Boolean).join(", ");
+          pushSearchLog(`✕ ${entry.nombre}: error${diagDetail ? ` (${diagDetail})` : ""}`);
         } else {
           busquedasOk++;
           busquedasVacias++;
