@@ -223,16 +223,18 @@ TIENDAS_LOCALES = [
         "metodo": "magento",
         "check_cp_sku": False,
         "max_alertas": 6,
-        "max_paginas": 2,
+        "max_paginas": 1,
+        "warmup": True,
+        "sin_orden": True,
         "rutas": [
             "/notebooks.html",
-            "/monitores.html",
+            "/impresoras.html",
         ],
     },
     {
-        "id": "bidcom",
-        "nombre": "Bidcom",
-        "url": "https://www.bidcom.com.ar",
+        "id": "gadnic",
+        "nombre": "Gadnic",
+        "url": "https://www.gadnic.com.ar",
         "rubro": "electro",
         "metodo": "bidcom",
         "check_cp_sku": False,
@@ -240,10 +242,12 @@ TIENDAS_LOCALES = [
         "rutas": [
             "/monitores",
             "/notebooks",
-            "/celulares",
-            "/freidoras",
-            "/auriculares",
-            "/electrodomesticos",
+            "/aires-acondicionados",
+            "/lavarropas",
+            "/freidoras-de-aire",
+            "/cafeteras",
+            "/camaras-de-seguridad",
+            "/ofertas-bomba",
         ],
     },
     {
@@ -1596,15 +1600,44 @@ def _ejecutar_tienda_estandar(sesion, tienda, vistos, historial, dry_run=False, 
     if metodo == "megatone":
         prods, _ = _scrapear_megatone_fastfail(sesion, tienda)
     elif metodo == "bidcom":
-        prods, _ = th._scrapear_gadnic(adapter, tienda)
-        if not prods:
-            prods = _scrapear_jsonld_fallback(sesion, tienda, "BIDCOM")
+        prods, bloq = th._scrapear_gadnic(adapter, tienda)
+        if not prods and not bloq:
+            prods = _scrapear_jsonld_fallback(sesion, tienda, "GADNIC")
     elif metodo == "musimundo":
         prods, _ = _scrapear_musimundo(sesion, tienda)
     elif metodo in ("magento", "magento_perfumeria"):
-        prods, _ = tm._scrapear_html(adapter, tienda)
-        if not prods and metodo == "magento_perfumeria":
-            prods = _scrapear_jsonld_fallback(sesion, tienda, "PARFUM")
+        if tienda.get("warmup") and tienda.get("sin_orden"):
+            base = tienda["url"].rstrip("/")
+            hdrs_nativos = {"Accept-Language": "es-AR,es;q=0.9", "Referer": f"{base}/"}
+            prods = []
+            vistos_hp = set()
+            try:
+                sesion.get(f"{base}/", headers=hdrs_nativos, timeout=14)
+            except Exception:
+                pass
+            for ruta in tienda.get("rutas", []):
+                try:
+                    r = sesion.get(f"{base}{ruta}", headers=hdrs_nativos, timeout=14)
+                    if r.status_code in (403, 429):
+                        print(f"   ⚠️ {nombre}: bloqueo WAF/HTTP {r.status_code} en {ruta} — continuo", flush=True)
+                        continue
+                    if r.status_code != 200:
+                        continue
+                    for it in tm._parsear_html_magento(r.text, base, nombre, ruta=ruta):
+                        if it["link"] not in vistos_hp:
+                            vistos_hp.add(it["link"])
+                            prods.append(it)
+                except Exception as e:
+                    print(f"   ⚠️ {nombre}: error red en {ruta}: {e}", flush=True)
+        else:
+            if tienda.get("warmup"):
+                try:
+                    sesion.get(tienda["url"].rstrip("/") + "/", headers=HEADERS_HTML, timeout=12)
+                except Exception:
+                    pass
+            prods, bloq = tm._scrapear_html(adapter, tienda)
+            if not prods and not bloq and metodo == "magento_perfumeria":
+                prods = _scrapear_jsonld_fallback(sesion, tienda, "PARFUM")
     elif metodo == "vtex_deportes":
         prods = _scrapear_nike_vtex(sesion, tienda)
     elif metodo == "adidas":

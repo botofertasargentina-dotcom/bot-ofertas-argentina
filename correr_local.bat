@@ -11,7 +11,7 @@ echo ========================================================
 echo.
 echo Tiendas incluidas:
 echo   Fravega (check SKU+CP), Megatone, Musimundo, Hendel,
-echo   HP Store AR, Bidcom, Xiaomi Store AR, Nike AR, Adidas AR,
+echo   HP Store AR, Gadnic, Xiaomi Store AR, Nike AR, Adidas AR,
 echo   Digital Sport, Solo Deportes, Parfumerie.
 echo.
 

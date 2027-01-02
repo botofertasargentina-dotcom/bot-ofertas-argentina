@@ -644,13 +644,15 @@ def _scrapear_html(session, tienda):
         for page in range(1, max_paginas + 1):
             sep = "&" if "?" in ruta else "?"
             params = []
-            if "product_list_order=" not in ruta:
+            if "product_list_order=" not in ruta and not tienda.get("sin_orden"):
                 params.append("product_list_order=price&product_list_dir=asc")
             if page > 1:
                 params.append(f"p={page}")
             url = f"{base}{ruta}{sep}{'&'.join(params)}" if params else f"{base}{ruta}"
+            hdrs_req = dict(HEADERS_HTML)
+            hdrs_req["Referer"] = f"{base}/"
             try:
-                r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+                r = session.get(url, headers=hdrs_req, timeout=TIMEOUT_REQ)
                 if _es_bloqueo_waf(r.status_code, r.text):
                     print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
                     return productos, True
