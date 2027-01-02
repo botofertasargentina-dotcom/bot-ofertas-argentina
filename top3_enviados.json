@@ -72,8 +72,8 @@
     "precio": 24900
   },
   "https://cyberkoopa.com/producto/funko-pop-she-hulk-in-gala-dress-with-glitter-6844": {
-    "ts": 1798832100.579748,
-    "precio": 16723
+    "ts": 1798864591.8601336,
+    "precio": 13169
   },
   "https://www.maxihogar.com.ar/lavarropas-bgh-inverter-carga-frontal-6-kg-1000-rpm-blanco-bwfe06w24ar-39661/p?skuId=2006653": {
     "ts": 1798832434.9334006,
@@ -132,8 +132,8 @@
     "precio": 49990
   },
   "https://cyberkoopa.com/producto/funko-pop-candyman-candyman-6580": {
-    "ts": 1798832434.9334006,
-    "precio": 16636
+    "ts": 1798864591.8601336,
+    "precio": 10759
   },
   "https://www.naldo.com.ar/332l-rzn356pxarx0-inox-b-inv-n-f-209373/p?skuId=51458": {
     "ts": 1798842181.7421074,
@@ -200,8 +200,8 @@
     "precio": 29500
   },
   "https://cyberkoopa.com/producto/funko-pop-house-of-the-dragon-crab-feederfeeder-10831": {
-    "ts": 1798842181.7421074,
-    "precio": 16639
+    "ts": 1798864591.8601336,
+    "precio": 10385
   },
   "https://www.kinderland.com.ar/products/315500423": {
     "ts": 1798842181.7421074,
@@ -262,5 +262,33 @@
   "https://cyberkoopa.com/producto/banpresto-demon-slayer-demon-series-vol3-benmu-8580": {
     "ts": 1798854596.4198754,
     "precio": 36659
+  },
+  "https://www.easy.com.ar/ventilador-turbo-liliana-16-/p?skuId=1495385": {
+    "ts": 1798864591.8601336,
+    "precio": 100000
+  },
+  "https://www.rossettideportes.com/zapatillas-running-mujer-new-balance-520-v8-nb-n1t000088-472-727/p?skuId=59514": {
+    "ts": 1798864591.8601336,
+    "precio": 47600
+  },
+  "https://www.moov.com.ar/zapatillas-reebok-club-c-bulc-para-mujer/RE1100074473.html": {
+    "ts": 1798864591.8601336,
+    "precio": 39999
+  },
+  "https://www.stockcenter.com.ar/calza-running-nike-df-phenom-hombre/NICZ8823-010.html": {
+    "ts": 1798864591.8601336,
+    "precio": 54999
+  },
+  "https://www.vallejocalzados.com.ar/zapatos-mocassino-hombre-jameszap-james-zap1-13211-engrasado-brown/p?skuId=36451": {
+    "ts": 1798864591.8601336,
+    "precio": 49999
+  },
+  "https://www.rossettideportes.com/zapatillas-training-mujer-nike-metcon-9-n-dz2537-601-720/p?skuId=98935": {
+    "ts": 1798864591.8601336,
+    "precio": 128000
+  },
+  "https://cyberkoopa.com/producto/funko-pop-dragon-ball-super-kale-6647": {
+    "ts": 1798864591.8601336,
+    "precio": 16758
   }
 }
