@@ -259,16 +259,51 @@ def _enriquecer_ml_tiendanube(item):
         return
 
 
+_QPOINT_COMP_CACHE = {}
+_FLANKERS_PERF_COMP = {
+    "cobalt", "black", "rose", "white", "red", "blue", "bleu", "noir", "blanc", "gold", "silver",
+    "royal", "intense", "extreme", "absolu", "absolute", "aqua", "sport", "fresh", "paradise",
+    "blossom", "flame", "energy", "platinum", "prive", "victory", "coral", "bloom", "pink",
+    "yellow", "green", "orange", "oud", "vanilla", "amber", "musk", "leather", "tobacco",
+    "night", "summer", "winter", "sparkling", "glitter", "mystic", "shadow", "elixir",
+}
+
+
+def _conc_perfume(texto):
+    t = re.sub(r"[^a-z0-9]+", " ", (texto or "").lower())
+    if re.search(r"\b(extrait|le parfum|parfum intense|elixir)\b", t):
+        return "parfum"
+    if re.search(r"\b(edp|eau de parfum)\b", t):
+        return "edp"
+    if re.search(r"\b(edt|eau de toilette)\b", t):
+        return "edt"
+    if re.search(r"\bparfum\b", t):
+        return "parfum"
+    return None
+
+
+def _norm_flankers(texto):
+    t = re.sub(r"[^a-z0-9]+", " ", (texto or "").lower().replace("é", "e"))
+    return {w for w in t.split() if w in _FLANKERS_PERF_COMP}
+
+
 def _qpoint_es_mas_barato_o_exclusivo(titulo, precio_qp):
-    """True si ninguna otra perfumería VTEX tiene el mismo perfume en stock <= precio_qp."""
+    """True si ninguna otra perfumería VTEX tiene el mismo perfume (flanker + concentración + ml) en stock <= precio_qp."""
     toks_q = _tokens_perfume_comp(titulo)
     if len(toks_q) < 2:
         return True
+    cache_key = (" ".join(toks_q[:6]), int(precio_qp))
+    if cache_key in _QPOINT_COMP_CACHE:
+        return _QPOINT_COMP_CACHE[cache_key]
+
     consulta = " ".join(toks_q[:4])
     m_ml = re.search(r"\b(\d{2,3})\s*ml\b", titulo.lower())
     ml_q = int(m_ml.group(1)) if m_ml else None
+    conc_q = _conc_perfume(titulo)
+    flank_q = _norm_flankers(titulo)
     q_enc = urllib.parse.quote(consulta, safe="")
     set_q = set(toks_q[:5])
+
     for nom_c, base_c in _PERFUMERIAS_COMP_VTEX:
         try:
             r = requests.get(
@@ -288,6 +323,14 @@ def _qpoint_es_mas_barato_o_exclusivo(titulo, precio_qp):
                 comun = len(set_q & set_p)
                 if comun < min(3, len(set_q)):
                     continue
+                # Flanker estricto: evita comparar Bad Boy Cobalt vs Bad Boy EDT, o 212 VIP Black vs Rosé
+                flank_p = _norm_flankers(pn)
+                if flank_q != flank_p and (flank_q or flank_p):
+                    continue
+                # Concentración: no mezclar EDP vs EDT vs Parfum
+                conc_p = _conc_perfume(pn)
+                if conc_q and conc_p and conc_q != conc_p:
+                    continue
                 if ml_q is not None:
                     m_mp = re.search(r"\b(\d{2,3})\s*ml\b", pn.lower())
                     if m_mp and int(m_mp.group(1)) != ml_q:
@@ -298,9 +341,11 @@ def _qpoint_es_mas_barato_o_exclusivo(titulo, precio_qp):
                         pr = of.get("Price") or 0
                         if (of.get("AvailableQuantity") or 0) > 0 and pr > 0 and pr <= precio_qp:
                             print(f"     ↳ Q Point omitido ({titulo[:42]} ${precio_qp}): {nom_c} lo tiene a ${int(pr)} ({pn[:40]})", flush=True)
+                            _QPOINT_COMP_CACHE[cache_key] = False
                             return False
         except Exception:
             continue
+    _QPOINT_COMP_CACHE[cache_key] = True
     return True
 
 

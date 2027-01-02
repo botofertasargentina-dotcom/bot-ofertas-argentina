@@ -1064,6 +1064,9 @@ def clasificar_aires(p):
     ):
         return None, "accesorio_o_no_split"
 
+    if re.search(r"\bon[\s\-]?off\b", nombre):
+        return None, "on_off"
+
     texto = texto_completo_producto(p)
     if "inverter" not in texto:
         return None, "no_inverter"

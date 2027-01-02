@@ -638,40 +638,35 @@ def evaluar_perfumeria(item, previo_ult=None):
 
 # ===================== 1. FRÁVEGA (EXCLUSIVA SKU VIVO + MULTI-CP) =====================
 def _fravega_extraer_id_url(url_producto):
-    m = re.search(r"-(\d+)/p/?(?:\?.*)?$", str(url_producto))
+    s = str(url_producto or "")
+    m = re.search(r"/p/[^?]*?-(\d+)/?(?:\?.*)?$", s) or re.search(r"-(\d+)/p/?(?:\?.*)?$", s)
     return m.group(1) if m else None
 
 
 def _fravega_verificar_sku_vivo(sesion, sku_o_url, sku=None):
-    """Chequea que el producto siga vivo. Prueba skuId real (de la oferta) y, si no,
-    productId sacado de la URL (antes se usaba el id de la URL como skuId => falsos PAG_ROTA)."""
-    consultas = []
-    if sku:
-        consultas.append(f"skuId:{sku}")
-    id_val = _fravega_extraer_id_url(sku_o_url) if "http" in str(sku_o_url) else str(sku_o_url)
-    if id_val:
-        consultas.append(f"productId:{id_val}")
-        consultas.append(f"skuId:{id_val}")
-    if not consultas:
+    """Frávega Next.js enruta /p/<slug>-<URL_ID>/ estrictamente por skuId=<URL_ID>.
+    Si fq=skuId:<URL_ID> devuelve 0, el navegador muestra 'La página no existe' aunque
+    productId o el ?skuId= de la oferta sigan en VTEX."""
+    id_val = _fravega_extraer_id_url(sku_o_url) if "http" in str(sku_o_url) else str(sku_o_url or "").strip()
+    if not id_val and sku:
+        id_val = str(sku).strip()
+    if not id_val:
         return False
     url = "https://www.fravega.com/api/catalog_system/pub/products/search"
-    for fq in consultas:
-        time.sleep(random.uniform(0.4, 0.8))
-        try:
-            r = sesion.get(url, params={"fq": fq}, headers=HEADERS_JSON, timeout=15)
-        except Exception:
-            continue
-        if r.status_code in (403, 429):
-            raise BloqueoFravega(f"HTTP {r.status_code} verificando {fq}")
-        if r.status_code not in (200, 206):
-            continue
-        try:
-            data = r.json()
-        except ValueError:
-            continue
-        if isinstance(data, list) and len(data) > 0:
-            return True
-    return False
+    time.sleep(random.uniform(0.4, 0.8))
+    try:
+        r = sesion.get(url, params={"fq": f"skuId:{id_val}"}, headers=HEADERS_JSON, timeout=15)
+    except Exception:
+        return False
+    if r.status_code in (403, 429):
+        raise BloqueoFravega(f"HTTP {r.status_code} verificando skuId:{id_val}")
+    if r.status_code not in (200, 206):
+        return False
+    try:
+        data = r.json()
+    except ValueError:
+        return False
+    return isinstance(data, list) and len(data) > 0
 
 
 def _fravega_verificar_zonas_envio(sesion, sku, seller_id):

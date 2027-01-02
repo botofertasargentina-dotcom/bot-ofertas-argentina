@@ -10,7 +10,7 @@ import tiendas as core
 core.ARCHIVO_VISTOS = "vistos_hg.json"
 core.ARCHIVO_HISTORIAL = "historial_hg.json"
 core.MINUTOS_MAXIMOS = 20
-core.HG_PAUSA_REQ = 4.5
+core.HG_PAUSA_REQ = 6.5
 core.PRECIO_MINIMO_ARS = 0  # Sin piso mínimo en NINGÚN producto
 core.HG_MAX_ALERTAS = 80
 
@@ -474,7 +474,7 @@ def parchear_filtro_hg():
             if page < max_paginas:
                 if len(encontrados) >= 5 or max_precio_pag > precio_tope * 1.25:
                     break
-                time.sleep(2.5)
+                time.sleep(4.0)
 
         encontrados.sort(key=lambda x: x["precio"])
 

@@ -55,6 +55,21 @@ WAF_RE = re.compile(
 
 TIENDAS_HTML = [
     {
+        "nombre": "Sodimac",
+        "url": "https://www.sodimac.com.ar",
+        "rubro": "electro",
+        "metodo": "sodimac",
+        "rutas": [
+            "/sodimac-ar/search/?Ntt=taladro+inalambrico",
+            "/sodimac-ar/search/?Ntt=hidrolavadora",
+            "/sodimac-ar/search/?Ntt=termotanque+electrico",
+            "/sodimac-ar/search/?Ntt=silla+oficina+ergonomica",
+            "/sodimac-ar/search/?Ntt=aire+acondicionado+inverter",
+            "/sodimac-ar/search/?Ntt=carpa+camping",
+            "/sodimac-ar/search/?Ntt=termo+stanley",
+        ],
+    },
+    {
         "nombre": "Megatone",
         "url": "https://www.megatone.net",
         "rubro": "electro",
@@ -521,7 +536,11 @@ def _scrapear_megatone(session, tienda):
             if r.status_code != 200:
                 continue
         except requests.RequestException as e:
+            msg_e = str(e)
             print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            if any(k in msg_e for k in ("Connection refused", "NewConnectionError", "Name or service not known", "Failed to establish")):
+                print(f"   ⚠️ {tienda['nombre']}: host sin acceso — corto tienda rápido.", flush=True)
+                return productos, True
             continue
 
         soup = BeautifulSoup(r.text, "html.parser")
@@ -2250,7 +2269,103 @@ def _scrapear_ferbi(session, tienda):
     return productos, False
 
 
+def _scrapear_sodimac(session, tienda):
+    base = tienda["url"].rstrip("/")
+    slug_t = _slug_tienda(tienda["nombre"])
+    productos = []
+    vistos_ids = set()
+
+    for idx, ruta in enumerate(tienda.get("rutas", [])):
+        if idx > 0:
+            time.sleep(PAUSA_REQ)
+        url = f"{base}{ruta}"
+        try:
+            r = session.get(url, headers=HEADERS_HTML, timeout=TIMEOUT_REQ)
+            if _es_bloqueo_waf(r.status_code, r.text):
+                print(f"   ⚠️ {tienda['nombre']}: bloqueo WAF/HTTP {r.status_code} en {ruta} — corto tienda", flush=True)
+                return productos, True
+            if r.status_code != 200:
+                continue
+        except requests.RequestException as e:
+            print(f"   ⚠️ {tienda['nombre']}: error red en {ruta}: {e}", flush=True)
+            continue
+
+        m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', r.text, re.S)
+        if not m:
+            continue
+        try:
+            data = json.loads(m.group(1))
+            results = (
+                (((data.get("props") or {}).get("pageProps") or {}).get("searchProps") or {})
+                .get("searchData") or {}
+            ).get("results") or []
+        except (ValueError, AttributeError):
+            continue
+
+        for it in results:
+            pid = str(it.get("productId") or it.get("skuId") or "").strip()
+            if not pid or pid in vistos_ids:
+                continue
+            avail = it.get("availability") or {}
+            if isinstance(avail, dict) and not (avail.get("homeDelivery") or avail.get("clickAndCollect")):
+                continue
+            titulo = str(it.get("displayName") or "").strip()
+            if not titulo:
+                continue
+            brand = str(it.get("brand") or "").strip()
+            if brand and brand.lower() not in titulo.lower():
+                titulo = f"{brand} {titulo}"
+
+            precio = 0
+            precio_lista = 0
+            for pr in (it.get("prices") or []):
+                raw_val = pr.get("priceWithoutFormatting")
+                try:
+                    val = int(round(float(raw_val))) if raw_val is not None else 0
+                except (ValueError, TypeError):
+                    val = 0
+                if val <= 0:
+                    continue
+                ptype = str(pr.get("type") or "").upper()
+                if ptype == "NORMAL":
+                    precio_lista = max(precio_lista, val)
+                elif ptype in ("INTERNET", "EVENT", "CMR_PRICE", "ONLINE"):
+                    if precio == 0 or val < precio:
+                        precio = val
+                elif precio == 0:
+                    precio = val
+            if precio <= 0:
+                continue
+            if precio_lista < precio:
+                precio_lista = precio
+            desc = round((1 - precio / precio_lista) * 100) if precio_lista > precio else 0
+
+            media = it.get("mediaUrls") or []
+            imagen = str(media[0]) if media else ""
+            if imagen and imagen.startswith("//"):
+                imagen = f"https:{imagen}"
+            link = f"{base}/sodimac-ar/product/{pid}/"
+            vistos_ids.add(pid)
+            productos.append({
+                "uid": f"HTML_{slug_t}_{pid}",
+                "tienda": tienda["nombre"],
+                "rubro": tienda.get("rubro", "electro"),
+                "titulo": titulo,
+                "precio": precio,
+                "precio_lista": precio_lista,
+                "descuento": desc,
+                "link": link,
+                "imagen": imagen,
+                "categoria": ruta,
+                "reacondicionado": False,
+            })
+
+    productos.sort(key=lambda x: (-x["descuento"], x["precio"]))
+    return productos, False
+
+
 SCRAPERS = {
+    "sodimac": _scrapear_sodimac,
     "megatone": _scrapear_megatone,
     "gadnic": _scrapear_gadnic,
     "personal": _scrapear_personal,
