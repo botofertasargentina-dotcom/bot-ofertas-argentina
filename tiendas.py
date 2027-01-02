@@ -43,7 +43,7 @@ DESCUENTO_MIN_SKATE_PATIN = 72        # Skates, longboards, rollers y patines: m
 DESCUENTO_MIN_SMARTWATCH = 60         # Smartwatches y relojes inteligentes: mínimo 60% OFF
 DESCUENTO_MIN_MAQUILLAJE_SET = 65     # Sets de maquillaje, brochas y cosmética no-skincare: mínimo 65% OFF
 DESCUENTO_MIN_JUGUETES_NO_TOP = 65    # Juguetes genéricos (no Funko/Bandai/LEGO/etc.): mínimo 65% OFF
-DESCUENTO_MIN_BLANQUERIA = 65         # Sábanas, acolchados, cubrecamas, manteles: mínimo 65% OFF
+DESCUENTO_MIN_BLANQUERIA = 75         # Sábanas, acolchados, cubrecamas, manteles: mínimo 75% OFF
 DESCUENTO_MIN_NESPRESSO = 65          # Cafeteras Nespresso: mínimo 65% OFF
 DESCUENTO_MIN_TRIMMERS = 80           # Máquinas de corte / trimmers / cortadoras de pelo: mínimo 80% OFF
 DESCUENTO_MIN_CONSTRUCCION_EASY = 65  # Cerámicas, ladrillos, placas, ferretería en Easy: mínimo 65% OFF
@@ -1027,6 +1027,10 @@ PALABRAS_CONSTRUCCION_EASY = (
 PALABRAS_BLANQUERIA = (
     "sabana", "sábana", "acolchado", "edredon", "edredón", "cubrecama",
     "frazada", "mantel", "almohada", "juego de sábanas", "juego de sabanas",
+    "toalla", "toallon", "toallón", "cortina",
+    "funda de almohada", "funda de edredon", "funda de edredón",
+    "cubrecolchon", "cubre colchon", "cubre colchón",
+    "cubresommier", "cubre sommier",
 )
 
 PALABRAS_TRIMMERS = (
@@ -4468,7 +4472,7 @@ def evaluar_lote_productos(
             es_desc_normal = desc_min_req <= info["descuento"] <= DESCUENTO_MAXIMO
             ref_hist = max(previo_ult or 0, mediana or 0)
             es_baja_sobre_desc = bool(
-                DETECTAR_BUGS_PRECIO
+                DETECTAR_BUGS_PRECIO and not es_blanqueria
                 and previo_ult and previo_ult > 0
                 and info["precio_lista"] > 0
                 and previo_ult <= info["precio_lista"] * 0.75
@@ -4476,11 +4480,14 @@ def evaluar_lote_productos(
                 and info["precio"] <= info["precio_lista"] * 0.50
             )
             es_caida_hist = bool(
-                (DETECTAR_BUGS_PRECIO and ref_hist > 0 and info["precio"] <= (ref_hist * CAIDA_HISTORIAL_BUG))
-                or es_baja_sobre_desc
+                (not es_blanqueria or info["descuento"] >= DESCUENTO_MIN_BLANQUERIA)
+                and (
+                    (DETECTAR_BUGS_PRECIO and ref_hist > 0 and info["precio"] <= (ref_hist * CAIDA_HISTORIAL_BUG))
+                    or es_baja_sobre_desc
+                )
             )
             es_candidato_bug = bool(
-                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion and not es_esmalte and not es_banda_fit and not es_trimmer
+                DETECTAR_BUGS_PRECIO and not es_ropa_acc and not es_super and not es_auto and not es_perf_resto and not es_panales and not es_tienda_lujo and not es_ninos and not es_construccion and not es_esmalte and not es_banda_fit and not es_trimmer and not es_blanqueria
                 and info["descuento"] < desc_min_req
                 and orden in ("OrderByTopSaleDESC", "CATEGORIA")
             )
@@ -4534,7 +4541,7 @@ def evaluar_lote_productos(
                 info["ean"], info["ref_id"], precio_real, info["precio_lista"],
                 seller_name=info["seller_name"], es_modo_bug=es_modo_bug,
                 es_precio_target=bool(tag_target),
-                es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto),
+                es_ropa_acc=(es_ropa_acc or es_super or es_perf_resto or es_blanqueria),
                 es_calz_sec=es_calz_sec,
                 es_caida_hist=es_caida_hist,
                 es_baja_sobre_desc=es_baja_sobre_desc,

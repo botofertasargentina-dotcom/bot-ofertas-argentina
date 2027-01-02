@@ -191,7 +191,8 @@ function neumaticoOk(tg) { return NEU_MED_RE.test(tg) && !NEU_BAD_RE.test(tg); }
 function neumaticoRod(tg) { const m = NEU_MED_RE.exec(tg); return m ? parseInt(m[3], 10) : 0; }
 function neumaticoTop(tg) { return /\b(michelin|bridgestone|pirelli|goodyear|continental|dunlop|yokohama|hankook|firestone|bfgoodrich|kumho|toyo|falken|nexen)\b/.test(tg); }
 const CASCO_BAD_RE = /\b(visor|mica|pinlock|intercomunicador|funda|bolso|soporte|mentonera|almohadilla|interior|repuesto|tornillo|mecanismo|antiparra|guante|campera|baul|bicicleta|ciclismo|mtb|skate|ski|obra|industrial|nino|kids|infantil|usad[oa]|exhibicion|detalle|falla|outlet)\b|\b(?:fabricacion|ano)\s*(?:201\d|202[0-4])\b/;
-function cascoOk(tg) { return /\bcasco\b/.test(tg) && /\bece\s*(?:r?\s*)?22[\.\-\s]*06\b/.test(tg) && !CASCO_BAD_RE.test(tg); }
+function cascoOk(tg) { return /\bcasco\b/.test(tg) && /(?:\bece\s*(?:r?\s*)?)?22[\.\-\s]*06\b/.test(tg) && !CASCO_BAD_RE.test(tg); }
+const CASCO_MARCA_CONOCIDA_RE = /\b(ls2|mt\s+helmets|mt|hjc|agv|shoei|arai|shark|nolan|bell|scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars|hawk|mac\b|vertigo|nzi|peels|smk|axxis|studds|shiro|halcon|pro\s*tork)\b/;
 function cascoTop(tg) { return /\b(ls2|mt\s+helmets|mt|hjc|agv|shoei|arai|shark|nolan|bell|scorpion|kyt|airoh|caberg|nexx|schuberth|icon|alpinestars)\b/.test(tg); }
 function cascoTipo(tg) {
   if (/\b(rebatible|modular|flip[\-\s]?up)\b/.test(tg)) return "rebatible";
@@ -501,8 +502,10 @@ function evaluarReglasBot(item) {
   }
 
   // 7. Pequeños electro, cocinas, hogar, camping y movilidad
-  if (/\b(freidora\s+de\s+aire|air\s*fryer)\b/.test(t) && /\b(6|6\.5|7|7\.5|8|9|10)\s*(?:l|lt|lts|litros)\b|\bdoble\b/.test(t) && p >= 30000 && p <= 80000) {
-    return "Air Fryer >=6L <= $80k";
+  if (/\b(freidora\s+(?:de\s+aire|sin\s+aceite|a\s+aire)|air\s*fryer)\b/.test(t) &&
+      (/\b(5[.,][5-9]|[6-9](?:[.,]\d)?|1[0-2](?:[.,]\d)?)\s*(?:l|lt|lts|litros)\b|\bdoble\b/.test(t)) &&
+      p >= 30000 && p <= 85000) {
+    return "Air Fryer >=5.5L <= $85k";
   }
   if (t.includes("microondas") && !/\b(plato|soporte|mueble|repuesto|porta)\b/.test(t) && p >= 45000 && p <= 109999) {
     const mL = t.match(/\b(\d{2})\s*(?:l|lt|lts|litros)\b/);
@@ -518,7 +521,7 @@ function evaluarReglasBot(item) {
     return "Caloventor 2000W < $18k";
   }
   if (/\bcocina\b/.test(t) && p >= 200000 && p <= 380000 &&
-      !/\b(set\s+de\s+cocina|kit\s+de\s+cocina|piezas?|camping|stanley|tramontina|essen|hudson|cacerolas?|pavas?|teteras?|cubiertos?|vajilla|platos?|vasos?|organizador|isla|carrito|estanteria|monocomando|anafe|horno\s+solo|solo\s+horno|horno\s+empotrable|horno\s+de\s+mesa|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t) &&
+      !/\b(1\s+hornalla|una\s+hornalla|2\s+hornallas|dos\s+hornallas|de\s+mesa|portatil|set\s+de\s+cocina|kit\s+de\s+cocina|piezas?|camping|stanley|tramontina|essen|hudson|cacerolas?|pavas?|teteras?|cubiertos?|vajilla|platos?|vasos?|organizador|isla|carrito|estanteria|monocomando|anafe|horno\s+solo|solo\s+horno|horno\s+empotrable|horno\s+de\s+mesa|campana|extractor|repuestos?|juguete|infantil|mesada|mueble|alacena|bajo\s*mesada|griferia|bacha|sarten(?:es)?|ollas?|cuchillos?|cortina|toalla|perillas?|rejillas?|mecheros?|bisagras?|vidrios?|puerta\s+de|mangueras?|regulador|bateria\s+de|juego\s+de|utensilios?|tablas?|mesa|silla|usad[oa]|reacondicionad[oa])\b/.test(t) &&
       /\b(hornallas?|multigas|gas\s+natural|gas\s+envasado|electric[oa]|vitroceramica|induccion|encendido|horno|escorial|florencia|longvie|morelli|orme|usman|whirlpool|drean|patrick|philco|electrolux|indesit|ariston|siam|bgh|atma|domec|volcan|martiri|orbi|orbes|candor|palace|master)\b/.test(t)) {
     return p <= 340000 ? "Cocina <= $340k" : "Cocina 4 Hornallas ($200k-$380k)";
   }
@@ -776,8 +779,8 @@ function evaluarReglasBot(item) {
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga|philips|tat\d+|tah\d+|tune\s*5[012]0|wh[\-\s]?ch5[12]0|redmi\s+buds\s*(?:play|essential|active|4\s+lite|6\s+play))\b/.test(tg) && /\b(airpods\s+pro|airpods\s+[34]|wh[\-\s]?1000xm\d?|wf[\-\s]?1000xm\d?|bose\s+quietcomfort|galaxy\s+buds\s*(?:2\s+pro|3\s+pro|3\b)|sennheiser\s+momentum|beats\s+studio|jbl\s+tour|marshall)\b/.test(tg) && p >= 40000, 160000, "Auriculares Inalámbricos Premium <= $160k"],
     [() => /\b(auricular(?:es)?|earbuds?|airpods|galaxy\s+buds|buds\s*\d|freebuds|wf[\-\s]?1000|wh[\-\s]?1000|wh[\-\s]?ch|tune\s+\d|live\s+\d|tour\s+pro|soundcore)\b/.test(tg) && /\b(wireless|inalambric[oa]|bluetooth|tws|airpods|galaxy\s+buds|freebuds|buds\s*\d|wf[\-\s]?1000|wh[\-\s]?1000)\b/.test(tg) && !/\b(funda|estuche\s+para|carcasa|almohadilla|gomita|punta|cable|cargador|repuesto|soporte|stand|solo\s+estuche|caja\s+de\s+carga|philips|tat\d+|tah\d+|tune\s*5[012]0|wh[\-\s]?ch5[12]0|redmi\s+buds\s*(?:play|essential|active|4\s+lite|6\s+play))\b/.test(tg) && /\b(sony|jbl|samsung|galaxy\s+buds|anker|soundcore|sennheiser|bose|beats|apple|airpods|marshall|nothing\s+ear|huawei\s+freebuds|xiaomi\s+buds|redmi\s+buds|edifier)\b/.test(tg) && p >= 15000, 45000, "Auriculares Inalámbricos Marca <= $45k"],
     // Bicicletas (cuadro carbono en ML hasta $2.5M, R29 hidráulica <= $350k, R29 <= $200k)
-    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*")/.test(tg) && !/\b(bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
-    [() => /\b(bicicleta|bici)\b/.test(tg) && /\b(ruta|gravel)\b/.test(tg) && /\b(700c|700\b|r\s*28|r28|rodado\s*28)\b/.test(tg) && !/\b(casco|inflador|horquilla|rueda|cuadro\s+solo|repuesto|asiento|cubierta|bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 1500000, "Bici Ruta/Gravel Carbono <= $1.5M"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*"|\b(?:mtb|mountain\s*bike)\b[\s\S]*\b29\b|\b29\b[\s\S]*\b(?:mtb|mountain\s*bike)\b)/.test(tg) && !/\b(bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 2500000, "Bici Cuadro Carbono <= $2.5M"],
+    [() => /\b(bicicleta|bici)\b/.test(tg) && /\b(ruta|gravel)\b/.test(tg) && !/(?:\b(?:r2[046]|rodado\s*2[046]|bmx|kids|infantil)\b)/.test(tg) && !/\b(casco|inflador|horquilla|rueda|cuadro\s+solo|repuesto|asiento|cubierta|bmx|freestyle|plegable|php|mbc066)\b/.test(tg) && /\b(cuadro\s+(?:de\s+)?carbono|fibra\s+de\s+carbono|carbono|carbon)\b/.test(tg) && p >= 350000, 1500000, "Bici Ruta/Gravel Carbono <= $1.5M"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*")/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && /\bhidraulic[oa]s?\b/.test(tg) && p >= 80000, 350000, "Bici R29 Hidráulica <= $350k"],
     [() => /\b(bicicleta|bici)\b/.test(tg) && !/\b(casco|inflador|pedal|pedales|asiento|cubierta|camara|cadena|luz|luces|candado|porta|soporte|guante|funda|canasto|guardabarro|rueditas|bolso|mochila|caramanola|horquilla|stem|manubrio|repuesto|infantil|kids|nino)\b/.test(tg) && /(?:\b(?:r29|r\.?\s*29|rodado\s*29|rod\.?\s*29|29pulg|29er|mtb\s*29)\b|\b29\s*")/.test(tg) && !/\b(bmx|freestyle|plegable)\b/.test(tg) && p >= 60000, 200000, "Bici R29 <= $200k"],
     // Impresoras WiFi color
@@ -815,8 +818,8 @@ function evaluarReglasBot(item) {
 
   // 9b. PC Escritorio Ryzen completa
   if (/\bpc\b/.test(t) && /\bryzen\b/.test(t) &&
-      !/^\s*(?:gabinete|mother(?:board)?|combo\s+(?:de\s+)?actualizacion|procesador|cpu|micro|fuente|cooler|cable|sticker|memoria|ram)\b/.test(t) &&
-      !/\b(sin\s+gabinete|combo\s+actualizacion|solo\s+gabinete|solo\s+mother|usad[oa]|reacondicionad[oa])\b/.test(t) &&
+      !/^\s*(?:gabinete|mother(?:board)?|combo\s+(?:de\s+)?actualizacion|kit\s+(?:de\s+)?actualizacion|kit\s+upgrade|combo\s+upgrade|procesador|cpu|micro|fuente|cooler|cable|sticker|memoria|ram)\b/.test(t) &&
+      !/\b(kit\s+(?:de\s+)?actualizacion|combo\s+(?:de\s+)?actualizacion|kit\s+upgrade|combo\s+upgrade|kit\s+mother|combo\s+mother|sin\s+gabinete|sin\s+fuente|sin\s+disco|sin\s+almacenamiento|solo\s+gabinete|solo\s+mother|usad[oa]|reacondicionad[oa])\b/.test(t) &&
       p >= 120000 && p <= 400000) {
     return "PC Escritorio Ryzen <= $400k";
   }
@@ -1180,6 +1183,9 @@ async function inPageCreateAffiliateLinks(urls, tag) {
           const candShort = String(entry.short_url || entry.shortUrl || entry.url || "").trim();
           if (orig && isShortAffiliate(candShort)) {
             map[orig] = candShort;
+            if (list.length === limpias.length && limpias[idx]) {
+              map[limpias[idx]] = candShort;
+            }
             okCount++;
           }
         });
@@ -1320,6 +1326,7 @@ async function generarLinksAfiliadoML(urls, tag) {
   ) {
     try {
       let tabId = _autoMlLbTabId;
+      let createdHere = false;
       if (tabId) {
         const stillAlive = await new Promise((resolve) => {
           try { chrome.tabs.get(tabId, (t) => resolve(Boolean(t && t.id && !chrome.runtime.lastError))); } catch (_) { resolve(false); }
@@ -1344,6 +1351,7 @@ async function generarLinksAfiliadoML(urls, tag) {
         });
         if (created && created.id) {
           tabId = created.id;
+          createdHere = true;
           _autoMlLbTabId = tabId;
           _autoMlLbTabCreatedByUs = true;
           await waitTabComplete(tabId, 15000);
@@ -1356,8 +1364,19 @@ async function generarLinksAfiliadoML(urls, tag) {
           func: inPageCreateAffiliateLinks,
           args: [limpias, String(tag || "").trim()],
         });
-        const payload = execRes && execRes[0] ? execRes[0].result : null;
+        let payload = execRes && execRes[0] ? execRes[0].result : null;
         if (payload && payload.okCount > 0) return payload;
+        if ((!payload || !payload.okCount) && !createdHere && !(payload && payload.reason === "not_logged_in")) {
+          await navigateTabAndWait(tabId, "https://www.mercadolibre.com.ar/afiliados/linkbuilder", 15000);
+          await new Promise((r) => setTimeout(r, 900));
+          const retryExec = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: inPageCreateAffiliateLinks,
+            args: [limpias, String(tag || "").trim()],
+          });
+          payload = retryExec && retryExec[0] ? retryExec[0].result : null;
+          if (payload && payload.okCount > 0) return payload;
+        }
         if (payload && payload.reason) directReason = payload.reason;
       }
     } catch (_) {}
@@ -1383,7 +1402,7 @@ async function prepararLinksAfiliado(items) {
   if (affConfig.autoSec) {
     const pendientes = list.filter((it) => it && it.link && !String(it._affLink || "").trim());
     if (pendientes.length > 0) {
-      const CHUNK = 8;
+      const CHUNK = 5;
       let lastNonOkReason = "unknown";
       for (let i = 0; i < pendientes.length; i += CHUNK) {
         const lote = pendientes.slice(i, i + CHUNK);
@@ -1402,6 +1421,9 @@ async function prepararLinksAfiliado(items) {
               summary.secCount++;
             }
           });
+        }
+        if (i + CHUNK < pendientes.length) {
+          await new Promise((r) => setTimeout(r, 450));
         }
       }
       summary.reason = summary.secCount > 0 ? "ok" : lastNonOkReason;
@@ -1445,7 +1467,12 @@ function buildTextForX(item) {
 function cleanSellerDisplay(raw) {
   if (!raw) return "";
   return String(raw)
+    .replace(/\{[^}]*\}/g, "")
+    .replace(/",\s*"[\s\S]*$/g, "")
+    .replace(/"\s*,\s*(?:color|font_size|text)[\s\S]*$/i, "")
     .replace(/^\s*por\s+/i, "")
+    .replace(/\btienda\s+oficial\b/ig, "")
+    .replace(/^["'\s]+|["'\s,]+$/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -2674,55 +2701,71 @@ async function sendOneToTelegram(item) {
   const topicId = resolveTopicIdForSend(item);
   const topicPatch = topicId ? { message_thread_id: topicId } : {};
 
+  const postTg = async (endpoint, bodyObj, maxRetries = 2) => {
+    let lastResp = null;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      const r = await fetch(`${base}/${endpoint}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj),
+      });
+      lastResp = r;
+      if (r.status !== 429 || attempt === maxRetries) {
+        return r;
+      }
+      let retrySec = 5;
+      try {
+        const j = await r.json();
+        retrySec = Math.min(35, Math.max(2, Number((j && j.parameters && j.parameters.retry_after) || 5) + 1));
+      } catch (_) {}
+      await new Promise((res) => setTimeout(res, retrySec * 1000));
+    }
+    return lastResp;
+  };
+
   let ok = false;
   if (item.imagen) {
     try {
-      const r = await fetch(`${base}/sendPhoto`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: tgConfig.chatId,
-          photo: item.imagen,
-          caption: captionHtml.slice(0, 1024),
-          parse_mode: "HTML",
-          ...topicPatch,
-        }),
+      const r = await postTg("sendPhoto", {
+        chat_id: tgConfig.chatId,
+        photo: item.imagen,
+        caption: captionHtml.slice(0, 1024),
+        parse_mode: "HTML",
+        ...topicPatch,
       });
-      ok = r.ok;
+      ok = Boolean(r && r.ok);
     } catch (_) {
       ok = false;
     }
   }
 
   if (!ok) {
-    const r = await fetch(`${base}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: tgConfig.chatId,
-        text: captionHtml,
-        parse_mode: "HTML",
-        disable_web_page_preview: false,
-        ...topicPatch,
-      }),
+    const r = await postTg("sendMessage", {
+      chat_id: tgConfig.chatId,
+      text: captionHtml,
+      parse_mode: "HTML",
+      disable_web_page_preview: false,
+      ...topicPatch,
     });
-    if (!r.ok) {
-      const errTxt = await r.text().catch(() => "");
-      throw new Error(`HTTP ${r.status} ${errTxt.slice(0, 120)}`);
+    if (!r || !r.ok) {
+      const status = r ? r.status : 0;
+      const errTxt = r ? await r.text().catch(() => "") : "sin respuesta";
+      throw new Error(`HTTP ${status} ${errTxt.slice(0, 120)}`);
     }
   }
 
-  await fetch(`${base}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: tgConfig.chatId,
-      text: listoX,
-      parse_mode: "HTML",
-      disable_web_page_preview: true,
-      ...topicPatch,
-    }),
+  const rListo = await postTg("sendMessage", {
+    chat_id: tgConfig.chatId,
+    text: listoX,
+    parse_mode: "HTML",
+    disable_web_page_preview: true,
+    ...topicPatch,
   });
+  if (!rListo || !rListo.ok) {
+    const status = rListo ? rListo.status : 0;
+    const errTxt = rListo ? await rListo.text().catch(() => "") : "sin respuesta";
+    throw new Error(`HTTP ${status} ${errTxt.slice(0, 120)}`);
+  }
   return true;
 }
 
@@ -3122,13 +3165,16 @@ function evaluarCategoriaAutoMl(item, entry) {
     if (/\b(mini|miniatura|pocket|roll[\-\s]?on|desodorante|body\s+splash|crema\s+corporal|jabon|locion\s+corporal|estuche\s+vacio|atomizador|envase|rellenable\s+vacio)\b/.test(t)) return null;
     if (p < 10000) return null;
     const esTop = PERFUMES_TOP_RE.test(t);
+    const esMarcaMid = /\b(lattafa|armaf|afnan|al\s+haramain|rasasi|maison\s+alhambra|zara|natura|boos|antonio\s+banderas|benetton|shakira|adolfo\s+dominguez|cher|sarkany|kevin|colbert|cuba|nautica|guess|victoria'?s\s+secret|bath\s*&\s*body|revlon|elizabeth\s+arden|halloween|tous|coach|michael\s+kors|tommy\s+hilfiger|davidoff|dkny|perry\s+ellis)\b/.test(t);
+    if (!esTop && !esMarcaMid) return null;
     const req = esTop ? 50 : 60;
     if (!pasaDesc(req)) return null;
     return { etiqueta: esTop ? `Perfume Top ${descLbl}`.trim() : `Perfume ${descLbl}`.trim(), grupo: `perfumes_${esTop ? "top" : "std"}`, esTop, bonus: 0 };
   }
   if (cat === "herramientas") {
     if (p < 15000 || !pasaDesc(descMin)) return null;
-    const esTop = /\b(dewalt|makita|bosch|milwaukee|metabo|stanley|black\s*\+?\s*decker|einhell|skil|bahco|karcher|dremel|irwin|bremen|lusqtoff|total|ingco|gamma|daewoo|dowen\s+pagio)\b/.test(t);
+    const esTop = /\b(dewalt|makita|bosch|milwaukee|metabo|stanley|black\s*\+?\s*decker|einhell|skil|bahco|karcher|dremel|irwin|bremen|lusqtoff|total|ingco|gamma|daewoo|dowen\s+pagio|emtop)\b/.test(t);
+    if (!esTop) return null;
     let bonusCalidad = 0;
     if (/\b(taladro|atornillador|amoladora|sierra|lijadora|rotomartillo|soldadora|compresor|hidrolavadora|llave\s+de\s+impacto|caja\s+de\s+herramientas|juego\s+de\s+tubos|set\s+de\s+herramientas|nivel\s+laser|multimetro|caladora|fresadora|cepilladora|ingletadora|cortadora|sopladora|bordeadora|motosierra|desmalezadora|generador|pistola\s+de\s+calor)\b/.test(t)) {
       bonusCalidad += 20;
@@ -3136,21 +3182,22 @@ function evaluarCategoriaAutoMl(item, entry) {
     if (/\bbrushless\b/.test(t)) bonusCalidad += 18;
     if (/\b(maletin|valija)\b/.test(t)) bonusCalidad += 10;
     if (/\b(?:2\s*bat(?:erias?)?|con\s+bateria|bateria\s+y\s+cargador)\b/.test(t)) bonusCalidad += 12;
-    if (esTop) bonusCalidad += 15;
-    if (!esTop && bonusCalidad < 20) return null;
-    return { etiqueta: esTop ? `Herramienta Top ${descLbl}`.trim() : `Herramienta ${descLbl}`.trim(), grupo: `herramientas_${esTop ? "top" : "std"}`, esTop, bonus: bonusCalidad };
+    bonusCalidad += 15;
+    return { etiqueta: `Herramienta Top ${descLbl}`.trim(), grupo: "herramientas_top", esTop: true, bonus: bonusCalidad };
   }
   if (cat === "pequenos_cocina") {
     if (p < 15000 || !pasaDesc(descMin)) return null;
     const esTop = /\b(oster|philips|moulinex|braun|black\s*\+?\s*decker|atma|peabody|liliana|yelmo|ultracomb|electrolux|whirlpool|kitchenaid|delonghi|nespresso|hamilton|smartlife|bgh|samsung|lg|daewoo|gadnic)\b/.test(t);
     if (!esTop) return null;
     if (/\b(sandwichera|tostadora|waflera|pava)\b/.test(t) && p > 45000) return null;
+    if (/\btermo\s+electrico\b/.test(t) && p > 45000) return null;
     if (/\bcafetera\b/.test(t) && !/\b(espresso|expresso|capsulas?|nespresso|dolce\s*gusto|bar\b)\b/.test(t) && p > 55000) return null;
     if (/\b(licuadora|mixer|batidora|procesadora|minipimer)\b/.test(t) && p > 65000) return null;
     return { etiqueta: `Peq. Electro Top ${descLbl}`.trim(), grupo: "pequenos_cocina_top", esTop: true, bonus: 0 };
   }
   if (cat === "maquillaje") {
     if (p < 6000 || !pasaDesc(descMin)) return null;
+    if (/\b(pincel|brocha|brush|esponja|rizador|sacapuntas|neceser)\b/.test(t)) return null;
     const esTop = /\b(maybelline|loreal|l'oreal|revlon|mac\b|lancome|estee|clinique|nyx|rimmel|vogue|nars|dior|ysl|benefit|rare\s+beauty|fenty|kiko|bissu|natura|avon|ruby\s+rose)\b/.test(t);
     if (!esTop) return null;
     return { etiqueta: `Maquillaje Top ${descLbl}`.trim(), grupo: "maquillaje_top", esTop: true, bonus: 0 };
@@ -3163,6 +3210,7 @@ function evaluarCategoriaAutoMl(item, entry) {
   }
   if (cat === "todo_hogar") {
     if (p < 12000 || !pasaDesc(descMin)) return null;
+    if (/\boutlet\b/.test(t)) return null;
     const esTop = /\b(stanley|tramontina|hudson|philips|oster|black\s*\+?\s*decker|karcher|cannon|arredo|danubio|palette|intex|bestway|pelopincho)\b/.test(t);
     if (!esTop) return null;
     return { etiqueta: `Hogar Top ${descLbl}`.trim(), grupo: "todo_hogar_top", esTop: true, bonus: 0 };
@@ -3195,10 +3243,20 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
     }
   }
   if (!vendedorPdp) {
-    const mVend = raw.match(/Vendido\s+por\s+(?:<[^>]+>)*\s*([^<\n|]{2,55})/i);
+    const mVend = raw.match(/Vendido\s+por\s+(?:<[^>]+>)*\s*([^<\n|"\\{}]{2,55})/i);
     if (mVend) vendedorPdp = String(mVend[1] || "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   }
-  vendedorPdp = vendedorPdp.replace(/^\s*vendido\s+por\s+/i, "").replace(/\btienda\s+oficial\b/ig, "").replace(/\s+/g, " ").trim();
+  vendedorPdp = vendedorPdp
+    .replace(/\{[^}]*\}/g, "")
+    .replace(/",\s*"[\s\S]*$/g, "")
+    .replace(/^\s*vendido\s+por\s+/i, "")
+    .replace(/\btienda\s+oficial\b/ig, "")
+    .replace(/^["'\s]+|["'\s,]+$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/(?:color|font_size|text_primary|["{}])/i.test(vendedorPdp)) {
+    vendedorPdp = "";
+  }
 
   // 1) Vendedor >= 100 ventas y reputación decente
   const esOficial = Boolean(item && item.es_tienda_oficial)
@@ -3274,11 +3332,17 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
           ramOk = false;
         }
       } else if (ramObj === 4) {
-        if (trap2 || (ramFisica > 0 && ramFisica < 4)) {
+        if (trap2 || (ramFisica > 0 && ramFisica < 4) || (ramFisica === 0 && !/\b4\s*gb\b/.test(titleNorm))) {
           ramOk = false;
         }
       }
     }
+  }
+
+  // 2b) Homologación ECE 22.06 en PDP (si el título no la traía explícita)
+  let eceOk = true;
+  if (opts.requiereEce2206) {
+    eceOk = /(?:ece\s*(?:r?\s*)?)?22[\.\-\s]*06\b/i.test(low);
   }
 
   // 3) Baterías (hidrolavadora) y Litros (pileta)
@@ -3346,7 +3410,8 @@ function analizarPdpHtmlMl(htmlText, item, opts = {}) {
   else if (esBootlegVendedor || esBootlegPdp) motivo = "vendedor_bootleg";
   else if (!vendedorOk) motivo = malaRep ? "mala_reputacion" : `ventas_insuficientes(${ventas})`;
   else if (!ramOk) motivo = `ram_no_real(obj=${ramObj},spec=${ramFisica})`;
-  return { ok: !pausada && vendedorOk && ramOk, pausada, precioPdp, precioListaPdp, vendedorOk, vendedorPdp, ramOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
+  else if (!eceOk) motivo = "sin_ece_2206";
+  return { ok: !pausada && vendedorOk && ramOk && eceOk, pausada, precioPdp, precioListaPdp, vendedorOk, vendedorPdp, ramOk, eceOk, ventas, ramFisica, bateriaCount, litros, esOficial, motivo };
 }
 
 function prepararGruposAutoMl(items, entry) {
@@ -3392,20 +3457,31 @@ function prepararGruposAutoMl(items, entry) {
     if (modo === "celulares_ram") {
       if (CELU_VIEJO_RE.test(t)) continue;
       if (/\b(funda|vidrio|templado|cable|cargador|repuesto|modulo|bateria|auricular|tablet|ipad|carcasa|protector)\b/.test(t)) continue;
+      const CELU_TOP_RE = /\b(samsung|galaxy|motorola|moto\b|iphone|apple|xiaomi|poco|redmi|pixel|honor|nothing|oneplus)\b/;
+      const CELU_MID_RE = /\b(realme|oppo|tecno|infinix|nubia|zte|tcl|vivo|huawei)\b/;
+      const CELU_CLON_BASICO_RE = /\b(i2[456]\s*ultra|desbloqueados?\s+i\d+|lagenio|oukitel|ulefone|doogee|blackview|cubot|umidigi|hotwav|fossibot|caterpillar|cat\s*b\d+|blu\b|kodak|hyundai|philco|noblex|kanji|quantum|sky\s+devices|soymomo|con\s+teclas|teclas|tapita|boton\s+sos|adulto\s+mayor|pantalla\s*[12](?:[.,]\d)?)\b/;
+      if (CELU_CLON_BASICO_RE.test(t)) continue;
+      if (/\bs2[456]\s*ultra\b/.test(t) && !/\b(samsung|galaxy)\b/.test(t)) continue;
+      if (/\b1[567]\s*pro\s*max\b/.test(t) && !/\b(iphone|apple)\b/.test(t)) continue;
+      const esTop = CELU_TOP_RE.test(t);
+      const esMid = CELU_MID_RE.test(t);
+      if (!esTop && !esMid) continue;
       const ramObj = Number((entry && entry.ram_objetivo) || 0);
       if (ramObj === 8 && /\b4\s*(?:gb)?\s*\+\s*4\s*(?:gb)?\b/.test(t)) continue;
       if (ramObj === 12 && /\b(?:4\s*\+\s*8|8\s*\+\s*4|6\s*\+\s*6)\b/.test(t)) continue;
       if (ramObj === 4 && /\b2\s*\+\s*2\b/.test(t)) continue;
-      const esTop = /\b(samsung|motorola|moto|iphone|apple|xiaomi|poco|redmi|pixel|honor|nothing)\b/.test(t);
-      it._regla = `${ramObj}GB RAM real (${esTop ? "Top" : "Std"})`;
-      pushGrupo(`celu_${ramObj}_${esTop ? "top" : "std"}`, it, (desc * 2) + (esTop ? 15 : 0) - (p / 50000));
+      if (ramObj === 4 && (p < 70000 || p > 195000)) continue;
+      if (ramObj === 8 && (esTop ? (p < 150000 || p > 410000) : (p < 150000 || p > 350000))) continue;
+      if (ramObj === 12 && (esTop ? (p < 300000 || p > 620000) : (p < 280000 || p > 520000))) continue;
+      it._regla = `${ramObj}GB RAM real (${esTop ? "Top" : "Mid"})`;
+      pushGrupo(`celu_${ramObj}_${esTop ? "top" : "std"}`, it, (esTop ? 20 : 0) - (p / 10000));
       continue;
     }
 
     if (modo === "hidro_baterias") {
       if (!/\bhidrolavadora\b/.test(t) || !/\b(inalambric|bateria|portatil|21v|24v|36v|48v)\b/.test(t)) continue;
       if (/\b(repuesto|boquilla|pico|manguera|filtro|bateria\s+sola|solo\s+bateria|cargador\s+solo|adaptador|espumador|lanza\s+sola)\b/.test(t)) continue;
-      if (p < 12000 || p > 60000) continue;
+      if (p < 12000 || p > 45000) continue;
       const nBat = detectarBateriasHidro(t);
       const bonusCal = (/\bbrushless\b/.test(t) ? 18 : 0) + (/\bvalija|maletin\b/.test(t) ? 10 : 0) + (/\b(30|35|40|45|50|60)\s*bar\b/.test(t) ? 12 : 0) + (desc * 0.8);
       it._baterias = nBat;
@@ -3428,7 +3504,21 @@ function prepararGruposAutoMl(items, entry) {
 
     // modo === "top_por_grupo"
     if (entry && entry.solo_bot) {
-      const regla = evaluarReglasBot(it);
+      let regla = evaluarReglasBot(it);
+      if (!regla && String(entry.url || "").includes("casco-ece-22-06") &&
+          /\bcasco\b/.test(t) && !CASCO_BAD_RE.test(t) && CASCO_MARCA_CONOCIDA_RE.test(t)) {
+        const tipo = cascoTipo(t);
+        const esTopCasco = cascoTop(t);
+        if (tipo === "rebatible" && esTopCasco && p >= 60000 && p <= 194999) regla = "Casco Rebatible ECE 22.06 Top < $195k";
+        else if (tipo === "rebatible" && !esTopCasco && p >= 45000 && p <= 134999) regla = "Casco Rebatible ECE 22.06 < $135k";
+        else if (tipo === "cross" && esTopCasco && p >= 55000 && p <= 174999) regla = "Casco Cross ECE 22.06 Top < $175k";
+        else if (tipo === "cross" && !esTopCasco && p >= 40000 && p <= 124999) regla = "Casco Cross ECE 22.06 < $125k";
+        else if (tipo === "jet" && esTopCasco && p >= 35000 && p <= 94999) regla = "Casco Jet ECE 22.06 Top < $95k";
+        else if (tipo === "jet" && !esTopCasco && p >= 25000 && p <= 74999) regla = "Casco Jet ECE 22.06 < $75k";
+        else if (tipo === "integral" && esTopCasco && p >= 50000 && p <= 154999) regla = "Casco Integral ECE 22.06 Top < $155k";
+        else if (tipo === "integral" && !esTopCasco && p >= 35000 && p <= 109999) regla = "Casco Integral ECE 22.06 < $110k";
+        if (regla) it._requierePdpEce2206 = true;
+      }
       if (!regla) continue;
       it._regla = regla;
       pushGrupo(regla, it, (desc * 2) - (p / 100000));
@@ -3620,10 +3710,10 @@ async function runAutoMlListScan() {
         const win = await chrome.windows.create({
           url: targetUrl,
           type: "normal",
-          width: 1120,
-          height: 760,
-          left: 60,
-          top: 50,
+          width: 1020,
+          height: 700,
+          left: 40,
+          top: 40,
           focused: true,
         });
         if (win && win.id && Array.isArray(win.tabs) && win.tabs[0] && win.tabs[0].id) {
@@ -3648,26 +3738,54 @@ async function runAutoMlListScan() {
     if (!canUseBgTab) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "no_tabs_api" };
     try {
       let navOk = false;
+      let triedSameOriginFetch = false;
       if (!scanTabId) {
         if (await abrirVentanaEscaneo(targetUrl)) {
           navOk = await waitTabComplete(scanTabId, 12000, false, true);
         }
-      } else if (typeof chrome.tabs.update === "function") {
-        await new Promise((r) => setTimeout(r, 900 + Math.floor(Math.random() * 500)));
-        navOk = await navigateTabAndWait(scanTabId, targetUrl, 12000);
-        if (!navOk) {
-          // Si la ventana/tab fue cerrada o no respondió, recrearla una vez
-          let alive = false;
-          try {
-            alive = await new Promise((resolve) => {
-              chrome.tabs.get(scanTabId, (t) => resolve(Boolean(t && t.id && !(chrome.runtime && chrome.runtime.lastError))));
-            });
-          } catch (_) { alive = false; }
-          if (!alive) {
-            scanWinId = null;
-            scanTabId = null;
-            if (await abrirVentanaEscaneo(targetUrl)) {
-              navOk = await waitTabComplete(scanTabId, 12000, false, true);
+      } else {
+        // Fast-path: una vez abierta la pestaña ML, probar fetch() same-origin SIN navegar ni robar foco
+        await new Promise((r) => setTimeout(r, 350 + Math.floor(Math.random() * 300)));
+        triedSameOriginFetch = true;
+        try {
+          const fExecFast = await chrome.scripting.executeScript({
+            target: { tabId: scanTabId },
+            func: extraerUrlPorFetch,
+            args: [targetUrl],
+          });
+          const fFast = fExecFast && fExecFast[0] ? fExecFast[0].result : null;
+          if (fFast && fFast.blocked) {
+            return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: fFast.reason || "ML pidió verificación", noResults: false, tabErr: "" };
+          }
+          if (fFast && Array.isArray(fFast.items) && fFast.items.length > 0) {
+            return {
+              items: fFast.items,
+              nextUrl: String(fFast.nextUrl || ""),
+              cardsCount: Number(fFast.cardsCount) || fFast.items.length,
+              stoppedReason: "",
+              noResults: false,
+              tabErr: "",
+              viaFetchMl: true,
+            };
+          }
+        } catch (_) {}
+
+        if (typeof chrome.tabs.update === "function") {
+          navOk = await navigateTabAndWait(scanTabId, targetUrl, 12000);
+          if (!navOk) {
+            // Si la ventana/tab fue cerrada o no respondió, recrearla una vez
+            let alive = false;
+            try {
+              alive = await new Promise((resolve) => {
+                chrome.tabs.get(scanTabId, (t) => resolve(Boolean(t && t.id && !(chrome.runtime && chrome.runtime.lastError))));
+              });
+            } catch (_) { alive = false; }
+            if (!alive) {
+              scanWinId = null;
+              scanTabId = null;
+              if (await abrirVentanaEscaneo(targetUrl)) {
+                navOk = await waitTabComplete(scanTabId, 12000, false, true);
+              }
             }
           }
         }
@@ -3687,17 +3805,8 @@ async function runAutoMlListScan() {
         items = (payload && Array.isArray(payload.items)) ? payload.items : [];
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
         if (items.length > 0 || stoppedReason || (payload && payload.noResults)) break;
-        if (attempt === 0 && payload && payload.visibility === "hidden") {
-          try {
-            if (scanWinId && chrome.windows && typeof chrome.windows.update === "function") {
-              await chrome.windows.update(scanWinId, { focused: true });
-            } else if (chrome.tabs && typeof chrome.tabs.update === "function") {
-              await chrome.tabs.update(scanTabId, { active: true });
-            }
-          } catch (_) {}
-        }
       }
-      if (items.length === 0 && !stoppedReason && !(payload && payload.noResults)) {
+      if (!triedSameOriginFetch && items.length === 0 && !stoppedReason && !(payload && payload.noResults)) {
         try {
           const fExec = await chrome.scripting.executeScript({
             target: { tabId: scanTabId },
@@ -3922,6 +4031,9 @@ async function runAutoMlListScan() {
       let entryRejPrecio = 0;
       let entryRejVend = 0;
       let entryRejRam = 0;
+      let entryRejAff = 0;
+      let entryRejTg = 0;
+      let entryRejEce = 0;
       let entryYaEnviados = 0;
       let entrySent = 0;
       let poolList = [];
@@ -3947,7 +4059,8 @@ async function runAutoMlListScan() {
           candidatosPrePdp++;
           entryCand++;
           setAutoMlStatus(`🔍 [${uIdx + 1}/${entries.length}] ${entry.nombre}: verificando PDP ${entryCand}/${Math.max(entryCand, totalPoolCap)} · OK: ${verificadosEntry.length} · Enviadas: ${sentCount}`, "info", true);
-          const verif = await verificarPdpMl(cand, optsPdp);
+          const candOptsPdp = cand._requierePdpEce2206 ? { ...optsPdp, requiereEce2206: true } : optsPdp;
+          const verif = await verificarPdpMl(cand, candOptsPdp);
           await new Promise((r) => setTimeout(r, 200));
           if (verif.pausada) {
             rechazadosPrecioPdp++;
@@ -3961,6 +4074,8 @@ async function runAutoMlListScan() {
             } else if (!verif.ramOk) {
               rechazadosRam++;
               entryRejRam++;
+            } else if (verif.eceOk === false) {
+              entryRejEce++;
             }
             continue;
           }
@@ -4013,10 +4128,12 @@ async function runAutoMlListScan() {
         if (affConfig.requireAff && aEnviar.length < verificadosEntry.length) {
           const frenadas = verificadosEntry.length - aEnviar.length;
           bloqueadosAfiliado += frenadas;
+          entryRejAff += frenadas;
           if (affConfig.autoSec) {
             setAutoMlStatus(`⚠️ No se pudo generar /sec/... (${lastAffReason || "sin_link"}) — ${bloqueadosAfiliado} frenada(s)`, "err", true);
           }
         }
+        const tgDelay = String(tgConfig.chatId || "").trim().startsWith("-100") ? 2200 : 700;
         for (const it of aEnviar) {
           it._primeraVez = !historicoSet.has(it.uid);
           setAutoMlStatus(`📤 [${uIdx + 1}/${entries.length}] ${entry.nombre}: enviando ${entrySent + 1}/${aEnviar.length} a Telegram...`, "info", true);
@@ -4026,9 +4143,11 @@ async function runAutoMlListScan() {
               historicoSet.add(it.uid);
               sentCount++;
               entrySent++;
-              await new Promise((r) => setTimeout(r, 650));
+              await new Promise((r) => setTimeout(r, tgDelay));
             }
-          } catch (_) {}
+          } catch (_) {
+            entryRejTg++;
+          }
         }
         await chrome.storage.local.set({
           vistos_ml_ext: vistosMap,
@@ -4040,6 +4159,9 @@ async function runAutoMlListScan() {
       if (entryRejPrecio > 0) rejParts.push(`-${entryRejPrecio} precio`);
       if (entryRejVend > 0) rejParts.push(`-${entryRejVend} vend`);
       if (entryRejRam > 0) rejParts.push(`-${entryRejRam} ram`);
+      if (entryRejEce > 0) rejParts.push(`-${entryRejEce} ece`);
+      if (entryRejAff > 0) rejParts.push(`-${entryRejAff} aff`);
+      if (entryRejTg > 0) rejParts.push(`-${entryRejTg} tg`);
       if (entryYaEnviados > 0) rejParts.push(`${entryYaEnviados} ya env`);
       const icon = entrySent > 0 ? "✓" : (entryCand > 0 ? "•" : "·");
       const viaTab = entryUsedTab ? " [tab]" : "";
