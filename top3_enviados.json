@@ -334,5 +334,41 @@
   "https://www.moov.com.ar/zapatillas-puma-palermo-elevata-mono-mujer/PU399676-02.html": {
     "ts": 1798885439.9621804,
     "precio": 39999
+  },
+  "https://www.arredo.com.ar/cubrecama-reversible-flores-labradas-210500332/p?skuId=19442": {
+    "ts": 1798897032.576857,
+    "precio": 43996
+  },
+  "https://www.arredo.com.ar/juego-de-sabanas-extra-suave-sueno-botanico-100308774/p?skuId=20451": {
+    "ts": 1798897032.576857,
+    "precio": 51996
+  },
+  "https://www.arredo.com.ar/juego-de-sabanas-algodon-blend-liso-100310011/p?skuId=8849": {
+    "ts": 1798897032.576857,
+    "precio": 55196
+  },
+  "https://www.arredo.com.ar/juego-de-sabanas-algodon-blend-liberty-calm-100408886/p?skuId=22106": {
+    "ts": 1798897032.576857,
+    "precio": 57196
+  },
+  "https://www.moov.com.ar/zapatillas-puma-ca-pro-denim-mujer/PU400962-01.html": {
+    "ts": 1798897032.576857,
+    "precio": 44999
+  },
+  "https://www.dexter.com.ar/calza-adidas-yoga-estampadas-hombre/ADHD0968.html": {
+    "ts": 1798897032.576857,
+    "precio": 24999
+  },
+  "https://www.dexter.com.ar/calza-running-adidas-saturday-hombre/ADHY5539.html": {
+    "ts": 1798897032.576857,
+    "precio": 39999
+  },
+  "https://www.dexter.com.ar/short-running-under-armour-everywhere-pro-mujer/UA1382962-100.html": {
+    "ts": 1798897032.576857,
+    "precio": 24999
+  },
+  "https://www.dexter.com.ar/botines-lotto-stadio-8-sg/LONSS23244.html": {
+    "ts": 1798897032.576857,
+    "precio": 19999
   }
 }
