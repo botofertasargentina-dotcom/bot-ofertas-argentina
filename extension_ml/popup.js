@@ -1011,10 +1011,11 @@ async function fetchMlLinkBuilderContext() {
   return { csrf, detectedTag, loggedIn: true };
 }
 
-function waitTabComplete(tabId, timeoutMs = 15000, expectNav = false) {
+function waitTabComplete(tabId, timeoutMs = 15000, expectNav = false, requireMl = false) {
   return new Promise((resolve) => {
     let settled = false;
     let sawLoading = !expectNav;
+    const urlOk = (u) => !requireMl || String(u || "").toLowerCase().includes("mercadolibre.com.ar");
     const done = (ok) => {
       if (settled) return;
       settled = true;
@@ -1023,11 +1024,11 @@ function waitTabComplete(tabId, timeoutMs = 15000, expectNav = false) {
       if (graceTimer) clearTimeout(graceTimer);
       resolve(ok);
     };
-    const listener = (updatedId, changeInfo) => {
+    const listener = (updatedId, changeInfo, tabObj) => {
       if (updatedId !== tabId || !changeInfo) return;
       if (changeInfo.status === "loading") {
         sawLoading = true;
-      } else if (changeInfo.status === "complete" && sawLoading) {
+      } else if (changeInfo.status === "complete" && sawLoading && urlOk(tabObj && tabObj.url)) {
         done(true);
       }
     };
@@ -1036,7 +1037,7 @@ function waitTabComplete(tabId, timeoutMs = 15000, expectNav = false) {
       ? setTimeout(() => {
           try {
             chrome.tabs.get(tabId, (t) => {
-              if (t && t.status === "complete") done(true);
+              if (t && t.status === "complete" && urlOk(t.url)) done(true);
             });
           } catch (_) {}
         }, 1500)
@@ -1045,7 +1046,7 @@ function waitTabComplete(tabId, timeoutMs = 15000, expectNav = false) {
       chrome.tabs.onUpdated.addListener(listener);
       if (!expectNav) {
         chrome.tabs.get(tabId, (t) => {
-          if (t && t.status === "complete") done(true);
+          if (t && t.status === "complete" && urlOk(t.url)) done(true);
         });
       }
     } catch (_) {
@@ -1724,6 +1725,7 @@ function extraerDePaginaML() {
 
   const parsePreloadedState = (doc) => {
     const out = [];
+    const seenState = new Set();
     let nextUrl = "";
     const extractBalanced = (raw, anchorIdx) => {
       const start = raw.indexOf("{", anchorIdx);
@@ -1743,47 +1745,67 @@ function extraerDePaginaML() {
       }
       return "";
     };
-    const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
-    for (const sc of scripts) {
-      let jsonTxt = "";
-      const raw = sc.textContent || "";
-      if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
-        jsonTxt = raw.trim();
-      } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
-        const idx = raw.indexOf("_n.ctx.r");
-        jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
-      } else if (raw.includes("__PRELOADED_STATE__")) {
-        jsonTxt = extractBalanced(raw, raw.indexOf("__PRELOADED_STATE__"));
+    const findResultsContainer = (root, maxDepth = 6) => {
+      if (!root || typeof root !== "object") return null;
+      const directCandidates = [
+        root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
+        root && root.pageProps && root.pageProps.initialState,
+        root && root.pageState && root.pageState.initialState,
+        root && root.initialState,
+        root,
+      ];
+      for (const c of directCandidates) {
+        if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
+          const f = c.results[0];
+          if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return c;
+        }
       }
-      if (!jsonTxt) continue;
-      let st;
-      try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-      const init = (st && st.appProps && st.appProps.pageProps && st.appProps.pageProps.initialState)
-        || (st && st.pageProps && st.pageProps.initialState)
-        || (st && st.pageState && st.pageState.initialState)
-        || (st && st.initialState)
-        || st;
-      const results = Array.isArray(init && init.results) ? init.results : [];
-      if (results.length === 0) continue;
-      for (const r of results) {
+      const queue = [{ obj: root, depth: 0 }];
+      const visited = new Set();
+      while (queue.length > 0) {
+        const { obj, depth } = queue.shift();
+        if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
+        visited.add(obj);
+        if (Array.isArray(obj.results) && obj.results.length > 0) {
+          const f = obj.results[0];
+          if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return obj;
+        }
+        if (depth < maxDepth) {
+          const keys = Object.keys(obj);
+          for (let i = 0; i < keys.length && i < 40; i++) {
+            const val = obj[keys[i]];
+            if (val && typeof val === "object" && !Array.isArray(val)) queue.push({ obj: val, depth: depth + 1 });
+          }
+        }
+      }
+      return null;
+    };
+    const consumeStateObj = (st) => {
+      const init = findResultsContainer(st, 6);
+      if (!init || !Array.isArray(init.results)) return;
+      for (const r of init.results) {
         if (!r || typeof r !== "object") continue;
         let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
         let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-        if (rawUrl && !/^https?:\/\//i.test(rawUrl) && rawUrl.includes("mercadolibre.com")) {
-          rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
+        if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+          if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
+          else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
         }
-        let precio = Number(r.price && (typeof r.price === "object" ? r.price.amount : r.price)) || 0;
-        let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? r.original_price.amount : r.original_price)) || precio;
+        let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+        let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
         let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
         let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
         if (r.polycard && Array.isArray(r.polycard.components)) {
           for (const c of r.polycard.components) {
             if (!c || typeof c !== "object") continue;
             if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
-            if (!precio && c.price && c.price.current_price && c.price.current_price.value) {
-              precio = Number(c.price.current_price.value) || 0;
+            if (c.price) {
+              if (!precio && c.price.current_price && c.price.current_price.value) {
+                precio = Number(c.price.current_price.value) || 0;
+              }
               if (c.price.previous_price && c.price.previous_price.value) {
-                precio_lista = Number(c.price.previous_price.value) || precio;
+                const pl = Number(c.price.previous_price.value) || 0;
+                if (pl > precio_lista) precio_lista = pl;
               }
             }
             if (c.seller && c.seller.text) {
@@ -1796,19 +1818,47 @@ function extraerDePaginaML() {
         if (!titulo || !link || precio <= 0) continue;
         const mla = extractMla(link) || String(r.id || (r.polycard && r.polycard.metadata && r.polycard.metadata.id) || "").toUpperCase();
         const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+        if (seenState.has(uid)) continue;
+        seenState.add(uid);
         precio = Math.round(precio);
         precio_lista = Math.max(precio, Math.round(precio_lista || precio));
         const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
         let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
-        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0] && r.polycard.pictures.pictures[0].id) {
-          imagen = `https://http2.mlstatic.com/D_NQ_NP_${r.polycard.pictures.pictures[0].id}-O.webp`;
+        if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
+          const pic0 = r.polycard.pictures.pictures[0];
+          if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+          else if (pic0.url) imagen = String(pic0.url).trim();
         }
         out.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
       }
-      if (init && init.paging && init.paging.next) {
-        nextUrl = String(init.paging.next).split("#")[0].trim();
+      if (!nextUrl) {
+        if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
+        else if (init.pagination && typeof init.pagination.next === "string") nextUrl = init.pagination.next.split("#")[0].trim();
+        else if (init.paging && typeof init.paging.next === "string") nextUrl = init.paging.next.split("#")[0].trim();
       }
-      if (out.length > 0) break;
+    };
+    if (window.__PRELOADED_STATE__ && typeof window.__PRELOADED_STATE__ === "object") {
+      try { consumeStateObj(window.__PRELOADED_STATE__); } catch (_) {}
+    }
+    if (out.length === 0) {
+      const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
+      for (const sc of scripts) {
+        let jsonTxt = "";
+        const raw = sc.textContent || "";
+        if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
+          jsonTxt = raw.trim();
+        } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
+          const idx = raw.indexOf("_n.ctx.r");
+          jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+        } else if (raw.includes("__PRELOADED_STATE__")) {
+          jsonTxt = extractBalanced(raw, raw.indexOf("__PRELOADED_STATE__"));
+        }
+        if (!jsonTxt) continue;
+        let st;
+        try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
+        consumeStateObj(st);
+        if (out.length > 0) break;
+      }
     }
     return { items: out, nextUrl };
   };
@@ -1906,6 +1956,7 @@ function extraerDePaginaML() {
   const { nextUrl: domNextUrl, pageUrls } = extractPagination(document);
   let nextUrl = domNextUrl;
 
+  const visState = String(document.visibilityState || "");
   if (items.length === 0) {
     const pre = parsePreloadedState(document);
     if (pre.items.length > 0) {
@@ -1917,7 +1968,44 @@ function extraerDePaginaML() {
         nextUrl: nextUrl || pre.nextUrl,
         pageUrls,
         stoppedReason: "",
+        visibility: visState,
       };
+    }
+  }
+
+  // Fallback JSON-LD ItemList / Product
+  if (items.length === 0) {
+    for (const sc of document.querySelectorAll('script[type="application/ld+json"]')) {
+      try {
+        const data = JSON.parse(sc.textContent || "{}");
+        const nodes = [];
+        const walk = (n) => {
+          if (!n) return;
+          if (Array.isArray(n)) n.forEach(walk);
+          else if (typeof n === "object") {
+            if (Array.isArray(n["@graph"])) n["@graph"].forEach(walk);
+            if (Array.isArray(n.itemListElement)) n.itemListElement.forEach(walk);
+            if (n.item && typeof n.item === "object") nodes.push(n.item);
+            if (n["@type"] === "Product" || n.offers) nodes.push(n);
+          }
+        };
+        walk(data);
+        for (const prod of nodes) {
+          const offers = Array.isArray(prod.offers) ? prod.offers[0] : (prod.offers || {});
+          const rawUrl = String(offers.url || prod.url || "");
+          const link = cleanLink(rawUrl);
+          const titulo = String(prod.name || "").replace(/\s+/g, " ").trim();
+          const precio = Math.round(Number(offers.price || prod.price || 0));
+          if (!titulo || !link || !link.includes("mercadolibre.com.ar") || precio <= 0) continue;
+          const mla = extractMla(link);
+          const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+          if (seen.has(uid)) continue;
+          seen.add(uid);
+          const img = Array.isArray(prod.image) ? (prod.image[0] || "") : String(prod.image || "");
+          const imagen = img && img.startsWith("http") ? img.trim() : "";
+          items.push({ uid, titulo, precio, precio_lista: precio, descuento: 0, link, imagen, es_tienda_oficial: false, vendedor: "", marca: "" });
+        }
+      } catch (_) {}
     }
   }
 
@@ -1965,9 +2053,13 @@ function extraerDePaginaML() {
     const srcTxt = mainTxt.length >= 20 ? mainTxt : cleanBody.slice(450, 620);
     const mIdx = srcTxt.search(/no\s+encontramos|error|algo\s+sali[oó]|verificaci[oó]n|inici[áa]\s+sesi[oó]n/i);
     const snippet = (mIdx >= 0 ? srcTxt.slice(mIdx, mIdx + 70) : srcTxt.slice(0, 70)).trim();
-    diag = `${(location.pathname || "").slice(0, 28)}|t=${(document.title || "").slice(0, 24)}|c=${cards.length}|b=${bodyTxt.length}|m=${snippet}`;
+    const vis = visState || "?";
+    const htmlLen = document.documentElement ? (document.documentElement.innerHTML || "").length : 0;
+    const mainHtmlLen = mainEl ? (mainEl.innerHTML || "").length : 0;
+    const scFlags = (document.querySelector("script#__NORDIC_RENDERING_CTX__") ? "N" : "") + (document.querySelector("script#__PRELOADED_STATE__") ? "P" : "") + (document.querySelector('script[type="application/ld+json"]') ? "L" : "") || "0";
+    diag = `${(location.pathname || "").slice(0, 28)}|v=${vis}|c=${cards.length}|b=${bodyTxt.length}|h=${htmlLen}|mn=${mainHtmlLen}|sc=${scFlags}|m=${snippet}`;
   }
-  return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noResults, diag };
+  return { error: "", items, isListing, cardsCount: items.length, nextUrl, pageUrls, stoppedReason, noResults, diag, visibility: visState };
 }
 
 // Fast-path: intenta leer la siguiente página vía fetch() + DOM / __PRELOADED_STATE__
@@ -2013,14 +2105,14 @@ async function extraerUrlPorFetch(absUrl) {
       const brandEl = el.querySelector(".poly-component__brand");
       const sellerTxt = sellerEl ? (sellerEl.innerText || sellerEl.textContent || "").replace(/\s+/g, " ").trim() : "";
       const brandTxt = brandEl ? (brandEl.innerText || brandEl.textContent || "").replace(/\s+/g, " ").trim() : "";
-      const vendedor = (sellerTxt || brandTxt).replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
+      const vendedor = sellerTxt.replace(/^\s*por\s+/i, "").replace(/tienda oficial/i, "").trim();
       const sellerHtml = sellerEl ? sellerEl.innerHTML.toLowerCase() : "";
       const fullHtml = (el.innerHTML || "").toLowerCase();
       let isOfficial = ["poly-component__verified", "poly-verified", "verified-badge", "official-store", "official_store", "tienda oficial", "ui-search-official-store-label", "poly_verified", "icon-verified", "verified_icon"]
         .some((tok) => sellerHtml.includes(tok) || fullHtml.includes(tok));
       if (!isOfficial && sellerEl && sellerEl.querySelector("svg, use, img")) isOfficial = true;
       if (!isOfficial && el.querySelector && el.querySelector("[aria-label*='oficial' i], [aria-label*='verific' i], [class*='verified' i]")) isOfficial = true;
-      return { es_tienda_oficial: isOfficial, vendedor };
+      return { es_tienda_oficial: isOfficial, vendedor, marca: brandTxt };
     };
 
     const items = [];
@@ -2065,9 +2157,9 @@ async function extraerUrlPorFetch(absUrl) {
         const cand = imgEl.getAttribute("data-src") || imgEl.getAttribute("src") || "";
         if (cand.startsWith("http")) imagen = cand;
       }
-      const { es_tienda_oficial, vendedor } = detectOfficial(card);
+      const { es_tienda_oficial, vendedor, marca } = detectOfficial(card);
       seen.add(uid);
-      items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+      items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca });
     }
 
     const pageUrls = {};
@@ -2082,55 +2174,101 @@ async function extraerUrlPorFetch(absUrl) {
     }
 
     if (items.length === 0) {
-      const scripts = Array.from(doc.querySelectorAll("script#__PRELOADED_STATE__, script"));
-      for (const sc of scripts) {
-        let jsonTxt = sc.id === "__PRELOADED_STATE__" ? (sc.textContent || "").trim() : "";
-        if (!jsonTxt) {
-          const raw = sc.textContent || "";
-          const idx = raw.indexOf("__PRELOADED_STATE__");
-          if (idx >= 0) {
-            const start = raw.indexOf("{", idx);
-            if (start >= 0) {
-              let depth = 0, inStr = false, esc = false, end = -1;
-              for (let i = start; i < raw.length; i++) {
-                const ch = raw[i];
-                if (inStr) {
-                  if (esc) esc = false;
-                  else if (ch === "\\") esc = true;
-                  else if (ch === "\"") inStr = false;
-                } else {
-                  if (ch === "\"") inStr = true;
-                  else if (ch === "{") depth++;
-                  else if (ch === "}") { depth--; if (depth === 0) { end = i + 1; break; } }
-                }
-              }
-              if (end > start) jsonTxt = raw.slice(start, end);
+      const extractBalanced = (raw, anchorIdx) => {
+        const start = raw.indexOf("{", anchorIdx);
+        if (start < 0) return "";
+        let depth = 0, inStr = false, esc = false;
+        for (let i = start; i < raw.length; i++) {
+          const ch = raw[i];
+          if (inStr) {
+            if (esc) esc = false;
+            else if (ch === "\\") esc = true;
+            else if (ch === "\"") inStr = false;
+          } else {
+            if (ch === "\"") inStr = true;
+            else if (ch === "{") depth++;
+            else if (ch === "}") { depth--; if (depth === 0) return raw.slice(start, i + 1); }
+          }
+        }
+        return "";
+      };
+      const findResultsContainer = (root, maxDepth = 6) => {
+        if (!root || typeof root !== "object") return null;
+        const directCandidates = [
+          root && root.appProps && root.appProps.pageProps && root.appProps.pageProps.initialState,
+          root && root.pageProps && root.pageProps.initialState,
+          root && root.pageState && root.pageState.initialState,
+          root && root.initialState,
+          root,
+        ];
+        for (const c of directCandidates) {
+          if (c && typeof c === "object" && Array.isArray(c.results) && c.results.length > 0) {
+            const f = c.results[0];
+            if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return c;
+          }
+        }
+        const queue = [{ obj: root, depth: 0 }];
+        const visited = new Set();
+        while (queue.length > 0) {
+          const { obj, depth } = queue.shift();
+          if (!obj || typeof obj !== "object" || depth > maxDepth || visited.has(obj)) continue;
+          visited.add(obj);
+          if (Array.isArray(obj.results) && obj.results.length > 0) {
+            const f = obj.results[0];
+            if (f && typeof f === "object" && (f.polycard || f.title || f.permalink || f.id)) return obj;
+          }
+          if (depth < maxDepth) {
+            const keys = Object.keys(obj);
+            for (let i = 0; i < keys.length && i < 40; i++) {
+              const val = obj[keys[i]];
+              if (val && typeof val === "object" && !Array.isArray(val)) queue.push({ obj: val, depth: depth + 1 });
             }
           }
+        }
+        return null;
+      };
+      const scripts = Array.from(doc.querySelectorAll("script#__NORDIC_RENDERING_CTX__, script#__PRELOADED_STATE__, script"));
+      for (const sc of scripts) {
+        const raw = sc.textContent || "";
+        if (!raw || raw.length < 30) continue;
+        let jsonTxt = "";
+        if (sc.id === "__PRELOADED_STATE__" && raw.trim().startsWith("{")) {
+          jsonTxt = raw.trim();
+        } else if (sc.id === "__NORDIC_RENDERING_CTX__" || raw.includes("_n.ctx.r")) {
+          const idx = raw.indexOf("_n.ctx.r");
+          jsonTxt = idx >= 0 ? extractBalanced(raw, idx) : (raw.trim().startsWith("{") ? raw.trim() : "");
+        } else if (raw.includes("__PRELOADED_STATE__")) {
+          jsonTxt = extractBalanced(raw, raw.indexOf("__PRELOADED_STATE__"));
         }
         if (!jsonTxt) continue;
         let st;
         try { st = JSON.parse(jsonTxt); } catch (_) { continue; }
-        const init = (st && st.pageState && st.pageState.initialState) || (st && st.initialState) || st;
-        const results = Array.isArray(init && init.results) ? init.results : [];
-        for (const r of results) {
+        const init = findResultsContainer(st, 6);
+        if (!init || !Array.isArray(init.results)) continue;
+        for (const r of init.results) {
           if (!r || typeof r !== "object") continue;
           let titulo = String(r.title || (r.polycard && r.polycard.metadata && r.polycard.metadata.title) || "").replace(/\s+/g, " ").trim();
           let rawUrl = r.permalink || (r.polycard && r.polycard.metadata && r.polycard.metadata.url) || "";
-          if (rawUrl && !/^https?:\/\//i.test(rawUrl) && rawUrl.includes("mercadolibre.com")) {
-            rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
+          if (rawUrl && !/^https?:\/\//i.test(rawUrl)) {
+            if (rawUrl.startsWith("/")) rawUrl = "https://www.mercadolibre.com.ar" + rawUrl;
+            else if (rawUrl.includes("mercadolibre.com")) rawUrl = "https://" + rawUrl.replace(/^\/+/, "");
           }
-          let precio = Number(r.price && (typeof r.price === "object" ? r.price.amount : r.price)) || 0;
-          let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? r.original_price.amount : r.original_price)) || precio;
+          let precio = Number(r.price && (typeof r.price === "object" ? (r.price.amount || r.price.value) : r.price)) || 0;
+          let precio_lista = Number(r.original_price && (typeof r.original_price === "object" ? (r.original_price.amount || r.original_price.value) : r.original_price)) || precio;
           let vendedor = String(r.official_store_name || (r.seller && r.seller.nickname) || "").trim();
           let es_tienda_oficial = Boolean(r.official_store_id || r.official_store_name);
           if (r.polycard && Array.isArray(r.polycard.components)) {
             for (const c of r.polycard.components) {
               if (!c || typeof c !== "object") continue;
               if (!titulo && c.title && c.title.text) titulo = String(c.title.text).replace(/\s+/g, " ").trim();
-              if (!precio && c.price && c.price.current_price && c.price.current_price.value) {
-                precio = Number(c.price.current_price.value) || 0;
-                if (c.price.previous_price && c.price.previous_price.value) precio_lista = Number(c.price.previous_price.value) || precio;
+              if (c.price) {
+                if (!precio && c.price.current_price && c.price.current_price.value) {
+                  precio = Number(c.price.current_price.value) || 0;
+                }
+                if (c.price.previous_price && c.price.previous_price.value) {
+                  const pl = Number(c.price.previous_price.value) || 0;
+                  if (pl > precio_lista) precio_lista = pl;
+                }
               }
               if (c.seller && c.seller.text) {
                 if (!vendedor) vendedor = String(c.seller.text).replace(/^\s*por\s+/i, "").replace(/\{icon_cockade\}/gi, "").trim();
@@ -2147,16 +2285,56 @@ async function extraerUrlPorFetch(absUrl) {
           precio_lista = Math.max(precio, Math.round(precio_lista || precio));
           const descuento = precio_lista > precio ? Math.round(((precio_lista - precio) / precio_lista) * 100) : 0;
           let imagen = String(r.thumbnail || (r.pictures && r.pictures[0] && r.pictures[0].url) || "").trim();
-          if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0] && r.polycard.pictures.pictures[0].id) {
-            imagen = `https://http2.mlstatic.com/D_NQ_NP_${r.polycard.pictures.pictures[0].id}-O.webp`;
+          if (!imagen && r.polycard && r.polycard.pictures && Array.isArray(r.polycard.pictures.pictures) && r.polycard.pictures.pictures[0]) {
+            const pic0 = r.polycard.pictures.pictures[0];
+            if (pic0.id) imagen = `https://http2.mlstatic.com/D_NQ_NP_${pic0.id}-O.webp`;
+            else if (pic0.url) imagen = String(pic0.url).trim();
           }
           seen.add(uid);
-          items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor });
+          items.push({ uid, titulo, precio, precio_lista, descuento, link, imagen, es_tienda_oficial, vendedor, marca: "" });
         }
-        if (!nextUrl && init && init.paging && init.paging.next) {
-          nextUrl = String(init.paging.next).split("#")[0].trim();
+        if (!nextUrl) {
+          if (init.pagination && init.pagination.next_page && init.pagination.next_page.url) nextUrl = String(init.pagination.next_page.url).split("#")[0].trim();
+          else if (init.pagination && typeof init.pagination.next === "string") nextUrl = init.pagination.next.split("#")[0].trim();
+          else if (init.paging && typeof init.paging.next === "string") nextUrl = init.paging.next.split("#")[0].trim();
         }
         if (items.length > 0) break;
+      }
+    }
+
+    // Fallback JSON-LD ItemList / Product
+    if (items.length === 0) {
+      for (const sc of doc.querySelectorAll('script[type="application/ld+json"]')) {
+        try {
+          const data = JSON.parse(sc.textContent || "{}");
+          const nodes = [];
+          const walk = (n) => {
+            if (!n) return;
+            if (Array.isArray(n)) n.forEach(walk);
+            else if (typeof n === "object") {
+              if (Array.isArray(n["@graph"])) n["@graph"].forEach(walk);
+              if (Array.isArray(n.itemListElement)) n.itemListElement.forEach(walk);
+              if (n.item && typeof n.item === "object") nodes.push(n.item);
+              if (n["@type"] === "Product" || n.offers) nodes.push(n);
+            }
+          };
+          walk(data);
+          for (const prod of nodes) {
+            const offers = Array.isArray(prod.offers) ? prod.offers[0] : (prod.offers || {});
+            const rawUrl = String(offers.url || prod.url || "");
+            const link = cleanLink(rawUrl);
+            const titulo = String(prod.name || "").replace(/\s+/g, " ").trim();
+            const precio = Math.round(Number(offers.price || prod.price || 0));
+            if (!titulo || !link || !link.includes("mercadolibre.com.ar") || precio <= 0) continue;
+            const mla = extractMla(link);
+            const uid = mla ? `ML_${mla}` : `ML_${hashStr(titulo.toLowerCase())}`;
+            if (seen.has(uid)) continue;
+            seen.add(uid);
+            const img = Array.isArray(prod.image) ? (prod.image[0] || "") : String(prod.image || "");
+            const imagen = img && img.startsWith("http") ? img.trim() : "";
+            items.push({ uid, titulo, precio, precio_lista: precio, descuento: 0, link, imagen, es_tienda_oficial: false, vendedor: "", marca: "" });
+          }
+        } catch (_) {}
       }
     }
 
@@ -3371,6 +3549,17 @@ async function runAutoMlListScan() {
     chrome.tabs.create({ url: tabUrl, active: true });
     return;
   }
+  let selfTabId = null;
+  let selfWinId = null;
+  if (typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.getCurrent === "function") {
+    try {
+      const curSelf = await new Promise((resolve) => chrome.tabs.getCurrent((t) => resolve(t || null)));
+      if (curSelf) {
+        selfTabId = curSelf.id || null;
+        selfWinId = curSelf.windowId || null;
+      }
+    } catch (_) {}
+  }
   if (els.runAutoMlBtn) {
     els.runAutoMlBtn.disabled = true;
     els.runAutoMlBtn.textContent = "⏳ Escaneando...";
@@ -3430,10 +3619,12 @@ async function runAutoMlListScan() {
       try {
         const win = await chrome.windows.create({
           url: targetUrl,
-          type: "popup",
-          width: 980,
-          height: 720,
-          focused: false,
+          type: "normal",
+          width: 1120,
+          height: 760,
+          left: 60,
+          top: 50,
+          focused: true,
         });
         if (win && win.id && Array.isArray(win.tabs) && win.tabs[0] && win.tabs[0].id) {
           scanWinId = win.id;
@@ -3443,7 +3634,7 @@ async function runAutoMlListScan() {
       } catch (_) {}
     }
     if (typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.create === "function") {
-      const created = await chrome.tabs.create({ url: targetUrl, active: false });
+      const created = await chrome.tabs.create({ url: targetUrl, active: true });
       if (created && created.id) {
         scanWinId = null;
         scanTabId = created.id;
@@ -3459,10 +3650,10 @@ async function runAutoMlListScan() {
       let navOk = false;
       if (!scanTabId) {
         if (await abrirVentanaEscaneo(targetUrl)) {
-          navOk = await waitTabComplete(scanTabId, 12000, false);
+          navOk = await waitTabComplete(scanTabId, 12000, false, true);
         }
       } else if (typeof chrome.tabs.update === "function") {
-        await new Promise((r) => setTimeout(r, 1200 + Math.floor(Math.random() * 600)));
+        await new Promise((r) => setTimeout(r, 900 + Math.floor(Math.random() * 500)));
         navOk = await navigateTabAndWait(scanTabId, targetUrl, 12000);
         if (!navOk) {
           // Si la ventana/tab fue cerrada o no respondió, recrearla una vez
@@ -3476,13 +3667,13 @@ async function runAutoMlListScan() {
             scanWinId = null;
             scanTabId = null;
             if (await abrirVentanaEscaneo(targetUrl)) {
-              navOk = await waitTabComplete(scanTabId, 12000, false);
+              navOk = await waitTabComplete(scanTabId, 12000, false, true);
             }
           }
         }
       }
       if (!scanTabId) return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: "tab_create_fail" };
-      const pollDelays = [700, 1100];
+      const pollDelays = [600, 1000, 1400];
       let payload = null;
       let items = [];
       let stoppedReason = "";
@@ -3496,6 +3687,37 @@ async function runAutoMlListScan() {
         items = (payload && Array.isArray(payload.items)) ? payload.items : [];
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
         if (items.length > 0 || stoppedReason || (payload && payload.noResults)) break;
+        if (attempt === 0 && payload && payload.visibility === "hidden") {
+          try {
+            if (scanWinId && chrome.windows && typeof chrome.windows.update === "function") {
+              await chrome.windows.update(scanWinId, { focused: true });
+            } else if (chrome.tabs && typeof chrome.tabs.update === "function") {
+              await chrome.tabs.update(scanTabId, { active: true });
+            }
+          } catch (_) {}
+        }
+      }
+      if (items.length === 0 && !stoppedReason && !(payload && payload.noResults)) {
+        try {
+          const fExec = await chrome.scripting.executeScript({
+            target: { tabId: scanTabId },
+            func: extraerUrlPorFetch,
+            args: [targetUrl],
+          });
+          const fRes = fExec && fExec[0] ? fExec[0].result : null;
+          if (fRes && fRes.blocked) {
+            stoppedReason = fRes.reason || "ML pidió verificación";
+          } else if (fRes && Array.isArray(fRes.items) && fRes.items.length > 0) {
+            return {
+              items: fRes.items,
+              nextUrl: String(fRes.nextUrl || ""),
+              cardsCount: Number(fRes.cardsCount) || fRes.items.length,
+              stoppedReason: "",
+              noResults: false,
+              tabErr: "",
+            };
+          }
+        } catch (_) {}
       }
       if (isFirstPage && payload && payload.noResults && !stoppedReason) {
         // Reintento único y rápido si ML devolvió "no encontramos resultados"
@@ -3511,7 +3733,7 @@ async function runAutoMlListScan() {
         stoppedReason = (payload && payload.stoppedReason) ? String(payload.stoppedReason) : "";
       }
       if (!payload || typeof payload !== "object") {
-        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
+        return { items: [], nextUrl: "", cardsCount: 0, stoppedReason, noResults: false, tabErr: navOk ? "tab_no_payload" : "tab_timeout" };
       }
       const noResults = Boolean(payload.noResults);
       const diagStr = payload.diag ? String(payload.diag) : "";
@@ -3525,7 +3747,7 @@ async function runAutoMlListScan() {
       };
     } catch (err) {
       const msg = String(err && err.message ? err.message : err).slice(0, 60);
-      console.warn("[Auto-ML] Fallback ventana popup falló:", msg);
+      console.warn("[Auto-ML] Fallback ventana escaneo falló:", msg);
       scanWinId = null;
       scanTabId = null;
       return { items: [], nextUrl: "", cardsCount: 0, stoppedReason: "", noResults: false, tabErr: `tab_err:${msg}` };
@@ -3889,6 +4111,16 @@ async function runAutoMlListScan() {
       } catch (_) {}
       _autoMlLbTabId = null;
       _autoMlLbTabCreatedByUs = false;
+    }
+    if (selfWinId && typeof chrome !== "undefined" && chrome.windows && typeof chrome.windows.update === "function") {
+      try {
+        await chrome.windows.update(selfWinId, { focused: true });
+      } catch (_) {}
+    }
+    if (selfTabId && typeof chrome !== "undefined" && chrome.tabs && typeof chrome.tabs.update === "function") {
+      try {
+        await chrome.tabs.update(selfTabId, { active: true });
+      } catch (_) {}
     }
     if (els.runAutoMlBtn) {
       els.runAutoMlBtn.disabled = false;
